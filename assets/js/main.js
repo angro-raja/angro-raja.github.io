@@ -304,7 +304,8 @@
   }
 
   function initEnniszStage(stage, canvas) {
-    var ctx = canvas.getContext("2d");
+    var gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true }) ||
+             canvas.getContext("experimental-webgl", { alpha: true, antialias: true, premultipliedAlpha: true });
     var prefersReduced =
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -319,20 +320,39 @@
     }
     if (!slidesData.length) return;
 
-    var workOffset = parseInt(stage.getAttribute("data-work-offset"), 10) || 2;
-    var workCount = parseInt(stage.getAttribute("data-work-count"), 10) || 5;
-    var PARTICLE_COUNT = window.innerWidth < 768 ? 720 : 1450;
+    var workOffset = parseInt(stage.getAttribute("data-work-offset") || "2", 10);
+    var workCount = parseInt(stage.getAttribute("data-work-count") || "5", 10);
     var width = window.innerWidth;
     var height = window.innerHeight;
+    var PARTICLE_COUNT = width < 768 ? 2800 : 6500;
     var currentIndex = 0;
-    var activeShape = "monogram";
+    var activeShape = slidesData[0].shape || "monogram";
     var lastWheelTime = 0;
     var touchStartY = 0;
-    var pointer = { x: width / 2, y: height / 2, active: false };
-    var targetColor = [227, 229, 234];
-    var currentColor = [227, 229, 234];
+    var pointer = { x: 0, y: 0, active: false };
+    var mouseSmooth = { x: 0, y: 0, active: 0 };
+    var currentColorA = [227 / 255, 229 / 255, 234 / 255];
+    var targetColorA = [227 / 255, 229 / 255, 234 / 255];
+    var currentColorB = [206 / 255, 228 / 255, 159 / 255];
+    var targetColorB = [206 / 255, 228 / 255, 159 / 255];
     var textSwapTimer = null;
+    var catCurtainTimer = null;
+    var camRotX = 0;
+    var camRotY = 0;
+    var morphProgress = 1.0;
+    var morphDuration = 1.25;
+    var morphDir = 1.0;
+    var morphCategoryWarp = 0.0;
+    var currentMode = 0.0;
+    var hasUISmooth = 0.0;
+    var targetHasUI = 0.0;
 
+    var stageGlow = document.getElementById("stage-glow");
+    var stageCounter = document.getElementById("stage-counter");
+    var stageDots = document.querySelectorAll(".stage-dot");
+    var heroSubEl = document.getElementById("stage-hero-sub");
+    var catCurtainEl = document.getElementById("stage-cat-curtain");
+    var catLabelEl = document.getElementById("stage-cat-label");
     var centerWrap = document.getElementById("stage-center");
     var centerKicker = document.getElementById("stage-kicker");
     var centerTitle = document.getElementById("stage-title");
@@ -341,33 +361,18 @@
     var centerSubtitle = document.getElementById("stage-subtitle");
     var centerCards = document.getElementById("stage-cards");
     var centerActions = document.getElementById("stage-actions");
-    var heroSubEl = document.getElementById("stage-hero-sub");
-    var shockwaveEl = document.getElementById("stage-shockwave");
-    var shockTimer = null;
     var scrollHint = document.getElementById("stage-scroll-hint");
     var scrollLabel = document.getElementById("scroll-label");
-    var stageGlow = document.getElementById("stage-glow");
-    var stageCounter = document.getElementById("stage-counter");
-    var stageDots = document.querySelectorAll(".stage-dot[data-slide-jump]");
-
-    var hudTlTitle = document.getElementById("hud-tl-title");
-    var hudTlSub1 = document.getElementById("hud-tl-sub1");
-    var hudTlSub2 = document.getElementById("hud-tl-sub2");
-    var hudTrTitle = document.getElementById("hud-tr-title");
-    var hudTrSub1 = document.getElementById("hud-tr-sub1");
-    var hudTrSub2 = document.getElementById("hud-tr-sub2");
-
     var railHomeBtn = document.getElementById("rail-home-btn");
-    var railAiBtn = document.getElementById("rail-ai-btn");
     var railWorkBtn = document.getElementById("rail-work-btn");
     var railSkillsBtn = document.getElementById("rail-skills-btn");
-    var railHobbiesBtn = document.getElementById("rail-hobbies-btn");
     var railContactBtn = document.getElementById("rail-contact-btn");
     var railWorkSublist = document.getElementById("rail-work-sublist");
-    var catCurtainEl = document.getElementById("stage-cat-curtain");
-    var catLabelEl = document.getElementById("stage-cat-label");
-    var catCurtainTimer = null;
-
+    var railSkillsSublist = document.getElementById("rail-skills-sublist");
+    var railSubButtons = document.querySelectorAll("[data-slide-jump]");
+    var railTrackFill1 = document.getElementById("rail-track-fill-1");
+    var railTrackFill2 = document.getElementById("rail-track-fill-2");
+    var railTrackFill3 = document.getElementById("rail-track-fill-3");
     var centerExtra = document.getElementById("stage-extra-strip");
     var sidePanel = document.getElementById("stage-side-panel");
     var sideBody = document.getElementById("stage-side-body");
@@ -439,57 +444,225 @@
       sidePanel.setAttribute("aria-hidden", "false");
     }
 
-    if (sideBackBtn) {
-      sideBackBtn.addEventListener("click", closeSidePanel);
+    if (sideBackBtn) sideBackBtn.addEventListener("click", closeSidePanel);
+
+    /* ======================================================================
+       3A. WEBGL GPU 3D VOLUMETRIC PARTICLE SHADER ENGINE (6500 osakest)
+       ====================================================================== */
+    var glProgram = null;
+    var bufFrom = null;
+    var bufTo = null;
+    var bufMeta = null;
+    var loc = {};
+    var arrFrom = new Float32Array(PARTICLE_COUNT * 3);
+    var arrTo = new Float32Array(PARTICLE_COUNT * 3);
+    var arrMeta = new Float32Array(PARTICLE_COUNT * 4);
+    var shapeCache = {};
+
+    function makeRng(seed) {
+      var s = seed || 1337;
+      return function () {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
     }
 
-    var railSubButtons = document.querySelectorAll("[data-slide-jump]");
-    var railSkillsSublist = document.getElementById("rail-skills-sublist");
-    var railTrackFill1 = document.getElementById("rail-track-fill-1");
-    var railTrackFill2 = document.getElementById("rail-track-fill-2");
-    var railTrackFill3 = document.getElementById("rail-track-fill-3");
+    (function initMeta() {
+      var rng = makeRng(4242);
+      for (var i = 0; i < PARTICLE_COUNT; i++) {
+        arrMeta[i * 4] = i / PARTICLE_COUNT;
+        arrMeta[i * 4 + 1] = rng() * Math.PI * 2;
+        arrMeta[i * 4 + 2] = 0.72 + rng() * 1.15;
+        arrMeta[i * 4 + 3] = rng() > 0.78 ? 1.0 : 0.0;
+      }
+    })();
 
-    var CARD_ICONS = {
-      chat: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M3.5 5.5A2.5 2.5 0 0 1 6 3h8a2.5 2.5 0 0 1 2.5 2.5v5.5A2.5 2.5 0 0 1 14 13.5H8.5L4.5 16.5v-3H6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      bolt: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M11 2.5L4.5 11h5l-1 6.5L15.5 9h-5l.5-6.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
-      wrench: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M12.8 4.2a3.8 3.8 0 0 0-4.9 4.9L4 13l3 3 3.9-3.9a3.8 3.8 0 0 0 4.9-4.9l-2.2 2.2-2.2-.8-.8-2.2 2.2-2.2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
-      spark: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M10 2.5l1.9 5.6L17.5 10l-5.6 1.9L10 17.5l-1.9-5.6L2.5 10l5.6-1.9L10 2.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
-      cpu: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><rect x="5.5" y="5.5" width="9" height="9" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M8 2.5v3M12 2.5v3M8 14.5v3M12 14.5v3M2.5 8h3M2.5 12h3M14.5 8h3M14.5 12h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
-      terminal: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M6 8l2.5 2L6 12M10.5 12H14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      server: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><rect x="3" y="3.5" width="14" height="5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><rect x="3" y="11.5" width="14" height="5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><circle cx="6.2" cy="6" r="0.9" fill="currentColor"/><circle cx="6.2" cy="14" r="0.9" fill="currentColor"/></svg>',
-      layers: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M10 3L2.5 7 10 11l7.5-4L10 3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M2.5 10.5L10 14.5l7.5-4M2.5 14L10 18l7.5-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      network: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="4.5" r="2" stroke="currentColor" stroke-width="1.4"/><circle cx="4.5" cy="15" r="2" stroke="currentColor" stroke-width="1.4"/><circle cx="15.5" cy="15" r="2" stroke="currentColor" stroke-width="1.4"/><path d="M10 6.5V10m0 0l-4.2 3.2M10 10l4.2 3.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
-      shield: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M10 2.5l6 2.5v4.5c0 4-2.6 6.8-6 8-3.4-1.2-6-4-6-8V5l6-2.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
-      wave: '<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M2.5 10h2l1.8-4.5 2.4 9 2.4-7 1.9 4.5 1.5-2h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    };
-
-    var defaultHud = {
-      tlTitle: hudTlTitle ? hudTlTitle.innerHTML : "",
-      tlSub1: hudTlSub1 ? hudTlSub1.innerHTML : "",
-      tlSub2: hudTlSub2 ? hudTlSub2.innerHTML : "",
-      trTitle: hudTrTitle ? hudTrTitle.textContent : "",
-      trSub1: hudTrSub1 ? hudTrSub1.innerHTML : "",
-      trSub2: hudTrSub2 ? hudTrSub2.textContent : ""
-    };
-
-    var bgStars = [];
-    for (var sIdx = 0; sIdx < 24; sIdx++) {
-      bgStars.push({
-        x: Math.random(),
-        y: Math.random(),
-        r: 0.45 + Math.random() * 0.75,
-        a: 0.05 + Math.random() * 0.09,
-        depth: 5 + Math.random() * 12
-      });
+    function compileShader(type, src) {
+      var sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        gl.deleteShader(sh);
+        return null;
+      }
+      return sh;
     }
 
-    var camRotX = 0;
-    var camRotY = 0;
+    if (gl) {
+      var vertSrc =
+        "precision highp float;" +
+        "attribute vec3 aFrom;" +
+        "attribute vec3 aTo;" +
+        "attribute vec4 aMeta;" +
+        "uniform float uTime;" +
+        "uniform float uMorph;" +
+        "uniform float uMorphDir;" +
+        "uniform float uCategoryWarp;" +
+        "uniform float uRotX;" +
+        "uniform float uRotY;" +
+        "uniform float uMode;" +
+        "uniform float uAspect;" +
+        "uniform float uDpr;" +
+        "uniform vec2 uMouse;" +
+        "uniform float uMouseActive;" +
+        "varying float vAlpha;" +
+        "varying float vRole;" +
+        "varying float vGlint;" +
+        "void main() {" +
+        "  float delay = aMeta.x * 0.34;" +
+        "  float localT = clamp((uMorph - delay) / 0.66, 0.0, 1.0);" +
+        "  float e = localT * localT * localT * (localT * (localT * 6.0 - 15.0) + 10.0);" +
+        "  vec3 pos = mix(aFrom, aTo, e);" +
+        "  float arc = sin(localT * 3.14159265);" +
+        "  float swirl = arc * (1.25 + uCategoryWarp * 3.4) * uMorphDir;" +
+        "  float cs = cos(swirl), sn = sin(swirl);" +
+        "  vec2 sw = mat2(cs, -sn, sn, cs) * pos.xz;" +
+        "  pos.xz = mix(pos.xz, sw, arc * (0.48 + uCategoryWarp * 0.52));" +
+        "  float radialPush = arc * (0.22 + uCategoryWarp * 0.68) * (0.4 + 0.6 * sin(aMeta.y * 2.0));" +
+        "  pos.x += cos(aMeta.y + uTime) * radialPush;" +
+        "  pos.y += arc * uMorphDir * (0.28 + uCategoryWarp * 0.45) * (0.35 + aMeta.x * 0.65);" +
+        "  pos.z += arc * (0.40 + uCategoryWarp * 1.55) * cos(aMeta.y + uTime * 0.8);" +
+        "  float glint = 0.0;" +
+        "  if (uMode < 0.5) {" +
+        "    float sweep = mod(uTime * 0.48, 3.6) - 1.8;" +
+        "    glint = smoothstep(0.32, 0.0, abs(pos.x - sweep));" +
+        "    pos.y += sin(uTime * 1.15 - pos.x * 2.8) * 0.018;" +
+        "    float rY0 = uRotY * 0.32 + sin(uTime * 0.35) * 0.06;" +
+        "    float rX0 = uRotX * 0.25 + cos(uTime * 0.42) * 0.04;" +
+        "    float cy0 = cos(rY0), sy0 = sin(rY0);" +
+        "    pos.xz = mat2(cy0, -sy0, sy0, cy0) * pos.xz;" +
+        "    float cx0 = cos(rX0), sx0 = sin(rX0);" +
+        "    pos.yz = mat2(cx0, -sx0, sx0, cx0) * pos.yz;" +
+        "  } else if (uMode < 1.5) {" +
+        "    float rY1 = sin(uTime * 0.48) * 0.38 + uRotY * 0.88;" +
+        "    float rX1 = cos(uTime * 0.36) * 0.16 + uRotX * 0.65;" +
+        "    float cy1 = cos(rY1), sy1 = sin(rY1);" +
+        "    pos.xz = mat2(cy1, -sy1, sy1, cy1) * pos.xz;" +
+        "    float cx1 = cos(rX1), sx1 = sin(rX1);" +
+        "    pos.yz = mat2(cx1, -sx1, sx1, cx1) * pos.yz;" +
+        "    pos += vec3(sin(uTime * 0.9 + aMeta.y), cos(uTime * 0.8 + aMeta.y), 0.0) * 0.008;" +
+        "    glint = smoothstep(0.18, -0.18, abs(pos.z)) * 0.28;" +
+        "  } else if (uMode < 2.5) {" +
+        "    float rY2 = uTime * 0.26 + uRotY * 1.15;" +
+        "    float rX2 = 0.22 * sin(uTime * 0.38) + uRotX * 0.85;" +
+        "    float cy2 = cos(rY2), sy2 = sin(rY2);" +
+        "    pos.xz = mat2(cy2, -sy2, sy2, cy2) * pos.xz;" +
+        "    float cx2 = cos(rX2), sx2 = sin(rX2);" +
+        "    pos.yz = mat2(cx2, -sx2, sx2, cx2) * pos.yz;" +
+        "    float breath = 1.0 + sin(uTime * 1.1 + pos.y * 3.0 + aMeta.y * 0.5) * 0.025;" +
+        "    pos *= breath;" +
+        "  } else {" +
+        "    float w1 = sin(pos.x * 4.2 + uTime * 1.65 + pos.z * 2.2) * 0.18;" +
+        "    float w2 = cos(pos.x * 2.4 - uTime * 1.15 - pos.z * 3.0) * 0.11;" +
+        "    float env = cos(clamp(pos.x, -1.0, 1.0) * 1.45);" +
+        "    pos.y += (w1 + w2) * env;" +
+        "    float rY3 = sin(uTime * 0.25) * 0.28 + uRotY * 0.75;" +
+        "    float rX3 = 0.38 + uRotX * 0.55;" +
+        "    float cy3 = cos(rY3), sy3 = sin(rY3);" +
+        "    pos.xz = mat2(cy3, -sy3, sy3, cy3) * pos.xz;" +
+        "    float cx3 = cos(rX3), sx3 = sin(rX3);" +
+        "    pos.yz = mat2(cx3, -sx3, sx3, cx3) * pos.yz;" +
+        "  }" +
+        "  float camDist = 3.05 - sin(uMorph * 3.14159265) * uCategoryWarp * 0.95;" +
+        "  float persp = 2.05 / max(0.45, camDist - pos.z);" +
+        "  vec2 proj = vec2(pos.x / uAspect, pos.y) * persp;" +
+        "  if (uMouseActive > 0.01) {" +
+        "    vec2 md = proj - uMouse;" +
+        "    float mlen = length(md);" +
+        "    if (mlen < 0.28 && mlen > 0.001) {" +
+        "      float push = (0.28 - mlen) / 0.28;" +
+        "      proj += (md / mlen) * push * push * 0.065 * uMouseActive;" +
+        "    }" +
+        "  }" +
+        "  gl_Position = vec4(proj, clamp(-pos.z * 0.25, -0.99, 0.99), 1.0);" +
+        "  float ptSize = aMeta.z * persp * (3.6 + glint * 1.8 + arc * 1.1) * uDpr;" +
+        "  gl_PointSize = clamp(ptSize, 2.0, 12.0);" +
+        "  float depthFade = clamp((persp - 0.35) * 1.35, 0.38, 1.0);" +
+        "  vAlpha = depthFade * (0.76 + aMeta.w * 0.24 + glint * 0.35);" +
+        "  vRole = aMeta.w;" +
+        "  vGlint = glint;" +
+        "}";
 
-    function sampleLogo3D(drawFn, count, scaleX, scaleY, depthZ) {
+      var fragSrc =
+        "precision highp float;" +
+        "uniform vec3 uColorA;" +
+        "uniform vec3 uColorB;" +
+        "uniform vec2 uResolution;" +
+        "uniform float uHasUI;" +
+        "uniform float uLightMode;" +
+        "varying float vAlpha;" +
+        "varying float vRole;" +
+        "varying float vGlint;" +
+        "void main() {" +
+        "  vec2 uv = gl_PointCoord - vec2(0.5);" +
+        "  float d = length(uv);" +
+        "  if (d > 0.5) discard;" +
+        "  float core = smoothstep(0.5, 0.07, d);" +
+        "  float hot = smoothstep(0.22, 0.0, d) * 0.48;" +
+        "  float disc = core + hot;" +
+        "  vec2 screen = gl_FragCoord.xy / uResolution;" +
+        "  float sideMask = 1.0;" +
+        "  if (uHasUI > 0.5 && uResolution.x > 860.0) {" +
+        "    sideMask = smoothstep(0.11, 0.22, screen.x);" +
+        "  }" +
+        "  float uiDim = 1.0;" +
+        "  if (uHasUI > 0.5) {" +
+        "    vec2 cd = (screen - vec2(0.5, 0.48)) / vec2(0.26, 0.20);" +
+        "    float r2 = clamp(dot(cd, cd), 0.0, 1.0);" +
+        "    uiDim = mix(0.62, 1.0, r2);" +
+        "  }" +
+        "  vec3 col = mix(uColorA, uColorB, clamp(vRole * 0.55 + vGlint, 0.0, 1.0));" +
+        "  if (uLightMode > 0.5) {" +
+        "    col = mix(vec3(0.12, 0.11, 0.10), col * 0.48, vRole * 0.35);" +
+        "  }" +
+        "  float a = clamp(vAlpha * disc * sideMask * uiDim, 0.0, 0.98);" +
+        "  gl_FragColor = vec4(col * a, a);" +
+        "}";
+
+      var vs = compileShader(gl.VERTEX_SHADER, vertSrc);
+      var fs = compileShader(gl.FRAGMENT_SHADER, fragSrc);
+      if (vs && fs) {
+        glProgram = gl.createProgram();
+        gl.attachShader(glProgram, vs);
+        gl.attachShader(glProgram, fs);
+        gl.linkProgram(glProgram);
+        if (gl.getProgramParameter(glProgram, gl.LINK_STATUS)) {
+          gl.useProgram(glProgram);
+          loc.aFrom = gl.getAttribLocation(glProgram, "aFrom");
+          loc.aTo = gl.getAttribLocation(glProgram, "aTo");
+          loc.aMeta = gl.getAttribLocation(glProgram, "aMeta");
+          loc.uTime = gl.getUniformLocation(glProgram, "uTime");
+          loc.uMorph = gl.getUniformLocation(glProgram, "uMorph");
+          loc.uMorphDir = gl.getUniformLocation(glProgram, "uMorphDir");
+          loc.uCategoryWarp = gl.getUniformLocation(glProgram, "uCategoryWarp");
+          loc.uRotX = gl.getUniformLocation(glProgram, "uRotX");
+          loc.uRotY = gl.getUniformLocation(glProgram, "uRotY");
+          loc.uMode = gl.getUniformLocation(glProgram, "uMode");
+          loc.uAspect = gl.getUniformLocation(glProgram, "uAspect");
+          loc.uDpr = gl.getUniformLocation(glProgram, "uDpr");
+          loc.uMouse = gl.getUniformLocation(glProgram, "uMouse");
+          loc.uMouseActive = gl.getUniformLocation(glProgram, "uMouseActive");
+          loc.uColorA = gl.getUniformLocation(glProgram, "uColorA");
+          loc.uColorB = gl.getUniformLocation(glProgram, "uColorB");
+          loc.uResolution = gl.getUniformLocation(glProgram, "uResolution");
+          loc.uHasUI = gl.getUniformLocation(glProgram, "uHasUI");
+          loc.uLightMode = gl.getUniformLocation(glProgram, "uLightMode");
+
+          bufFrom = gl.createBuffer();
+          bufTo = gl.createBuffer();
+          bufMeta = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, bufMeta);
+          gl.bufferData(gl.ARRAY_BUFFER, arrMeta, gl.STATIC_DRAW);
+          gl.enable(gl.BLEND);
+          gl.disable(gl.DEPTH_TEST);
+        } else {
+          glProgram = null;
+        }
+      }
+    }
+
+    function sampleExtruded3D(drawFn, count, scaleX, scaleY, thickness, ow, oh, yOffset) {
       var off = document.createElement("canvas");
-      var ow = 360;
-      var oh = 260;
       off.width = ow;
       off.height = oh;
       var octx = off.getContext("2d");
@@ -498,496 +671,395 @@
       octx.strokeStyle = "#ffffff";
       drawFn(octx, ow, oh);
       var img = octx.getImageData(0, 0, ow, oh).data;
-      var cands = [];
-      for (var y = 0; y < oh; y += 3) {
-        for (var x = 0; x < ow; x += 3) {
-          if (img[(y * ow + x) * 4 + 3] > 90) cands.push([x, y]);
+      var fills = [];
+      var edges = [];
+      for (var y = 1; y < oh - 1; y += 2) {
+        for (var x = 1; x < ow - 1; x += 2) {
+          var a = img[(y * ow + x) * 4 + 3];
+          if (a > 90) {
+            var isEdge =
+              img[((y - 2) * ow + x) * 4 + 3] < 60 ||
+              img[((y + 2) * ow + x) * 4 + 3] < 60 ||
+              img[(y * ow + (x - 2)) * 4 + 3] < 60 ||
+              img[(y * ow + (x + 2)) * 4 + 3] < 60;
+            if (isEdge) edges.push([x, y]);
+            else fills.push([x, y]);
+          }
         }
       }
-      var res = [];
+      if (!fills.length) fills = edges;
+      if (!edges.length) edges = fills;
+      var out = new Float32Array(count * 3);
+      var rng = makeRng(ow * 31 + oh);
+      var edgeCount = Math.floor(count * 0.42);
       for (var i = 0; i < count; i++) {
-        var c = cands.length ? cands[Math.floor((i / count) * cands.length)] : [ow / 2, oh / 2];
-        var nx = (c[0] / ow - 0.5) * 2;
-        var ny = (c[1] / oh - 0.5) * 2;
-        var nz = Math.sin(nx * 1.8 + ny * 1.4) * depthZ + (Math.random() - 0.5) * 14;
-        res.push({
-          tx: width / 2 + nx * scaleX,
-          ty: height / 2 + ny * scaleY,
-          bx: nx * scaleX,
-          by: ny * scaleY,
-          bz: nz,
-          lane: 10
-        });
-      }
-      return res;
-    }
-
-    var particles = [];
-    for (var i = 0; i < PARTICLE_COUNT; i++) {
-      var a0 = Math.random() * Math.PI * 2;
-      var sp0 = 240 + Math.random() * Math.max(width, height) * 0.65;
-      particles.push({
-        x: width / 2 + Math.cos(a0) * sp0,
-        y: height / 2 + Math.sin(a0) * sp0,
-        tx: width / 2,
-        ty: height / 2,
-        vx: 0,
-        vy: 0,
-        bx: 0,
-        by: 0,
-        bz: 0,
-        lane: 0,
-        angle: 0,
-        radius: 0,
-        r: 0.9 + Math.random() * 1.2,
-        alpha: 0.36 + Math.random() * 0.64,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.4 + Math.random() * 0.9,
-        spring: 0.032 + Math.random() * 0.024
-      });
-    }
-
-    // 28 VDI tööjaama koordinaadid 2 Proxmoxi sõlme ümber (lai ja vaba haigla IT topoloogia)
-    function computeHospitalLayout() {
-      var cx = width / 2;
-      var cy = height / 2;
-      var spanX = Math.min(width * 0.37, 455);
-      var spanY = Math.min(height * 0.33, 248);
-      var node1X = cx - spanX * 0.86;
-      var node2X = cx + spanX * 0.86;
-      var nodeW = Math.min(width * 0.11, 128);
-      var nodeH = Math.min(height * 0.28, 200);
-      var vdis = [];
-      for (var v = 0; v < 28; v++) {
-        var topHalf = v < 14;
-        var idxInRow = topHalf ? v : v - 14;
-        var frac = idxInRow / 13 - 0.5;
-        var arcX = cx + frac * spanX * 2.02;
-        var arcCurve = Math.cos(frac * Math.PI * 0.85) * 32;
-        var arcY = topHalf ? cy - spanY * 0.96 - arcCurve : cy + spanY * 0.94 + arcCurve;
-        vdis.push({
-          x: arcX,
-          y: arcY,
-          hostX: idxInRow < 7 ? node1X : node2X,
-          hostY: cy,
-          side: idxInRow < 7 ? 1 : 2
-        });
-      }
-      return { cx: cx, cy: cy, spanX: spanX, spanY: spanY, node1X: node1X, node2X: node2X, nodeW: nodeW, nodeH: nodeH, vdis: vdis };
-    }
-
-    function sampleWordmarkPoints(count) {
-      var off = document.createElement("canvas");
-      var isCompact = width < 760;
-      var ow = isCompact ? 560 : 1080;
-      var oh = isCompact ? 340 : 260;
-      off.width = ow;
-      off.height = oh;
-      var octx = off.getContext("2d");
-      octx.clearRect(0, 0, ow, oh);
-      octx.fillStyle = "#ffffff";
-      octx.textAlign = "center";
-      octx.textBaseline = "middle";
-
-      if (isCompact) {
-        octx.font = '700 118px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
-        octx.fillText("ANGRO", ow / 2, oh * 0.34);
-        octx.fillText("RAJA", ow / 2, oh * 0.70);
-      } else {
-        octx.font = '700 132px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
-        octx.fillText("ANGRO RAJA", ow / 2, oh / 2 + 6);
-      }
-
-      var data = octx.getImageData(0, 0, ow, oh).data;
-      var valid = [];
-      for (var y = 0; y < oh; y += 3) {
-        for (var x = 0; x < ow; x += 3) {
-          if (data[(y * ow + x) * 4 + 3] > 125) valid.push([x - ow / 2, y - oh / 2]);
+        var pt, z;
+        if (i < edgeCount && edges.length) {
+          pt = edges[Math.floor((i / edgeCount) * edges.length)];
+          z = (rng() - 0.5) * thickness;
+        } else if (fills.length) {
+          pt = fills[Math.floor(((i - edgeCount) / Math.max(1, count - edgeCount)) * fills.length)];
+          z = (i % 2 === 0 ? 0.5 : -0.5) * thickness + (rng() - 0.5) * 0.015;
+        } else {
+          pt = [ow / 2, oh / 2];
+          z = 0;
         }
+        out[i * 3] = ((pt[0] / ow) - 0.5) * 2.0 * scaleX;
+        out[i * 3 + 1] = -(((pt[1] / oh) - 0.5) * 2.0 * scaleY) + (yOffset || 0);
+        out[i * 3 + 2] = z;
       }
-
-      var targetWidth = isCompact ? Math.min(width * 0.84, 420) : Math.min(width - 360, 820);
-      var scale = targetWidth / (isCompact ? 470 : 940);
-      var baseY = height / 2 - (isCompact ? 34 : 28);
-      var pts = [];
-
-      for (var i = 0; i < count; i++) {
-        var pick = valid[Math.floor((i * 7919) % valid.length)] || [0, 0];
-        var jitter = i % 13 === 0 ? 3.2 : 1.0;
-        pts.push({
-          tx: width / 2 + (pick[0] + (Math.random() - 0.5) * jitter) * scale,
-          ty: baseY + (pick[1] + (Math.random() - 0.5) * jitter) * scale,
-          bx: pick[0] / (ow / 2),
-          by: pick[1] / (oh / 2),
-          lane: 0
-        });
-      }
-      return pts;
+      return out;
     }
 
-    function buildShape(shape, count) {
-      var cx = width / 2;
-      var cy = height / 2;
-      var s = Math.min(width, height);
-      var pts = [];
-      var i, t, ang, rad, x, y;
+    function modeForShape(shape) {
+      if (shape === "monogram") return 0.0;
+      if (shape === "tree" || shape === "linux-terminal" || shape === "smart-home") return 1.0;
+      if (shape === "hobbies-audio") return 3.0;
+      return 2.0;
+    }
+
+    function buildShape3D(shape) {
+      if (shapeCache[shape]) return shapeCache[shape];
+      var out = new Float32Array(PARTICLE_COUNT * 3);
+      var rng = makeRng(shape.length * 997 + shape.charCodeAt(0) * 37);
+      var i, phi, theta, r, x, y, z, u, v, ang;
 
       if (shape === "monogram") {
-        return sampleWordmarkPoints(count);
-      }
-
-      if (shape === "halo") {
-        for (i = 0; i < count; i++) {
-          ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.14;
-          var layer = i % 3;
-          rad = s * (0.28 + layer * 0.055 + Math.random() * 0.06);
-          if (i % 9 === 0) rad *= 1.3;
-          pts.push({ tx: cx + Math.cos(ang) * rad * 1.24, ty: cy + Math.sin(ang) * rad * 0.82, angle: ang, radius: rad, lane: layer });
+        var isCompact = width < 760;
+        out = sampleExtruded3D(function (octx, ow, oh) {
+          octx.textAlign = "center";
+          octx.textBaseline = "middle";
+          if (isCompact) {
+            octx.font = "700 96px 'Space Grotesk', Inter, sans-serif";
+            octx.fillText("ANGRO", ow / 2, oh * 0.34);
+            octx.fillText("RAJA", ow / 2, oh * 0.68);
+          } else {
+            octx.font = "700 116px 'Space Grotesk', Inter, sans-serif";
+            octx.fillText("ANGRO RAJA", ow / 2, oh / 2 + 4);
+          }
+        }, PARTICLE_COUNT, isCompact ? 0.85 : 1.38, isCompact ? 0.45 : 0.34, 0.16, isCompact ? 420 : 880, isCompact ? 260 : 210, 0.10);
+        var starStart = Math.floor(PARTICLE_COUNT * 0.93);
+        for (i = starStart; i < PARTICLE_COUNT; i++) {
+          out[i * 3] = (rng() - 0.5) * 3.4;
+          out[i * 3 + 1] = (rng() - 0.5) * 2.1;
+          out[i * 3 + 2] = (rng() - 0.5) * 1.4 - 0.3;
         }
-        return pts;
+        shapeCache[shape] = out;
+        return out;
       }
 
       if (shape === "sphere") {
-        // Lai avatud rõngas-kera 3 tugevuse kaardi ümber
-        var rSph = s * 0.39;
-        for (i = 0; i < count; i++) {
-          var phi = Math.acos(1 - (2 * (i + 0.5)) / count);
-          var theta = Math.PI * (1 + Math.sqrt(5)) * i;
-          var sx = Math.sin(phi) * Math.cos(theta) * rSph * 1.25;
-          var sy = Math.cos(phi) * rSph * 0.88;
-          var sz = Math.sin(phi) * Math.sin(theta) * rSph;
-          var p0 = 640 / (640 + sz);
-          pts.push({ tx: cx + sx * p0, ty: cy + sy * p0, bx: sx, by: sy, bz: sz, lane: 0 });
+        for (i = 0; i < PARTICLE_COUNT; i++) {
+          phi = Math.acos(1 - (2 * (i + 0.5)) / PARTICLE_COUNT);
+          theta = Math.PI * (1 + Math.sqrt(5)) * i;
+          r = 0.86 + Math.sin(phi * 5.0) * 0.03 + (rng() - 0.5) * 0.025;
+          out[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+          out[i * 3 + 1] = r * Math.cos(phi);
+          out[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
         }
-        return pts;
-      }
-
-      if (shape === "wide-servers") {
-        // Väga lai: 4 kõrget serverikappi vasakul/paremal + üle ekraani jooksvad käsurea/protsessijooned
-        var rackW = Math.min(width * 0.13, 140);
-        var rackH = Math.min(height * 0.54, 410);
-        var rackXs = [cx - width * 0.34, cx - width * 0.21, cx + width * 0.21, cx + width * 0.34];
-        for (i = 0; i < count; i++) {
-          if (i < count * 0.72) {
-            var rIdx = i % 4;
-            var rx = rackXs[rIdx];
-            var sub = Math.floor(i / 4) % 9;
-            if (sub < 4) {
-              var frac = ((i * 17) % 100) / 100 - 0.5;
-              if (sub === 0) { x = rx + frac * rackW; y = cy - rackH / 2; }
-              else if (sub === 1) { x = rx + frac * rackW; y = cy + rackH / 2; }
-              else if (sub === 2) { x = rx - rackW / 2; y = cy + frac * rackH; }
-              else { x = rx + rackW / 2; y = cy + frac * rackH; }
-              pts.push({ tx: x, ty: y, lane: 1 });
-            } else {
-              // Serveri blade-riiulid sees
-              var shelf = (sub - 4) / 4 - 0.5;
-              var sf = ((i * 23) % 100) / 100 - 0.5;
-              pts.push({ tx: rx + sf * (rackW * 0.84), ty: cy + shelf * (rackH * 0.78), lane: 2, bx: rIdx });
-            }
-          } else {
-            // Horisontaalsed süsteemi- ja terminalivood ülal/all
-            var topLine = i % 2 === 0;
-            var norm = ((i * 31) % 1000) / 1000 - 0.5;
-            pts.push({
-              tx: cx + norm * Math.min(width * 0.78, 960),
-              ty: cy + (topLine ? -rackH * 0.56 : rackH * 0.56),
-              bx: norm + 0.5,
-              lane: 3
-            });
-          }
-        }
-        return pts;
-      }
-
-      if (shape === "wide-network") {
-        // Väga lai võrgutopoloogia: 6 sõlme üle kogu ekraani + pakettide magistraalid
-        var netW = Math.min(width * 0.39, 470);
-        var netH = Math.min(height * 0.28, 210);
-        var hubs = [
-          [cx - netW, cy - netH * 0.65],
-          [cx, cy - netH],
-          [cx + netW, cy - netH * 0.65],
-          [cx - netW, cy + netH * 0.65],
-          [cx, cy + netH],
-          [cx + netW, cy + netH * 0.65]
-        ];
-        var edges = [[0,1],[1,2],[3,4],[4,5],[0,3],[2,5],[0,4],[1,3],[1,5],[2,4]];
-        for (i = 0; i < count; i++) {
-          if (i < count * 0.42) {
-            var h = hubs[i % 6];
-            ang = i * 0.38;
-            rad = 26 + (i % 3) * 11;
-            pts.push({ tx: h[0] + Math.cos(ang) * rad, ty: h[1] + Math.sin(ang) * rad, bx: h[0], by: h[1], angle: ang, radius: rad, lane: 1 });
-          } else {
-            var e = edges[i % edges.length];
-            t = ((i * 29) % 100) / 100;
-            var aH = hubs[e[0]], bH = hubs[e[1]];
-            pts.push({ tx: aH[0] + (bH[0] - aH[0]) * t, ty: aH[1] + (bH[1] - aH[1]) * t, bx: t, lane: 2 });
-          }
-        }
-        return pts;
-      }
-
-      if (shape === "wide-virt") {
-        // Väga lai virtualiseerimine: vasak/parem ZFS salvestusrõngad + 3-kihiline VM hüperviisori virn
-        var vw = Math.min(width * 0.37, 450);
-        var vh = Math.min(height * 0.28, 210);
-        for (i = 0; i < count; i++) {
-          if (i < count * 0.48) {
-            var isLeft = i % 2 === 0;
-            var ox = cx + (isLeft ? -vw * 0.82 : vw * 0.82);
-            var rr = s * (0.09 + ((i % 5) / 5) * 0.14);
-            ang = (i / count) * Math.PI * 16;
-            pts.push({ tx: ox + Math.cos(ang) * rr, ty: cy + Math.sin(ang) * rr, bx: ox, angle: ang, radius: rr, lane: isLeft ? 1 : -1 });
-          } else {
-            // 3 laia isomeetrilist hüperviisori/VM kihti ülal ja all
-            var layerIdx = i % 3;
-            var ly = cy + (layerIdx === 0 ? -vh * 0.92 : layerIdx === 1 ? vh * 0.72 : vh * 1.02);
-            var lw = vw * (1.2 - layerIdx * 0.12);
-            var lf = ((i * 19) % 100) / 100 - 0.5;
-            pts.push({ tx: cx + lf * lw * 1.35, ty: ly + Math.sin(lf * Math.PI) * 14, bx: lf, lane: 3 });
-          }
-        }
-        return pts;
+        shapeCache[shape] = out;
+        return out;
       }
 
       if (shape === "hospital-ha") {
-        var rHA = Math.min(width * 0.24, height * 0.34, 270);
-        for (i = 0; i < count; i++) {
-          if (i < count * 0.56) {
-            var isN1 = i % 2 === 0;
-            var uCube = (i % 12);
-            var tEdge = ((i * 19) % 100) / 100 - 0.5;
-            var cw = rHA * 0.34;
-            var ch = rHA * 0.52;
-            var cd = rHA * 0.34;
-            var oxC = isN1 ? -rHA * 0.58 : rHA * 0.58;
-            var pxC = 0, pyC = 0, pzC = 0;
-            if (uCube < 4) { pxC = tEdge * cw; pyC = (uCube % 2 === 0 ? -0.5 : 0.5) * ch; pzC = (uCube < 2 ? -0.5 : 0.5) * cd; }
-            else if (uCube < 8) { pyC = tEdge * ch; pxC = (uCube % 2 === 0 ? -0.5 : 0.5) * cw; pzC = (uCube < 6 ? -0.5 : 0.5) * cd; }
-            else { pzC = tEdge * cd; pxC = (uCube % 2 === 0 ? -0.5 : 0.5) * cw; pyC = (uCube < 10 ? -0.5 : 0.5) * ch; }
-            pts.push({ tx: cx + oxC + pxC, ty: cy + pyC, bx: oxC + pxC, by: pyC, bz: pzC, lane: 11 });
+        var nServer = Math.floor(PARTICLE_COUNT * 0.52);
+        var nBridge = Math.floor(PARTICLE_COUNT * 0.12);
+        for (i = 0; i < PARTICLE_COUNT; i++) {
+          if (i < nServer) {
+            var side = i % 2 === 0 ? -0.56 : 0.56;
+            var face = i % 6;
+            var u1 = rng() - 0.5, u2 = rng() - 0.5;
+            var sw = 0.34, sh = 0.72, sd = 0.34;
+            if (face === 0) { x = u1 * sw; y = u2 * sh; z = sd * 0.5; }
+            else if (face === 1) { x = u1 * sw; y = u2 * sh; z = -sd * 0.5; }
+            else if (face === 2) { x = sw * 0.5; y = u2 * sh; z = u1 * sd; }
+            else if (face === 3) { x = -sw * 0.5; y = u2 * sh; z = u1 * sd; }
+            else {
+              var bay = (Math.floor(rng() * 6) - 2.5) * (sh / 6.5);
+              x = u1 * sw * 0.96; y = bay; z = (rng() > 0.5 ? 0.5 : -0.5) * sd;
+            }
+            out[i * 3] = side + x;
+            out[i * 3 + 1] = y;
+            out[i * 3 + 2] = z;
+          } else if (i < nServer + nBridge) {
+            u = (rng() - 0.5) * 0.80;
+            ang = rng() * Math.PI * 2;
+            r = 0.055 + rng() * 0.03;
+            out[i * 3] = u;
+            out[i * 3 + 1] = Math.cos(ang) * r;
+            out[i * 3 + 2] = Math.sin(ang) * r;
           } else {
-            var vIdx = i % 28;
-            var aV = (vIdx / 28) * Math.PI * 2;
-            var rrV = rHA * 1.05;
-            pts.push({
-              tx: cx + Math.cos(aV) * rrV,
-              ty: cy + Math.sin(aV) * rrV * 0.42,
-              bx: Math.cos(aV) * rrV,
-              by: Math.sin(aV) * rrV * 0.42 + (Math.random() - 0.5) * 6,
-              bz: Math.sin(aV) * rrV * 0.85,
-              lane: 12
-            });
+            var vdi = i % 28;
+            ang = (vdi / 28) * Math.PI * 2;
+            var clusterR = 0.045 * rng();
+            var ca = rng() * Math.PI * 2;
+            var orbR = 1.06;
+            out[i * 3] = Math.cos(ang) * orbR + Math.cos(ca) * clusterR;
+            out[i * 3 + 1] = Math.sin(ang) * orbR * 0.36 + (rng() - 0.5) * 0.05;
+            out[i * 3 + 2] = Math.sin(ang) * orbR * 0.88 + Math.sin(ca) * clusterR;
           }
         }
-        return pts;
+        shapeCache[shape] = out;
+        return out;
       }
 
       if (shape === "raid") {
-        var rRaid = Math.min(width * 0.24, height * 0.34, 265);
-        for (i = 0; i < count; i++) {
-          var platter = i % 3;
-          var angR = (i / count) * Math.PI * 22;
-          var radR = rRaid * (0.32 + ((i * 13) % 100) / 100 * 0.68);
-          var pyR = (platter - 1) * (rRaid * 0.36);
-          pts.push({
-            tx: cx + Math.cos(angR) * radR,
-            ty: cy + pyR,
-            bx: Math.cos(angR) * radR,
-            by: pyR + Math.sin(angR * 2) * 4,
-            bz: Math.sin(angR) * radR,
-            lane: 11
-          });
+        for (i = 0; i < PARTICLE_COUNT; i++) {
+          if (i < PARTICLE_COUNT * 0.82) {
+            var platter = i % 3;
+            var py = (platter - 1) * 0.34;
+            ang = rng() * Math.PI * 2;
+            var track = Math.floor(rng() * 9) / 9;
+            r = 0.24 + track * 0.72 + (rng() - 0.5) * 0.025;
+            out[i * 3] = Math.cos(ang) * r;
+            out[i * 3 + 1] = py + (rng() - 0.5) * 0.028;
+            out[i * 3 + 2] = Math.sin(ang) * r;
+          } else {
+            ang = rng() * Math.PI * 2;
+            out[i * 3] = Math.cos(ang) * 0.16;
+            out[i * 3 + 1] = (rng() - 0.5) * 0.84;
+            out[i * 3 + 2] = Math.sin(ang) * 0.16;
+          }
         }
-        return pts;
+        shapeCache[shape] = out;
+        return out;
       }
 
       if (shape === "tree") {
-        var rWin = Math.min(width * 0.20, height * 0.30, 215);
-        return sampleLogo3D(function (octx, ow, oh) {
-          var gap = 14;
-          var pw = 104;
-          var ph = 86;
-          var sx = ow / 2 - pw - gap / 2;
-          var sy = oh / 2 - ph - gap / 2;
-          octx.fillRect(sx, sy, pw, ph);
-          octx.fillRect(sx + pw + gap, sy, pw, ph);
-          octx.fillRect(sx, sy + ph + gap, pw, ph);
-          octx.fillRect(sx + pw + gap, sy + ph + gap, pw, ph);
-        }, count, rWin * 1.15, rWin * 0.92, 26);
+        out = sampleExtruded3D(function (octx, ow, oh) {
+          var cx0 = ow / 2, cy0 = oh / 2, g = 18;
+          octx.beginPath();
+          octx.moveTo(cx0 - 140, cy0 - 94); octx.lineTo(cx0 - g / 2, cy0 - 114);
+          octx.lineTo(cx0 - g / 2, cy0 - g / 2); octx.lineTo(cx0 - 140, cy0 - g / 2);
+          octx.closePath(); octx.fill();
+
+          octx.beginPath();
+          octx.moveTo(cx0 + g / 2, cy0 - 117); octx.lineTo(cx0 + 152, cy0 - 138);
+          octx.lineTo(cx0 + 152, cy0 - g / 2); octx.lineTo(cx0 + g / 2, cy0 - g / 2);
+          octx.closePath(); octx.fill();
+
+          octx.beginPath();
+          octx.moveTo(cx0 - 140, cy0 + g / 2); octx.lineTo(cx0 - g / 2, cy0 + g / 2);
+          octx.lineTo(cx0 - g / 2, cy0 + 114); octx.lineTo(cx0 - 140, cy0 + 94);
+          octx.closePath(); octx.fill();
+
+          octx.beginPath();
+          octx.moveTo(cx0 + g / 2, cy0 + g / 2); octx.lineTo(cx0 + 152, cy0 + g / 2);
+          octx.lineTo(cx0 + 152, cy0 + 138); octx.lineTo(cx0 + g / 2, cy0 + 117);
+          octx.closePath(); octx.fill();
+        }, PARTICLE_COUNT, 0.94, 0.78, 0.24, 420, 340, 0.0);
+        shapeCache[shape] = out;
+        return out;
       }
 
       if (shape === "topology") {
-        var rNet = Math.min(width * 0.24, height * 0.34, 270);
-        for (i = 0; i < count; i++) {
-          var ringN = i % 3;
-          var aN = (i / count) * Math.PI * 18;
-          var tiltN = (ringN - 1) * 0.62;
-          var xN = Math.cos(aN) * rNet;
-          var yN = Math.sin(aN) * rNet * Math.cos(tiltN);
-          var zN = Math.sin(aN) * rNet * Math.sin(tiltN);
-          pts.push({ tx: cx + xN, ty: cy + yN, bx: xN, by: yN, bz: zN, lane: 11 });
+        var nGlobe = Math.floor(PARTICLE_COUNT * 0.55);
+        for (i = 0; i < PARTICLE_COUNT; i++) {
+          if (i < nGlobe) {
+            var merid = i % 12;
+            var isLat = i % 2 === 0;
+            r = 0.62;
+            if (isLat) {
+              var lat = ((merid / 12) - 0.5) * Math.PI * 0.86;
+              ang = rng() * Math.PI * 2;
+              out[i * 3] = Math.cos(lat) * Math.cos(ang) * r;
+              out[i * 3 + 1] = Math.sin(lat) * r;
+              out[i * 3 + 2] = Math.cos(lat) * Math.sin(ang) * r;
+            } else {
+              var lon = (merid / 12) * Math.PI;
+              ang = rng() * Math.PI * 2;
+              out[i * 3] = Math.cos(ang) * Math.cos(lon) * r;
+              out[i * 3 + 1] = Math.sin(ang) * r;
+              out[i * 3 + 2] = Math.cos(ang) * Math.sin(lon) * r;
+            }
+          } else {
+            var ring = i % 3;
+            ang = rng() * Math.PI * 2;
+            var rr = 0.94 + ring * 0.08 + (rng() - 0.5) * 0.03;
+            var tilt = (ring - 1) * 0.72;
+            x = Math.cos(ang) * rr;
+            y = Math.sin(ang) * rr * Math.cos(tilt);
+            z = Math.sin(ang) * rr * Math.sin(tilt);
+            out[i * 3] = x; out[i * 3 + 1] = y; out[i * 3 + 2] = z;
+          }
         }
-        return pts;
-      }
-
-      if (shape === "ai-agents") {
-        var rAi = Math.min(width * 0.24, height * 0.35, 275);
-        for (i = 0; i < count; i++) {
-          var shell = i % 2 === 0 ? 1.0 : 0.56;
-          var phiA = Math.acos(1 - (2 * (i + 0.5)) / count);
-          var thetaA = Math.PI * (1 + Math.sqrt(5)) * i;
-          var rrA = rAi * shell;
-          var ax = rrA * Math.sin(phiA) * Math.cos(thetaA);
-          var ay = rrA * Math.cos(phiA);
-          var az = rrA * Math.sin(phiA) * Math.sin(thetaA);
-          pts.push({ tx: cx + ax, ty: cy + ay, bx: ax, by: ay, bz: az, lane: 11 });
-        }
-        return pts;
+        shapeCache[shape] = out;
+        return out;
       }
 
       if (shape === "linux-terminal") {
-        var rLin = Math.min(width * 0.22, height * 0.31, 240);
-        return sampleLogo3D(function (octx, ow, oh) {
-          octx.lineWidth = 18;
+        out = sampleExtruded3D(function (octx, ow, oh) {
+          octx.lineWidth = 26;
           octx.lineCap = "round";
           octx.lineJoin = "round";
           octx.beginPath();
-          octx.moveTo(ow * 0.22, oh * 0.24);
+          octx.moveTo(ow * 0.24, oh * 0.26);
           octx.lineTo(ow * 0.48, oh * 0.50);
-          octx.lineTo(ow * 0.22, oh * 0.76);
+          octx.lineTo(ow * 0.24, oh * 0.74);
           octx.stroke();
           octx.beginPath();
-          octx.moveTo(ow * 0.54, oh * 0.74);
-          octx.lineTo(ow * 0.80, oh * 0.74);
+          octx.moveTo(ow * 0.55, oh * 0.72);
+          octx.lineTo(ow * 0.79, oh * 0.72);
           octx.stroke();
-          octx.lineWidth = 6;
-          octx.strokeRect(ow * 0.08, oh * 0.10, ow * 0.84, oh * 0.80);
-        }, count, rLin * 1.18, rLin * 0.88, 22);
+          octx.lineWidth = 10;
+          octx.strokeRect(ow * 0.10, oh * 0.12, ow * 0.80, oh * 0.76);
+        }, PARTICLE_COUNT, 1.05, 0.76, 0.24, 440, 320, 0.0);
+        shapeCache[shape] = out;
+        return out;
+      }
+
+      if (shape === "ai-agents") {
+        var nCore = Math.floor(PARTICLE_COUNT * 0.42);
+        var nHelix = Math.floor(PARTICLE_COUNT * 0.36);
+        for (i = 0; i < PARTICLE_COUNT; i++) {
+          if (i < nCore) {
+            phi = Math.acos(1 - (2 * (i + 0.5)) / nCore);
+            theta = Math.PI * (1 + Math.sqrt(5)) * i;
+            r = 0.46 + (rng() - 0.5) * 0.05;
+            out[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+            out[i * 3 + 1] = r * Math.cos(phi);
+            out[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+          } else if (i < nCore + nHelix) {
+            var strand = i % 2 === 0 ? 0 : Math.PI;
+            u = ((i - nCore) / nHelix) * Math.PI * 6.0;
+            r = 0.82 + (rng() - 0.5) * 0.06;
+            out[i * 3] = Math.cos(u + strand) * r;
+            out[i * 3 + 1] = (((i - nCore) / nHelix) - 0.5) * 1.45;
+            out[i * 3 + 2] = Math.sin(u + strand) * r;
+          } else {
+            phi = Math.acos(1 - 2 * rng());
+            theta = rng() * Math.PI * 2;
+            r = 0.98 + (rng() - 0.5) * 0.04;
+            out[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+            out[i * 3 + 1] = r * Math.cos(phi);
+            out[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+          }
+        }
+        shapeCache[shape] = out;
+        return out;
       }
 
       if (shape === "smart-home") {
-        var rHm = Math.min(width * 0.21, height * 0.31, 225);
-        return sampleLogo3D(function (octx, ow, oh) {
-          octx.lineWidth = 14;
+        out = sampleExtruded3D(function (octx, ow, oh) {
+          octx.lineWidth = 20;
           octx.lineCap = "round";
           octx.lineJoin = "round";
           octx.beginPath();
-          octx.moveTo(ow * 0.16, oh * 0.48);
+          octx.moveTo(ow * 0.14, oh * 0.50);
           octx.lineTo(ow * 0.50, oh * 0.14);
-          octx.lineTo(ow * 0.84, oh * 0.48);
-          octx.lineTo(ow * 0.76, oh * 0.48);
-          octx.lineTo(ow * 0.76, oh * 0.86);
-          octx.lineTo(ow * 0.24, oh * 0.86);
-          octx.lineTo(ow * 0.24, oh * 0.48);
+          octx.lineTo(ow * 0.86, oh * 0.50);
+          octx.lineTo(ow * 0.77, oh * 0.50);
+          octx.lineTo(ow * 0.77, oh * 0.86);
+          octx.lineTo(ow * 0.23, oh * 0.86);
+          octx.lineTo(ow * 0.23, oh * 0.50);
           octx.closePath();
           octx.stroke();
-          octx.lineWidth = 10;
+          octx.lineWidth = 14;
           octx.beginPath();
           octx.moveTo(ow * 0.50, oh * 0.84);
-          octx.lineTo(ow * 0.50, oh * 0.44);
-          octx.moveTo(ow * 0.50, oh * 0.66);
-          octx.lineTo(ow * 0.38, oh * 0.54);
+          octx.lineTo(ow * 0.50, oh * 0.42);
+          octx.moveTo(ow * 0.50, oh * 0.68);
+          octx.lineTo(ow * 0.36, oh * 0.54);
           octx.moveTo(ow * 0.50, oh * 0.62);
-          octx.lineTo(ow * 0.62, oh * 0.50);
+          octx.lineTo(ow * 0.64, oh * 0.48);
           octx.stroke();
-          [[0.50, 0.40], [0.36, 0.52], [0.64, 0.48]].forEach(function (nd) {
+          [[0.50, 0.38], [0.34, 0.52], [0.66, 0.46]].forEach(function (nd) {
             octx.beginPath();
-            octx.arc(ow * nd[0], oh * nd[1], 11, 0, Math.PI * 2);
+            octx.arc(ow * nd[0], oh * nd[1], 16, 0, Math.PI * 2);
             octx.fill();
           });
-        }, count, rHm * 1.12, rHm * 0.96, 26);
-      }
-
-      if (shape === "design-mechanics") {
-        var rGear = Math.min(width * 0.22, height * 0.32, 235);
-        for (i = 0; i < count; i++) {
-          var aG = (i / count) * Math.PI * 2;
-          var layerG = i % 3;
-          var tooth = Math.cos(aG * 12) > 0.15 ? 1.14 : 0.92;
-          var radG = layerG === 0 ? rGear * tooth : layerG === 1 ? rGear * 0.64 : rGear * 0.28;
-          var gz = (layerG - 1) * 18 + Math.sin(aG * 6) * 8;
-          pts.push({
-            tx: cx + Math.cos(aG) * radG,
-            ty: cy + Math.sin(aG) * radG,
-            bx: Math.cos(aG) * radG,
-            by: Math.sin(aG) * radG,
-            bz: gz,
-            lane: 11
-          });
-        }
-        return pts;
+        }, PARTICLE_COUNT, 0.92, 0.84, 0.24, 400, 360, 0.0);
+        shapeCache[shape] = out;
+        return out;
       }
 
       if (shape === "hobbies-audio") {
-        var audW = Math.min(width * 0.56, 680);
-        for (i = 0; i < count; i++) {
-          var strand = i % 5;
-          var normA = (i / count) - 0.5;
-          var zA = (strand - 2) * 34;
-          pts.push({
-            tx: cx + normA * audW,
-            ty: cy,
-            bx: normA * audW,
-            by: strand,
-            bz: zA,
-            lane: 13
-          });
+        var cols = Math.floor(Math.sqrt(PARTICLE_COUNT * 2.2));
+        var rows = Math.ceil(PARTICLE_COUNT / cols);
+        for (i = 0; i < PARTICLE_COUNT; i++) {
+          var c = i % cols;
+          var rw = Math.floor(i / cols);
+          out[i * 3] = ((c / Math.max(1, cols - 1)) - 0.5) * 2.15;
+          out[i * 3 + 1] = (rng() - 0.5) * 0.02;
+          out[i * 3 + 2] = ((rw / Math.max(1, rows - 1)) - 0.5) * 1.15;
         }
-        return pts;
+        shapeCache[shape] = out;
+        return out;
       }
 
-      var spanW = Math.min(width * 0.76, 860);
-      for (i = 0; i < count; i++) {
-        var row = i % 6;
-        var normW = i / count - 0.5;
-        pts.push({ tx: cx + normW * spanW, ty: cy + (row - 2.5) * 30, bx: normW, by: row, lane: row });
+      if (shape === "design-mechanics") {
+        for (i = 0; i < PARTICLE_COUNT; i++) {
+          ang = rng() * Math.PI * 2;
+          var tooth = Math.cos(ang * 12.0) > 0.12 ? 0.94 : 0.76;
+          var part = i % 10;
+          if (part < 5) {
+            r = (0.58 + rng() * (tooth - 0.58));
+            z = (rng() - 0.5) * 0.26;
+          } else if (part < 7) {
+            var spoke = Math.floor(rng() * 6) * (Math.PI / 3);
+            r = 0.22 + rng() * 0.38;
+            ang = spoke + (rng() - 0.5) * 0.14;
+            z = (rng() - 0.5) * 0.20;
+          } else {
+            r = 0.22 + (rng() - 0.5) * 0.05;
+            z = (rng() - 0.5) * 0.30;
+          }
+          out[i * 3] = Math.cos(ang) * r;
+          out[i * 3 + 1] = Math.sin(ang) * r;
+          out[i * 3 + 2] = z;
+        }
+        shapeCache[shape] = out;
+        return out;
       }
-      return pts;
+
+      // Kontakt ("halo"): 3D Luminous Torus Knot (p=2, q=3)
+      for (i = 0; i < PARTICLE_COUNT; i++) {
+        u = (i / PARTICLE_COUNT) * Math.PI * 2.0 * 3.0;
+        v = rng() * Math.PI * 2.0;
+        var tubeR = 0.14 * (0.45 + 0.55 * rng());
+        var bigR = 0.62 + 0.24 * Math.cos(3.0 * u / 2.0);
+        var tx = bigR * Math.cos(u);
+        var ty = bigR * Math.sin(u);
+        var tz = 0.34 * Math.sin(3.0 * u / 2.0);
+        out[i * 3] = tx + Math.cos(v) * Math.cos(u) * tubeR;
+        out[i * 3 + 1] = ty + Math.cos(v) * Math.sin(u) * tubeR;
+        out[i * 3 + 2] = tz + Math.sin(v) * tubeR;
+      }
+      shapeCache[shape] = out;
+      return out;
     }
 
-    function triggerBurst(strength) {
-      if (prefersReduced) return;
-      var cx = width / 2;
-      var cy = height / 2;
-      for (var i = 0; i < particles.length; i++) {
-        var p = particles[i];
-        var dx = p.x - cx;
-        var dy = p.y - cy;
-        var dist = Math.sqrt(dx * dx + dy * dy) || 1;
-        var kick = strength * (0.45 + Math.random() * 0.85);
-        p.vx += (dx / dist) * kick + (Math.random() - 0.5) * strength * 0.7;
-        p.vy += (dy / dist) * kick + (Math.random() - 0.5) * strength * 0.7;
-      }
-    }
+    setTimeout(function () {
+      ["sphere", "hospital-ha", "raid", "tree", "topology", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "design-mechanics", "halo"].forEach(function (sh) {
+        buildShape3D(sh);
+      });
+    }, 320);
 
-    function triggerVortexBurst(strength, colorHex) {
-      if (prefersReduced) return;
-      var cx = width / 2;
-      var cy = height / 2;
-      for (var i = 0; i < particles.length; i++) {
-        var p = particles[i];
-        var dx = p.x - cx;
-        var dy = p.y - cy;
-        var dist = Math.sqrt(dx * dx + dy * dy) || 1;
-        var nx = dx / dist;
-        var ny = dy / dist;
-        var kick = strength * (0.55 + Math.random() * 0.85);
-        // Radiaalne plahvatus + võimas pööris-spiraal uude alakategooriasse
-        p.vx += nx * kick - ny * kick * 0.92;
-        p.vy += ny * kick + nx * kick * 0.92;
+    function setWebGLTargets(newShape, instant, isCategorySwitch, goingDown) {
+      var nextArr = buildShape3D(newShape);
+      if (instant || prefersReduced) {
+        arrFrom.set(nextArr);
+        arrTo.set(nextArr);
+        morphProgress = 1.0;
+        morphCategoryWarp = 0.0;
+      } else {
+        var tCur = Math.max(0, Math.min(1, morphProgress));
+        var eCur = tCur * tCur * tCur * (tCur * (tCur * 6 - 15) + 10);
+        for (var k = 0; k < arrFrom.length; k++) {
+          arrFrom[k] = arrFrom[k] + (arrTo[k] - arrFrom[k]) * eCur;
+        }
+        arrTo.set(nextArr);
+        morphProgress = 0.0;
+        morphDuration = isCategorySwitch ? 1.55 : 1.15;
+        morphDir = goingDown ? 1.0 : -1.0;
+        morphCategoryWarp = isCategorySwitch ? 1.0 : 0.0;
       }
-      if (shockwaveEl) {
-        shockwaveEl.style.setProperty("--shock-color", colorHex || "#43c07a");
-        shockwaveEl.classList.remove("is-firing");
-        void shockwaveEl.offsetWidth;
-        shockwaveEl.classList.add("is-firing");
-        if (shockTimer) clearTimeout(shockTimer);
-        shockTimer = setTimeout(function () {
-          shockwaveEl.classList.remove("is-firing");
-        }, 1350);
+      currentMode = modeForShape(newShape);
+      if (gl && glProgram) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufFrom);
+        gl.bufferData(gl.ARRAY_BUFFER, arrFrom, gl.DYNAMIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufTo);
+        gl.bufferData(gl.ARRAY_BUFFER, arrTo, gl.DYNAMIC_DRAW);
       }
     }
 
@@ -997,83 +1069,54 @@
       currentIndex = Math.max(0, Math.min(slidesData.length - 1, index));
       var slide = slidesData[currentIndex];
       var isWork = slide.section === "work";
-      var isDramatic = Boolean(slide.dramaticTransition);
-      activeShape = slide.shape;
+      activeShape = slide.shape || "monogram";
 
       var prevSlide = slidesData[prevIndex];
-      var categoryChanged = prevSlide && (prevSlide.section !== slide.section || prevSlide.group !== slide.group);
+      var categoryChanged = Boolean(prevSlide && (prevSlide.section !== slide.section || prevSlide.group !== slide.group));
       var goingDown = currentIndex >= prevIndex;
-      if (!instant && prevIndex !== currentIndex) {
-        if (categoryChanged) {
-          triggerVortexBurst(13.5, slide.color || "#cee49f");
-          if (catCurtainEl && catLabelEl && slide.catLabel) {
-            catLabelEl.textContent = slide.catLabel;
+
+      if (!instant && prevIndex !== currentIndex && categoryChanged) {
+        if (catCurtainEl && catLabelEl && slide.catLabel) {
+          catLabelEl.textContent = slide.catLabel;
+          catCurtainEl.classList.remove("is-active");
+          void catCurtainEl.offsetWidth;
+          catCurtainEl.classList.add("is-active");
+          if (catCurtainTimer) clearTimeout(catCurtainTimer);
+          catCurtainTimer = setTimeout(function () {
             catCurtainEl.classList.remove("is-active");
-            void catCurtainEl.offsetWidth;
-            catCurtainEl.classList.add("is-active");
-            if (catCurtainTimer) clearTimeout(catCurtainTimer);
-            catCurtainTimer = setTimeout(function () {
-              catCurtainEl.classList.remove("is-active");
-            }, 860);
-          }
-        } else {
-          triggerBurst(4.6);
+          }, 920);
         }
       }
 
       var slideAccentHex = slide.color || (currentTheme() === "light" ? "#1c1a17" : "#cee49f");
       stage.style.setProperty("--slide-accent", slideAccentHex);
-      if (slide.bg) {
-        stage.style.setProperty("--stage-bg", slide.bg);
-      }
+      if (slide.bg) stage.style.setProperty("--stage-bg", slide.bg);
       if (centerWrap) {
         centerWrap.classList.toggle("is-dir-down", goingDown);
         centerWrap.classList.toggle("is-dir-up", !goingDown);
       }
+      if (heroSubEl) heroSubEl.classList.toggle("is-hidden", currentIndex !== 0);
 
-      if (heroSubEl) {
-        heroSubEl.classList.toggle("is-hidden", currentIndex !== 0);
-      }
+      setWebGLTargets(activeShape, instant, categoryChanged, goingDown);
+      targetHasUI = (slide.title || slide.subtitle) ? 1.0 : 0.0;
 
-      var targets = buildShape(slide.shape, particles.length);
-      for (var i = 0; i < particles.length; i++) {
-        var t = targets[i];
-        particles[i].tx = t.tx;
-        particles[i].ty = t.ty;
-        particles[i].bx = t.bx || 0;
-        particles[i].by = t.by || 0;
-        particles[i].bz = t.bz || 0;
-        particles[i].angle = t.angle || 0;
-        particles[i].radius = t.radius || 0;
-        particles[i].lane = t.lane || 0;
-        if (instant || prefersReduced) {
-          particles[i].x = t.tx;
-          particles[i].y = t.ty;
-        }
-      }
-
-      if (slide.color) targetColor = hexToRgb(slide.color);
-      else targetColor = currentTheme() === "light" ? [28, 26, 23] : [227, 229, 234];
+      var rgb = slide.color ? hexToRgb(slide.color) : (currentTheme() === "light" ? [28, 26, 23] : [227, 229, 234]);
+      targetColorA = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
+      var rgbB = activeShape === "monogram" ? [206, 228, 159] : [Math.min(255, rgb[0] + 45), Math.min(255, rgb[1] + 45), Math.min(255, rgb[2] + 45)];
+      targetColorB = [rgbB[0] / 255, rgbB[1] / 255, rgbB[2] / 255];
 
       function updateCenterDom() {
         var hasCards = Array.isArray(slide.cards) && slide.cards.length > 0;
         var hasActions = Array.isArray(slide.actions) && slide.actions.length > 0;
-        var accentHex = slide.color || (currentTheme() === "light" ? "#1c1a17" : "#a78bfa");
         if (centerWrap) {
-          centerWrap.style.setProperty("--slide-accent", accentHex);
+          centerWrap.style.setProperty("--slide-accent", slideAccentHex);
           centerWrap.classList.toggle("is-empty", !slide.title && !slide.subtitle && !hasCards);
           centerWrap.classList.toggle("is-work", isWork);
           centerWrap.classList.toggle("has-cards", hasCards);
-          centerWrap.classList.remove("is-category-entry");
-          if (isDramatic && !instant && !prefersReduced) {
-            void centerWrap.offsetWidth;
-            centerWrap.classList.add("is-category-entry");
-          }
         }
         if (centerKicker) {
           centerKicker.hidden = !slide.kicker;
           centerKicker.textContent = slide.kicker || "";
-          centerKicker.classList.toggle("is-dramatic-kicker", isDramatic);
         }
         if (slide.url && centerTitleLink && centerTitleText && centerTitle) {
           centerTitle.hidden = true;
@@ -1155,10 +1198,6 @@
                 btn = document.createElement("button");
                 btn.type = "button";
                 btn.addEventListener("click", function () { setHomeViewMode(act.viewSwitch); });
-              } else if (act.caseOpen && slide.caseData) {
-                btn = document.createElement("button");
-                btn.type = "button";
-                btn.addEventListener("click", function () { openCaseDrawer(slide.caseData); });
               } else {
                 btn = document.createElement("a");
                 btn.setAttribute("href", act.url || "#");
@@ -1181,7 +1220,7 @@
         updateCenterDom();
       } else {
         centerWrap.classList.add("is-transitioning");
-        textSwapTimer = setTimeout(updateCenterDom, 140);
+        textSwapTimer = setTimeout(updateCenterDom, categoryChanged ? 280 : 170);
       }
 
       if (scrollHint) scrollHint.classList.toggle("is-hidden", currentIndex === slidesData.length - 1);
@@ -1195,52 +1234,12 @@
         var totStr = (slidesData.length < 10 ? "0" : "") + slidesData.length;
         stageCounter.textContent = curStr + " / " + totStr;
       }
-      var rulerNum = document.getElementById("hx-ruler-num");
-      if (rulerNum) {
-        var rNum = currentIndex + 1;
-        rulerNum.textContent = rNum < 10 ? "00" + rNum : "0" + rNum;
-      }
-      document.querySelectorAll(".hx-tick[data-tick-idx]").forEach(function (tk) {
-        var tIdx = parseInt(tk.getAttribute("data-tick-idx"), 10);
-        tk.classList.toggle("is-current", tIdx === currentIndex);
-      });
-      var ctxMeta = document.getElementById("hx-context-meta");
-      if (ctxMeta) {
-        ctxMeta.textContent = slide.hudMeta || "VOCO IS26 · TARTU";
-      }
-      function syncStageProgressCode() {
-        var pCode = document.getElementById("hx-progress-code");
-        if (pCode && !document.body.classList.contains("is-overview-mode")) {
-          var pctS = slidesData.length > 1 ? Math.round((currentIndex / (slidesData.length - 1)) * 100) : 0;
-          pCode.textContent = "P " + (pctS < 10 ? "00" + pctS : pctS < 100 ? "0" + pctS : String(pctS));
-        }
-      }
-      window.__vocoSyncStageProgress = syncStageProgressCode;
-      syncStageProgressCode();
-
       stageDots.forEach(function (dot) {
         var dIdx = parseInt(dot.getAttribute("data-slide-jump"), 10);
         dot.classList.toggle("is-active", dIdx === currentIndex);
       });
       if (stageGlow) {
-        var glowHex = slide.color || (currentTheme() === "light" ? "#8c877c" : "#6c7699");
-        stageGlow.style.setProperty("--glow-color", glowHex);
-      }
-
-      if (isWork) {
-        if (hudTlTitle) hudTlTitle.innerHTML = '<span>' + (slide.hudLeftTitle || slide.title) + '</span><span class="hud-sep">·</span><span class="hud-muted">' + (slide.hudRightTitle || "2026") + '</span>';
-        if (hudTlSub1) hudTlSub1.innerHTML = '<span>' + (slide.hudLeftSub || "") + '</span>' + (slide.url ? '<span aria-hidden="true"> · </span><a class="hud-link-strong" href="' + slide.url + '">Vaata projekti →</a>' : "");
-        if (hudTlSub2) hudTlSub2.innerHTML = "";
-        if (hudTrTitle) hudTrTitle.textContent = "";
-        if (hudTrSub1) hudTrSub1.innerHTML = "";
-        if (hudTrSub2) hudTrSub2.textContent = "";
-      } else {
-        if (hudTlTitle) hudTlTitle.innerHTML = defaultHud.tlTitle;
-        if (hudTlSub1) hudTlSub1.innerHTML = defaultHud.tlSub1;
-        if (hudTlSub2) hudTlSub2.innerHTML = defaultHud.tlSub2;
-        if (hudTrTitle) hudTrTitle.textContent = defaultHud.trTitle;
-        if (hudTrSub1) hudTrSub1.innerHTML = defaultHud.trSub1;
-        if (hudTrSub2) hudTrSub2.textContent = defaultHud.trSub2;
+        stageGlow.style.setProperty("--glow-color", slide.color || (currentTheme() === "light" ? "#8c877c" : "#6c7699"));
       }
 
       var isSkills = slide.section === "skills";
@@ -1285,24 +1284,20 @@
     }
 
     function resize() {
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.0);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      applySlide(currentIndex, true);
+      if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
     }
 
-    var dpr0 = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.floor(width * dpr0);
-    canvas.height = Math.floor(height * dpr0);
-    ctx.setTransform(dpr0, 0, 0, dpr0, 0, 0);
+    resize();
     window.addEventListener("resize", resize, { passive: true });
 
     window.addEventListener("mousemove", function (e) {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
+      pointer.x = (e.clientX / (width || 1)) * 2 - 1;
+      pointer.y = -((e.clientY / (height || 1)) * 2 - 1);
       pointer.active = true;
     }, { passive: true });
     window.addEventListener("mouseleave", function () { pointer.active = false; });
@@ -1312,12 +1307,10 @@
       if (isSideOpen && sideInner) {
         var canDown = sideInner.scrollTop + sideInner.clientHeight < sideInner.scrollHeight - 4;
         var canUp = sideInner.scrollTop > 4;
-        if ((e.deltaY > 0 && canDown) || (e.deltaY < 0 && canUp)) {
-          return;
-        }
+        if ((e.deltaY > 0 && canDown) || (e.deltaY < 0 && canUp)) return;
       }
       var now = Date.now();
-      if (now - lastWheelTime < 500) return;
+      if (now - lastWheelTime < 520) return;
       if (Math.abs(e.deltaY) < 16) return;
       lastWheelTime = now;
       if (e.deltaY > 0 && currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
@@ -1326,22 +1319,11 @@
 
     document.addEventListener("keydown", function (e) {
       if (isAnyOverlayOpen()) return;
-      if (e.key === "Escape" && isSideOpen) {
-        e.preventDefault();
-        closeSidePanel();
-      } else if (e.key === "ArrowLeft" && isSideOpen) {
-        e.preventDefault();
-        closeSidePanel();
-      } else if (e.key === "ArrowRight" && !isSideOpen && slidesData[currentIndex] && slidesData[currentIndex].caseData) {
-        e.preventDefault();
-        openSidePanel(slidesData[currentIndex]);
-      } else if (e.key === "ArrowDown" || e.key === "PageDown") {
-        e.preventDefault();
-        if (currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
-      } else if (e.key === "ArrowUp" || e.key === "PageUp") {
-        e.preventDefault();
-        if (currentIndex > 0) applySlide(currentIndex - 1, false);
-      }
+      if (e.key === "Escape" && isSideOpen) { e.preventDefault(); closeSidePanel(); }
+      else if (e.key === "ArrowLeft" && isSideOpen) { e.preventDefault(); closeSidePanel(); }
+      else if (e.key === "ArrowRight" && !isSideOpen && slidesData[currentIndex] && slidesData[currentIndex].caseData) { e.preventDefault(); openSidePanel(slidesData[currentIndex]); }
+      else if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); if (currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false); }
+      else if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); if (currentIndex > 0) applySlide(currentIndex - 1, false); }
     });
 
     window.addEventListener("touchstart", function (e) {
@@ -1356,13 +1338,6 @@
       if (dy > 0 && currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
       else if (dy < 0 && currentIndex > 0) applySlide(currentIndex - 1, false);
     }, { passive: true });
-
-    document.querySelectorAll(".hx-tick[data-tick-idx]").forEach(function (tk) {
-      tk.addEventListener("click", function () {
-        var idxT = parseInt(tk.getAttribute("data-tick-idx"), 10);
-        if (!isNaN(idxT)) applySlide(idxT, false);
-      });
-    });
 
     if (railHomeBtn) railHomeBtn.addEventListener("click", function () { applySlide(0, false); });
     if (railWorkBtn) railWorkBtn.addEventListener("click", function () { applySlide(workOffset, false); });
@@ -1380,224 +1355,87 @@
 
     themeButtons.forEach(function (btn) {
       btn.addEventListener("click", function () {
-        triggerBurst(5.2);
         var slide = slidesData[currentIndex];
-        if (!slide.color) targetColor = currentTheme() === "light" ? [28, 26, 23] : [227, 229, 234];
-        if (stageGlow) stageGlow.style.setProperty("--glow-color", slide.color || (currentTheme() === "light" ? "#8c877c" : "#6c7699"));
+        if (!slide.color) {
+          var rgbT = currentTheme() === "light" ? [28, 26, 23] : [227, 229, 234];
+          targetColorA = [rgbT[0] / 255, rgbT[1] / 255, rgbT[2] / 255];
+        }
       });
     });
 
-    var tNow = 0;
-    function render() {
-      tNow += 0.016;
-      ctx.clearRect(0, 0, width, height);
+    var lastFrameTime = performance.now();
+    var tElapsed = 0;
 
-      for (var c = 0; c < 3; c++) {
-        currentColor[c] += (targetColor[c] - currentColor[c]) * 0.08;
-      }
-      var rCol = Math.round(currentColor[0]);
-      var gCol = Math.round(currentColor[1]);
-      var bCol = Math.round(currentColor[2]);
+    function render(nowMs) {
+      var dt = Math.min(0.05, Math.max(0.001, ((nowMs || performance.now()) - lastFrameTime) / 1000));
+      lastFrameTime = nowMs || performance.now();
+      tElapsed += dt;
 
-      var cx = width / 2;
-      var cy = height / 2;
-      var activeSlide = slidesData[currentIndex];
-      var hasCenterText = activeSlide && (activeSlide.title || activeSlide.subtitle);
-
-      // Sügavusparallaksiga tähekiht
-      var pxNorm = pointer.x / (width || 1) - 0.5;
-      var pyNorm = pointer.y / (height || 1) - 0.5;
-      var starRgb = currentTheme() === "light" ? "65,62,56" : "190,196,214";
-      for (var st = 0; st < bgStars.length; st++) {
-        var bs = bgStars[st];
-        ctx.fillStyle = "rgba(" + starRgb + "," + bs.a.toFixed(2) + ")";
-        ctx.beginPath();
-        ctx.arc(bs.x * width - pxNorm * bs.depth, bs.y * height - pyNorm * bs.depth, bs.r, 0, Math.PI * 2);
-        ctx.fill();
+      if (morphProgress < 1.0) {
+        morphProgress = Math.min(1.0, morphProgress + dt / morphDuration);
       }
 
-      var rotY = tNow * 0.28;
-      var cosY = Math.cos(rotY);
-      var sinY = Math.sin(rotY);
-      var rotX = 0.22 * Math.sin(tNow * 0.4);
-      var cosX = Math.cos(rotX);
-      var sinX = Math.sin(rotX);
+      var targetCamY = pointer.active ? pointer.x * 0.62 : 0;
+      var targetCamX = pointer.active ? pointer.y * 0.42 : 0;
+      camRotY += (targetCamY - camRotY) * 0.055;
+      camRotX += (targetCamX - camRotX) * 0.055;
+      mouseSmooth.x += (pointer.x - mouseSmooth.x) * 0.1;
+      mouseSmooth.y += (pointer.y - mouseSmooth.y) * 0.1;
+      mouseSmooth.active += ((pointer.active ? 1.0 : 0.0) - mouseSmooth.active) * 0.08;
+      hasUISmooth += (targetHasUI - hasUISmooth) * 0.07;
 
-      // Puhtad ennisz.com-stiilis kaamera 3D pöördenurgad (hiir + sujuv hingamine)
-      var targetCamY = pointer.active ? pxNorm * 0.55 : 0;
-      var targetCamX = pointer.active ? -pyNorm * 0.38 : 0;
-      camRotY += (targetCamY - camRotY) * 0.05;
-      camRotX += (targetCamX - camRotX) * 0.05;
-
-      function drawSceneVectors(isLight) {
-        var cxV = width / 2;
-        var cyV = height / 2;
-        ctx.save();
-        var accentRgb = isLight ? "28,26,23" : "206,228,159";
-        var alphaMul = isLight ? 0.45 : 1.0;
-
-        if (activeShape === "hospital-ha") {
-          var ecgSpan = Math.min(width * 0.46, 560);
-          var ecgStart = cxV - ecgSpan / 2;
-          var ecgBaseY = cyV - Math.min(height * 0.34, 240);
-          ctx.lineWidth = 1.15;
-          ctx.strokeStyle = "rgba(" + accentRgb + "," + (0.34 * alphaMul).toFixed(3) + ")";
-          ctx.beginPath();
-          var stepsE = 100;
-          for (var es = 0; es <= stepsE; es++) {
-            var uE = es / stepsE;
-            var xE = ecgStart + uE * ecgSpan;
-            var yE = ecgBaseY - ecgWave(uE - tNow * 0.22) * 22;
-            if (es === 0) ctx.moveTo(xE, yE);
-            else ctx.lineTo(xE, yE);
-          }
-          ctx.stroke();
-        }
-        ctx.restore();
+      for (var cIdx = 0; cIdx < 3; cIdx++) {
+        currentColorA[cIdx] += (targetColorA[cIdx] - currentColorA[cIdx]) * 0.06;
+        currentColorB[cIdx] += (targetColorB[cIdx] - currentColorB[cIdx]) * 0.06;
       }
 
-      // Rahulik, väärikas esitiitli hingamine ja pehme hõbedane läige (ANGRO RAJA)
-      var heroSweepX = ((tNow * 0.28) % 3.4) - 1.7;
-      var heroTiltX = Math.sin(tNow * 0.45) * 4 + (pointer.active ? -pxNorm * 8 : 0);
-      var heroTiltY = Math.cos(tNow * 0.55) * 2.5 + (pointer.active ? -pyNorm * 5 : 0);
-      var heroBaseY = height / 2 - (width < 760 ? 34 : 28);
+      if (gl && glProgram) {
+        var isLight = currentTheme() === "light";
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        if (isLight) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        else gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-      var isLightTheme = currentTheme() === "light";
-      drawSceneVectors(isLightTheme);
+        gl.useProgram(glProgram);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufFrom);
+        gl.enableVertexAttribArray(loc.aFrom);
+        gl.vertexAttribPointer(loc.aFrom, 3, gl.FLOAT, false, 0, 0);
 
-      ctx.save();
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufTo);
+        gl.enableVertexAttribArray(loc.aTo);
+        gl.vertexAttribPointer(loc.aTo, 3, gl.FLOAT, false, 0, 0);
 
-      for (var i = 0; i < particles.length; i++) {
-        var p = particles[i];
-        var tx = p.tx;
-        var ty = p.ty;
-        var boost = 1;
-        var sizeBoost = 1;
-        var useGreen = false;
+        gl.bindBuffer(gl.ARRAY_BUFFER, bufMeta);
+        gl.enableVertexAttribArray(loc.aMeta);
+        gl.vertexAttribPointer(loc.aMeta, 4, gl.FLOAT, false, 0, 0);
 
-        if (!prefersReduced) {
-          if (activeShape === "monogram") {
-            // Õrn, rahulik 2.4px hingamine ja pehme hõbedane valgushelk (ilma ülevõlli efektideta)
-            var waveY = Math.sin(tNow * 1.15 - p.bx * 2.6) * 2.4;
-            tx = p.tx + heroTiltX + Math.cos(tNow * p.speed * 0.6 + p.phase) * 0.55;
-            ty = p.ty + heroTiltY + waveY + Math.sin(tNow * p.speed * 0.6 + p.phase) * 0.55;
-            var dSweep = Math.abs(p.bx - heroSweepX);
-            if (dSweep < 0.22) {
-              var glint = 1 - dSweep / 0.22;
-              boost = 1 + glint * 0.42;
-              sizeBoost = 1 + glint * 0.18;
-              useGreen = true;
-            }
-          } else if (activeShape === "halo") {
-            var ha = p.angle + tNow * (0.09 + p.lane * 0.025);
-            tx = cx + Math.cos(ha) * p.radius * 1.24;
-            ty = cy + Math.sin(ha) * p.radius * 0.82;
-          } else if (activeShape === "sphere") {
-            var x1 = p.bx * cosY - p.bz * sinY;
-            var z1 = p.bx * sinY + p.bz * cosY;
-            var y1 = p.by * cosX - z1 * sinX;
-            var z2 = p.by * sinX + z1 * cosX;
-            var persp = 640 / (640 + z2);
-            tx = cx + x1 * persp;
-            ty = cy + y1 * persp;
-            boost = Math.max(0.25, Math.min(0.95, persp));
-          } else if (p.lane === 10) {
-            var rYLogo = Math.sin(tNow * 0.45) * 0.24 + camRotY * 0.9;
-            var rXLogo = Math.cos(tNow * 0.38) * 0.14 + camRotX * 0.85;
-            var cYL = Math.cos(rYLogo), sYL = Math.sin(rYLogo);
-            var cXL = Math.cos(rXLogo), sXL = Math.sin(rXLogo);
-            var lx1 = p.bx * cYL - p.bz * sYL;
-            var lz1 = p.bx * sYL + p.bz * cYL;
-            var ly1 = p.by * cXL - lz1 * sXL;
-            var lz2 = p.by * sXL + lz1 * cXL;
-            var pL = 760 / (760 + lz2);
-            tx = cx + lx1 * pL + Math.cos(tNow * 0.9 + p.phase) * 1.4;
-            ty = cy + ly1 * pL + Math.sin(tNow * 0.8 + p.phase) * 1.4;
-            boost = Math.max(0.45, Math.min(1.15, pL));
-            sizeBoost = Math.max(0.7, Math.min(1.25, pL));
-          } else if (p.lane === 11 || p.lane === 12) {
-            var spinY = rotY + camRotY;
-            var spinX = rotX + camRotX;
-            var cY3 = Math.cos(spinY), sY3 = Math.sin(spinY);
-            var cX3 = Math.cos(spinX), sX3 = Math.sin(spinX);
-            var x3 = p.bx * cY3 - p.bz * sY3;
-            var z3 = p.bx * sY3 + p.bz * cY3;
-            var y3 = p.by * cX3 - z3 * sX3;
-            var z4 = p.by * sX3 + z3 * cX3;
-            var p3 = 720 / (720 + z4);
-            tx = cx + x3 * p3 + Math.sin(tNow * 1.1 + p.phase) * 1.2;
-            ty = cy + y3 * p3 + Math.cos(tNow * 0.95 + p.phase) * 1.2;
-            boost = Math.max(0.32, Math.min(1.18, p3));
-            sizeBoost = Math.max(0.65, Math.min(1.3, p3));
-            if (p.lane === 12 && (i % 28 === Math.floor(tNow * 3.5) % 28)) {
-              boost = 1.6;
-              sizeBoost = 1.35;
-              useGreen = true;
-            }
-          } else if (p.lane === 13) {
-            var uRib = p.bx / (Math.min(width * 0.56, 680) || 1);
-            var envRib = Math.cos(uRib * Math.PI);
-            var waveRib = Math.sin(uRib * 7.5 + tNow * 1.55 + p.by * 0.65) * 62 * envRib;
-            var rz = p.bz + Math.cos(uRib * 5 + tNow * 1.2) * 32;
-            var pR = 760 / (760 + rz);
-            tx = cx + p.bx * pR + camRotY * 45;
-            ty = cy + (waveRib + (p.by - 2) * 18) * pR + camRotX * 35;
-            boost = Math.max(0.4, Math.min(1.15, pR));
-            sizeBoost = Math.max(0.7, Math.min(1.25, pR));
-          } else {
-            tx += Math.cos(tNow * p.speed * 0.6 + p.phase) * 0.9;
-            ty += Math.sin(tNow * p.speed * 0.6 + p.phase) * 0.9;
-          }
+        var dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+        gl.uniform1f(loc.uTime, tElapsed);
+        gl.uniform1f(loc.uMorph, morphProgress);
+        gl.uniform1f(loc.uMorphDir, morphDir);
+        gl.uniform1f(loc.uCategoryWarp, morphCategoryWarp);
+        gl.uniform1f(loc.uRotX, camRotX);
+        gl.uniform1f(loc.uRotY, camRotY);
+        gl.uniform1f(loc.uMode, currentMode);
+        gl.uniform1f(loc.uAspect, (width || 1) / (height || 1));
+        gl.uniform1f(loc.uDpr, dpr);
+        gl.uniform2f(loc.uMouse, mouseSmooth.x, mouseSmooth.y);
+        gl.uniform1f(loc.uMouseActive, mouseSmooth.active);
+        gl.uniform3f(loc.uColorA, currentColorA[0], currentColorA[1], currentColorA[2]);
+        gl.uniform3f(loc.uColorB, currentColorB[0], currentColorB[1], currentColorB[2]);
+        gl.uniform2f(loc.uResolution, canvas.width, canvas.height);
+        gl.uniform1f(loc.uHasUI, hasUISmooth);
+        gl.uniform1f(loc.uLightMode, isLight ? 1.0 : 0.0);
 
-          p.vx += (tx - p.x) * p.spring;
-          p.vy += (ty - p.y) * p.spring;
-
-          if (pointer.active) {
-            var dx = p.x - pointer.x;
-            var dy = p.y - pointer.y;
-            var d2 = dx * dx + dy * dy;
-            if (d2 < 12100 && d2 > 1) {
-              var dist = Math.sqrt(d2);
-              var push = (110 - dist) / 110;
-              p.vx += (dx / dist) * push * 0.78;
-              p.vy += (dy / dist) * push * 0.78;
-            }
-          }
-
-          p.vx *= 0.85;
-          p.vy *= 0.85;
-          p.x += p.vx;
-          p.y += p.vy;
-        }
-
-        var baseMul = activeShape === "monogram" ? 0.96 : 0.76;
-        var drawAlpha = Math.min(0.96, p.alpha * boost * baseMul);
-        if (hasCenterText) {
-          var rxZone = activeSlide.cards ? 380 : 280;
-          var ryZone = activeSlide.cards ? 160 : 90;
-          var dxZ = (p.x - cx) / rxZone;
-          var dyZ = (p.y - (cy + 10)) / ryZone;
-          var dZ = Math.min(1, dxZ * dxZ + dyZ * dyZ);
-          drawAlpha *= 0.42 + 0.58 * dZ;
-        }
-
-        if (useGreen) {
-          ctx.fillStyle = (isLightTheme ? "rgba(28,26,23," : "rgba(206,228,159,") + drawAlpha.toFixed(2) + ")";
-        } else {
-          ctx.fillStyle = "rgba(" + rCol + "," + gCol + "," + bCol + "," + drawAlpha.toFixed(2) + ")";
-        }
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * sizeBoost, 0, Math.PI * 2);
-        ctx.fill();
+        gl.drawArrays(gl.POINTS, 0, PARTICLE_COUNT);
       }
-      ctx.restore();
 
       if (!prefersReduced) window.requestAnimationFrame(render);
     }
 
-    if (window.location.hash === "#projektid") applySlide(workOffset, false);
-    else applySlide(0, false);
-    render();
+    if (window.location.hash === "#projektid") applySlide(workOffset, true);
+    else applySlide(0, true);
+    window.requestAnimationFrame(render);
   }
 
   /* ========================================================================
