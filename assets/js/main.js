@@ -18,7 +18,6 @@
       finished = true;
       if (fill) fill.style.width = "100%";
       if (pctEl) pctEl.textContent = "100%";
-      if (statusEl) statusEl.textContent = "VALMIS";
       try { sessionStorage.setItem("voco_preloaded", "1"); } catch (e) {}
       setTimeout(function () {
         loader.classList.add("is-done");
@@ -348,6 +347,10 @@
     var currentMode = 0.0;
     var hasUISmooth = 0.0;
     var targetHasUI = 0.0;
+    var currentObjLift = 0.58;
+    var targetObjLift = 0.58;
+    var currentUiCenterY = 0.30;
+    var targetUiCenterY = 0.30;
 
     var stageGlow = document.getElementById("stage-glow");
     var stageCounter = document.getElementById("stage-counter");
@@ -503,6 +506,7 @@
         "uniform float uRotX;" +
         "uniform float uRotY;" +
         "uniform float uMode;" +
+        "uniform float uObjLift;" +
         "uniform float uAspect;" +
         "uniform float uDpr;" +
         "uniform vec2 uMouse;" +
@@ -526,15 +530,16 @@
         "  pos.z += arc * (0.40 + uCategoryWarp * 1.55) * cos(aMeta.y + uTime * 0.8);" +
         "  float glint = 0.0;" +
         "  if (uMode < 0.5) {" +
-        "    float idleW = 1.0 - uMouseActive * 0.65;" +
-        "    pos.y += sin(uTime * 0.65 - pos.x * 1.4) * 0.012;" +
-        "    pos.z += cos(uTime * 0.55 + pos.y * 1.6) * 0.014;" +
-        "    float rY0 = uRotY * 0.18 + sin(uTime * 0.34) * 0.13 * idleW;" +
-        "    float rX0 = uRotX * 0.12 + cos(uTime * 0.26) * 0.075 * idleW;" +
+        "    float idleW = 1.0 - uMouseActive * 0.45;" +
+        "    pos.y += sin(uTime * 1.12 - pos.x * 2.05) * 0.026 + cos(uTime * 0.68 + pos.x * 0.9) * 0.011;" +
+        "    pos.z += cos(uTime * 0.92 + pos.x * 1.75 + aMeta.y * 0.25) * 0.042;" +
+        "    float rY0 = uRotY * 0.22 + sin(uTime * 0.48) * 0.19 * idleW;" +
+        "    float rX0 = uRotX * 0.15 + cos(uTime * 0.36) * 0.105 * idleW;" +
         "    float cy0 = cos(rY0), sy0 = sin(rY0);" +
         "    pos.xz = mat2(cy0, -sy0, sy0, cy0) * pos.xz;" +
         "    float cx0 = cos(rX0), sx0 = sin(rX0);" +
         "    pos.yz = mat2(cx0, -sx0, sx0, cx0) * pos.yz;" +
+        "    glint = smoothstep(0.65, 1.0, sin(pos.x * 2.2 - uTime * 1.45)) * 0.26;" +
         "  } else if (uMode < 1.5) {" +
         "    float rY1 = sin(uTime * 0.48) * 0.38 + uRotY * 0.88;" +
         "    float rX1 = cos(uTime * 0.36) * 0.16 + uRotX * 0.65;" +
@@ -570,7 +575,7 @@
         "    if (uAspect < 1.0) { pos.xy *= clamp(uAspect * 1.18, 0.48, 1.0); pos.y += 0.08; }" +
         "  } else {" +
         "    float pScale = uAspect < 1.0 ? 0.56 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.56;" +
-        "    float pLift = uAspect < 1.0 ? 0.72 : 0.58;" +
+        "    float pLift = uAspect < 1.0 ? 0.72 : uObjLift;" +
         "    pos *= pScale; pos.y += pLift;" +
         "  }" +
         "  float persp = 2.05 / max(0.45, camDist - pos.z);" +
@@ -599,6 +604,7 @@
         "uniform vec3 uColorB;" +
         "uniform vec2 uResolution;" +
         "uniform float uHasUI;" +
+        "uniform float uUiCenterY;" +
         "uniform float uLightMode;" +
         "varying float vAlpha;" +
         "varying float vRole;" +
@@ -617,9 +623,9 @@
         "  }" +
         "  float uiDim = 1.0;" +
         "  if (uHasUI > 0.5) {" +
-        "    vec2 cd = (screen - vec2(0.5, 0.30)) / vec2(0.32, 0.20);" +
+        "    vec2 cd = (screen - vec2(0.5, uUiCenterY)) / vec2(0.32, 0.22);" +
         "    float r2 = clamp(dot(cd, cd), 0.0, 1.0);" +
-        "    uiDim = mix(0.55, 1.0, r2);" +
+        "    uiDim = mix(0.52, 1.0, r2);" +
         "  }" +
         "  vec3 col = mix(uColorA, uColorB, clamp(vRole * 0.55 + vGlint, 0.0, 1.0));" +
         "  if (uLightMode > 0.5) {" +
@@ -648,6 +654,7 @@
           loc.uRotX = gl.getUniformLocation(glProgram, "uRotX");
           loc.uRotY = gl.getUniformLocation(glProgram, "uRotY");
           loc.uMode = gl.getUniformLocation(glProgram, "uMode");
+          loc.uObjLift = gl.getUniformLocation(glProgram, "uObjLift");
           loc.uAspect = gl.getUniformLocation(glProgram, "uAspect");
           loc.uDpr = gl.getUniformLocation(glProgram, "uDpr");
           loc.uMouse = gl.getUniformLocation(glProgram, "uMouse");
@@ -656,6 +663,7 @@
           loc.uColorB = gl.getUniformLocation(glProgram, "uColorB");
           loc.uResolution = gl.getUniformLocation(glProgram, "uResolution");
           loc.uHasUI = gl.getUniformLocation(glProgram, "uHasUI");
+          loc.uUiCenterY = gl.getUniformLocation(glProgram, "uUiCenterY");
           loc.uLightMode = gl.getUniformLocation(glProgram, "uLightMode");
 
           bufFrom = gl.createBuffer();
@@ -1123,8 +1131,15 @@
       }
       if (heroSubEl) heroSubEl.classList.toggle("is-hidden", currentIndex !== 0);
 
+      var isTopLayout = slide.layout === "top";
       setWebGLTargets(activeShape, instant, categoryChanged, goingDown);
       targetHasUI = (slide.title || slide.subtitle) ? 1.0 : 0.0;
+      targetObjLift = isTopLayout ? -0.55 : 0.58;
+      targetUiCenterY = isTopLayout ? 0.72 : 0.30;
+      if (instant) {
+        currentObjLift = targetObjLift;
+        currentUiCenterY = targetUiCenterY;
+      }
 
       var rgb = slide.color ? hexToRgb(slide.color) : (currentTheme() === "light" ? [28, 26, 23] : [234, 237, 242]);
       targetColorA = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
@@ -1139,6 +1154,7 @@
           centerWrap.classList.toggle("is-empty", !slide.title && !slide.subtitle && !hasCards);
           centerWrap.classList.toggle("is-work", isWork);
           centerWrap.classList.toggle("has-cards", hasCards);
+          centerWrap.classList.toggle("is-layout-top", isTopLayout);
         }
         if (centerKicker) {
           centerKicker.hidden = !slide.kicker;
@@ -1457,6 +1473,8 @@
       mouseSmooth.y += (pointer.y - mouseSmooth.y) * 0.1;
       mouseSmooth.active += ((pointer.active ? 1.0 : 0.0) - mouseSmooth.active) * 0.08;
       hasUISmooth += (targetHasUI - hasUISmooth) * 0.07;
+      currentObjLift += (targetObjLift - currentObjLift) * 0.055;
+      currentUiCenterY += (targetUiCenterY - currentUiCenterY) * 0.06;
 
       for (var cIdx = 0; cIdx < 3; cIdx++) {
         currentColorA[cIdx] += (targetColorA[cIdx] - currentColorA[cIdx]) * 0.06;
@@ -1491,6 +1509,7 @@
         gl.uniform1f(loc.uRotX, camRotX);
         gl.uniform1f(loc.uRotY, camRotY);
         gl.uniform1f(loc.uMode, currentMode);
+        gl.uniform1f(loc.uObjLift, currentObjLift);
         gl.uniform1f(loc.uAspect, (width || 1) / (height || 1));
         gl.uniform1f(loc.uDpr, dpr);
         gl.uniform2f(loc.uMouse, mouseSmooth.x, mouseSmooth.y);
@@ -1499,6 +1518,7 @@
         gl.uniform3f(loc.uColorB, currentColorB[0], currentColorB[1], currentColorB[2]);
         gl.uniform2f(loc.uResolution, canvas.width, canvas.height);
         gl.uniform1f(loc.uHasUI, hasUISmooth);
+        gl.uniform1f(loc.uUiCenterY, currentUiCenterY);
         gl.uniform1f(loc.uLightMode, isLight ? 1.0 : 0.0);
 
         gl.drawArrays(gl.POINTS, 0, PARTICLE_COUNT);

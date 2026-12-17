@@ -553,10 +553,10 @@ textarea:focus-visible {
 }
 
 .hx-hero-datum {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   align-items: baseline;
-  gap: 16px;
+  justify-content: space-between;
+  gap: 20px;
 }
 
 .hx-hero-datum-role {
@@ -4451,19 +4451,26 @@ h1, h2, h3, .stage-title, .stage-title-link, .hx-page-display, .hx-display-manif
   color: var(--fg-faint);
 }
 
-/* Sujuv suunapõhine slaidiüleminek */
+/* Sujuv suunapõhine slaidiüleminek + vahelduv ülemine/alumine UI-paigutus */
 .stage-center {
-  transition: opacity 0.34s var(--ease-hx), transform 0.52s var(--ease-hx);
+  transition: opacity 0.36s var(--ease-hx), transform 0.56s var(--ease-hx), filter 0.36s var(--ease-hx), top 0.62s var(--ease-hx);
+  filter: blur(0px);
+}
+
+.stage-center.is-layout-top {
+  top: 30%;
 }
 
 .stage-center.is-transitioning.is-dir-down {
   opacity: 0;
-  transform: translate(-50%, calc(-50% - 20px));
+  filter: blur(6px);
+  transform: translate(-50%, calc(-50% - 28px)) scale(0.97);
 }
 
 .stage-center.is-transitioning.is-dir-up {
   opacity: 0;
-  transform: translate(-50%, calc(-50% + 20px));
+  filter: blur(6px);
+  transform: translate(-50%, calc(-50% + 28px)) scale(0.97);
 }
 
 /* Dramaatiline, kuid tume kategooria-ülemineku kardin */
@@ -4557,7 +4564,8 @@ h1, h2, h3, .stage-title, .stage-title-link, .hx-page-display, .hx-display-manif
 
   /* Slaidide sisuplokk mobiilis — puhtalt 3D-kujutise all, ilma ülekatte ja kärpeta */
   .stage-center,
-  .stage-center.has-cards {
+  .stage-center.has-cards,
+  .stage-center.is-layout-top {
     top: auto;
     bottom: calc(52px + env(safe-area-inset-bottom, 0px));
     transform: translate(-50%, 0);
