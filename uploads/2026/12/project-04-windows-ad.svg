@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Windows Server Active Directory GPO ja DHCP praktikumid">
+  <rect width="1200" height="750" fill="#edece8"/>
+  <text x="86" y="88" font-family="monospace" font-size="14" letter-spacing="1.5" fill="#686764">04 · WINDOWS OP. SÜSTEEMIDE HALDUS</text>
+
+  <g transform="translate(86,154)">
+    <rect x="330" y="0" width="368" height="122" rx="18" fill="#1c1a17"/>
+    <text x="514" y="46" text-anchor="middle" font-family="monospace" font-size="12" fill="#a7a8ac">DOMAIN CONTROLLER</text>
+    <text x="514" y="84" text-anchor="middle" font-family="sans-serif" font-size="23" font-weight="500" fill="#edece8">Active Directory · DNS · GPO</text>
+
+    <g stroke="#b8b4aa" stroke-width="1.5" fill="none">
+      <path d="M514 122 V190"/>
+      <path d="M160 190 H868"/>
+      <path d="M160 190 V240"/>
+      <path d="M514 190 V240"/>
+      <path d="M868 190 V240"/>
+    </g>
+
+    <rect x="0" y="240" width="320" height="156" rx="16" fill="#e4e2df"/>
+    <text x="28" y="286" font-family="monospace" font-size="12" fill="#686764">ÕV1 · 1.7</text>
+    <text x="28" y="322" font-family="sans-serif" font-size="20" font-weight="500" fill="#1c1a17">Kohandatud ISO</text>
+    <text x="28" y="356" font-family="monospace" font-size="12.5" fill="#4e4d49">Automaatne paigaldusmeedia</text>
+
+    <rect x="354" y="240" width="320" height="156" rx="16" fill="#e4e2df"/>
+    <text x="382" y="286" font-family="monospace" font-size="12" fill="#686764">ÕV2 · 2.4</text>
+    <text x="382" y="322" font-family="sans-serif" font-size="20" font-weight="500" fill="#1c1a17">DHCP &amp; Võrguskeem</text>
+    <text x="382" y="356" font-family="monospace" font-size="12.5" fill="#4e4d49">IP-vahemikud &amp; rendiajad</text>
+
+    <rect x="708" y="240" width="320" height="156" rx="16" fill="#e4e2df"/>
+    <text x="736" y="286" font-family="monospace" font-size="12" fill="#686764">POWERSHELL &amp; GPO</text>
+    <text x="736" y="322" font-family="sans-serif" font-size="20" font-weight="500" fill="#1c1a17">Kontod &amp; poliitikad</text>
+    <text x="736" y="356" font-family="monospace" font-size="12.5" fill="#4e4d49">Õigused · Tööjaamade haldus</text>
+  </g>
+
+  <text x="86" y="654" font-family="monospace" font-size="13" fill="#686764">5 DOKUMENTEERITUD PRAKTIKUMI · WINDOWS SERVER + KLIENTARVUTID</text>
+</svg>

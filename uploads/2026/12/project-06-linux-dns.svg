@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Taristuteenused Linux ja Skriptimine">
+  <rect width="1200" height="750" fill="#edece8"/>
+  <text x="86" y="88" font-family="monospace" font-size="14" letter-spacing="1.5" fill="#686764">06 · TARISTUTEENUSED · LINUX · SKRIPTIMINE</text>
+
+  <rect x="86" y="142" width="1028" height="440" rx="20" fill="#e4e2df"/>
+  <line x1="86" y1="204" x2="1114" y2="204" stroke="#d4d0c7"/>
+  <circle cx="124" cy="173" r="5" fill="#9c988f"/>
+  <circle cx="144" cy="173" r="5" fill="#9c988f"/>
+  <circle cx="164" cy="173" r="5" fill="#9c988f"/>
+  <text x="198" y="178" font-family="monospace" font-size="13.5" fill="#686764">angro@debian-voco:~ — ssh + git + dns + docker</text>
+
+  <g font-family="monospace" font-size="16.5">
+    <text x="124" y="266" fill="#1c1a17">$ dig +short TXT _dmarc.domain.ee</text>
+    <text x="124" y="298" fill="#4e4d49">"v=DMARC1; p=quarantine; spf=pass; dkim=pass"</text>
+
+    <text x="124" y="356" fill="#1c1a17">$ ssh -i ~/.ssh/id_ed25519 angro@debian-lab</text>
+    <text x="124" y="388" fill="#4e4d49">Debian Headless VM · systemd OK · Docker containers running</text>
+
+    <text x="124" y="446" fill="#1c1a17">$ git remote -v</text>
+    <text x="124" y="478" fill="#3f8b4b">origin  https://github.com/angro-edu  (fetch / push)</text>
+
+    <text x="124" y="534" fill="#686764"># DNS · Domeen · SPF/DKIM/DMARC · E-post · Bash · Konteinerid</text>
+  </g>
+</svg>

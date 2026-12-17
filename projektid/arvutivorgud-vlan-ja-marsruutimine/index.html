@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="et" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="IT-süsteemide nooremspetsialist (Tase 4 · IS26) · Tartu Rakenduslik Kolledž (VOCO)">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="prefetch" href="../../opingud/index.html">
+    <link rel="prefetch" href="../../oskused/index.html">
+    <link rel="prefetch" href="../../minust/index.html">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('voco-ennisz-theme');
+                if (saved === 'light' || saved === 'dark') {
+                    document.documentElement.setAttribute('data-theme', saved);
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <title>Arvutivõrgud — VLAN 66/77 segmenteerimine, marsruutimine, DHCP ja TCP/UDP/ICMP &#8211; Angro Raja — E-Portfoolio</title>
+<meta name='robots' content='max-image-preview:large' />
+	<style>img:is([sizes="auto" i], [sizes^="auto," i]) { contain-intrinsic-size: 3000px 1500px }</style>
+	<link rel="alternate" type="application/rss+xml" title="Angro Raja — E-Portfoolio &raquo; RSS" href="../../feed/index.html" />
+<link rel="alternate" type="application/rss+xml" title="Angro Raja — E-Portfoolio &raquo; Kommentaaride RSS" href="../../comments/feed/index.html" />
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="shortcut icon" href="../../assets/favicon.svg">
+<style id='classic-theme-styles-inline-css'>
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+</style>
+<style id='global-styles-inline-css'>
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgba(6,147,227,1) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgba(252,185,0,1) 0%,rgba(255,105,0,1) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgba(255,105,0,1) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgba(255, 255, 255, 1), 6px 6px rgba(0, 0, 0, 1);--wp--preset--shadow--crisp: 6px 6px 0px rgba(0, 0, 0, 1);}:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}
+:root :where(.wp-block-pullquote){font-size: 1.5em;line-height: 1.6;}
+</style>
+<link rel='stylesheet' id='byintention-voco-main-css' href='../../assets/css/main.css' media='all' />
+<link rel="canonical" href="../../projektid/arvutivorgud-vlan-ja-marsruutimine/index.html" />
+<link rel="icon" href="../../assets/favicon.svg" sizes="32x32" />
+<link rel="icon" href="../../assets/favicon.svg" sizes="192x192" />
+<link rel="apple-touch-icon" href="../../assets/favicon.svg" />
+<meta name="msapplication-TileImage" content="../../assets/favicon.svg" />
+</head>
+<body class="voco_project-template-default single single-voco_project postid-62 wp-embed-responsive is-subpage">
+
+<!-- Sleek pre-cache laadimisekraan -->
+<div id="hx-preloader" class="hx-preloader" aria-hidden="true">
+    <div class="hx-preloader-inner">
+        <div class="hx-preloader-top">
+            <span class="hx-brand-mark" aria-hidden="true">A</span>
+            <span class="hx-preloader-name">ANGRO RAJA</span>
+        </div>
+        <div class="hx-preloader-bar"><span id="hx-preloader-fill" class="hx-preloader-fill"></span></div>
+        <div class="hx-preloader-meta mono">
+            <span id="hx-preloader-status">OPTIMITSEERIN RESSURSSE</span>
+            <span id="hx-preloader-pct">000%</span>
+        </div>
+    </div>
+</div>
+<script>
+    (function () {
+        try {
+            if (sessionStorage.getItem('voco_preloaded') === '1') {
+                var el = document.getElementById('hx-preloader');
+                if (el) el.classList.add('is-fast');
+            }
+        } catch (e) {}
+    })();
+</script>
+
+<a class="skip-link" href="#main-content">Liigu põhisisu juurde</a>
+
+    <canvas id="ambient-particles" class="ambient-particles" aria-hidden="true"></canvas>
+
+<!-- Ülipuhas Liquid Glass ülemine navigatsiooniriba kõigil lehtedel -->
+<header class="hx-topbar" role="banner">
+    <div class="hx-topbar-left">
+        <a class="hx-brand" href="../../index.html" rel="home">
+            <span class="hx-brand-mark" aria-hidden="true">A</span>
+            <span class="hx-brand-name">ANGRO RAJA</span>
+        </a>
+    </div>
+
+    <nav class="hx-dock" aria-label="Põhinavigatsioon">
+                    <a class="hx-pill" href="../../index.html">
+                <span class="hx-pill-label">Avaleht</span>
+                            </a>
+                    <a class="hx-pill is-active" href="../../projektid/index.html">
+                <span class="hx-pill-label">E-portfoolio</span>
+                                    <sup class="hx-pill-count mono">05</sup>
+                            </a>
+                    <a class="hx-pill" href="../../opingud/index.html">
+                <span class="hx-pill-label">VOCO Õppemoodulid</span>
+                                    <sup class="hx-pill-count mono">06</sup>
+                            </a>
+                    <a class="hx-pill" href="../../oskused/index.html">
+                <span class="hx-pill-label">Oskused &amp; huvid</span>
+                            </a>
+                    <a class="hx-pill" href="../../minust/index.html">
+                <span class="hx-pill-label">Profiil &amp; CV</span>
+                            </a>
+                    <a class="hx-pill" href="../../kontakt/index.html">
+                <span class="hx-pill-label">Kontakt</span>
+                            </a>
+            </nav>
+
+    <div class="hx-topbar-right">
+        <button type="button" class="hx-search-glass" data-open-command aria-label="Ava kogu lehe otsing ja indeks (Ctrl+K)">
+            <svg width="13" height="13" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M13.6 13.6L17.5 17.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span>Otsi</span>
+            <kbd class="mono">⌘K</kbd>
+        </button>
+
+                    <button type="button" class="ennisz-mode-btn hx-top-mode" data-theme-toggle aria-label="Vaheta heledat ja tumedat režiimi" aria-pressed="false">
+                <svg class="mode-switch-svg" width="26" height="15" viewBox="0 0 30 18" fill="none" aria-hidden="true">
+                    <rect x="0.75" y="0.75" width="28.5" height="16.5" rx="8.25" stroke="currentColor" stroke-width="1.5"/>
+                    <circle class="mode-knob" cx="9" cy="9" r="5" fill="currentColor"/>
+                </svg>
+            </button>
+        
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Ava menüü">
+            <span></span>
+            <span></span>
+        </button>
+    </div>
+            <div class="hx-topbar-progress" aria-hidden="true">
+            <span class="hx-bottom-fill" id="hx-bottom-fill"></span>
+        </div>
+    </header>
+
+<!-- Mobiilimenüü sahtel -->
+<div class="mobile-drawer" id="mobile-drawer" hidden>
+    <div class="mobile-drawer-inner">
+        <div class="mobile-drawer-head">
+            <span class="text-faint mono">Angro Raja · VOCO IS26</span>
+            <button type="button" class="text-toggle" id="drawer-close" aria-label="Sulge menüü">Sulge ✕</button>
+        </div>
+        <nav aria-label="Mobiilimenüü">
+            <ul class="mobile-nav-list">
+                                    <li>
+                        <a class="" href="../../index.html">
+                            <span>Avaleht</span>
+                                                    </a>
+                    </li>
+                                    <li>
+                        <a class="is-active" href="../../projektid/index.html">
+                            <span>E-portfoolio</span>
+                                                            <span class="mono text-faint">(05)</span>
+                                                    </a>
+                    </li>
+                                    <li>
+                        <a class="" href="../../opingud/index.html">
+                            <span>VOCO Õppemoodulid</span>
+                                                            <span class="mono text-faint">(06)</span>
+                                                    </a>
+                    </li>
+                                    <li>
+                        <a class="" href="../../oskused/index.html">
+                            <span>Oskused &amp; huvid</span>
+                                                    </a>
+                    </li>
+                                    <li>
+                        <a class="" href="../../minust/index.html">
+                            <span>Profiil &amp; CV</span>
+                                                    </a>
+                    </li>
+                                    <li>
+                        <a class="" href="../../kontakt/index.html">
+                            <span>Kontakt</span>
+                                                    </a>
+                    </li>
+                            </ul>
+        </nav>
+        <div class="mobile-drawer-actions">
+            <button type="button" class="pill-btn pill-btn-soft" data-open-command style="width:100%;justify-content:center;">Ava kogu sisu otsing &amp; 23 laborit</button>
+            <button type="button" class="ennisz-mode-btn" data-theme-toggle aria-label="Vaheta heledat ja tumedat režiimi" aria-pressed="false" style="margin-top:10px;">
+                <svg class="mode-switch-svg" width="28" height="16" viewBox="0 0 30 18" fill="none" aria-hidden="true">
+                    <rect x="0.75" y="0.75" width="28.5" height="16.5" rx="8.25" stroke="currentColor" stroke-width="1.5"/>
+                    <circle class="mode-knob" cx="9" cy="9" r="5" fill="currentColor"/>
+                </svg>
+                <span>Vaheta teemat (Mode)</span>
+            </button>
+        </div>
+        <div class="mobile-drawer-meta">
+            <p>Tartu vald · Praktikavalmis kevad 2027</p>
+            <p>angroraja@gmail.com · +372 5553 1836</p>
+        </div>
+    </div>
+</div>
+
+<main id="main-content" class="site-main" role="main">
+    <article class="hx-container post-62 voco_project type-voco_project status-publish has-post-thumbnail hentry project_type-praktiline-too project_tech-cisco-packet-tracer project_tech-marsruutimine project_tech-osi-7-vlsm project_tech-tcp-udp-icmp project_tech-vlan-66-77" style="--proj-accent: #38bdf8;">
+        <!-- Teemakohane animeeritud osakeste hero-banner -->
+        <div class="project-hero-banner" data-project-scene="vlan-net" data-project-color="#38bdf8">
+            <canvas class="project-scene-canvas" id="project-scene-canvas" aria-hidden="true"></canvas>
+            <div class="project-hero-overlay">
+                <div class="project-hero-top">
+                    <a class="back-link mono" style="margin:0;" href="../../projektid/index.html">← E-PORTFOOLIO (05)</a>
+                    <span class="scene-pill mono">
+                        <span class="scene-dot" aria-hidden="true"></span>
+                        <span>VLAN 66 / 77 · CISCO PACKET TRACER · 0% LOSS</span>
+                    </span>
+                </div>
+
+                <div class="project-hero-bottom">
+                    <span class="lab-cat mono">
+                        Praktiline töö · 2026                    </span>
+                    <h1 class="text-title project-hero-title">Arvutivõrgud — VLAN 66/77 segmenteerimine, marsruutimine, DHCP ja TCP/UDP/ICMP</h1>
+                    <p class="text-subtitle project-hero-lead">Arvutivõrkude 5 praktilise töö ülevaade: 3 kommutaatoriga VLAN 66/77 topoloogia Cisco Packet Traceris (0% kadu, &lt;1ms), võrgukoormuse arvutamine, DHCP, marsruutimine ning TCP/UDP/ICMP analüüs.</p>
+
+                                            <div class="action-links">
+                                                            <button
+                                    type="button"
+                                    class="pill-btn"
+                                    data-doc-preview="https://docs.google.com/document/d/1qqIRpEqgdu_03jTuDxGwTzbpG4mJn5Khgaj_DEA60F8/preview"
+                                    data-doc-title="Arvutivõrgud — VLAN 66/77 segmenteerimine, marsruutimine, DHCP ja TCP/UDP/ICMP"
+                                >
+                                    Ava dokumendi eelvaade ⊞                                </button>
+                                <a class="pill-btn pill-btn-soft" href="https://docs.google.com/document/d/1qqIRpEqgdu_03jTuDxGwTzbpG4mJn5Khgaj_DEA60F8/preview" target="_blank" rel="noopener noreferrer">
+                                    Ava Google Docs ↗
+                                </a>
+                                                                                </div>
+                                    </div>
+            </div>
+        </div>
+
+        <!-- herasymenkox.com stiilis asümmeetriline split-screen korpus -->
+        <div class="hx-case-split">
+            <div class="hx-case-body">
+                
+                <div class="lab-panel prose" style="margin-top:0;">
+                    <h2>Mida õppisin ja praktikas teostasin</h2>
+<p>Õppisin OSI-7 ja TCP/IP võrgumudeleid, IPv4/VLSM alamvõrkude jagamist, kommutaatorite ja ruuterite tööd ning võrguliikluse loogilist segmenteerimist ja pakettide analüüsi.</p>
+<h2>Teostatud praktilised tööd</h2>
+<ul>
+<li><strong>VLAN seadistamine (Cisco Packet Tracer):</strong> 3 kommutaatoriga (<code>Switch0–2</code>) topoloogia eraldi haldus-VLAN-iga (<code>VLAN 66 · 192.168.66.0/24</code>), <code>Native VLAN 77</code>, IT-haldusarvuti ja kolme kliendi-alamvõrguga (<code>192.168.10–12.100/101</code>), kontrollitud 4/4 eduka <code>ping</code> testiga (&lt;1ms, 0% kadu).</li>
+<li><strong>ÕV4_T2_LAB2.1 — Võrgu koormuse mõõtmine ja nõuete arvutamine:</strong> ribalaiuse, läbilaskevõime ja võrgutaristu mahu planeerimine.</li>
+<li><strong>Õpiväljund_1_LAB1.1 — Võrguparameetrite jagamine DHCP-teenuse abil:</strong> dünaamiline IP-konfiguratsioon ja lüüside/nimeserverite jagamine.</li>
+<li><strong>ÕV4_T1_LAB1.5 — Marsruutimine:</strong> pakettide suunamine erinevate alamvõrkude ja ruuterite vahel.</li>
+<li><strong>ÕV4_T1_Lab1.6 — TCP / UDP / ICMP:</strong> transpordi- ja võrgukihi protokollide käitumise ning päiste võrdlev analüüs.</li>
+</ul>
+<h2>Refleksioon</h2>
+<p>Võrgukihtide loogika ja alamvõrkude arvutamine õnnestusid hästi. Edaspidi süvendan VLAN-ide ja ruutimisprotokollide seadistamist suuremates mitme alamvõrguga võrkudes.</p>
+                </div>
+
+                                    <section class="lab-panel" style="margin-top:18px;" aria-label="Selle mooduli praktilised laborid ja dokumendid">
+                        <div class="lab-head" style="margin-bottom:12px;">
+                            <h2>Kõik seotud töödokumendid (5)</h2>
+                            <span class="lab-cat mono">OTSEVAADE LEHEL</span>
+                        </div>
+                        <div class="hx-lab-table">
+                                                            <div class="hx-lab-row">
+                                    <span class="hx-lab-code mono">ÕV4 · T2 LAB 2.1</span>
+                                    <span class="hx-lab-name">Võrgu koormuse mõõtmine ja nõuete arvutamine</span>
+                                    <span class="hx-lab-actions mono">
+                                                                                    <button
+                                                type="button"
+                                                class="hx-mini-action"
+                                                data-doc-preview="https://docs.google.com/document/d/12f_x0mlrX_uu-ourwXREQnyhgJ1lf9aVyserOex7wSU/preview"
+                                                data-doc-title="ÕV4 · T2 LAB 2.1 — Võrgu koormuse mõõtmine ja nõuete arvutamine"
+                                            >EELVAADE ⊞</button>
+                                            <a class="hx-mini-link" href="https://docs.google.com/document/d/12f_x0mlrX_uu-ourwXREQnyhgJ1lf9aVyserOex7wSU/preview" target="_blank" rel="noopener noreferrer">DOCS ↗</a>
+                                                                            </span>
+                                </div>
+                                                            <div class="hx-lab-row">
+                                    <span class="hx-lab-code mono">ÕV1 · LAB 1.1</span>
+                                    <span class="hx-lab-name">Võrguparameetrite jagamine DHCP-teenuse abil</span>
+                                    <span class="hx-lab-actions mono">
+                                                                                    <button
+                                                type="button"
+                                                class="hx-mini-action"
+                                                data-doc-preview="https://docs.google.com/document/d/1UpRl7u2L6SMwDkAp_86Ze1RRL-lfAomWtYiotcJUGCs/preview"
+                                                data-doc-title="ÕV1 · LAB 1.1 — Võrguparameetrite jagamine DHCP-teenuse abil"
+                                            >EELVAADE ⊞</button>
+                                            <a class="hx-mini-link" href="https://docs.google.com/document/d/1UpRl7u2L6SMwDkAp_86Ze1RRL-lfAomWtYiotcJUGCs/preview" target="_blank" rel="noopener noreferrer">DOCS ↗</a>
+                                                                            </span>
+                                </div>
+                                                            <div class="hx-lab-row">
+                                    <span class="hx-lab-code mono">ÕV4 · T1 LAB 1.5</span>
+                                    <span class="hx-lab-name">Marsruutimine</span>
+                                    <span class="hx-lab-actions mono">
+                                                                                    <button
+                                                type="button"
+                                                class="hx-mini-action"
+                                                data-doc-preview="https://docs.google.com/document/d/1qqIRpEqgdu_03jTuDxGwTzbpG4mJn5Khgaj_DEA60F8/preview"
+                                                data-doc-title="ÕV4 · T1 LAB 1.5 — Marsruutimine"
+                                            >EELVAADE ⊞</button>
+                                            <a class="hx-mini-link" href="https://docs.google.com/document/d/1qqIRpEqgdu_03jTuDxGwTzbpG4mJn5Khgaj_DEA60F8/preview" target="_blank" rel="noopener noreferrer">DOCS ↗</a>
+                                                                            </span>
+                                </div>
+                                                            <div class="hx-lab-row">
+                                    <span class="hx-lab-code mono">ÕV4 · T1 LAB 1.6</span>
+                                    <span class="hx-lab-name">TCP / UDP / ICMP protokollide analüüs</span>
+                                    <span class="hx-lab-actions mono">
+                                                                                    <button
+                                                type="button"
+                                                class="hx-mini-action"
+                                                data-doc-preview="https://docs.google.com/document/d/1F3FksEOyjZCEpgasc0gfjiuHh4o7Kry-RMbPwueK7Ps/preview"
+                                                data-doc-title="ÕV4 · T1 LAB 1.6 — TCP / UDP / ICMP protokollide analüüs"
+                                            >EELVAADE ⊞</button>
+                                            <a class="hx-mini-link" href="https://docs.google.com/document/d/1F3FksEOyjZCEpgasc0gfjiuHh4o7Kry-RMbPwueK7Ps/preview" target="_blank" rel="noopener noreferrer">DOCS ↗</a>
+                                                                            </span>
+                                </div>
+                                                            <div class="hx-lab-row">
+                                    <span class="hx-lab-code mono">PACKET TRACER</span>
+                                    <span class="hx-lab-name">VLAN seadistamine (3 kommutaatorit, VLAN 66 haldus, Native VLAN 77, 0% kadu)</span>
+                                    <span class="hx-lab-actions mono">
+                                                                            </span>
+                                </div>
+                                                    </div>
+                    </section>
+                
+                                    <figure class="project-figure" style="margin:18px 0 0;">
+                        <img width="1" height="1" src="../../uploads/2026/12/project-05-vlan-vork.svg" class="attachment-portfolio-hero size-portfolio-hero wp-post-image" alt="Arvutivõrgud — VLAN 66/77 segmenteerimine, marsruutimine, DHCP ja TCP/UDP/ICMP" decoding="async" />                    </figure>
+                
+                <nav class="single-nav" aria-label="Järgmine ja eelmine töö">
+                    <div>
+                        <span>Eelmine</span><a href="../../projektid/proxmox-ha-katastroofitaaste/index.html" rel="prev">← Kriitiliste meditsiiniteenuste katastroofitaaste ja VDI lahendus Proxmox klastris</a>                    </div>
+                    <div class="single-nav-next">
+                                            </div>
+                </nav>
+            </div>
+
+            <!-- Kleepuv parempoolne A/B/C/D/E spetsifikatsioonipaneel (herasymenkox.com case study sidebar) -->
+            <aside class="hx-case-sticky-side" aria-label="Projekti metaandmed">
+                <div class="hx-rail-box">
+                    <span class="mono text-faint hx-rail-label">ÜLEVAADE // SPETSIFIKATSIOON</span>
+                    <div class="hx-ab-table">
+                        <div class="hx-ab-row">
+                            <span class="hx-ab-key mono">A // AASTA</span>
+                            <span class="hx-ab-val">2026</span>
+                        </div>
+                                                    <div class="hx-ab-row">
+                                <span class="hx-ab-key mono">B // ROLL</span>
+                                <span class="hx-ab-val">Võrguadministraator (VOCO IS26)</span>
+                            </div>
+                                                                            <div class="hx-ab-row">
+                                <span class="hx-ab-key mono">C // MOODUL</span>
+                                <span class="hx-ab-val">Arvutivõrgud (ITVA ÕV 4 &amp; ÕV 1 · 5 tööd)</span>
+                            </div>
+                                                                            <div class="hx-ab-row">
+                                <span class="hx-ab-key mono">D // TULEMUS</span>
+                                <span class="hx-ab-val">Segmenteeritud 3-lüliti VLAN võrk (0% kadu, &lt;1ms)</span>
+                            </div>
+                                                                            <div class="hx-ab-row">
+                                <span class="hx-ab-key mono">E // STACK</span>
+                                <span class="hx-ab-val mono" style="font-size:11.5px;">Cisco Packet Tracer · Marsruutimine · OSI-7 &amp; VLSM · TCP/UDP/ICMP · VLAN 66/77</span>
+                            </div>
+                                            </div>
+
+                    <div class="hx-rail-divider"></div>
+                    <div class="hx-side-links">
+                                                    <button
+                                type="button"
+                                class="pill-btn"
+                                style="width:100%;justify-content:center;"
+                                data-doc-preview="https://docs.google.com/document/d/1qqIRpEqgdu_03jTuDxGwTzbpG4mJn5Khgaj_DEA60F8/preview"
+                                data-doc-title="Arvutivõrgud — VLAN 66/77 segmenteerimine, marsruutimine, DHCP ja TCP/UDP/ICMP"
+                            >Ava dokumendi eelvaade ⊞</button>
+                                                <a class="hx-anchor-link mono" href="../../opingud/index.html">
+                            <span>→ KÕIK 06 MOODULIT &amp; 23 LABORIT</span>
+                        </a>
+                        <a class="hx-anchor-link mono" href="../../projektid/index.html">
+                            <span>← TAGASI E-PORTFOOLIOSSE</span>
+                        </a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </article>
+<div class="hx-container" style="margin-top:72px;">
+    <section class="hx-ov-connect" aria-label="Praktika kevad 2027 ja otsekontakt">
+        <div class="hx-sec-head">
+            <span class="mono text-faint">PRAKTIKAVALMIS KEVAD 2027 // TARTU VALD</span>
+            <a class="sweep-link mono" href="../../kontakt/index.html">AVA KONTAKTIVORM →</a>
+        </div>
+        <div class="hx-monumental-links">
+            <a class="hx-giant-link hx-serif" href="tel:+37255531836">
+                <span>+372 5553 1836</span>
+            </a>
+            <a class="hx-giant-link" href="mailto:angroraja@gmail.com?subject=Praktikakoht%20-%20Angro%20Raja">
+                <span>ANGRORAJA@GMAIL.COM</span>
+            </a>
+        </div>
+        <div class="hx-connect-actions">
+            <button type="button" class="hx-copy-chip mono" data-copy-text="angroraja@gmail.com">KOPEERI E-POST</button>
+            <button type="button" class="hx-copy-chip mono" data-copy-text="+372 5553 1836">KOPEERI TELEFON</button>
+            <a class="hx-copy-chip mono" href="../../minust/index.html">PROFIIL &amp; CV →</a>
+            <button type="button" class="hx-copy-chip mono" data-open-command>KOGU SISU INDEKS ⌘K</button>
+        </div>
+    </section>
+</div>
+</main>
+
+<footer class="site-footer" role="contentinfo">
+    <div class="hx-container">
+        <div class="footer-row">
+            <span class="footer-left mono">
+                ©2026 ANGRO RAJA · VOCO IS26 · <span class="hx-clock" data-tartu-clock>TARTU, EE_--:--:--</span>
+            </span>
+            <span class="footer-right mono">
+                <button type="button" class="hx-copy-inline" data-copy-text="angroraja@gmail.com">
+                    angroraja@gmail.com                </button>
+                <span aria-hidden="true">·</span>
+                <button type="button" class="hx-copy-inline" data-copy-text="+372 5553 1836">
+                    +372 5553 1836                </button>
+                                    <span aria-hidden="true">·</span>
+                    <a class="sweep-link" href="https://github.com/angro-edu" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
+            </span>
+        </div>
+    </div>
+</footer>
+
+<!-- Globaalne INDEKS (Ctrl+K) — kogu e-portfoolio otsing, kõik lehed, 6 moodulit ja 23 laborit -->
+<div id="hx-command-modal" class="hx-modal" hidden aria-modal="true" role="dialog" aria-label="Portfoolio kiirindeks ja otsing">
+    <div class="hx-modal-backdrop" data-close-command></div>
+    <div class="hx-command-panel">
+        <div class="hx-command-head">
+            <div class="hx-command-search-wrap">
+                <span class="mono text-faint">OTSI //</span>
+                <input
+                    type="search"
+                    id="hx-command-input"
+                    class="hx-command-input"
+                    placeholder="Filtreeri projekte, 6 moodulit, 23 laboritööd (nt Proxmox, RAID, GPO, VLAN, DMARC, Dante)..."
+                    autocomplete="off"
+                >
+            </div>
+            <button type="button" class="hx-close-btn mono" data-close-command>(✕) SULGE</button>
+        </div>
+
+        <div class="hx-command-quickbar mono">
+            <span>OTSEKONTAKT:</span>
+            <button type="button" class="hx-copy-chip" data-copy-text="angroraja@gmail.com">
+                Kopeeri angroraja@gmail.com            </button>
+            <button type="button" class="hx-copy-chip" data-copy-text="+372 5553 1836">
+                Kopeeri +372 5553 1836            </button>
+            <a class="hx-copy-chip" href="https://github.com/angro-edu" target="_blank" rel="noopener noreferrer">
+                GitHub (angro-edu) ↗
+            </a>
+        </div>
+
+        <div class="hx-command-body" id="hx-command-list">
+            <div class="hx-cmd-group" data-cmd-group>
+                <div class="hx-cmd-group-title mono">A // PÕHILEHED (06)</div>
+                <a class="hx-cmd-row" href="../../index.html" data-cmd-item="avaleht lava ülevaade hero angro raja">
+                    <span class="hx-cmd-code mono">01</span>
+                    <span class="hx-cmd-main">Avaleht — interaktiivne lava &amp; koondülevaade</span>
+                    <span class="hx-cmd-meta mono">AVALEHT →</span>
+                </a>
+                <a class="hx-cmd-row" href="../../projektid/index.html" data-cmd-item="e-portfoolio projektid lõputöö proxmox">
+                    <span class="hx-cmd-code mono">02</span>
+                    <span class="hx-cmd-main">E-portfoolio — Proxmox HA lõputöö ja moodulite koondvaated</span>
+                    <span class="hx-cmd-meta mono">05 TÖÖD →</span>
+                </a>
+                <a class="hx-cmd-row" href="../../opingud/index.html" data-cmd-item="voco õppemoodulid õpingud refleksioon laborid praktikumid">
+                    <span class="hx-cmd-code mono">03</span>
+                    <span class="hx-cmd-main">VOCO Õppemoodulid — kõik 6 moodulit, refleksioonid ja 23 laborit</span>
+                    <span class="hx-cmd-meta mono">06 MOODULIT →</span>
+                </a>
+                <a class="hx-cmd-row" href="../../oskused/index.html" data-cmd-item="oskused tarkvara dante audio-over-ip huvid hobid ai local llm home assistant">
+                    <span class="hx-cmd-code mono">04</span>
+                    <span class="hx-cmd-main">Oskused, tehniline pädevus, Dante Live Matrix &amp; 7 huviala</span>
+                    <span class="hx-cmd-meta mono">PÄDEVUS →</span>
+                </a>
+                <a class="hx-cmd-row" href="../../minust/index.html" data-cmd-item="profiil cv motivatsioonikiri töökogemus haridus ajateenistus tunnustused praktika 2027">
+                    <span class="hx-cmd-code mono">05</span>
+                    <span class="hx-cmd-main">Profiil, CV, motivatsioonikiri &amp; Praktika kevad 2027</span>
+                    <span class="hx-cmd-meta mono">CV &amp; SIHT →</span>
+                </a>
+                <a class="hx-cmd-row" href="../../kontakt/index.html" data-cmd-item="kontakt e-post telefon praktika pakkumine">
+                    <span class="hx-cmd-code mono">06</span>
+                    <span class="hx-cmd-main">Kontakt — otseliin ja päringuvorm</span>
+                    <span class="hx-cmd-meta mono">KONTAKT →</span>
+                </a>
+            </div>
+
+                            <div class="hx-cmd-group" data-cmd-group>
+                    <div class="hx-cmd-group-title mono">B // E-PORTFOOLIO PÕHITÖÖD (5)</div>
+                                                                    <a class="hx-cmd-row" href="../../projektid/proxmox-ha-katastroofitaaste/index.html" data-cmd-item="kriitiliste meditsiiniteenuste katastroofitaaste ja vdi lahendus proxmox klastris majutuskeskkonna riistvara mooduli lõputöö: 28 windows 11 vdi-töökoha hüperkonvergeeritud proxmox ve 9.1.1 klaster (tartudiag-cl) ~60s automaatse failoveri, 5-min zfs replikatsiooni (ilma san-ita) ja rkas turvestandardiga. ~60s failover · rpo &lt; 15 min · 28 vdi · 3 kuldset malli">
+                            <span class="hx-cmd-code mono">P01</span>
+                            <span class="hx-cmd-main">Kriitiliste meditsiiniteenuste katastroofitaaste ja VDI lahendus Proxmox klastris</span>
+                            <span class="hx-cmd-meta mono">~60s failover · RPO &lt; 15 min · 28 VDI · 3 kuldset malli</span>
+                        </a>
+                                                                    <a class="hx-cmd-row" href="../../projektid/serveri-riistvara-ja-salvestuslaborid/index.html" data-cmd-item="majutuskeskkonna riistvara — raid 1, nic bonding, iscsi, cockpit ja serverikapp riistvaramooduli (88%) 5 praktilise labori koondülevaade: tarkvaraline raid 1, võrguadapterite nic bonding esxi ja proxmox hüperviisoris, iscsi target/initiator, cockpit ja serverikapi elektriline verifitseerimine. salvestusliiasus, võrguliitmine ja füüsilise serverikapi valmidus">
+                            <span class="hx-cmd-code mono">P02</span>
+                            <span class="hx-cmd-main">Majutuskeskkonna riistvara — RAID 1, NIC Bonding, iSCSI, Cockpit ja serverikapp</span>
+                            <span class="hx-cmd-meta mono">Salvestusliiasus, võrguliitmine ja füüsilise serverikapi valmidus</span>
+                        </a>
+                                                                    <a class="hx-cmd-row" href="../../projektid/windows-ad-gpo-dhcp-praktikumid/index.html" data-cmd-item="windows operatsioonisüsteemide haldus — ad ds, gpo, dhcp, võrguskeem ja iso windowsi halduse mooduli (93%) 5 praktikumitöö koondülevaade: lokaalsed kontod ja poliitikad, kohandatud windows iso, loogiline võrguskeem, active directory kataloogiteenus ning dhcp server. toimiv ad-domeen, gpo-turvapoliitikad ja standardiseeritud iso">
+                            <span class="hx-cmd-code mono">P03</span>
+                            <span class="hx-cmd-main">Windows operatsioonisüsteemide haldus — AD DS, GPO, DHCP, võrguskeem ja ISO</span>
+                            <span class="hx-cmd-meta mono">Toimiv AD-domeen, GPO-turvapoliitikad ja standardiseeritud ISO</span>
+                        </a>
+                                                                    <a class="hx-cmd-row" href="../../projektid/arvutivorgud-vlan-ja-marsruutimine/index.html" data-cmd-item="arvutivõrgud — vlan 66/77 segmenteerimine, marsruutimine, dhcp ja tcp/udp/icmp arvutivõrkude 5 praktilise töö ülevaade: 3 kommutaatoriga vlan 66/77 topoloogia cisco packet traceris (0% kadu, &lt;1ms), võrgukoormuse arvutamine, dhcp, marsruutimine ning tcp/udp/icmp analüüs. segmenteeritud 3-lüliti vlan võrk (0% kadu, &lt;1ms)">
+                            <span class="hx-cmd-code mono">P04</span>
+                            <span class="hx-cmd-main">Arvutivõrgud — VLAN 66/77 segmenteerimine, marsruutimine, DHCP ja TCP/UDP/ICMP</span>
+                            <span class="hx-cmd-meta mono">Segmenteeritud 3-lüliti VLAN võrk (0% kadu, &lt;1ms)</span>
+                        </a>
+                                                                    <a class="hx-cmd-row" href="../../projektid/taristuteenused-linux-ja-skriptimine/index.html" data-cmd-item="linux / bsd haldus, skriptimine ja taristuteenused (dns, spf/dkim/dmarc, docker) linuxi halduse, bash-skriptimise ja taristuteenuste 7 praktilise töö koondülevaade: debian cli, docker konteinerid, ssh-võtmed ja github (angro-edu), labori võrk, domeeni sidumine ning spf/dkim/dmarc e-posti turve. debian cli, konteinerid, bash automatiseerimine ja turvatud dns/e-post">
+                            <span class="hx-cmd-code mono">P05</span>
+                            <span class="hx-cmd-main">Linux / BSD haldus, skriptimine ja taristuteenused (DNS, SPF/DKIM/DMARC, Docker)</span>
+                            <span class="hx-cmd-meta mono">Debian CLI, konteinerid, Bash automatiseerimine ja turvatud DNS/e-post</span>
+                        </a>
+                                    </div>
+            
+                            <div class="hx-cmd-group" data-cmd-group>
+                    <div class="hx-cmd-group-title mono">C // VOCO ÕPPEMOODULID (6)</div>
+                                                                    <a class="hx-cmd-row" href="../../opingud/index.html#majutuskeskkonna-riistvara" data-cmd-item="majutuskeskkonna riistvara serverite ja majutuskeskkondade riistvaraline ülesehitus, proxmox ve virtualiseerimisklastrid, raid/zfs/lvm-thin, iscsi, nic bonding, cockpit ning kõrgkäideldavuse (ha) ja katastroofitaaste (dr) lõputöö. proxmox ve 9.1, ha &amp; dr, zfs, raid 1, nic bonding, iscsi, cockpit, serverikapp">
+                            <span class="hx-cmd-code mono">M01</span>
+                            <span class="hx-cmd-main">Majutuskeskkonna riistvara</span>
+                            <span class="hx-cmd-meta mono">88% valmis →</span>
+                        </a>
+                                                                    <a class="hx-cmd-row" href="../../opingud/index.html#windows-op-susteemide-haldus" data-cmd-item="windows operatsioonisüsteemide haldus windowsi klient- ja serveroperatsioonisüsteemide paigaldamine, kohandatud iso, kasutajate ja õiguste haldus (active directory), rühmapoliitikad (gpo), võrguskeem, dhcp ning powershell. windows server, active directory, gpo, dhcp, kohandatud iso, powershell">
+                            <span class="hx-cmd-code mono">M02</span>
+                            <span class="hx-cmd-main">Windows operatsioonisüsteemide haldus</span>
+                            <span class="hx-cmd-meta mono">93% valmis →</span>
+                        </a>
+                                                                    <a class="hx-cmd-row" href="../../opingud/index.html#linux-op-susteemide-haldus" data-cmd-item="linux / bsd operatsioonisüsteemide haldus linuxi ja bsd-põhiste serverite paigaldamine, käsureapõhine administreerimine, failiõigused (chmod, chown), systemd teenused, failisüsteemid ja konteineriseeritud tarkvara (docker). debian, ubuntu, bsd, cli, chmod/chown, systemd, docker konteinerid">
+                            <span class="hx-cmd-code mono">M03</span>
+                            <span class="hx-cmd-main">Linux / BSD operatsioonisüsteemide haldus</span>
+                            <span class="hx-cmd-meta mono">11% valmis · Algusfaasis →</span>
+                        </a>
+                                                                    <a class="hx-cmd-row" href="../../opingud/index.html#arvutivorgud-seadistamine" data-cmd-item="arvutivõrgud (itva Õv 4 &amp; arvutivõrgud Õv 1) osi-7 ja tcp/ip võrgumudelid, ipv4 adresseerimine, vlsm alamvõrgud, vlan 66/77 segmenteerimine, kommutaatorid ja ruuterid, dhcp, marsruutimine ning tcp/udp/icmp. vlan 66/77, cisco packet tracer, osi-7, vlsm, dhcp, marsruutimine, tcp/udp/icmp">
+                            <span class="hx-cmd-code mono">M04</span>
+                            <span class="hx-cmd-main">Arvutivõrgud (ITVA ÕV 4 &amp; Arvutivõrgud ÕV 1)</span>
+                            <span class="hx-cmd-meta mono">Käimasolev →</span>
+                        </a>
+                                                                    <a class="hx-cmd-row" href="../../opingud/index.html#skriptimisvahendid" data-cmd-item="skriptimine &amp; versioonihaldus (bash, ssh, git) graafilise liideseta debiani vm, ssh-võtmepaarid, git ja github koos markdown dokumenteerimisega ning bash-skriptimise muutujad, sisendid, arvutused ja tingimuslaused. debian headless vm, ssh võtmed, git &amp; github, readme.md, bash">
+                            <span class="hx-cmd-code mono">M05</span>
+                            <span class="hx-cmd-main">Skriptimine &amp; versioonihaldus (Bash, SSH, Git)</span>
+                            <span class="hx-cmd-meta mono">Läbitud alused →</span>
+                        </a>
+                                                                    <a class="hx-cmd-row" href="../../opingud/index.html#it-valdkonna-alusteadmised" data-cmd-item="taristuteenused &amp; it valdkonna alusteadmised (itva) ettevõtte võrgutaristu põhiteenused (dns, dhcp, faili- ja veebiserverid, kaughaldus, seire), domeeni sidumine, spf/dkim/dmarc e-posti turve ning ressursivajaduse ja os alused. dns, domeeni sidumine, spf/dkim/dmarc, e-posti haldus, labori võrk, ressursivajadus">
+                            <span class="hx-cmd-code mono">M06</span>
+                            <span class="hx-cmd-main">Taristuteenused &amp; IT valdkonna alusteadmised (ITVA)</span>
+                            <span class="hx-cmd-meta mono">36–60% valmis →</span>
+                        </a>
+                                    </div>
+            
+                            <div class="hx-cmd-group" data-cmd-group>
+                    <div class="hx-cmd-group-title mono">D // KÕIK PRAKTILISED LABORID &amp; DOKUMENDID (23)</div>
+                                                                                                <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1JidFri35Mdl_kKOZxBIOLvK8_-iDTTxUQHIJM5GPcxY/preview"
+                                data-doc-title="LÕPUTÖÖ — Majutuskeskkonna riistvara mooduli lõputöö (Proxmox VE 9.1 HA &amp; 28 VDI)"
+                                data-cmd-item="lÕputÖÖ majutuskeskkonna riistvara majutuskeskkonna riistvara mooduli lõputöö (proxmox ve 9.1 ha &amp; 28 vdi)"
+                            >
+                                <span class="hx-cmd-code mono">LÕPUTÖÖ</span>
+                                <span class="hx-cmd-main">Majutuskeskkonna riistvara mooduli lõputöö (Proxmox VE 9.1 HA &amp; 28 VDI)</span>
+                                <span class="hx-cmd-meta mono">Majutuskeskkonna riistvara · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1YtWlF9g1whRUJTwHPqKTOky5g2VsNJl4o2wznJ1VS84/preview"
+                                data-doc-title="ÕV3 · LAB 1 — Tarkvaralise RAID 1 seadistamine"
+                                data-cmd-item="Õv3 · lab 1 majutuskeskkonna riistvara tarkvaralise raid 1 seadistamine"
+                            >
+                                <span class="hx-cmd-code mono">ÕV3 · LAB 1</span>
+                                <span class="hx-cmd-main">Tarkvaralise RAID 1 seadistamine</span>
+                                <span class="hx-cmd-meta mono">Majutuskeskkonna riistvara · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1yfDHK5kAkXecTxvAQrbLY-kXjKdrGYYL4cXB7uwseB4/preview"
+                                data-doc-title="ÕV4 · LAB 3 — Võrguadapteri NIC Teaming / Bonding / Load Balancing ESXi ja Proxmox hüperviisoris"
+                                data-cmd-item="Õv4 · lab 3 majutuskeskkonna riistvara võrguadapteri nic teaming / bonding / load balancing esxi ja proxmox hüperviisoris"
+                            >
+                                <span class="hx-cmd-code mono">ÕV4 · LAB 3</span>
+                                <span class="hx-cmd-main">Võrguadapteri NIC Teaming / Bonding / Load Balancing ESXi ja Proxmox hüperviisoris</span>
+                                <span class="hx-cmd-meta mono">Majutuskeskkonna riistvara · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/14VZ7pWBNpRsze4v2CehiklKwHE7kSEV9B7BELer634U/preview"
+                                data-doc-title="ÕV2 · LAB 3 — iSCSI Target serveri ja Initiator (klient) seadistamine"
+                                data-cmd-item="Õv2 · lab 3 majutuskeskkonna riistvara iscsi target serveri ja initiator (klient) seadistamine"
+                            >
+                                <span class="hx-cmd-code mono">ÕV2 · LAB 3</span>
+                                <span class="hx-cmd-main">iSCSI Target serveri ja Initiator (klient) seadistamine</span>
+                                <span class="hx-cmd-meta mono">Majutuskeskkonna riistvara · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1paWpm4pMmNUCmOPmpHIDVaFsbprkbSaQBmeKy1x890U/preview"
+                                data-doc-title="ÕV2 · LAB 4 — Cockpit — serveri operatsioonisüsteemi haldusliides"
+                                data-cmd-item="Õv2 · lab 4 majutuskeskkonna riistvara cockpit — serveri operatsioonisüsteemi haldusliides"
+                            >
+                                <span class="hx-cmd-code mono">ÕV2 · LAB 4</span>
+                                <span class="hx-cmd-main">Cockpit — serveri operatsioonisüsteemi haldusliides</span>
+                                <span class="hx-cmd-meta mono">Majutuskeskkonna riistvara · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1RLOAeNqYDQy2E4ybOiJ1zv9p_vn_TNIwSqf5hiDzT3s/preview"
+                                data-doc-title="ÕV2 · LAB 9 — Serverikapi ja riistvara paigaldus ning elektriline verifitseerimine"
+                                data-cmd-item="Õv2 · lab 9 majutuskeskkonna riistvara serverikapi ja riistvara paigaldus ning elektriline verifitseerimine"
+                            >
+                                <span class="hx-cmd-code mono">ÕV2 · LAB 9</span>
+                                <span class="hx-cmd-main">Serverikapi ja riistvara paigaldus ning elektriline verifitseerimine</span>
+                                <span class="hx-cmd-meta mono">Majutuskeskkonna riistvara · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1oaNFgb5PBOgKGdWAIUppyTiHKbUwUy10jzrFrw9xmBc/preview"
+                                data-doc-title="ÕV1 · PRAKT 1.5 — Windows klientarvuti lokaalsete kontode ja poliitikate haldus"
+                                data-cmd-item="Õv1 · prakt 1.5 windows op. süsteemide haldus windows klientarvuti lokaalsete kontode ja poliitikate haldus"
+                            >
+                                <span class="hx-cmd-code mono">ÕV1 · PRAKT 1.5</span>
+                                <span class="hx-cmd-main">Windows klientarvuti lokaalsete kontode ja poliitikate haldus</span>
+                                <span class="hx-cmd-meta mono">Windows op. süsteemide haldus · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1kyoMQFJHm-Cb0r_nJcxbjhCLjIkaPiHsul58FjmL8PQ/preview"
+                                data-doc-title="ÕV1 · PRAKT 1.7 — Windowsi kohandatud ISO paigaldusfaili loomine ja seadistamine"
+                                data-cmd-item="Õv1 · prakt 1.7 windows op. süsteemide haldus windowsi kohandatud iso paigaldusfaili loomine ja seadistamine"
+                            >
+                                <span class="hx-cmd-code mono">ÕV1 · PRAKT 1.7</span>
+                                <span class="hx-cmd-main">Windowsi kohandatud ISO paigaldusfaili loomine ja seadistamine</span>
+                                <span class="hx-cmd-meta mono">Windows op. süsteemide haldus · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1vZsV8mBWPpo69bYyjRxAug0YCcjkn76WCwKLONQUxWI/preview"
+                                data-doc-title="ÕV2 · PRAKT 2.0 — Võrguskeemi koostamine"
+                                data-cmd-item="Õv2 · prakt 2.0 windows op. süsteemide haldus võrguskeemi koostamine"
+                            >
+                                <span class="hx-cmd-code mono">ÕV2 · PRAKT 2.0</span>
+                                <span class="hx-cmd-main">Võrguskeemi koostamine</span>
+                                <span class="hx-cmd-meta mono">Windows op. süsteemide haldus · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1UjnMyXppqsvsLrKgZbbX_qbMU36HmuCCDguUnSunV74/preview"
+                                data-doc-title="ÕV2 · PRAKT 2.1 — Kataloogiteenuse (Active Directory) paigaldamine ja häälestamine"
+                                data-cmd-item="Õv2 · prakt 2.1 windows op. süsteemide haldus kataloogiteenuse (active directory) paigaldamine ja häälestamine"
+                            >
+                                <span class="hx-cmd-code mono">ÕV2 · PRAKT 2.1</span>
+                                <span class="hx-cmd-main">Kataloogiteenuse (Active Directory) paigaldamine ja häälestamine</span>
+                                <span class="hx-cmd-meta mono">Windows op. süsteemide haldus · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1M6PaOfiQjscZFq3T7geUAOrXCbE66PcMdjpXmFUVr8Q/preview"
+                                data-doc-title="ÕV2 · PRAKT 2.4 — DHCP serveri teenuse paigaldamine ja seadistamine"
+                                data-cmd-item="Õv2 · prakt 2.4 windows op. süsteemide haldus dhcp serveri teenuse paigaldamine ja seadistamine"
+                            >
+                                <span class="hx-cmd-code mono">ÕV2 · PRAKT 2.4</span>
+                                <span class="hx-cmd-main">DHCP serveri teenuse paigaldamine ja seadistamine</span>
+                                <span class="hx-cmd-meta mono">Windows op. süsteemide haldus · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1UsGcvLiQIedsxxxbDtHM3sh5Ink-tAuQmhllRzyMh-I/preview"
+                                data-doc-title="ÕV2 · T4 LAB 5 — Linux failihalduskäsud ja klaviatuuri otseteed"
+                                data-cmd-item="Õv2 · t4 lab 5 linux op. süsteemide haldus linux failihalduskäsud ja klaviatuuri otseteed"
+                            >
+                                <span class="hx-cmd-code mono">ÕV2 · T4 LAB 5</span>
+                                <span class="hx-cmd-main">Linux failihalduskäsud ja klaviatuuri otseteed</span>
+                                <span class="hx-cmd-meta mono">Linux op. süsteemide haldus · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/13RmsSkXqpH0mjISm8G79MmazZ59RXz9SkmFsOLu7BEU/preview"
+                                data-doc-title="ÕV2 · T3 LAB 4 — Tarkvara paigaldus ja haldus (konteineriseeritult / Docker)"
+                                data-cmd-item="Õv2 · t3 lab 4 linux op. süsteemide haldus tarkvara paigaldus ja haldus (konteineriseeritult / docker)"
+                            >
+                                <span class="hx-cmd-code mono">ÕV2 · T3 LAB 4</span>
+                                <span class="hx-cmd-main">Tarkvara paigaldus ja haldus (konteineriseeritult / Docker)</span>
+                                <span class="hx-cmd-meta mono">Linux op. süsteemide haldus · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/12f_x0mlrX_uu-ourwXREQnyhgJ1lf9aVyserOex7wSU/preview"
+                                data-doc-title="ÕV4 · T2 LAB 2.1 — Võrgu koormuse mõõtmine ja nõuete arvutamine"
+                                data-cmd-item="Õv4 · t2 lab 2.1 arvutivõrgud võrgu koormuse mõõtmine ja nõuete arvutamine"
+                            >
+                                <span class="hx-cmd-code mono">ÕV4 · T2 LAB 2.1</span>
+                                <span class="hx-cmd-main">Võrgu koormuse mõõtmine ja nõuete arvutamine</span>
+                                <span class="hx-cmd-meta mono">Arvutivõrgud · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1UpRl7u2L6SMwDkAp_86Ze1RRL-lfAomWtYiotcJUGCs/preview"
+                                data-doc-title="ÕV1 · LAB 1.1 — Võrguparameetrite jagamine DHCP-teenuse abil"
+                                data-cmd-item="Õv1 · lab 1.1 arvutivõrgud võrguparameetrite jagamine dhcp-teenuse abil"
+                            >
+                                <span class="hx-cmd-code mono">ÕV1 · LAB 1.1</span>
+                                <span class="hx-cmd-main">Võrguparameetrite jagamine DHCP-teenuse abil</span>
+                                <span class="hx-cmd-meta mono">Arvutivõrgud · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1qqIRpEqgdu_03jTuDxGwTzbpG4mJn5Khgaj_DEA60F8/preview"
+                                data-doc-title="ÕV4 · T1 LAB 1.5 — Marsruutimine"
+                                data-cmd-item="Õv4 · t1 lab 1.5 arvutivõrgud marsruutimine"
+                            >
+                                <span class="hx-cmd-code mono">ÕV4 · T1 LAB 1.5</span>
+                                <span class="hx-cmd-main">Marsruutimine</span>
+                                <span class="hx-cmd-meta mono">Arvutivõrgud · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1F3FksEOyjZCEpgasc0gfjiuHh4o7Kry-RMbPwueK7Ps/preview"
+                                data-doc-title="ÕV4 · T1 LAB 1.6 — TCP / UDP / ICMP protokollide analüüs"
+                                data-cmd-item="Õv4 · t1 lab 1.6 arvutivõrgud tcp / udp / icmp protokollide analüüs"
+                            >
+                                <span class="hx-cmd-code mono">ÕV4 · T1 LAB 1.6</span>
+                                <span class="hx-cmd-main">TCP / UDP / ICMP protokollide analüüs</span>
+                                <span class="hx-cmd-meta mono">Arvutivõrgud · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <a
+                                class="hx-cmd-row"
+                                href="../../projektid/arvutivorgud-vlan-ja-marsruutimine/index.html"
+                                                                data-cmd-item="packet tracer arvutivõrgud vlan seadistamine (3 kommutaatorit, vlan 66 haldus, native vlan 77, 0% kadu)"
+                            >
+                                <span class="hx-cmd-code mono">PACKET TRACER</span>
+                                <span class="hx-cmd-main">VLAN seadistamine (3 kommutaatorit, VLAN 66 haldus, Native VLAN 77, 0% kadu)</span>
+                                <span class="hx-cmd-meta mono">Arvutivõrgud →</span>
+                            </a>
+                                                                                                                        <a
+                                class="hx-cmd-row"
+                                href="https://github.com/angro-edu"
+                                target="_blank" rel="noopener noreferrer"                                data-cmd-item="github · bash skriptimine headless debian vm, ssh-võtmed, git/markdown ja bash-skriptid (angro-edu)"
+                            >
+                                <span class="hx-cmd-code mono">GITHUB · BASH</span>
+                                <span class="hx-cmd-main">Headless Debian VM, SSH-võtmed, Git/Markdown ja Bash-skriptid (angro-edu)</span>
+                                <span class="hx-cmd-meta mono">Skriptimine →</span>
+                            </a>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1siRDXA77nP809u_T_leJsLm5PQ00W_UpVWMqqHM7CMs/preview"
+                                data-doc-title="ÕV4 · T4 LAB 4.2 — Labori võrk"
+                                data-cmd-item="Õv4 · t4 lab 4.2 taristuteenused labori võrk"
+                            >
+                                <span class="hx-cmd-code mono">ÕV4 · T4 LAB 4.2</span>
+                                <span class="hx-cmd-main">Labori võrk</span>
+                                <span class="hx-cmd-meta mono">Taristuteenused · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1vz9I_WqG6hv7QPQA9J4-FFOTygyQK6sZE-IpNy4d8Oc/preview"
+                                data-doc-title="ÕV5 · LAB 5.1 — Sidumine registreeritud domeeninimega"
+                                data-cmd-item="Õv5 · lab 5.1 taristuteenused sidumine registreeritud domeeninimega"
+                            >
+                                <span class="hx-cmd-code mono">ÕV5 · LAB 5.1</span>
+                                <span class="hx-cmd-main">Sidumine registreeritud domeeninimega</span>
+                                <span class="hx-cmd-meta mono">Taristuteenused · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/17UdKcks9Sj3v_1WGIIUHC2pOC6C5CI87ZMRL5x-jv5w/preview"
+                                data-doc-title="ÕV5 · LAB 5.2 — SPF, DKIM ja DMARC häälestamine"
+                                data-cmd-item="Õv5 · lab 5.2 taristuteenused spf, dkim ja dmarc häälestamine"
+                            >
+                                <span class="hx-cmd-code mono">ÕV5 · LAB 5.2</span>
+                                <span class="hx-cmd-main">SPF, DKIM ja DMARC häälestamine</span>
+                                <span class="hx-cmd-meta mono">Taristuteenused · EELVAADE ⊞</span>
+                            </button>
+                                                                                                                        <button
+                                type="button"
+                                class="hx-cmd-row hx-cmd-btn"
+                                data-doc-preview="https://docs.google.com/document/d/1y0Wul_D5Yer6Qw4Fbx-6Jb5VBrYxz7o0pWHs0yhvOY4/preview"
+                                data-doc-title="ÕV5 · LAB 5.3 — E-posti kasutajad, levigrupid, automaatvastused jms"
+                                data-cmd-item="Õv5 · lab 5.3 taristuteenused e-posti kasutajad, levigrupid, automaatvastused jms"
+                            >
+                                <span class="hx-cmd-code mono">ÕV5 · LAB 5.3</span>
+                                <span class="hx-cmd-main">E-posti kasutajad, levigrupid, automaatvastused jms</span>
+                                <span class="hx-cmd-meta mono">Taristuteenused · EELVAADE ⊞</span>
+                            </button>
+                                                            </div>
+                    </div>
+    </div>
+</div>
+
+<!-- Globaalne Google Docsi / Töö dokumendi eelvaate overlay-sahtel -->
+<div id="hx-doc-modal" class="hx-modal" hidden aria-modal="true" role="dialog" aria-label="Töödokumendi eelvaade">
+    <div class="hx-modal-backdrop" data-close-doc></div>
+    <div class="hx-doc-panel">
+        <div class="hx-doc-head">
+            <span class="hx-doc-title mono" id="hx-doc-title">DOKUMENDI EELVAADE</span>
+            <div class="hx-doc-actions">
+                <a id="hx-doc-ext" class="hx-copy-chip mono" href="#" target="_blank" rel="noopener noreferrer">AVA UUEL VAHELEHEL ↗</a>
+                <button type="button" class="hx-close-btn mono" data-close-doc>(✕) SULGE</button>
+            </div>
+        </div>
+        <div class="hx-doc-frame-wrap">
+            <iframe id="hx-doc-iframe" class="hx-doc-iframe" src="about:blank" title="VOCO töödokumendi eelvaade" loading="lazy"></iframe>
+        </div>
+    </div>
+</div>
+
+<script src="../../assets/js/main.js" id="byintention-voco-main-js"></script>
+</body>
+</html>

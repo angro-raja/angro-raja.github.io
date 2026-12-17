@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Proxmox VE 9.1 HA klaster tartudiag-cl">
+  <rect width="1200" height="750" fill="#edece8"/>
+  <text x="84" y="88" font-family="monospace" font-size="14" letter-spacing="1.5" fill="#686764">01 · PROXMOX VE 9.1.1 · TARTUDIAG-CL</text>
+  <circle cx="1024" cy="83" r="5" fill="#3f8b4b"/>
+  <text x="1040" y="88" font-family="monospace" font-size="13" fill="#3f8b4b">HA ACTIVE</text>
+
+  <g transform="translate(84,148)">
+    <rect width="452" height="390" rx="20" fill="#e4e2df"/>
+    <text x="32" y="48" font-family="monospace" font-size="12" fill="#686764">NODE 01 · PRIMARY HOST</text>
+    <text x="32" y="84" font-family="sans-serif" font-size="25" font-weight="500" fill="#1c1a17">node1.tartudiag-cl</text>
+    <rect x="32" y="114" width="388" height="58" rx="12" fill="#edece8"/>
+    <text x="50" y="148" font-family="monospace" font-size="13.5" fill="#1c1a17">VDI Arstid (VM 100–107) · Kirurgid (111–116)</text>
+    <rect x="32" y="186" width="388" height="58" rx="12" fill="#edece8"/>
+    <text x="50" y="220" font-family="monospace" font-size="13.5" fill="#4e4d49">901 standard · 902 pacs · 903 admin</text>
+    <rect x="32" y="258" width="388" height="58" rx="12" fill="#edece8"/>
+    <text x="50" y="292" font-family="monospace" font-size="13.5" fill="#3f8b4b">local-zfs · 5m replication (RPO &lt; 15m)</text>
+    <text x="32" y="358" font-family="monospace" font-size="12.5" fill="#686764">Dell iDRAC · Zabbix / SNMP · VLAN + VPN</text>
+  </g>
+
+  <g stroke="#686764" stroke-width="1.5" fill="none" stroke-dasharray="5 5">
+    <path d="M548 310 H652"/>
+    <path d="M548 380 H652"/>
+  </g>
+  <rect x="556" y="326" width="88" height="32" rx="16" fill="#1c1a17"/>
+  <text x="600" y="347" text-anchor="middle" font-family="monospace" font-size="12" fill="#edece8">~60s HA</text>
+
+  <g transform="translate(664,148)">
+    <rect width="452" height="390" rx="20" fill="#e4e2df"/>
+    <text x="32" y="48" font-family="monospace" font-size="12" fill="#3f8b4b">NODE 02 · FAILOVER MASTER</text>
+    <text x="32" y="84" font-family="sans-serif" font-size="25" font-weight="500" fill="#1c1a17">node2.tartudiag-cl</text>
+    <rect x="32" y="114" width="388" height="58" rx="12" fill="#edece8"/>
+    <text x="50" y="148" font-family="monospace" font-size="13.5" fill="#1c1a17">Diagnostika (121–124) · Õed (131–136)</text>
+    <rect x="32" y="186" width="388" height="58" rx="12" fill="#edece8"/>
+    <text x="50" y="220" font-family="monospace" font-size="13.5" fill="#4e4d49">Administratsioon (VM 141–144) · Quorum OK</text>
+    <rect x="32" y="258" width="388" height="58" rx="12" fill="#edece8"/>
+    <text x="50" y="292" font-family="monospace" font-size="13.5" fill="#1c1a17">Auto Failover + Live Failback Ready</text>
+    <text x="32" y="358" font-family="monospace" font-size="12.5" fill="#686764">28 Windows 11 VDI · Ilma välise SAN-ita</text>
+  </g>
+
+  <text x="84" y="654" font-family="monospace" font-size="13" fill="#686764">MAJUTUSKESKKONNA RIISTVARA MOODULI LÕPUTÖÖ · ANGRO RAJA (IS26)</text>
+</svg>

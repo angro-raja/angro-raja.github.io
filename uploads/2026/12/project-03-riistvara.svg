@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Serveri riistvara, RAID 1, NIC Bonding, iSCSI ja Cockpit laborid">
+  <rect width="1200" height="750" fill="#edece8"/>
+  <text x="86" y="88" font-family="monospace" font-size="14" letter-spacing="1.5" fill="#686764">03 · MAJUTUSKESKKONNA RIISTVARA · 5 LABORIT</text>
+
+  <g transform="translate(86,152)">
+    <rect width="1028" height="420" rx="20" fill="#e4e2df"/>
+    <line x1="40" y1="96" x2="988" y2="96" stroke="#d4d0c7"/>
+    <line x1="40" y1="176" x2="988" y2="176" stroke="#d4d0c7"/>
+    <line x1="40" y1="256" x2="988" y2="256" stroke="#d4d0c7"/>
+    <line x1="40" y1="336" x2="988" y2="336" stroke="#d4d0c7"/>
+
+    <text x="44" y="64" font-family="monospace" font-size="13" fill="#686764">LAB 01</text>
+    <text x="150" y="64" font-family="sans-serif" font-size="21" font-weight="500" fill="#1c1a17">Tarkvaralise RAID 1 seadistamine &amp; peegeldus</text>
+
+    <text x="44" y="144" font-family="monospace" font-size="13" fill="#686764">LAB 02</text>
+    <text x="150" y="144" font-family="sans-serif" font-size="21" font-weight="500" fill="#1c1a17">NIC Teaming / Bonding / Load Balancing (ESXi &amp; Proxmox)</text>
+
+    <text x="44" y="224" font-family="monospace" font-size="13" fill="#686764">LAB 03</text>
+    <text x="150" y="224" font-family="sans-serif" font-size="21" font-weight="500" fill="#1c1a17">iSCSI Target server &amp; Initiator klient</text>
+
+    <text x="44" y="304" font-family="monospace" font-size="13" fill="#686764">LAB 04</text>
+    <text x="150" y="304" font-family="sans-serif" font-size="21" font-weight="500" fill="#1c1a17">Cockpit — serveri operatsioonisüsteemi haldusliides</text>
+
+    <text x="44" y="384" font-family="monospace" font-size="13" fill="#686764">LAB 05</text>
+    <text x="150" y="384" font-family="sans-serif" font-size="21" font-weight="500" fill="#1c1a17">Serverikapi ja riistvara paigaldus ning elektriline verifitseerimine</text>
+  </g>
+
+  <text x="86" y="654" font-family="monospace" font-size="13" fill="#686764">RAID · ZFS · ISCSI · COCKPIT · RIISTVARA VERIFITSEERIMINE</text>
+</svg>
