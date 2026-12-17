@@ -1013,75 +1013,84 @@
       }
 
       if (shape === "systems-backbone") {
-        // Slaid 02 ("Ehitan süsteeme, mis kestavad"): teemakohane madala profiiliga 3D serveri- & tuumikkommutaatori magistraal + fiiberühendused sõlmedesse
+        // Slaid 02 ("Ehitan süsteeme, mis kestavad"): terav 3D-ekstrudeeritud 3-kihiline serverivirn + sümmeetrilised võrgusiinid ja sõlmed
         var monoSt = buildShape3D("monogram");
         var stCut = Math.floor(PARTICLE_COUNT * 0.96);
-        var nChassis = Math.floor(stCut * 0.54);
-        var nCables = Math.floor(stCut * 0.28);
-        var endpoints = [
-          [-1.42, 0.34, 0.18], [-1.52, 0.0, -0.14], [-1.42, -0.34, 0.16],
-          [1.42, 0.34, -0.16], [1.52, 0.0, 0.14], [1.42, -0.34, -0.18]
-        ];
-        for (i = 0; i < PARTICLE_COUNT; i++) {
-          if (i >= stCut) {
-            out[i * 3] = monoSt[i * 3];
-            out[i * 3 + 1] = monoSt[i * 3 + 1];
-            out[i * 3 + 2] = monoSt[i * 3 + 2];
-          } else if (i < nChassis) {
-            // 3-kihiline 1U/2U 3D serveri- ja switchi plokk keskel (kommutaator + hüperviisor + salvestusmassiiv)
-            var unit = i % 3;
-            var uy = (unit - 1) * 0.28;
-            var cw = 0.72, ch = 0.085, cd = 0.44;
-            var part = i % 10;
-            if (part < 6) {
-              // Teravad 3D korpuse servad
-              var edgeId = i % 12;
-              var tEdge = (rng() - 0.5) * 2.0;
-              if (edgeId < 4) {
-                out[i * 3] = tEdge * cw;
-                out[i * 3 + 1] = uy + ((edgeId & 1) ? ch : -ch);
-                out[i * 3 + 2] = (edgeId & 2) ? cd : -cd;
-              } else if (edgeId < 8) {
-                out[i * 3] = ((edgeId & 1) ? cw : -cw);
-                out[i * 3 + 1] = uy + ((edgeId & 2) ? ch : -ch);
-                out[i * 3 + 2] = tEdge * cd;
-              } else {
-                out[i * 3] = ((edgeId & 1) ? cw : -cw);
-                out[i * 3 + 1] = uy + tEdge * ch;
-                out[i * 3 + 2] = (edgeId & 2) ? cd : -cd;
-              }
-            } else {
-              // Esipaneeli RJ45/SFP+ pordiread & ketaste sahtlid (z = +cd)
-              var portCol = (i % 12) / 11.0;
-              out[i * 3] = (portCol - 0.5) * (cw * 1.72) + (rng() - 0.5) * 0.015;
-              out[i * 3 + 1] = uy + ((i % 2 === 0) ? 0.028 : -0.028);
-              out[i * 3 + 2] = cd + 0.012;
-            }
-          } else if (i < nChassis + nCables) {
-            // Kaarduvad fiiberoptilised / võrgu magistraalkaablid kesksest switchist 6 võrgusõlme
-            var cIdx = i - nChassis;
-            var epNode = endpoints[cIdx % endpoints.length];
-            var sideSign = epNode[0] < 0 ? -1.0 : 1.0;
-            var startX = sideSign * 0.73;
-            var startY = ((cIdx % 3) - 1) * 0.24;
-            var tc = rng();
-            var arcBow = Math.sin(tc * Math.PI) * 0.18;
-            out[i * 3] = startX + (epNode[0] - startX) * tc;
-            out[i * 3 + 1] = startY + (epNode[1] - startY) * tc + arcBow * (epNode[1] >= 0 ? 0.45 : -0.45);
-            out[i * 3 + 2] = (epNode[2]) * tc + arcBow * sideSign * 0.55 + (rng() - 0.5) * 0.016;
-          } else {
-            // 6 ühendatud lõppsõlme (3D kuubikud / teenusepunktid) vasakul ja paremal
-            var nIdx = i - nChassis - nCables;
-            var nodeC = endpoints[nIdx % endpoints.length];
-            var nr = 0.095;
-            var ax = nIdx % 3;
-            var s1 = ((nIdx >> 1) & 1) ? nr : -nr;
-            var s2 = ((nIdx >> 2) & 1) ? nr : -nr;
-            var tN = (rng() - 0.5) * 2.0 * nr;
-            out[i * 3] = nodeC[0] + (ax === 0 ? tN : s1);
-            out[i * 3 + 1] = nodeC[1] + (ax === 1 ? tN : (ax === 0 ? s2 : s1));
-            out[i * 3 + 2] = nodeC[2] + (ax === 2 ? tN : s2);
+        out = sampleExtruded3D(function (octx, ow, oh) {
+          var cx = ow / 2, cy = oh / 2;
+          function rRect(x0, y0, w0, h0, rad) {
+            octx.beginPath();
+            octx.moveTo(x0 + rad, y0);
+            octx.lineTo(x0 + w0 - rad, y0);
+            octx.quadraticCurveTo(x0 + w0, y0, x0 + w0, y0 + rad);
+            octx.lineTo(x0 + w0, y0 + h0 - rad);
+            octx.quadraticCurveTo(x0 + w0, y0 + h0, x0 + w0 - rad, y0 + h0);
+            octx.lineTo(x0 + rad, y0 + h0);
+            octx.quadraticCurveTo(x0, y0 + h0, x0, y0 + h0 - rad);
+            octx.lineTo(x0, y0 + rad);
+            octx.quadraticCurveTo(x0, y0, x0 + rad, y0);
+            octx.closePath();
+            octx.fill();
           }
+
+          // Vasakud ja paremad 45-kraadised trükkplaadi/võrgu magistraalrajad + 6 lõppsõlme
+          octx.lineWidth = 14;
+          octx.lineCap = "round";
+          octx.lineJoin = "round";
+          var traces = [
+            [[-152, -74], [-222, -74], [-258, -96], [-302, -96]],
+            [[-152, 0],   [-288, 0]],
+            [[-152, 74],  [-222, 74],  [-258, 96],  [-302, 96]],
+            [[152, -74],  [222, -74],  [258, -96],  [302, -96]],
+            [[152, 0],    [288, 0]],
+            [[152, 74],   [222, 74],   [258, 96],   [302, 96]]
+          ];
+          traces.forEach(function (pts) {
+            octx.beginPath();
+            octx.moveTo(cx + pts[0][0], cy + pts[0][1]);
+            for (var ti = 1; ti < pts.length; ti++) {
+              octx.lineTo(cx + pts[ti][0], cy + pts[ti][1]);
+            }
+            octx.stroke();
+            var last = pts[pts.length - 1];
+            octx.beginPath();
+            octx.arc(cx + last[0], cy + last[1], 23, 0, Math.PI * 2);
+            octx.fill();
+          });
+
+          // Keskne 3-kihiline 1U/2U serveriplokk (3 ümarate nurkadega moodulit)
+          var bw = 304, bh = 56, gap = 18;
+          for (var b = -1; b <= 1; b++) {
+            var by = cy + b * (bh + gap) - bh / 2;
+            rRect(cx - bw / 2, by, bw, bh, 14);
+          }
+
+          // Negatiivse ruumi väljalõiked: kettasahtlid, siiniriba, staatuse LED-rõngad ja võrgusõlmede südamikud
+          octx.globalCompositeOperation = "destination-out";
+          for (var b2 = -1; b2 <= 1; b2++) {
+            var my = cy + b2 * (bh + gap);
+            for (var s = 0; s < 3; s++) {
+              rRect(cx - 126 + s * 22, my - 14, 11, 28, 4);
+            }
+            rRect(cx - 42, my - 5.5, 108, 11, 5);
+            octx.beginPath();
+            octx.arc(cx + 94, my, 9.5, 0, Math.PI * 2);
+            octx.arc(cx + 122, my, 9.5, 0, Math.PI * 2);
+            octx.fill();
+          }
+          traces.forEach(function (pts) {
+            var last = pts[pts.length - 1];
+            octx.beginPath();
+            octx.arc(cx + last[0], cy + last[1], 10, 0, Math.PI * 2);
+            octx.fill();
+          });
+          octx.globalCompositeOperation = "source-over";
+        }, PARTICLE_COUNT, 1.24, 0.49, 0.22, 760, 300, 0.0);
+
+        for (i = stCut; i < PARTICLE_COUNT; i++) {
+          out[i * 3] = monoSt[i * 3];
+          out[i * 3 + 1] = monoSt[i * 3 + 1];
+          out[i * 3 + 2] = monoSt[i * 3 + 2];
         }
         shapeCache[shape] = out;
         return out;
