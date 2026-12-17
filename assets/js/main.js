@@ -782,19 +782,19 @@
         "    if (uAspect > 1.15) { pos.x += 0.16; }" +
         "  }" +
         "  if (arc > 0.001 && uLoader < 0.05) {" +
-        "    float burst = arc * (0.88 + uCategoryWarp * 0.55);" +
-        "    float isUiSeed = step(0.68, fract(aMeta.y * 4.37));" +
+        "    float burst = arc * (0.40 + uCategoryWarp * 0.32);" +
+        "    float isUiSeed = step(0.84, fract(aMeta.y * 4.37));" +
         "    vec3 explodeVec = vec3(" +
-        "      cos(aMeta.y * 3.0 + aMeta.x * 6.28) * (1.28 + aMeta.z * 0.55)," +
-        "      sin(aMeta.y * 2.1 - uMorphDir * 0.7) * (0.92 + aMeta.z * 0.35)," +
-        "      sin(aMeta.y * 4.7 + aMeta.x * 3.1) * (1.15 + uCategoryWarp * 0.85)" +
+        "      cos(aMeta.y * 3.0 + aMeta.x * 6.28) * (0.95 + aMeta.z * 0.38)," +
+        "      sin(aMeta.y * 2.1 - uMorphDir * 0.7) * (0.68 + aMeta.z * 0.25)," +
+        "      sin(aMeta.y * 4.7 + aMeta.x * 3.1) * (0.72 + uCategoryWarp * 0.55)" +
         "    );" +
-        "    float uiX = (fract(aMeta.x * 19.7) - 0.5) * 1.95 + (uAspect > 1.15 ? 0.16 : 0.0);" +
-        "    float uiY = uUiSpawnY + (fract(aMeta.y * 11.3) - 0.5) * 0.44;" +
-        "    vec3 uiTarget = vec3(uiX, uiY, 0.35 + (fract(aMeta.x * 7.3) - 0.5) * 0.35);" +
+        "    float uiX = (fract(aMeta.x * 19.7) - 0.5) * 1.75 + (uAspect > 1.15 ? 0.16 : 0.0);" +
+        "    float uiY = uUiSpawnY + (fract(aMeta.y * 11.3) - 0.5) * 0.34;" +
+        "    vec3 uiTarget = vec3(uiX, uiY, 0.24 + (fract(aMeta.x * 7.3) - 0.5) * 0.22);" +
         "    vec3 burstPos = pos + explodeVec * burst;" +
-        "    pos = mix(burstPos, mix(pos, uiTarget, sin(arc * 1.5708) * 0.92), isUiSeed);" +
-        "    glint += arc * (0.24 + isUiSeed * 0.38);" +
+        "    pos = mix(burstPos, mix(pos, uiTarget, sin(arc * 1.5708) * 0.56), isUiSeed);" +
+        "    glint += arc * (0.11 + isUiSeed * 0.18);" +
         "  }" +
         "  float persp = 2.05 / max(0.45, camDist - pos.z);" +
         "  vec2 proj = vec2(pos.x / uAspect, pos.y) * persp;" +
@@ -956,7 +956,7 @@
     function modeForShape(shape) {
       if (shape === "monogram") return 0.0;
       if (shape === "about-field") return 4.0;
-      if (shape === "tree" || shape === "linux-terminal" || shape === "smart-home") return 1.0;
+      if (shape === "systems-backbone" || shape === "tree" || shape === "linux-terminal" || shape === "smart-home") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
     }
@@ -985,52 +985,75 @@
         return out;
       }
 
-      if (shape === "astrolabe") {
-        // Slaid 02: skulpturaalne 3D mitmekihiline orbitaal-astrolaab + tihe Fibonacci tuum + avalehe taustatähed
+      if (shape === "systems-backbone") {
+        // Slaid 02 ("Ehitan süsteeme, mis kestavad"): teemakohane madala profiiliga 3D serveri- & tuumikkommutaatori magistraal + fiiberühendused sõlmedesse
         var monoSt = buildShape3D("monogram");
         var stCut = Math.floor(PARTICLE_COUNT * 0.96);
-        var nCore = Math.floor(stCut * 0.28);
-        var nDisk = Math.floor(stCut * 0.44);
-        var goldA = Math.PI * (3.0 - Math.sqrt(5.0));
+        var nChassis = Math.floor(stCut * 0.54);
+        var nCables = Math.floor(stCut * 0.28);
+        var endpoints = [
+          [-1.42, 0.34, 0.18], [-1.52, 0.0, -0.14], [-1.42, -0.34, 0.16],
+          [1.42, 0.34, -0.16], [1.52, 0.0, 0.14], [1.42, -0.34, -0.18]
+        ];
         for (i = 0; i < PARTICLE_COUNT; i++) {
           if (i >= stCut) {
             out[i * 3] = monoSt[i * 3];
             out[i * 3 + 1] = monoSt[i * 3 + 1];
             out[i * 3 + 2] = monoSt[i * 3 + 2];
-          } else if (i < nCore) {
-            var cy = 1.0 - (i / Math.max(1, nCore - 1)) * 2.0;
-            var cr = Math.sqrt(Math.max(0.0, 1.0 - cy * cy));
-            theta = goldA * i;
-            var radC = 0.38 * (0.86 + 0.14 * (i % 3));
-            out[i * 3] = Math.cos(theta) * cr * radC;
-            out[i * 3 + 1] = cy * radC;
-            out[i * 3 + 2] = Math.sin(theta) * cr * radC;
-          } else if (i < nCore + nDisk) {
-            var dIdx = i - nCore;
-            ang = (dIdx / nDisk) * Math.PI * 2.0 * 6.0;
-            var track = dIdx % 6;
-            var diskR = 0.66 + track * 0.135 + (rng() - 0.5) * 0.024;
-            var dx = Math.cos(ang) * diskR * 1.24;
-            var dz = Math.sin(ang) * diskR * 0.88;
-            var tiltD = 0.34;
-            out[i * 3] = dx;
-            out[i * 3 + 1] = dz * Math.sin(tiltD) + Math.sin(ang * 3.0) * 0.035;
-            out[i * 3 + 2] = dz * Math.cos(tiltD);
+          } else if (i < nChassis) {
+            // 3-kihiline 1U/2U 3D serveri- ja switchi plokk keskel (kommutaator + hüperviisor + salvestusmassiiv)
+            var unit = i % 3;
+            var uy = (unit - 1) * 0.28;
+            var cw = 0.72, ch = 0.085, cd = 0.44;
+            var part = i % 10;
+            if (part < 6) {
+              // Teravad 3D korpuse servad
+              var edgeId = i % 12;
+              var tEdge = (rng() - 0.5) * 2.0;
+              if (edgeId < 4) {
+                out[i * 3] = tEdge * cw;
+                out[i * 3 + 1] = uy + ((edgeId & 1) ? ch : -ch);
+                out[i * 3 + 2] = (edgeId & 2) ? cd : -cd;
+              } else if (edgeId < 8) {
+                out[i * 3] = ((edgeId & 1) ? cw : -cw);
+                out[i * 3 + 1] = uy + ((edgeId & 2) ? ch : -ch);
+                out[i * 3 + 2] = tEdge * cd;
+              } else {
+                out[i * 3] = ((edgeId & 1) ? cw : -cw);
+                out[i * 3 + 1] = uy + tEdge * ch;
+                out[i * 3 + 2] = (edgeId & 2) ? cd : -cd;
+              }
+            } else {
+              // Esipaneeli RJ45/SFP+ pordiread & ketaste sahtlid (z = +cd)
+              var portCol = (i % 12) / 11.0;
+              out[i * 3] = (portCol - 0.5) * (cw * 1.72) + (rng() - 0.5) * 0.015;
+              out[i * 3 + 1] = uy + ((i % 2 === 0) ? 0.028 : -0.028);
+              out[i * 3 + 2] = cd + 0.012;
+            }
+          } else if (i < nChassis + nCables) {
+            // Kaarduvad fiiberoptilised / võrgu magistraalkaablid kesksest switchist 6 võrgusõlme
+            var cIdx = i - nChassis;
+            var epNode = endpoints[cIdx % endpoints.length];
+            var sideSign = epNode[0] < 0 ? -1.0 : 1.0;
+            var startX = sideSign * 0.73;
+            var startY = ((cIdx % 3) - 1) * 0.24;
+            var tc = rng();
+            var arcBow = Math.sin(tc * Math.PI) * 0.18;
+            out[i * 3] = startX + (epNode[0] - startX) * tc;
+            out[i * 3 + 1] = startY + (epNode[1] - startY) * tc + arcBow * (epNode[1] >= 0 ? 0.45 : -0.45);
+            out[i * 3 + 2] = (epNode[2]) * tc + arcBow * sideSign * 0.55 + (rng() - 0.5) * 0.016;
           } else {
-            var gIdx = i - nCore - nDisk;
-            var gTotal = Math.max(1, stCut - nCore - nDisk);
-            var ringId = gIdx % 3;
-            ang = (gIdx / gTotal) * Math.PI * 2.0 * 3.0;
-            var gR = ringId === 0 ? 0.96 : (ringId === 1 ? 1.14 : 0.78);
-            var gx = Math.cos(ang) * gR;
-            var gy = Math.sin(ang) * gR;
-            var inc = ringId === 0 ? 1.02 : (ringId === 1 ? -0.88 : 1.42);
-            var rotZ = ringId === 0 ? 0.45 : (ringId === 1 ? -0.52 : 0.0);
-            var y1 = gy * Math.cos(inc);
-            var z1 = gy * Math.sin(inc);
-            out[i * 3] = gx * Math.cos(rotZ) - y1 * Math.sin(rotZ);
-            out[i * 3 + 1] = gx * Math.sin(rotZ) + y1 * Math.cos(rotZ);
-            out[i * 3 + 2] = z1;
+            // 6 ühendatud lõppsõlme (3D kuubikud / teenusepunktid) vasakul ja paremal
+            var nIdx = i - nChassis - nCables;
+            var nodeC = endpoints[nIdx % endpoints.length];
+            var nr = 0.095;
+            var ax = nIdx % 3;
+            var s1 = ((nIdx >> 1) & 1) ? nr : -nr;
+            var s2 = ((nIdx >> 2) & 1) ? nr : -nr;
+            var tN = (rng() - 0.5) * 2.0 * nr;
+            out[i * 3] = nodeC[0] + (ax === 0 ? tN : s1);
+            out[i * 3 + 1] = nodeC[1] + (ax === 1 ? tN : (ax === 0 ? s2 : s1));
+            out[i * 3 + 2] = nodeC[2] + (ax === 2 ? tN : s2);
           }
         }
         shapeCache[shape] = out;
@@ -1441,7 +1464,7 @@
     }
 
     setTimeout(function () {
-      ["astrolabe", "hospital-ha", "webgl-prism", "homelab-core", "raid", "tree", "topology", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "design-mechanics", "halo"].forEach(function (sh) {
+      ["systems-backbone", "hospital-ha", "webgl-prism", "homelab-core", "raid", "tree", "topology", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "design-mechanics", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);
@@ -1519,7 +1542,7 @@
       targetHasUI = (slide.title || slide.subtitle) ? 1.0 : 0.0;
       targetFullBackdrop = slide.fullBackdrop ? 1.0 : 0.0;
       targetSlideLight = isSlideToneLight ? 1.0 : 0.0;
-      targetObjLift = isSplitLayout ? 0.02 : (isTopLayout ? -0.54 : 0.58);
+      targetObjLift = isSplitLayout ? -0.03 : (isTopLayout ? -0.54 : 0.58);
       targetUiSpawnY = isSplitLayout ? -0.52 : (isTopLayout ? 0.44 : -0.46);
       targetUiCenterY = isSplitLayout ? 0.16 : (isCenterLayout ? 0.50 : (isTopLayout ? 0.72 : 0.30));
       if (instant) {
