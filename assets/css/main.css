@@ -488,21 +488,21 @@ textarea:focus-visible {
   animation: categoryStageReveal 0.8s var(--ease-hx) both;
 }
 
-/* Minimalistlik esitiitli ANGRO RAJA alapealkiri */
+/* Minimalistlik arhitektuurne avalehe alariba ANGRO RAJA all */
 .stage-hero-sub {
   position: fixed;
   left: 50%;
-  top: calc(50% + clamp(132px, 17.5vh, 184px));
+  top: calc(50% + clamp(52px, 7.5vh, 82px));
   transform: translate(-50%, 0);
+  width: min(680px, 74vw);
   z-index: 26;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 14px;
-  text-align: center;
   pointer-events: none;
   opacity: 1;
-  transition: opacity 0.4s var(--ease), transform 0.45s var(--ease);
+  transition: opacity 0.42s var(--ease), transform 0.48s var(--ease);
 }
 
 .stage-hero-sub.is-hidden {
@@ -510,84 +510,89 @@ textarea:focus-visible {
   transform: translate(-50%, 14px);
 }
 
-.hx-hero-role {
-  margin: 0;
-  font-size: clamp(17px, 1.9vw, 22px);
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
-  color: var(--fg-muted);
-}
-
-.hx-hero-role .hx-serif {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.15em;
-  color: var(--hx-accent);
-}
-
-.hx-hero-voco {
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: var(--fg-faint);
-  margin-left: 6px;
-  vertical-align: middle;
-}
-
-.hx-hero-links {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  pointer-events: auto;
-}
-
-.hx-hero-link {
+.hx-hero-rule {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 0 4px;
-  border: 0;
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
-  cursor: pointer;
-  transition: color 0.25s var(--ease-hx);
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--line-strong) 14%,
+    var(--line-strong) 86%,
+    transparent 100%
+  );
+  opacity: 0.72;
 }
 
-.hx-hero-link::after {
+.hx-hero-rule::before,
+.hx-hero-rule::after {
   content: "";
   position: absolute;
+  top: -2px;
+  width: 1px;
+  height: 5px;
+  background: var(--fg-faint);
+  opacity: 0.55;
+}
+
+.hx-hero-rule::before {
   left: 0;
+}
+
+.hx-hero-rule::after {
   right: 0;
-  bottom: 0;
-  height: 1px;
-  background: var(--hx-accent);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.38s var(--ease-hx);
 }
 
-.hx-hero-link:hover,
-.hx-hero-link.is-accent {
-  color: var(--hx-accent);
+.hx-hero-datum {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  gap: 16px;
 }
 
-.hx-hero-link:hover::after,
-.hx-hero-link.is-accent::after {
-  transform: scaleX(1);
-  transform-origin: left;
+.hx-hero-datum-role {
+  font-family: "Space Grotesk", var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--fg);
+  opacity: 0.86;
+  text-align: left;
+  white-space: nowrap;
 }
 
-.hx-hero-sep {
-  color: var(--line-strong);
-  font-size: 11px;
+.hx-hero-datum-meta {
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hx-hero-datum-loc {
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .stage-hero-sub {
+    width: min(340px, 86vw);
+  }
+  .hx-hero-datum {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .hx-hero-datum-role,
+  .hx-hero-datum-meta,
+  .hx-hero-datum-loc {
+    text-align: center;
+  }
 }
 
 /* Dramaatiline alakategooria ülemineku lööklaine ("MIDA OLEN VOCO'S SENI ÕPPINUD") */

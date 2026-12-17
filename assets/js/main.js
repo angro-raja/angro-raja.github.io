@@ -733,10 +733,9 @@
         out = sampleExtruded3D(function (octx, ow, oh) {
           octx.textAlign = "center";
           octx.textBaseline = "middle";
-          octx.font = "700 144px 'Space Grotesk', Inter, sans-serif";
-          octx.fillText("ANGRO", ow / 2, oh * 0.32);
-          octx.fillText("RAJA", ow / 2, oh * 0.70);
-        }, PARTICLE_COUNT, isCompact ? 1.02 : 1.24, isCompact ? 0.56 : 0.68, 0.11, 660, 360, 0.24);
+          octx.font = "700 102px 'Space Grotesk', Inter, sans-serif";
+          octx.fillText("ANGRO RAJA", ow / 2, oh * 0.52);
+        }, PARTICLE_COUNT, isCompact ? 1.32 : 1.72, isCompact ? 0.24 : 0.31, 0.08, 920, 160, 0.12);
         var starStart = Math.floor(PARTICLE_COUNT * 0.96);
         for (i = starStart; i < PARTICLE_COUNT; i++) {
           out[i * 3] = (rng() - 0.5) * 3.4;
