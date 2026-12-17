@@ -92,6 +92,12 @@ body {
 body.is-home-stage {
   overflow: hidden;
   height: 100vh;
+  height: 100dvh;
+  overscroll-behavior: none;
+}
+
+body.is-subpage {
+  overflow-x: clip;
 }
 
 body.is-home-stage.is-overview-mode {
@@ -149,7 +155,10 @@ textarea:focus-visible {
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: pan-y;
   background: var(--stage-bg, var(--bg));
   transition: background-color 0.95s var(--ease-hx);
 }
@@ -4494,6 +4503,254 @@ h1, h2, h3, .stage-title, .stage-title-link, .hx-page-display, .hx-display-manif
   25% { opacity: 1; transform: scale(1); }
   75% { opacity: 0.9; transform: scale(1); }
   100% { opacity: 0; transform: scale(1.03); }
+}
+
+/* ==========================================================================
+   NUTISEADMETE (MOBIIL & TAHVEL) TÄIELIK OPTIMEERIMINE
+   ========================================================================== */
+@media (max-width: 960px) {
+  .hx-topbar {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+  }
+
+  .hx-dock {
+    display: none;
+  }
+
+  .hx-search-glass {
+    padding: 7px 11px;
+  }
+
+  .hx-search-glass kbd {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Avalehe hero alariba mobiilis */
+  .stage-hero-sub {
+    width: min(340px, calc(100vw - 36px));
+    top: calc(50% + 44px);
+    gap: 10px;
+  }
+
+  .hx-hero-datum {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .hx-hero-datum-role {
+    font-size: 11px;
+    letter-spacing: 0.11em;
+    text-align: center;
+  }
+
+  .hx-hero-datum-meta,
+  .hx-hero-datum-loc {
+    font-size: 10px;
+    text-align: center;
+  }
+
+  /* Slaidide sisuplokk mobiilis — puhtalt 3D-kujutise all, ilma ülekatte ja kärpeta */
+  .stage-center,
+  .stage-center.has-cards {
+    top: auto;
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 0);
+    width: calc(100vw - 28px);
+    max-width: 520px;
+    padding: 0;
+  }
+
+  .stage-center.is-empty,
+  .stage-center.is-transitioning,
+  .stage-center.is-transitioning.is-dir-down,
+  .stage-center.is-transitioning.is-dir-up {
+    transform: translate(-50%, 14px);
+  }
+
+  .stage-kicker {
+    font-size: 9.5px;
+    letter-spacing: 0.13em;
+    margin-bottom: 6px;
+  }
+
+  .stage-title,
+  .stage-title-link {
+    font-size: clamp(20px, 5.8vw, 27px);
+    line-height: 1.14;
+  }
+
+  .stage-subtitle {
+    margin-top: 6px;
+    font-size: 12.5px;
+    line-height: 1.42;
+    max-width: 40ch;
+  }
+
+  .stage-cards {
+    margin-top: 10px;
+    grid-template-columns: 1fr;
+    gap: 0;
+    max-height: 27dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: rgba(8, 10, 14, 0.36);
+  }
+
+  .hx-ledger-cell {
+    padding: 8px 10px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .hx-ledger-cell:first-child {
+    border-top: 0;
+    padding-left: 10px;
+  }
+
+  .hx-ledger-cell:last-child {
+    padding-right: 10px;
+  }
+
+  .hx-ledger-cell h3 {
+    font-size: 13px;
+    margin: 2px 0;
+  }
+
+  .hx-ledger-cell p {
+    font-size: 11.5px;
+    line-height: 1.38;
+  }
+
+  .stage-extra-strip {
+    display: none;
+  }
+
+  .stage-actions {
+    margin-top: 10px;
+    gap: 10px 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .hx-stage-link {
+    font-size: 10.5px;
+    padding: 6px 2px;
+  }
+
+  /* Alumine kerimiskutse + parem täppindikaator kompaktselt nähtavaks */
+  .stage-bottom-center {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .stage-scroll-hint {
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    padding: 6px 12px;
+  }
+
+  /* Külgpaneel mobiilis täiskõrguse Liquid Glass lehena */
+  .stage-side-panel {
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-height: none;
+    transform: translateX(108%);
+    border-radius: 14px;
+  }
+
+  .ennisz-stage.is-side-open .stage-side-panel {
+    transform: translateX(0);
+  }
+
+  .stage-side-inner {
+    height: 100%;
+    max-height: 100%;
+    padding: 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .stage-side-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .stage-side-hint {
+    display: none;
+  }
+
+  /* Kategooria kardin kompaktselt */
+  .stage-cat-label {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-align: center;
+    padding: 0 12px;
+  }
+
+  .stage-cat-line {
+    width: 22px;
+  }
+
+  /* Mobiilne otsingu- ja dokumendimodaal */
+  .hx-cmd-panel,
+  .hx-doc-panel {
+    width: calc(100vw - 20px);
+    max-height: 86dvh;
+    border-radius: 14px;
+  }
+
+  /* Väldi iOS Safari automaatset suumimist sisendväljadel */
+  input,
+  textarea,
+  select,
+  .hx-cmd-input,
+  .hx-filter-input {
+    font-size: 16px;
+  }
+
+  /* Alamlehed mobiilis */
+  body.is-subpage .hx-page-hero {
+    padding-top: calc(84px + env(safe-area-inset-top, 0px));
+    padding-bottom: 28px;
+  }
+
+  .hx-page-display,
+  .hx-display-manifesto {
+    font-size: clamp(24px, 7.2vw, 34px);
+    line-height: 1.15;
+  }
+
+  .hx-table-wrap,
+  .hx-dante-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .site-footer {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 420px) {
+  .hx-brand-name {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+
+  .hx-search-glass span {
+    display: none;
+  }
+
+  .stage-cards {
+    max-height: 24dvh;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

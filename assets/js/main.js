@@ -566,7 +566,13 @@
         "    pos.yz = mat2(cx3, -sx3, sx3, cx3) * pos.yz;" +
         "  }" +
         "  float camDist = 3.05 - sin(uMorph * 3.14159265) * uCategoryWarp * 0.95;" +
-        "  if (uMode >= 0.5) { pos *= 0.56; pos.y += 0.58; }" +
+        "  if (uMode < 0.5) {" +
+        "    if (uAspect < 1.0) { pos.xy *= clamp(uAspect * 1.18, 0.48, 1.0); pos.y += 0.08; }" +
+        "  } else {" +
+        "    float pScale = uAspect < 1.0 ? 0.56 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.56;" +
+        "    float pLift = uAspect < 1.0 ? 0.72 : 0.58;" +
+        "    pos *= pScale; pos.y += pLift;" +
+        "  }" +
         "  float persp = 2.05 / max(0.45, camDist - pos.z);" +
         "  vec2 proj = vec2(pos.x / uAspect, pos.y) * persp;" +
         "  if (uMouseActive > 0.01 && uMode < 0.5) {" +
@@ -1355,15 +1361,54 @@
       else if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); if (currentIndex > 0) applySlide(currentIndex - 1, false); }
     });
 
+    var touchStartX = 0;
+    var touchInScrollable = false;
+    var lastTouchNavTime = 0;
     window.addEventListener("touchstart", function (e) {
       if (isAnyOverlayOpen()) return;
-      if (e.touches && e.touches.length) touchStartY = e.touches[0].clientY;
+      if (e.touches && e.touches.length) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        var tgt = e.target;
+        var cardBox = tgt && tgt.closest ? tgt.closest(".stage-cards") : null;
+        var sideBox = tgt && tgt.closest ? tgt.closest(".stage-side-inner") : null;
+        touchInScrollable = false;
+        if (sideBox && sideBox.scrollHeight > sideBox.clientHeight + 4) {
+          touchInScrollable = "side";
+        } else if (cardBox && cardBox.scrollHeight > cardBox.clientHeight + 4) {
+          touchInScrollable = "cards";
+        }
+      }
     }, { passive: true });
     window.addEventListener("touchend", function (e) {
       if (isAnyOverlayOpen()) return;
       if (!e.changedTouches || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - touchStartX;
       var dy = touchStartY - e.changedTouches[0].clientY;
-      if (Math.abs(dy) < 40) return;
+
+      // Horisontaalne pühkimine: sulge detailpaneel paremale pühkides
+      if (isSideOpen && dx > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        closeSidePanel();
+        return;
+      }
+
+      if (touchInScrollable === "side" && sideInner) {
+        var atTop = sideInner.scrollTop <= 2;
+        var atBottom = sideInner.scrollTop + sideInner.clientHeight >= sideInner.scrollHeight - 2;
+        if (!((dy > 0 && atBottom) || (dy < 0 && atTop))) return;
+      } else if (touchInScrollable === "cards") {
+        var cardsEl = document.getElementById("stage-cards");
+        if (cardsEl) {
+          var cTop = cardsEl.scrollTop <= 2;
+          var cBot = cardsEl.scrollTop + cardsEl.clientHeight >= cardsEl.scrollHeight - 2;
+          if (!((dy > 0 && cBot) || (dy < 0 && cTop))) return;
+        }
+      }
+
+      if (Math.abs(dy) < 48 || Math.abs(dy) < Math.abs(dx)) return;
+      var nowT = Date.now();
+      if (nowT - lastTouchNavTime < 650) return;
+      lastTouchNavTime = nowT;
       if (dy > 0 && currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
       else if (dy < 0 && currentIndex > 0) applySlide(currentIndex - 1, false);
     }, { passive: true });
@@ -1438,7 +1483,7 @@
         gl.enableVertexAttribArray(loc.aMeta);
         gl.vertexAttribPointer(loc.aMeta, 4, gl.FLOAT, false, 0, 0);
 
-        var dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+        var dpr = Math.min(window.devicePixelRatio || 1, width < 768 ? 1.5 : 2.0);
         gl.uniform1f(loc.uTime, tElapsed);
         gl.uniform1f(loc.uMorph, morphProgress);
         gl.uniform1f(loc.uMorphDir, morphDir);
