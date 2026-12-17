@@ -4791,6 +4791,426 @@ html.is-revealed .stage-bottom-center {
   }
 }
 
+/* ==========================================================================
+   AVALEHE KÜLGKERIMISE AKNAD, VALGE TUTVUSTUSVAADE & PÄISEVABA LAVA
+   ========================================================================== */
+
+/* Avalehel pole ülemist nav-riba — ainult puhtad nurgad ja kõik avaneb otse laval */
+body.is-home-stage:not(.is-overview-mode) .hx-topbar {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+
+body.is-home-stage:not(.is-overview-mode) .hx-topbar-left,
+body.is-home-stage:not(.is-overview-mode) .hx-topbar-right {
+  pointer-events: auto;
+}
+
+body.is-home-stage:not(.is-overview-mode) .hx-dock {
+  display: none !important;
+}
+
+/* Viimase slaidi minimalistlik "Tagasi üles" nupp */
+.stage-scroll-hint.is-back-top {
+  padding: 6px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  opacity: 0.78;
+}
+
+.stage-scroll-hint.is-back-top:hover {
+  opacity: 1;
+  border-top-color: var(--slide-accent, var(--hx-accent));
+}
+
+.stage-scroll-hint.is-back-top .scroll-chev {
+  transform: rotate(180deg);
+  animation: none;
+}
+
+/* Slaid 02: suurem tutvustusväli valgel galeriitaustal, kus osakeste väli on kogu teksti taga */
+.ennisz-stage.is-slide-light {
+  --fg: #18181b;
+  --fg-muted: #454440;
+  --fg-faint: #6e6c66;
+  --line: rgba(24, 24, 27, 0.14);
+  --line-strong: rgba(24, 24, 27, 0.26);
+  color: #18181b;
+}
+
+body.is-stage-light-slide .hx-brand-name,
+body.is-stage-light-slide .hx-search-glass {
+  color: #18181b;
+}
+
+body.is-stage-light-slide .hx-search-glass {
+  background: rgba(24, 24, 27, 0.06);
+  border-color: rgba(24, 24, 27, 0.16);
+}
+
+body.is-stage-light-slide .menu-toggle span {
+  background: #18181b;
+}
+
+.ennisz-stage.is-slide-light .stage-title,
+.ennisz-stage.is-slide-light .stage-title-link,
+.ennisz-stage.is-slide-light .stage-subtitle,
+.ennisz-stage.is-slide-light .hx-ledger-cell h3,
+.ennisz-stage.is-slide-light .hx-ledger-cell p {
+  text-shadow: none;
+}
+
+.ennisz-stage.is-slide-light .stage-cards {
+  background: rgba(244, 242, 237, 0.56);
+  border-color: rgba(24, 24, 27, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.ennisz-stage.is-slide-light .stage-side-panel {
+  background: linear-gradient(160deg, rgba(252, 251, 248, 0.94) 0%, rgba(238, 235, 229, 0.96) 100%);
+  border-color: rgba(24, 24, 27, 0.15);
+  box-shadow: 0 26px 68px rgba(0, 0, 0, 0.14);
+}
+
+.ennisz-stage.is-slide-light .stage-side-head,
+.ennisz-stage.is-slide-light .side-spec-row,
+.ennisz-stage.is-slide-light .side-note-box,
+.ennisz-stage.is-slide-light .side-tl-item {
+  border-color: rgba(24, 24, 27, 0.12);
+}
+
+.ennisz-stage.is-slide-light .side-note-box,
+.ennisz-stage.is-slide-light .side-tl-item {
+  background: rgba(24, 24, 27, 0.035);
+}
+
+.stage-center.is-layout-center.is-about-wide {
+  top: 50%;
+  width: min(1020px, calc(100vw - 270px));
+}
+
+.stage-center.is-about-wide .stage-title,
+.stage-center.is-about-wide .stage-title-link {
+  font-size: clamp(28px, 3.6vw, 46px);
+}
+
+.stage-center.is-about-wide .stage-subtitle {
+  max-width: 72ch;
+  font-size: 15px;
+  line-height: 1.58;
+}
+
+.stage-center.is-about-wide .stage-cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 18px;
+}
+
+/* Rikkalik küljepaneel kogu portfoolio mahutamiseks (CV, 6 moodulit, HA sim, Dante, kontakt) */
+.stage-side-panel {
+  width: min(880px, calc(100vw - 250px));
+  max-height: min(80vh, 700px);
+}
+
+.stage-side-inner {
+  max-height: min(80vh, 700px);
+}
+
+.side-rich-content {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13.2px;
+  line-height: 1.62;
+  color: var(--fg-muted);
+  text-align: left;
+}
+
+.side-rich-content h2,
+.side-rich-content h3,
+.side-rich-content h4 {
+  color: var(--fg);
+  font-size: 15px;
+  margin: 16px 0 6px;
+}
+
+.side-rich-content p,
+.side-rich-content ul {
+  margin: 0 0 10px;
+}
+
+.side-section-block {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.side-timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.side-tl-item {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.side-tl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.side-tl-head strong {
+  font-size: 13.5px;
+  color: var(--fg);
+}
+
+.side-tl-badge {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  color: var(--slide-accent, var(--hx-accent));
+  border: 1px solid color-mix(in srgb, var(--slide-accent, var(--hx-accent)) 35%, transparent);
+}
+
+.side-tl-meta {
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--fg-faint);
+}
+
+.side-lvl-bar {
+  margin-top: 7px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(127, 127, 127, 0.18);
+  overflow: hidden;
+}
+
+.side-lvl-bar span {
+  display: block;
+  height: 100%;
+  background: var(--slide-accent, var(--hx-accent));
+}
+
+.side-tl-bullets {
+  margin: 7px 0 0;
+  padding-left: 17px;
+  font-size: 12.3px;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+.side-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.side-chip {
+  font-size: 11.5px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  color: var(--fg);
+}
+
+/* Küljepaneeli interaktiivsed vidinad: Proxmox HA sim, Dante 4x4, Kiirkontakt */
+.side-widget-box {
+  margin-top: 18px;
+  padding: 15px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid color-mix(in srgb, var(--slide-accent, var(--hx-accent)) 30%, transparent);
+  text-align: left;
+}
+
+.side-widget-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--slide-accent, var(--hx-accent));
+}
+
+.side-sim-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--slide-accent, var(--hx-accent));
+  background: color-mix(in srgb, var(--slide-accent, var(--hx-accent)) 14%, transparent);
+  color: var(--fg);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.side-ha-nodes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.side-ha-node {
+  padding: 11px 13px;
+  border-radius: 9px;
+  border: 1px solid rgba(125, 216, 152, 0.32);
+  background: rgba(125, 216, 152, 0.06);
+}
+
+.side-ha-node.is-down {
+  border-color: rgba(235, 85, 85, 0.5);
+  background: rgba(235, 85, 85, 0.09);
+}
+
+.side-ha-node-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--fg);
+}
+
+.side-ha-badge {
+  font-size: 9.5px;
+  color: #7dd898;
+}
+
+.side-ha-node.is-down .side-ha-badge {
+  color: #ff7b7b;
+}
+
+.side-ha-node p {
+  margin: 6px 0 0;
+  font-size: 11.8px;
+  color: var(--fg-muted);
+}
+
+.side-ha-log {
+  margin-top: 10px;
+  font-size: 10.5px;
+  color: var(--fg-muted);
+}
+
+.side-dante-grid {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.3fr) repeat(4, minmax(54px, 1fr));
+  gap: 6px;
+  align-items: center;
+}
+
+.side-dante-corner,
+.side-dante-colhead,
+.side-dante-rowhead {
+  font-size: 10px;
+  color: var(--fg-muted);
+}
+
+.side-dante-colhead {
+  text-align: center;
+}
+
+.side-dante-cell {
+  height: 34px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--fg-faint);
+  cursor: pointer;
+}
+
+.side-dante-cell.is-patched {
+  border-color: #7dd898;
+  background: rgba(125, 216, 152, 0.18);
+  color: #7dd898;
+}
+
+.side-contact-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.side-copy-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+}
+
+.side-copy-card span {
+  font-size: 9.5px;
+  color: var(--slide-accent, var(--hx-accent));
+}
+
+.side-copy-card strong {
+  font-size: 12.5px;
+}
+
+.side-quick-form {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.side-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.side-quick-form input,
+.side-quick-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+@media (max-width: 960px) {
+  .stage-center.is-about-wide .stage-cards,
+  .side-ha-nodes,
+  .side-contact-cards,
+  .side-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .stage-center.is-layout-center.is-about-wide {
+    top: auto;
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - 28px);
+  }
+
+  .stage-side-panel {
+    width: auto;
+    max-height: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scroll-wheel,
   .scroll-chev,

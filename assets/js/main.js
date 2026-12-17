@@ -383,6 +383,10 @@
     var targetObjLift = 0.58;
     var currentUiCenterY = 0.30;
     var targetUiCenterY = 0.30;
+    var currentFullBackdrop = 0.0;
+    var targetFullBackdrop = 0.0;
+    var lightModeSmooth = 0.0;
+    var targetSlideLight = 0.0;
 
     var stageGlow = document.getElementById("stage-glow");
     var stageCounter = document.getElementById("stage-counter");
@@ -428,12 +432,13 @@
       if (sidePanel) sidePanel.setAttribute("aria-hidden", "true");
     }
 
-    function openSidePanel(slide) {
-      if (!sidePanel || !sideBody || !slide || !slide.caseData) return;
-      var c = slide.caseData;
+    function openSidePanel(slide, customCase) {
+      var c = customCase || (slide && slide.caseData);
+      if (!sidePanel || !sideBody || !slide || !c) return;
+      var kickerTxt = c.kicker || slide.kicker || c.module || "";
       var html =
         '<div class="side-detail-head">' +
-          '<span class="side-detail-kicker mono">' + escHtml(slide.kicker || c.module || "") + '</span>' +
+          '<span class="side-detail-kicker mono">' + escHtml(kickerTxt) + '</span>' +
           '<h2>' + escHtml(c.title || slide.short || "") + '</h2>' +
           (c.excerpt ? '<p class="side-detail-lead">' + escHtml(c.excerpt) + '</p>' : '') +
         '</div>' +
@@ -444,6 +449,69 @@
           '<div class="side-spec-item"><span class="mono">D // TEHNOLOOGIAD</span><strong>' + escHtml(c.techs || "—") + '</strong></div>' +
         '</div>';
 
+      if (c.widget === "ha-sim") {
+        html +=
+          '<div class="side-widget-box" id="side-ha-sim">' +
+            '<div class="side-widget-head">' +
+              '<span class="mono">INTERAKTIIVNE PROXMOX HA FAILOVER SIMULAATOR // TARTUDIAG-CL</span>' +
+              '<button type="button" class="side-sim-btn mono" data-side-ha-toggle>Simuleeri pve01 riket ⚡</button>' +
+            '</div>' +
+            '<div class="side-ha-nodes">' +
+              '<div class="side-ha-node is-online" data-ha-node="1">' +
+                '<div class="side-ha-node-top"><strong class="mono">pve01 · 10.94.1.11</strong><span class="side-ha-badge mono" data-ha-state="1">ONLINE · QUORUM</span></div>' +
+                '<p data-ha-vms="1">Kriitilised haigla VM-id (AD/DNS, HIS, PACS) + 14 Windows 11 VDI töökohta</p>' +
+              '</div>' +
+              '<div class="side-ha-node is-online" data-ha-node="2">' +
+                '<div class="side-ha-node-top"><strong class="mono">pve02 · 10.94.1.12</strong><span class="side-ha-badge mono" data-ha-state="2">ONLINE · ZFS REPLIKA (5m)</span></div>' +
+                '<p data-ha-vms="2"> Sekundaarsed teenused + 14 VDI töökohta · Valmis HA ülevõtuks (~60s)</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="side-ha-log mono" data-ha-log>Olek: Klaster terve · QDevice quorum 3/3 · ZFS replikatsioon RPO &lt; 15 min</div>' +
+          '</div>';
+      }
+
+      if (c.widget === "dante-matrix") {
+        var txNames = ["01 · Laval Mikrofonid", "02 · Bitwig Master L/R", "03 · Digipult Aux/Mon", "04 · Dante Virtual SC"];
+        var rxNames = ["PA Põhivõimendi", "Lava In-Ear Mon", "Salvestus / DAW", "Striim / Varu"];
+        html +=
+          '<div class="side-widget-box" id="side-dante-matrix">' +
+            '<div class="side-widget-head"><span class="mono">INTERAKTIIVNE DANTE 4×4 IP-HELIMAATRIKS (48kHz · &lt;1ms · PTPv2 LOCKED)</span><span class="mono side-dante-hint">Klõpsa ristmikul ühendamiseks</span></div>' +
+            '<div class="side-dante-grid"><div class="side-dante-corner mono">TX \\ RX</div>';
+        rxNames.forEach(function (rn) { html += '<div class="side-dante-colhead mono">' + escHtml(rn) + '</div>'; });
+        txNames.forEach(function (tn, rIdx) {
+          html += '<div class="side-dante-rowhead mono">' + escHtml(tn) + '</div>';
+          rxNames.forEach(function (_, cIdx) {
+            var patched = (rIdx === cIdx) || (rIdx === 1 && cIdx === 3);
+            html += '<button type="button" class="side-dante-cell mono' + (patched ? ' is-patched' : '') + '" data-dante-cell aria-pressed="' + (patched ? 'true' : 'false') + '">' + (patched ? '✓' : '·') + '</button>';
+          });
+        });
+        html += '</div></div>';
+      }
+
+      if (c.widget === "contact-box") {
+        var em = c.email || "angroraja@gmail.com";
+        var ph = c.phone || "+372 5553 1836";
+        var gh = c.github || "https://github.com/angro-edu";
+        html +=
+          '<div class="side-contact-wrap">' +
+            '<div class="side-contact-cards">' +
+              '<button type="button" class="side-copy-card" data-side-copy="' + escHtml(em) + '"><span class="mono">E-POST (KLÕPSA KOPEERIMISEKS)</span><strong>' + escHtml(em) + '</strong></button>' +
+              '<button type="button" class="side-copy-card" data-side-copy="' + escHtml(ph) + '"><span class="mono">TELEFON (KLÕPSA KOPEERIMISEKS)</span><strong>' + escHtml(ph) + '</strong></button>' +
+              '<a class="side-copy-card" href="' + escHtml(gh) + '" target="_blank" rel="noopener noreferrer"><span class="mono">KOODIHOIDLA</span><strong>github.com/angro-edu ↗</strong></a>' +
+            '</div>' +
+            '<form class="side-quick-form" data-side-mail-form data-mail-to="' + escHtml(em) + '">' +
+              '<div class="side-form-row">' +
+                '<input type="text" name="sender" placeholder="Sinu nimi / ettevõte" required>' +
+                '<input type="text" name="topic" placeholder="Teema (nt Kevad 2027 praktika)" value="Praktikapakkumine — Kevad 2027">' +
+              '</div>' +
+              '<textarea name="message" rows="3" placeholder="Kirjuta lühidalt praktikavõimalusest või küsimusest..." required></textarea>' +
+              '<div class="side-form-actions">' +
+                '<button type="submit" class="hx-stage-link mono is-primary">Saada e-kiri vaikekliendiga →</button>' +
+              '</div>' +
+            '</form>' +
+          '</div>';
+      }
+
       if (c.learned || c.reflection) {
         html += '<div class="side-notes-grid">';
         if (c.learned) {
@@ -453,6 +521,40 @@
           html += '<div class="side-note-box"><span class="mono">REFLEKSIOON &amp; JÄRELDUS</span><p>' + escHtml(c.reflection) + '</p></div>';
         }
         html += '</div>';
+      }
+
+      if (c.content) {
+        html += '<div class="side-rich-content">' + c.content + '</div>';
+      }
+
+      if (Array.isArray(c.sections) && c.sections.length > 0) {
+        c.sections.forEach(function (sec) {
+          html += '<div class="side-section-block"><div class="side-labs-title mono">' + escHtml(sec.title || "") + '</div>';
+          if (Array.isArray(sec.chips) && sec.chips.length) {
+            html += '<div class="side-chips-wrap">';
+            sec.chips.forEach(function (ch) { html += '<span class="side-chip">' + escHtml(ch) + '</span>'; });
+            html += '</div>';
+          }
+          if (Array.isArray(sec.items) && sec.items.length) {
+            html += '<div class="side-timeline-list">';
+            sec.items.forEach(function (it) {
+              html += '<div class="side-tl-item"><div class="side-tl-head"><strong>' + escHtml(it.head || "") + '</strong>' +
+                (it.badge ? '<span class="side-tl-badge mono">' + escHtml(it.badge) + '</span>' : '') + '</div>' +
+                (it.meta ? '<div class="side-tl-meta mono">' + escHtml(it.meta) + '</div>' : '');
+              if (typeof it.level === "number" && it.level > 0) {
+                html += '<div class="side-lvl-bar"><span style="width:' + Math.min(100, it.level) + '%"></span></div>';
+              }
+              if (Array.isArray(it.bullets) && it.bullets.length) {
+                html += '<ul class="side-tl-bullets">';
+                it.bullets.forEach(function (b) { html += '<li>' + escHtml(b) + '</li>'; });
+                html += '</ul>';
+              }
+              html += '</div>';
+            });
+            html += '</div>';
+          }
+          html += '</div>';
+        });
       }
 
       if (Array.isArray(c.labs) && c.labs.length > 0) {
@@ -470,15 +572,82 @@
         html += '</div></div>';
       }
 
-      if (c.url) {
-        html += '<div class="side-detail-foot"><a class="hx-stage-link mono is-primary" href="' + escHtml(c.url) + '">Ava täisleht →</a></div>';
-      }
-
       sideBody.innerHTML = html;
+      wireSidePanelWidgets(sideBody);
       if (sideInner) sideInner.scrollTop = 0;
       isSideOpen = true;
       stage.classList.add("is-side-open");
       sidePanel.setAttribute("aria-hidden", "false");
+    }
+
+    function wireSidePanelWidgets(rootEl) {
+      var haBtn = rootEl.querySelector("[data-side-ha-toggle]");
+      if (haBtn) {
+        var failed = false;
+        haBtn.addEventListener("click", function () {
+          failed = !failed;
+          var n1 = rootEl.querySelector('[data-ha-node="1"]');
+          var s1 = rootEl.querySelector('[data-ha-state="1"]');
+          var v1 = rootEl.querySelector('[data-ha-vms="1"]');
+          var s2 = rootEl.querySelector('[data-ha-state="2"]');
+          var v2 = rootEl.querySelector('[data-ha-vms="2"]');
+          var lg = rootEl.querySelector("[data-ha-log]");
+          if (failed) {
+            if (n1) { n1.classList.remove("is-online"); n1.classList.add("is-down"); }
+            if (s1) s1.textContent = "OFFLINE · TOITEKATKESTUS";
+            if (v1) v1.textContent = "Sõlm kättesaamatu — HA Manager käivitas automaatse ülevõtu";
+            if (s2) s2.textContent = "ACTIVE HA MASTER · 28/28 VDI";
+            if (v2) v2.textContent = "Kõik kriitilised haigla VM-id + 28 VDI-d taastatud ~58 sekundiga ZFS replikast!";
+            if (lg) lg.textContent = "HA sündmus: pve01 kaotas ühenduse -> Quorum 2/3 (pve02 + QDevice) -> Failover valmis 58s (0 andmekadu)";
+            haBtn.textContent = "Taasta pve01 klastrisse ↺";
+          } else {
+            if (n1) { n1.classList.remove("is-down"); n1.classList.add("is-online"); }
+            if (s1) s1.textContent = "ONLINE · QUORUM";
+            if (v1) v1.textContent = "Kriitilised haigla VM-id (AD/DNS, HIS, PACS) + 14 Windows 11 VDI töökohta";
+            if (s2) s2.textContent = "ONLINE · ZFS REPLIKA (5m)";
+            if (v2) v2.textContent = "Sekundaarsed teenused + 14 VDI töökohta · Valmis HA ülevõtuks (~60s)";
+            if (lg) lg.textContent = "Olek: Klaster taastatud · Live-migratsioon tagasi pve01 peale · Quorum 3/3";
+            haBtn.textContent = "Simuleeri pve01 riket ⚡";
+          }
+        });
+      }
+
+      rootEl.querySelectorAll("[data-dante-cell]").forEach(function (cell) {
+        cell.addEventListener("click", function () {
+          var on = !cell.classList.contains("is-patched");
+          cell.classList.toggle("is-patched", on);
+          cell.setAttribute("aria-pressed", on ? "true" : "false");
+          cell.textContent = on ? "✓" : "·";
+        });
+      });
+
+      rootEl.querySelectorAll("[data-side-copy]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var val = btn.getAttribute("data-side-copy") || "";
+          var strong = btn.querySelector("strong");
+          var orig = strong ? strong.textContent : "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).catch(function () {});
+          }
+          if (strong) {
+            strong.textContent = "KOPEERITUD ✓";
+            setTimeout(function () { strong.textContent = orig; }, 1500);
+          }
+        });
+      });
+
+      var mailForm = rootEl.querySelector("[data-side-mail-form]");
+      if (mailForm) {
+        mailForm.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var to = mailForm.getAttribute("data-mail-to") || "angroraja@gmail.com";
+          var sender = (mailForm.querySelector('[name="sender"]').value || "").trim();
+          var topic = (mailForm.querySelector('[name="topic"]').value || "Portfoolio kontakt").trim();
+          var msg = (mailForm.querySelector('[name="message"]').value || "").trim();
+          var body = (sender ? "Saatja: " + sender + "\n\n" : "") + msg;
+          window.location.href = "mailto:" + to + "?subject=" + encodeURIComponent(topic) + "&body=" + encodeURIComponent(body);
+        });
+      }
     }
 
     if (sideBackBtn) sideBackBtn.addEventListener("click", closeSidePanel);
@@ -541,6 +710,7 @@
         "uniform float uLoader;" +
         "uniform float uLoad;" +
         "uniform float uObjLift;" +
+        "uniform float uFullBackdrop;" +
         "uniform float uAspect;" +
         "uniform float uDpr;" +
         "uniform vec2 uMouse;" +
@@ -600,7 +770,7 @@
         "    pos.yz = mat2(cx2, -sx2, sx2, cx2) * pos.yz;" +
         "    float breath = 1.0 + sin(uTime * 1.1 + pos.y * 3.0 + aMeta.y * 0.5) * 0.025;" +
         "    pos *= breath;" +
-        "  } else {" +
+        "  } else if (uMode < 3.5) {" +
         "    float w1 = sin(pos.x * 4.2 + uTime * 1.65 + pos.z * 2.2) * 0.18;" +
         "    float w2 = cos(pos.x * 2.4 - uTime * 1.15 - pos.z * 3.0) * 0.11;" +
         "    float env = cos(clamp(pos.x, -1.0, 1.0) * 1.45);" +
@@ -611,13 +781,25 @@
         "    pos.xz = mat2(cy3, -sy3, sy3, cy3) * pos.xz;" +
         "    float cx3 = cos(rX3), sx3 = sin(rX3);" +
         "    pos.yz = mat2(cx3, -sx3, sx3, cx3) * pos.yz;" +
+        "  } else {" +
+        "    float wf = sin(pos.x * 1.85 + uTime * 0.72) * 0.08 + cos(pos.y * 2.4 - uTime * 0.54 + pos.z * 2.0) * 0.06;" +
+        "    pos.z += wf * 1.4;" +
+        "    pos.y += wf * 0.45;" +
+        "    float rY4 = sin(uTime * 0.22) * 0.14 + uRotY * 0.36;" +
+        "    float rX4 = cos(uTime * 0.18) * 0.08 + uRotX * 0.26;" +
+        "    float cy4 = cos(rY4), sy4 = sin(rY4);" +
+        "    pos.xz = mat2(cy4, -sy4, sy4, cy4) * pos.xz;" +
+        "    float cx4 = cos(rX4), sx4 = sin(rX4);" +
+        "    pos.yz = mat2(cx4, -sx4, sx4, cx4) * pos.yz;" +
         "  }" +
         "  float camDist = 3.05 - sin(uMorph * 3.14159265) * uCategoryWarp * 0.95;" +
         "  if (uMode < 0.5) {" +
         "    if (uAspect < 1.0) { pos.xy *= clamp(uAspect * 1.18, 0.48, 1.0); pos.y += 0.08; }" +
         "  } else {" +
-        "    float pScale = uAspect < 1.0 ? 0.56 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.56;" +
-        "    float pLift = uAspect < 1.0 ? 0.72 : uObjLift;" +
+        "    float baseScale = uAspect < 1.0 ? 0.56 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.56;" +
+        "    float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
+        "    float pScale = mix(baseScale, fullScale, uFullBackdrop);" +
+        "    float pLift = mix(uAspect < 1.0 ? 0.72 : uObjLift, 0.0, uFullBackdrop);" +
         "    pos *= pScale; pos.y += pLift;" +
         "  }" +
         "  float persp = 2.05 / max(0.45, camDist - pos.z);" +
@@ -665,14 +847,15 @@
         "  }" +
         "  float uiDim = 1.0;" +
         "  if (uHasUI > 0.5) {" +
-        "    vec2 cd = (screen - vec2(0.5, uUiCenterY)) / vec2(0.32, 0.22);" +
+        "    vec2 cd = (screen - vec2(0.5, uUiCenterY)) / vec2(0.36, 0.28);" +
         "    float r2 = clamp(dot(cd, cd), 0.0, 1.0);" +
-        "    uiDim = mix(0.52, 1.0, r2);" +
+        "    float minDim = mix(0.52, 0.24, uLightMode);" +
+        "    float maxDim = mix(1.0, 0.76, uLightMode);" +
+        "    uiDim = mix(minDim, maxDim, r2);" +
         "  }" +
-        "  vec3 col = mix(uColorA, uColorB, clamp(vRole * 0.55 + vGlint, 0.0, 1.0));" +
-        "  if (uLightMode > 0.5) {" +
-        "    col = mix(vec3(0.12, 0.11, 0.10), col * 0.48, vRole * 0.35);" +
-        "  }" +
+        "  vec3 darkCol = mix(uColorA, uColorB, clamp(vRole * 0.55 + vGlint, 0.0, 1.0));" +
+        "  vec3 lightInk = mix(vec3(0.16, 0.17, 0.16), uColorA * 0.78, 0.42 + vRole * 0.35);" +
+        "  vec3 col = mix(darkCol, lightInk, uLightMode);" +
         "  float a = clamp(vAlpha * disc * sideMask * uiDim, 0.0, 0.98);" +
         "  gl_FragColor = vec4(col * a, a);" +
         "}";
@@ -697,6 +880,7 @@
           loc.uRotY = gl.getUniformLocation(glProgram, "uRotY");
           loc.uMode = gl.getUniformLocation(glProgram, "uMode");
           loc.uObjLift = gl.getUniformLocation(glProgram, "uObjLift");
+          loc.uFullBackdrop = gl.getUniformLocation(glProgram, "uFullBackdrop");
           loc.uLoader = gl.getUniformLocation(glProgram, "uLoader");
           loc.uLoad = gl.getUniformLocation(glProgram, "uLoad");
           loc.uAspect = gl.getUniformLocation(glProgram, "uAspect");
@@ -775,6 +959,7 @@
 
     function modeForShape(shape) {
       if (shape === "monogram") return 0.0;
+      if (shape === "about-field") return 4.0;
       if (shape === "tree" || shape === "linux-terminal" || shape === "smart-home") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
@@ -816,6 +1001,34 @@
           out[i * 3] = (rng() - 0.5) * 3.4;
           out[i * 3 + 1] = (rng() - 0.5) * 2.1;
           out[i * 3 + 2] = (rng() - 0.5) * 1.4 - 0.3;
+        }
+        shapeCache[shape] = out;
+        return out;
+      }
+
+      if (shape === "about-field") {
+        // Kogu valge tutvustuslehe tausta kattev skulpturaalne topograafiline kontuurväli (ANGRO RAJA muundub selleks)
+        var nContours = Math.floor(PARTICLE_COUNT * 0.78);
+        var lines = 22;
+        for (i = 0; i < PARTICLE_COUNT; i++) {
+          if (i < nContours) {
+            var ln = i % lines;
+            var tLine = Math.floor(i / lines) / Math.max(1, Math.floor(nContours / lines));
+            var lx = (tLine - 0.5) * 3.9 + (rng() - 0.5) * 0.02;
+            var baseRow = ((ln / (lines - 1)) - 0.5) * 1.85;
+            var ridge = Math.sin(lx * 1.55 + ln * 0.32) * 0.18 + Math.cos(lx * 0.85 - ln * 0.48) * 0.14;
+            var envOut = 0.35 + 0.65 * Math.min(1.0, (lx * lx * 0.28 + baseRow * baseRow * 0.75));
+            out[i * 3] = lx;
+            out[i * 3 + 1] = baseRow + ridge * envOut;
+            out[i * 3 + 2] = Math.sin(lx * 1.2 + baseRow * 1.9) * 0.38 + (rng() - 0.5) * 0.04;
+          } else {
+            // Peened meridiaankaared ja hõljuvad koordinaatpunktid servades
+            ang = ((i - nContours) / Math.max(1, PARTICLE_COUNT - nContours)) * Math.PI * 2.0 * 4.0;
+            var radA = 0.95 + (i % 6) * 0.18;
+            out[i * 3] = Math.cos(ang) * radA * 1.38;
+            out[i * 3 + 1] = Math.sin(ang) * radA * 0.68;
+            out[i * 3 + 2] = Math.cos(ang * 2.0) * 0.34;
+          }
         }
         shapeCache[shape] = out;
         return out;
@@ -1125,7 +1338,7 @@
     }
 
     setTimeout(function () {
-      ["sphere", "hospital-ha", "raid", "tree", "topology", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "design-mechanics", "halo"].forEach(function (sh) {
+      ["about-field", "hospital-ha", "raid", "tree", "topology", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "design-mechanics", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);
@@ -1183,7 +1396,11 @@
         }
       }
 
-      var slideAccentHex = slide.color || (currentTheme() === "light" ? "#1c1a17" : "#cee49f");
+      var isSlideToneLight = slide.tone === "light";
+      stage.classList.toggle("is-slide-light", isSlideToneLight);
+      document.body.classList.toggle("is-stage-light-slide", isSlideToneLight);
+
+      var slideAccentHex = slide.color || ((currentTheme() === "light" || isSlideToneLight) ? "#1c1a17" : "#cee49f");
       stage.style.setProperty("--slide-accent", slideAccentHex);
       if (slide.bg) stage.style.setProperty("--stage-bg", slide.bg);
       if (centerWrap) {
@@ -1193,13 +1410,18 @@
       if (heroSubEl) heroSubEl.classList.toggle("is-hidden", currentIndex !== 0);
 
       var isTopLayout = slide.layout === "top";
+      var isCenterLayout = slide.layout === "center";
       setWebGLTargets(activeShape, instant, categoryChanged, goingDown);
       targetHasUI = (slide.title || slide.subtitle) ? 1.0 : 0.0;
+      targetFullBackdrop = slide.fullBackdrop ? 1.0 : 0.0;
+      targetSlideLight = isSlideToneLight ? 1.0 : 0.0;
       targetObjLift = isTopLayout ? -0.55 : 0.58;
-      targetUiCenterY = isTopLayout ? 0.72 : 0.30;
+      targetUiCenterY = isCenterLayout ? 0.50 : (isTopLayout ? 0.72 : 0.30);
       if (instant) {
         currentObjLift = targetObjLift;
         currentUiCenterY = targetUiCenterY;
+        currentFullBackdrop = targetFullBackdrop;
+        lightModeSmooth = (currentTheme() === "light" || isSlideToneLight) ? 1.0 : 0.0;
       }
 
       var rgb = slide.color ? hexToRgb(slide.color) : (currentTheme() === "light" ? [28, 26, 23] : [234, 237, 242]);
@@ -1216,18 +1438,31 @@
           centerWrap.classList.toggle("is-work", isWork);
           centerWrap.classList.toggle("has-cards", hasCards);
           centerWrap.classList.toggle("is-layout-top", isTopLayout);
+          centerWrap.classList.toggle("is-layout-center", isCenterLayout);
+          centerWrap.classList.toggle("is-about-wide", Boolean(slide.about));
         }
         if (centerKicker) {
           centerKicker.hidden = !slide.kicker;
           centerKicker.textContent = slide.kicker || "";
         }
-        if (slide.url && centerTitleLink && centerTitleText && centerTitle) {
+        if (slide.titleOpensSide && slide.caseData && centerTitleLink && centerTitleText && centerTitle) {
           centerTitle.hidden = true;
           centerTitleLink.hidden = false;
+          centerTitleLink.setAttribute("href", "#detail");
+          centerTitleLink.onclick = function (ev) {
+            ev.preventDefault();
+            openSidePanel(slide);
+          };
+          centerTitleText.innerHTML = slide.title || "";
+        } else if (slide.url && centerTitleLink && centerTitleText && centerTitle) {
+          centerTitle.hidden = true;
+          centerTitleLink.hidden = false;
+          centerTitleLink.onclick = null;
           centerTitleLink.setAttribute("href", slide.url);
           centerTitleText.innerHTML = slide.title || "";
         } else if (centerTitle && centerTitleLink) {
           centerTitleLink.hidden = true;
+          centerTitleLink.onclick = null;
           centerTitle.hidden = !slide.title;
           centerTitle.innerHTML = slide.title || "";
         }
@@ -1293,6 +1528,10 @@
                 btn = document.createElement("button");
                 btn.type = "button";
                 btn.addEventListener("click", function () { applySlide(act.jump, false); });
+              } else if (act.altSideOpen && slide.altCaseData) {
+                btn = document.createElement("button");
+                btn.type = "button";
+                btn.addEventListener("click", function () { openSidePanel(slide, slide.altCaseData); });
               } else if (act.sideOpen && slide.caseData) {
                 btn = document.createElement("button");
                 btn.type = "button";
@@ -1326,11 +1565,15 @@
         textSwapTimer = setTimeout(updateCenterDom, categoryChanged ? 280 : 170);
       }
 
-      if (scrollHint) scrollHint.classList.toggle("is-hidden", currentIndex === slidesData.length - 1);
+      var isFirstSlide = currentIndex === 0;
+      var isLastSlide = currentIndex === slidesData.length - 1;
+      if (scrollHint) {
+        scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isLastSlide);
+        scrollHint.classList.toggle("is-back-top", isLastSlide);
+        scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : "Keri alla jätkamiseks");
+      }
       if (scrollLabel) {
-        if (currentIndex === 0) scrollLabel.textContent = "Keri alla jätkamiseks";
-        else if (isWork) scrollLabel.textContent = "Järgmine töö";
-        else scrollLabel.textContent = "Keri edasi";
+        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : "Keri alla jätkamiseks";
       }
       if (stageCounter) {
         var curStr = (currentIndex + 1 < 10 ? "0" : "") + (currentIndex + 1);
@@ -1500,9 +1743,54 @@
     });
     if (scrollHint) {
       scrollHint.addEventListener("click", function () {
-        if (currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
+        if (currentIndex === slidesData.length - 1) applySlide(0, false);
+        else if (currentIndex === 0 && slidesData.length > 1) applySlide(1, false);
       });
     }
+
+    // Hoia kogu portfoolio navigeerimine (sh mobiilisahtel ja Ctrl+K otsing) otse avalehe slaidide ja küljepaneelide sees
+    function routeHrefToStage(href) {
+      if (!href) return false;
+      var h = href.toLowerCase();
+      if (h.indexOf("mailto:") === 0 || h.indexOf("tel:") === 0 || h.indexOf("github.com") !== -1 || h.indexOf("docs.google.com") !== -1) return false;
+      var slugMap = {
+        "proxmox-ha-katastroofitaaste": 2,
+        "serveri-riistvara-ja-salvestuslaborid": 3,
+        "windows-ad-gpo-dhcp-praktikumid": 4,
+        "arvutivorgud-vlan-ja-marsruutimine": 5,
+        "taristuteenused-linux-ja-skriptimine": 6
+      };
+      for (var sk in slugMap) {
+        if (h.indexOf(sk) !== -1) {
+          applySlide(slugMap[sk], false);
+          setTimeout(function () { openSidePanel(slidesData[slugMap[sk]]); }, 240);
+          return true;
+        }
+      }
+      if (h.indexOf("minust") !== -1) { applySlide(1, false); setTimeout(function () { openSidePanel(slidesData[1]); }, 240); return true; }
+      if (h.indexOf("opingud") !== -1 || h.indexOf("praktilised-tood") !== -1) {
+        applySlide(3, false);
+        setTimeout(function () { if (slidesData[3] && slidesData[3].altCaseData) openSidePanel(slidesData[3], slidesData[3].altCaseData); }, 240);
+        return true;
+      }
+      if (h.indexOf("projektid") !== -1) { applySlide(2, false); return true; }
+      if (h.indexOf("dante") !== -1) { applySlide(9, false); setTimeout(function () { openSidePanel(slidesData[9]); }, 240); return true; }
+      if (h.indexOf("oskused") !== -1) { applySlide(7, false); return true; }
+      if (h.indexOf("kontakt") !== -1) { applySlide(slidesData.length - 1, false); setTimeout(function () { openSidePanel(slidesData[slidesData.length - 1]); }, 240); return true; }
+      return false;
+    }
+
+    document.querySelectorAll("#mobile-drawer a, #hx-command-modal a.hx-cmd-row").forEach(function (lnk) {
+      lnk.addEventListener("click", function (ev) {
+        var href = lnk.getAttribute("href") || "";
+        if (routeHrefToStage(href)) {
+          ev.preventDefault();
+          setDrawerOpen(false);
+          var cmdModal = document.getElementById("hx-command-modal");
+          if (cmdModal) cmdModal.hidden = true;
+        }
+      });
+    });
 
     themeButtons.forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -1551,6 +1839,9 @@
       hasUISmooth += (targetHasUI - hasUISmooth) * 0.07;
       currentObjLift += (targetObjLift - currentObjLift) * 0.055;
       currentUiCenterY += (targetUiCenterY - currentUiCenterY) * 0.06;
+      currentFullBackdrop += (targetFullBackdrop - currentFullBackdrop) * 0.06;
+      var effectiveTargetLight = (currentTheme() === "light" || targetSlideLight > 0.5) ? 1.0 : 0.0;
+      lightModeSmooth += (effectiveTargetLight - lightModeSmooth) * 0.07;
 
       for (var cIdx = 0; cIdx < 3; cIdx++) {
         currentColorA[cIdx] += (targetColorA[cIdx] - currentColorA[cIdx]) * 0.06;
@@ -1558,10 +1849,10 @@
       }
 
       if (gl && glProgram) {
-        var isLight = currentTheme() === "light";
+        var useLightBlend = lightModeSmooth > 0.45;
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
-        if (isLight) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        if (useLightBlend) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         else gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
         gl.useProgram(glProgram);
@@ -1586,6 +1877,7 @@
         gl.uniform1f(loc.uRotY, camRotY);
         gl.uniform1f(loc.uMode, currentMode);
         gl.uniform1f(loc.uObjLift, currentObjLift);
+        gl.uniform1f(loc.uFullBackdrop, currentFullBackdrop);
         gl.uniform1f(loc.uLoader, loaderOn);
         gl.uniform1f(loc.uLoad, loadDisplay);
         gl.uniform1f(loc.uAspect, (width || 1) / (height || 1));
@@ -1597,7 +1889,7 @@
         gl.uniform2f(loc.uResolution, canvas.width, canvas.height);
         gl.uniform1f(loc.uHasUI, hasUISmooth);
         gl.uniform1f(loc.uUiCenterY, currentUiCenterY);
-        gl.uniform1f(loc.uLightMode, isLight ? 1.0 : 0.0);
+        gl.uniform1f(loc.uLightMode, lightModeSmooth);
 
         gl.drawArrays(gl.POINTS, 0, PARTICLE_COUNT);
       }
