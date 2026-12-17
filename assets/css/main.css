@@ -4397,8 +4397,14 @@ h1, h2, h3, .stage-title, .stage-title-link, .hx-page-display, .hx-display-manif
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0a0b0d;
-  transition: opacity 0.42s var(--ease-hx), transform 0.52s var(--ease-hx);
+  background-color: #0a0b0d;
+  background-image:
+    radial-gradient(1.2px 1.2px at 18% 26%, rgba(240, 243, 250, 0.55), transparent),
+    radial-gradient(1px 1px at 74% 22%, rgba(240, 243, 250, 0.45), transparent),
+    radial-gradient(1.3px 1.3px at 62% 72%, rgba(240, 243, 250, 0.5), transparent),
+    radial-gradient(1px 1px at 31% 78%, rgba(240, 243, 250, 0.4), transparent),
+    radial-gradient(1.1px 1.1px at 86% 58%, rgba(240, 243, 250, 0.42), transparent);
+  transition: opacity 0.48s var(--ease-hx);
 }
 
 .hx-preloader.is-done {
@@ -5208,6 +5214,42 @@ body.is-stage-light-slide .menu-toggle span {
   .stage-side-panel {
     width: auto;
     max-height: none;
+  }
+}
+
+/* ==========================================================================
+   VASAKU KÜLGRIBA VABA RUUM + SPLIT-FRAME (ÜLES / KESKELE / ALLA 3D TSÜKKEL)
+   ========================================================================== */
+.stage-head-group,
+.stage-foot-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Töölaual nihutame sisuploki ja külgakna optilise keskpunkti vasakust alammenüüst (~245px) eemale */
+@media (min-width: 1041px) {
+  .stage-center,
+  .stage-center.has-cards {
+    left: calc(50% + 84px);
+    width: min(810px, calc(100vw - 380px));
+  }
+
+  .stage-side-panel {
+    left: calc(50% + 84px);
+    width: min(840px, calc(100vw - 380px));
+  }
+
+  /* Split-frame: 3D skulptuur keskel, pealkiri + lühitutvustus üleval, 3 veergu + nupud all */
+  .stage-center.is-layout-split {
+    top: 50%;
+    height: min(780px, calc(100dvh - 132px));
+    justify-content: space-between;
+  }
+
+  .stage-center.is-layout-split .stage-cards {
+    margin-top: 0;
   }
 }
 

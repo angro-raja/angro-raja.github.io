@@ -22,62 +22,38 @@
       return;
     }
 
-    var fill = document.getElementById("hx-preloader-fill");
     var isFast = loader.classList.contains("is-fast");
     var isStage = loader.classList.contains("is-stage");
     var finished = false;
     state.fast = isFast;
 
-    function setP(p) {
-      state.p = p;
-      if (fill) fill.style.transform = "scaleX(" + p.toFixed(3) + ")";
-    }
-
     function finishLoader() {
       if (finished) return;
       finished = true;
-      setP(1);
+      state.p = 1;
       state.done = true;
       try { sessionStorage.setItem("voco_preloaded", "1"); } catch (e) {}
       if (isStage) {
-        // Avalehel joonistab laadimisriba WebGL osakeste mootor ise ja muundab selle nimeks
         loader.style.display = "none";
         if (!window.vocoStageLoader) window.vocoRevealChrome();
-        else setTimeout(window.vocoRevealChrome, 3200);
+        else setTimeout(window.vocoRevealChrome, 2600);
         return;
       }
-      setTimeout(function () {
-        loader.classList.add("is-done");
-        setTimeout(function () { loader.style.display = "none"; }, 760);
-      }, isFast ? 0 : 260);
+      loader.classList.add("is-done");
+      setTimeout(function () { loader.style.display = "none"; }, 420);
     }
-
-    if (isFast) {
-      finishLoader();
-      return;
-    }
-
-    var p = 0;
-    var tick = setInterval(function () {
-      p = Math.min(0.9, p + 0.04 + Math.random() * 0.07);
-      setP(p);
-    }, 90);
 
     var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
     var pageLoaded = new Promise(function (resolve) {
       if (document.readyState === "complete") resolve();
       else window.addEventListener("load", resolve, { once: true });
     });
-    var minDelay = new Promise(function (resolve) { setTimeout(resolve, isStage ? 1100 : 520); });
-    Promise.all([fontsReady, pageLoaded, minDelay]).then(function () {
-      clearInterval(tick);
-      finishLoader();
+    // Tähistaeva taust on alati hetkeks üksi ees — ka vahemälust tulles (~340ms), esmalaadimisel kuniks varad valmis (~760ms+)
+    var minDelay = new Promise(function (resolve) {
+      setTimeout(resolve, isStage ? (isFast ? 340 : 760) : (isFast ? 60 : 280));
     });
-
-    setTimeout(function () {
-      clearInterval(tick);
-      finishLoader();
-    }, 3200);
+    Promise.all([fontsReady, pageLoaded, minDelay]).then(finishLoader);
+    setTimeout(finishLoader, isFast ? 1200 : 2600);
   })();
 
   /* ========================================================================
@@ -734,13 +710,11 @@
         "  pos.z += arc * (0.40 + uCategoryWarp * 1.55) * cos(aMeta.y + uTime * 0.8);" +
         "  float glint = 0.0;" +
         "  float unlit = 0.0;" +
-        "  if (uLoader > 0.5) {" +
-        "    float frac = (aTo.x + 1.0) * 0.5;" +
-        "    unlit = smoothstep(uLoad - 0.015, uLoad + 0.015, frac);" +
-        "    pos.y += unlit * sin(aMeta.y * 7.0 + uTime * 1.3) * 0.045;" +
-        "    pos.y += (1.0 - unlit) * sin(uTime * 2.2 + aTo.x * 9.0) * 0.004;" +
-        "    pos.z += unlit * cos(aMeta.y * 5.0 + uTime) * 0.08;" +
-        "    glint = exp(-abs(frac - uLoad) * 48.0) * 0.9;" +
+        "  if (uLoader > 0.01) {" +
+        "    float isStar = step(0.959, aMeta.x);" +
+        "    unlit = (1.0 - isStar) * uLoader;" +
+        "    pos.x += sin(uTime * 0.28 + aMeta.y) * 0.035;" +
+        "    pos.y += cos(uTime * 0.24 + aMeta.y * 1.3) * 0.035;" +
         "  } else if (uMode < 0.5) {" +
         "    float idleW = 1.0 - uMouseActive * 0.45;" +
         "    pos.y += sin(uTime * 1.12 - pos.x * 2.05) * 0.026 + cos(uTime * 0.68 + pos.x * 0.9) * 0.011;" +
@@ -801,6 +775,7 @@
         "    float pScale = mix(baseScale, fullScale, uFullBackdrop);" +
         "    float pLift = mix(uAspect < 1.0 ? 0.72 : uObjLift, 0.0, uFullBackdrop);" +
         "    pos *= pScale; pos.y += pLift;" +
+        "    if (uAspect > 1.15) { pos.x += 0.16; }" +
         "  }" +
         "  float persp = 2.05 / max(0.45, camDist - pos.z);" +
         "  vec2 proj = vec2(pos.x / uAspect, pos.y) * persp;" +
@@ -817,7 +792,7 @@
         "  float ptSize = aMeta.z * persp * (3.6 + glint * 1.8 + arc * 1.1) * uDpr;" +
         "  gl_PointSize = clamp(ptSize, 2.0, 12.0);" +
         "  float depthFade = clamp((persp - 0.35) * 1.35, 0.38, 1.0);" +
-        "  vAlpha = depthFade * (0.76 + aMeta.w * 0.24 + glint * 0.35) * mix(1.0, 0.16, unlit);" +
+        "  vAlpha = depthFade * (0.76 + aMeta.w * 0.24 + glint * 0.35) * (1.0 - unlit);" +
         "  vRole = aMeta.w;" +
         "  vGlint = glint;" +
         "}";
@@ -842,14 +817,15 @@
         "  float disc = core + hot;" +
         "  vec2 screen = gl_FragCoord.xy / uResolution;" +
         "  float sideMask = 1.0;" +
-        "  if (uHasUI > 0.5 && uResolution.x > 860.0) {" +
-        "    sideMask = smoothstep(0.11, 0.22, screen.x);" +
+        "  if (uHasUI > 0.5 && uResolution.x > 1040.0) {" +
+        "    sideMask = smoothstep(0.14, 0.24, screen.x);" +
         "  }" +
         "  float uiDim = 1.0;" +
         "  if (uHasUI > 0.5) {" +
-        "    vec2 cd = (screen - vec2(0.5, uUiCenterY)) / vec2(0.36, 0.28);" +
+        "    float cxUi = uResolution.x > 1040.0 ? 0.555 : 0.5;" +
+        "    vec2 cd = (screen - vec2(cxUi, uUiCenterY)) / vec2(0.34, 0.24);" +
         "    float r2 = clamp(dot(cd, cd), 0.0, 1.0);" +
-        "    float minDim = mix(0.52, 0.24, uLightMode);" +
+        "    float minDim = mix(0.54, 0.24, uLightMode);" +
         "    float maxDim = mix(1.0, 0.76, uLightMode);" +
         "    uiDim = mix(minDim, maxDim, r2);" +
         "  }" +
@@ -971,20 +947,67 @@
       var rng = makeRng(shape.length * 997 + shape.charCodeAt(0) * 37);
       var i, phi, theta, r, x, y, z, u, v, ang;
 
-      if (shape === "loader-bar") {
-        // Minimalistlik osakeste laadimisriba (muundub hiljem ANGRO RAJA nimeks)
-        var barStars = Math.floor(PARTICLE_COUNT * 0.96);
+      if (shape === "loader-space") {
+        // Avalehe tähistaeva taust: 96% nimeosakesi ootab hajutatult peidus, 4% tähti on täpselt samas tähistaevas nagu ANGRO RAJA taga
+        var monoRef = buildShape3D("monogram");
+        var starIdx = Math.floor(PARTICLE_COUNT * 0.96);
         for (i = 0; i < PARTICLE_COUNT; i++) {
-          if (i < barStars) {
-            out[i * 3] = (i / barStars) * 2.0 - 1.0 + (rng() - 0.5) * 0.004;
-            out[i * 3 + 1] = 0.02 + (rng() - 0.5) * 0.014;
-            out[i * 3 + 2] = (rng() - 0.5) * 0.03;
+          if (i < starIdx) {
+            out[i * 3] = monoRef[i * 3] * 1.45 + (rng() - 0.5) * 1.1;
+            out[i * 3 + 1] = monoRef[i * 3 + 1] * 2.2 + (rng() - 0.5) * 0.95;
+            out[i * 3 + 2] = -0.85 - rng() * 1.1;
           } else {
-            out[i * 3] = (rng() - 0.5) * 3.4;
-            out[i * 3 + 1] = (rng() - 0.5) * 2.1;
-            out[i * 3 + 2] = (rng() - 0.5) * 1.4 - 0.3;
+            out[i * 3] = monoRef[i * 3];
+            out[i * 3 + 1] = monoRef[i * 3 + 1];
+            out[i * 3 + 2] = monoRef[i * 3 + 2];
           }
         }
+        return out;
+      }
+
+      if (shape === "constellation") {
+        // Slaid 02: sama tume plaatina-tähistaeva stiil mis avalehel — ANGRO RAJA muundub 3D ühendatud sõlmede tähtkujuks keskel
+        var monoStars = buildShape3D("monogram");
+        var starCut = Math.floor(PARTICLE_COUNT * 0.96);
+        var hubs = [
+          [0.0, 0.0, 0.0],
+          [-0.95, 0.34, 0.22], [0.95, 0.30, -0.20],
+          [-0.72, -0.44, -0.28], [0.76, -0.40, 0.26],
+          [0.0, 0.66, -0.18], [0.0, -0.64, 0.20],
+          [-1.32, -0.05, 0.08], [1.32, 0.04, -0.08],
+          [-0.42, 0.26, 0.56], [0.44, -0.22, 0.56],
+          [-0.44, -0.18, -0.56], [0.42, 0.24, -0.56],
+          [0.0, 0.04, 0.72]
+        ];
+        var edgesC = [
+          [0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,9],[0,10],[0,11],[0,12],[0,13],
+          [1,5],[5,2],[2,8],[8,4],[4,6],[6,3],[3,7],[7,1],
+          [1,9],[9,13],[13,10],[10,4],[2,12],[12,11],[11,3],[5,12],[6,10],[7,11],[8,9]
+        ];
+        var nHubPts = Math.floor(starCut * 0.42);
+        for (i = 0; i < PARTICLE_COUNT; i++) {
+          if (i >= starCut) {
+            out[i * 3] = monoStars[i * 3];
+            out[i * 3 + 1] = monoStars[i * 3 + 1];
+            out[i * 3 + 2] = monoStars[i * 3 + 2];
+          } else if (i < nHubPts) {
+            var hNode = hubs[i % hubs.length];
+            var hRad = (i % hubs.length === 0 ? 0.16 : 0.095) * Math.pow(rng(), 0.45);
+            theta = rng() * Math.PI * 2.0;
+            phi = Math.acos(2.0 * rng() - 1.0);
+            out[i * 3] = hNode[0] + hRad * Math.sin(phi) * Math.cos(theta);
+            out[i * 3 + 1] = hNode[1] + hRad * Math.sin(phi) * Math.sin(theta);
+            out[i * 3 + 2] = hNode[2] + hRad * Math.cos(phi);
+          } else {
+            var ed = edgesC[i % edgesC.length];
+            var pA = hubs[ed[0]], pB = hubs[ed[1]];
+            var tE = rng();
+            out[i * 3] = pA[0] + (pB[0] - pA[0]) * tE + (rng() - 0.5) * 0.022;
+            out[i * 3 + 1] = pA[1] + (pB[1] - pA[1]) * tE + (rng() - 0.5) * 0.022;
+            out[i * 3 + 2] = pA[2] + (pB[2] - pA[2]) * tE + (rng() - 0.5) * 0.022;
+          }
+        }
+        shapeCache[shape] = out;
         return out;
       }
 
@@ -1338,7 +1361,7 @@
     }
 
     setTimeout(function () {
-      ["about-field", "hospital-ha", "raid", "tree", "topology", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "design-mechanics", "halo"].forEach(function (sh) {
+      ["constellation", "hospital-ha", "raid", "tree", "topology", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "design-mechanics", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);
@@ -1410,13 +1433,14 @@
       if (heroSubEl) heroSubEl.classList.toggle("is-hidden", currentIndex !== 0);
 
       var isTopLayout = slide.layout === "top";
+      var isSplitLayout = slide.layout === "split";
       var isCenterLayout = slide.layout === "center";
       setWebGLTargets(activeShape, instant, categoryChanged, goingDown);
       targetHasUI = (slide.title || slide.subtitle) ? 1.0 : 0.0;
       targetFullBackdrop = slide.fullBackdrop ? 1.0 : 0.0;
       targetSlideLight = isSlideToneLight ? 1.0 : 0.0;
-      targetObjLift = isTopLayout ? -0.55 : 0.58;
-      targetUiCenterY = isCenterLayout ? 0.50 : (isTopLayout ? 0.72 : 0.30);
+      targetObjLift = isSplitLayout ? 0.02 : (isTopLayout ? -0.54 : 0.58);
+      targetUiCenterY = isSplitLayout ? 0.16 : (isCenterLayout ? 0.50 : (isTopLayout ? 0.72 : 0.30));
       if (instant) {
         currentObjLift = targetObjLift;
         currentUiCenterY = targetUiCenterY;
@@ -1438,6 +1462,7 @@
           centerWrap.classList.toggle("is-work", isWork);
           centerWrap.classList.toggle("has-cards", hasCards);
           centerWrap.classList.toggle("is-layout-top", isTopLayout);
+          centerWrap.classList.toggle("is-layout-split", isSplitLayout);
           centerWrap.classList.toggle("is-layout-center", isCenterLayout);
           centerWrap.classList.toggle("is-about-wide", Boolean(slide.about));
         }
@@ -1474,18 +1499,11 @@
           if (hasCards) {
             centerCards.hidden = false;
             centerCards.innerHTML = "";
-            var letters = ["A", "B", "C", "D"];
-            slide.cards.forEach(function (cardData, cIdx) {
+            slide.cards.forEach(function (cardData) {
               var el = document.createElement(cardData.href ? "a" : "div");
               el.className = "hx-ledger-cell" + (cardData.href ? " is-clickable" : "");
               if (cardData.href) el.setAttribute("href", cardData.href);
-              var idxLetter = letters[cIdx] || ("0" + (cIdx + 1));
               el.innerHTML =
-                '<div class="hx-ledger-head mono">' +
-                  '<span class="hx-ledger-letter">' + idxLetter + '</span>' +
-                  '<span class="hx-ledger-sep" aria-hidden="true">//</span>' +
-                  '<span class="hx-ledger-tag">' + (cardData.tag || ("0" + (cIdx + 1))) + '</span>' +
-                '</div>' +
                 '<h3>' + cardData.title + '</h3>' +
                 '<p>' + cardData.desc + '</p>';
               centerCards.appendChild(el);
@@ -1821,19 +1839,15 @@
       mouseSmooth.x += (pointer.x - mouseSmooth.x) * 0.1;
       mouseSmooth.y += (pointer.y - mouseSmooth.y) * 0.1;
       mouseSmooth.active += ((pointer.active ? 1.0 : 0.0) - mouseSmooth.active) * 0.08;
-      if (loaderOn > 0.5) {
-        var lpTarget = loaderState ? loaderState.p : 1;
-        loadDisplay += (lpTarget - loadDisplay) * Math.min(1, dt * 5.0);
-        if (loaderState && loaderState.done && loadDisplay > 0.985 && !loaderExiting) {
+      if (loaderOn > 0.001) {
+        if (loaderExiting) {
+          loaderOn = Math.max(0.0, loaderOn - dt * 1.45);
+        } else if (loaderState && loaderState.done) {
           loaderExiting = true;
-          loadDisplay = 1.0;
-          setTimeout(function () {
-            delete shapeCache.monogram; // fondid on nüüd kindlasti laetud
-            loaderOn = 0.0;
-            setWebGLTargets("monogram", false, false, true);
-            morphDuration = 1.75;
-            setTimeout(function () { if (window.vocoRevealChrome) window.vocoRevealChrome(); }, 900);
-          }, 220);
+          delete shapeCache.monogram;
+          setWebGLTargets("monogram", false, false, true);
+          morphDuration = loaderState.fast ? 1.05 : 1.45;
+          setTimeout(function () { if (window.vocoRevealChrome) window.vocoRevealChrome(); }, loaderState.fast ? 520 : 780);
         }
       }
       hasUISmooth += (targetHasUI - hasUISmooth) * 0.07;
@@ -1900,11 +1914,11 @@
     if (window.location.hash === "#projektid") applySlide(workOffset, true);
     else applySlide(0, true);
 
-    if (gl && glProgram && document.documentElement.classList.contains("is-loading") && loaderState && !loaderState.fast) {
+    if (gl && glProgram && document.documentElement.classList.contains("is-loading")) {
       window.vocoStageLoader = true;
-      var barArr = buildShape3D("loader-bar");
-      arrFrom.set(barArr);
-      arrTo.set(barArr);
+      var spaceArr = buildShape3D("loader-space");
+      arrFrom.set(spaceArr);
+      arrTo.set(spaceArr);
       morphProgress = 1.0;
       morphCategoryWarp = 0.0;
       gl.bindBuffer(gl.ARRAY_BUFFER, bufFrom);
@@ -1912,7 +1926,6 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, bufTo);
       gl.bufferData(gl.ARRAY_BUFFER, arrTo, gl.DYNAMIC_DRAW);
       loaderOn = 1.0;
-      loadDisplay = loaderState.p || 0;
     } else if (window.vocoRevealChrome) {
       window.vocoRevealChrome();
     }
