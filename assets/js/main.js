@@ -349,6 +349,10 @@
     var morphDir = 1.0;
     var morphCategoryWarp = 0.0;
     var currentMode = 0.0;
+    var fromMode = 0.0;
+    var toMode = 0.0;
+    var fromObjLift = 0.0;
+    var toObjLift = 0.0;
     var hasUISmooth = 0.0;
     var targetHasUI = 0.0;
     var loaderState = window.vocoLoader || null;
@@ -685,10 +689,12 @@
         "uniform float uCategoryWarp;" +
         "uniform float uRotX;" +
         "uniform float uRotY;" +
-        "uniform float uMode;" +
+        "uniform float uFromMode;" +
+        "uniform float uToMode;" +
+        "uniform float uFromLift;" +
+        "uniform float uToLift;" +
         "uniform float uLoader;" +
         "uniform float uLoad;" +
-        "uniform float uObjLift;" +
         "uniform float uUiSpawnY;" +
         "uniform float uFullBackdrop;" +
         "uniform float uAspect;" +
@@ -698,113 +704,123 @@
         "varying float vAlpha;" +
         "varying float vRole;" +
         "varying float vGlint;" +
-        "void main() {" +
-        "  float delay = aMeta.x * 0.34;" +
-        "  float localT = clamp((uMorph - delay) / 0.66, 0.0, 1.0);" +
-        "  float e = localT * localT * localT * (localT * (localT * 6.0 - 15.0) + 10.0);" +
-        "  vec3 pos = mix(aFrom, aTo, e);" +
-        "  float arc = sin(localT * 3.14159265);" +
-        "  float swirl = arc * (1.25 + uCategoryWarp * 3.4) * uMorphDir;" +
-        "  float cs = cos(swirl), sn = sin(swirl);" +
-        "  vec2 sw = mat2(cs, -sn, sn, cs) * pos.xz;" +
-        "  pos.xz = mix(pos.xz, sw, arc * (0.48 + uCategoryWarp * 0.52));" +
-        "  float radialPush = arc * (0.22 + uCategoryWarp * 0.68) * (0.4 + 0.6 * sin(aMeta.y * 2.0));" +
-        "  pos.x += cos(aMeta.y + uTime) * radialPush;" +
-        "  pos.y += arc * uMorphDir * (0.28 + uCategoryWarp * 0.45) * (0.35 + aMeta.x * 0.65);" +
-        "  pos.z += arc * (0.40 + uCategoryWarp * 1.55) * cos(aMeta.y + uTime * 0.8);" +
-        "  float glint = 0.0;" +
-        "  float unlit = 0.0;" +
-        "  if (uLoader > 0.01) {" +
-        "    float isStar = step(0.959, aMeta.x);" +
-        "    unlit = (1.0 - isStar) * uLoader;" +
-        "    pos.x += sin(uTime * 0.28 + aMeta.y) * 0.035;" +
-        "    pos.y += cos(uTime * 0.24 + aMeta.y * 1.3) * 0.035;" +
-        "  } else if (uMode < 0.5) {" +
+        "vec3 evalShapeWorld(vec3 raw, float m, float lift, out float gOut) {" +
+        "  vec3 p = raw;" +
+        "  gOut = 0.0;" +
+        "  float isStar = step(0.959, aMeta.x);" +
+        "  if (m < 0.5) {" +
         "    float idleW = 1.0 - uMouseActive * 0.45;" +
-        "    pos.y += sin(uTime * 1.12 - pos.x * 2.05) * 0.026 + cos(uTime * 0.68 + pos.x * 0.9) * 0.011;" +
-        "    pos.z += cos(uTime * 0.92 + pos.x * 1.75 + aMeta.y * 0.25) * 0.042;" +
+        "    p.y += sin(uTime * 1.12 - p.x * 2.05) * 0.026 + cos(uTime * 0.68 + p.x * 0.9) * 0.011;" +
+        "    p.z += cos(uTime * 0.92 + p.x * 1.75 + aMeta.y * 0.25) * 0.042;" +
         "    float rY0 = uRotY * 0.22 + sin(uTime * 0.48) * 0.19 * idleW;" +
         "    float rX0 = uRotX * 0.15 + cos(uTime * 0.36) * 0.105 * idleW;" +
         "    float cy0 = cos(rY0), sy0 = sin(rY0);" +
-        "    pos.xz = mat2(cy0, -sy0, sy0, cy0) * pos.xz;" +
+        "    p.xz = mat2(cy0, -sy0, sy0, cy0) * p.xz;" +
         "    float cx0 = cos(rX0), sx0 = sin(rX0);" +
-        "    pos.yz = mat2(cx0, -sx0, sx0, cx0) * pos.yz;" +
-        "    glint = smoothstep(0.65, 1.0, sin(pos.x * 2.2 - uTime * 1.45)) * 0.26;" +
-        "  } else if (uMode < 1.5) {" +
+        "    p.yz = mat2(cx0, -sx0, sx0, cx0) * p.yz;" +
+        "    gOut = smoothstep(0.65, 1.0, sin(p.x * 2.2 - uTime * 1.45)) * 0.26;" +
+        "    if (uAspect < 1.0) { p.xy *= clamp(uAspect * 1.18, 0.48, 1.0); p.y += 0.08; }" +
+        "    return p;" +
+        "  }" +
+        "  if (isStar > 0.5 && length(raw.xy) > 1.55) {" +
+        "    return p;" +
+        "  }" +
+        "  if (m < 1.5) {" +
         "    float rY1 = sin(uTime * 0.48) * 0.38 + uRotY * 0.88;" +
         "    float rX1 = cos(uTime * 0.36) * 0.16 + uRotX * 0.65;" +
         "    float cy1 = cos(rY1), sy1 = sin(rY1);" +
-        "    pos.xz = mat2(cy1, -sy1, sy1, cy1) * pos.xz;" +
+        "    p.xz = mat2(cy1, -sy1, sy1, cy1) * p.xz;" +
         "    float cx1 = cos(rX1), sx1 = sin(rX1);" +
-        "    pos.yz = mat2(cx1, -sx1, sx1, cx1) * pos.yz;" +
-        "    pos += vec3(sin(uTime * 0.9 + aMeta.y), cos(uTime * 0.8 + aMeta.y), 0.0) * 0.008;" +
-        "    glint = smoothstep(0.18, -0.18, abs(pos.z)) * 0.28;" +
-        "  } else if (uMode < 2.5) {" +
+        "    p.yz = mat2(cx1, -sx1, sx1, cx1) * p.yz;" +
+        "    p += vec3(sin(uTime * 0.9 + aMeta.y), cos(uTime * 0.8 + aMeta.y), 0.0) * 0.008;" +
+        "    gOut = smoothstep(0.18, -0.18, abs(p.z)) * 0.28;" +
+        "  } else if (m < 2.5) {" +
         "    float rY2 = uTime * 0.26 + uRotY * 1.15;" +
         "    float rX2 = 0.22 * sin(uTime * 0.38) + uRotX * 0.85;" +
         "    float cy2 = cos(rY2), sy2 = sin(rY2);" +
-        "    pos.xz = mat2(cy2, -sy2, sy2, cy2) * pos.xz;" +
+        "    p.xz = mat2(cy2, -sy2, sy2, cy2) * p.xz;" +
         "    float cx2 = cos(rX2), sx2 = sin(rX2);" +
-        "    pos.yz = mat2(cx2, -sx2, sx2, cx2) * pos.yz;" +
-        "    float breath = 1.0 + sin(uTime * 1.1 + pos.y * 3.0 + aMeta.y * 0.5) * 0.025;" +
-        "    pos *= breath;" +
-        "  } else if (uMode < 3.5) {" +
-        "    float w1 = sin(pos.x * 4.2 + uTime * 1.65 + pos.z * 2.2) * 0.18;" +
-        "    float w2 = cos(pos.x * 2.4 - uTime * 1.15 - pos.z * 3.0) * 0.11;" +
-        "    float env = cos(clamp(pos.x, -1.0, 1.0) * 1.45);" +
-        "    pos.y += (w1 + w2) * env;" +
+        "    p.yz = mat2(cx2, -sx2, sx2, cx2) * p.yz;" +
+        "    p *= 1.0 + sin(uTime * 1.1 + p.y * 3.0 + aMeta.y * 0.5) * 0.025;" +
+        "  } else if (m < 3.5) {" +
+        "    float w1 = sin(p.x * 4.2 + uTime * 1.65 + p.z * 2.2) * 0.18;" +
+        "    float w2 = cos(p.x * 2.4 - uTime * 1.15 - p.z * 3.0) * 0.11;" +
+        "    float env = cos(clamp(p.x, -1.0, 1.0) * 1.45);" +
+        "    p.y += (w1 + w2) * env;" +
         "    float rY3 = sin(uTime * 0.25) * 0.28 + uRotY * 0.75;" +
         "    float rX3 = 0.38 + uRotX * 0.55;" +
         "    float cy3 = cos(rY3), sy3 = sin(rY3);" +
-        "    pos.xz = mat2(cy3, -sy3, sy3, cy3) * pos.xz;" +
+        "    p.xz = mat2(cy3, -sy3, sy3, cy3) * p.xz;" +
         "    float cx3 = cos(rX3), sx3 = sin(rX3);" +
-        "    pos.yz = mat2(cx3, -sx3, sx3, cx3) * pos.yz;" +
+        "    p.yz = mat2(cx3, -sx3, sx3, cx3) * p.yz;" +
         "  } else {" +
-        "    float wf = sin(pos.x * 1.85 + uTime * 0.72) * 0.08 + cos(pos.y * 2.4 - uTime * 0.54 + pos.z * 2.0) * 0.06;" +
-        "    pos.z += wf * 1.4;" +
-        "    pos.y += wf * 0.45;" +
+        "    float wf = sin(p.x * 1.85 + uTime * 0.72) * 0.08 + cos(p.y * 2.4 - uTime * 0.54 + p.z * 2.0) * 0.06;" +
+        "    p.z += wf * 1.4;" +
+        "    p.y += wf * 0.45;" +
         "    float rY4 = sin(uTime * 0.22) * 0.14 + uRotY * 0.36;" +
         "    float rX4 = cos(uTime * 0.18) * 0.08 + uRotX * 0.26;" +
         "    float cy4 = cos(rY4), sy4 = sin(rY4);" +
-        "    pos.xz = mat2(cy4, -sy4, sy4, cy4) * pos.xz;" +
+        "    p.xz = mat2(cy4, -sy4, sy4, cy4) * p.xz;" +
         "    float cx4 = cos(rX4), sx4 = sin(rX4);" +
-        "    pos.yz = mat2(cx4, -sx4, sx4, cx4) * pos.yz;" +
+        "    p.yz = mat2(cx4, -sx4, sx4, cx4) * p.yz;" +
         "  }" +
-        "  float camDist = 3.05 - sin(uMorph * 3.14159265) * uCategoryWarp * 0.95;" +
-        "  if (uMode < 0.5) {" +
-        "    if (uAspect < 1.0) { pos.xy *= clamp(uAspect * 1.18, 0.48, 1.0); pos.y += 0.08; }" +
-        "  } else {" +
-        "    float baseScale = uAspect < 1.0 ? 0.56 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.56;" +
-        "    float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
-        "    float pScale = mix(baseScale, fullScale, uFullBackdrop);" +
-        "    float pLift = mix(uAspect < 1.0 ? 0.72 : uObjLift, 0.0, uFullBackdrop);" +
-        "    pos *= pScale; pos.y += pLift;" +
-        "    if (uAspect > 1.15) { pos.x += 0.16; }" +
-        "  }" +
-        "  if (arc > 0.001 && uLoader < 0.05) {" +
-        "    float burst = arc * (0.40 + uCategoryWarp * 0.32);" +
-        "    float isUiSeed = step(0.84, fract(aMeta.y * 4.37));" +
+        "  float baseScale = uAspect < 1.0 ? 0.56 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.56;" +
+        "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
+        "  float pScale = mix(baseScale, fullScale, uFullBackdrop);" +
+        "  float pLift = mix(uAspect < 1.0 ? 0.72 : lift, 0.0, uFullBackdrop);" +
+        "  p *= pScale;" +
+        "  p.y += pLift;" +
+        "  if (uAspect > 1.15) { p.x += 0.16; }" +
+        "  return p;" +
+        "}" +
+        "void main() {" +
+        "  float pHash = fract(sin(aMeta.y * 91.7 + aMeta.x * 43.1) * 43758.5453);" +
+        "  float xSweep = clamp((aFrom.x + 1.8) / 3.6, 0.0, 1.0) * 0.10;" +
+        "  float delay = pHash * 0.18 + xSweep;" +
+        "  float localT = clamp((uMorph - delay) / 0.72, 0.0, 1.0);" +
+        "  float e = localT * localT * localT * (localT * (localT * 6.0 - 15.0) + 10.0);" +
+        "  float arc = sin(localT * 3.14159265);" +
+        "  float gFrom = 0.0, gTo = 0.0;" +
+        "  vec3 wFrom = evalShapeWorld(aFrom, uFromMode, uFromLift, gFrom);" +
+        "  vec3 wTo = evalShapeWorld(aTo, uToMode, uToLift, gTo);" +
+        "  vec3 pos = mix(wFrom, wTo, e);" +
+        "  float glint = mix(gFrom, gTo, e);" +
+        "  float unlit = 0.0;" +
+        "  if (uLoader > 0.01) {" +
+        "    float isStarL = step(0.959, aMeta.x);" +
+        "    unlit = (1.0 - isStarL) * uLoader;" +
+        "    pos.x += sin(uTime * 0.28 + aMeta.y) * 0.035;" +
+        "    pos.y += cos(uTime * 0.24 + aMeta.y * 1.3) * 0.035;" +
+        "  } else if (arc > 0.001) {" +
+        "    float swirl = arc * (0.65 + uCategoryWarp * 1.45) * uMorphDir;" +
+        "    float cs = cos(swirl), sn = sin(swirl);" +
+        "    vec2 sw = mat2(cs, -sn, sn, cs) * pos.xz;" +
+        "    pos.xz = mix(pos.xz, sw, arc * (0.34 + uCategoryWarp * 0.38));" +
+        "    float burst = arc * (0.38 + uCategoryWarp * 0.30);" +
+        "    float isUiSeed = step(0.84, fract(aMeta.y * 4.37)) * (1.0 - step(0.959, aMeta.x));" +
         "    vec3 explodeVec = vec3(" +
-        "      cos(aMeta.y * 3.0 + aMeta.x * 6.28) * (0.95 + aMeta.z * 0.38)," +
-        "      sin(aMeta.y * 2.1 - uMorphDir * 0.7) * (0.68 + aMeta.z * 0.25)," +
-        "      sin(aMeta.y * 4.7 + aMeta.x * 3.1) * (0.72 + uCategoryWarp * 0.55)" +
+        "      cos(aMeta.y * 3.0 + pHash * 6.28) * (0.88 + aMeta.z * 0.35)," +
+        "      sin(aMeta.y * 2.1 - uMorphDir * 0.7) * (0.62 + aMeta.z * 0.24)," +
+        "      sin(aMeta.y * 4.7 + pHash * 3.1) * (0.68 + uCategoryWarp * 0.52)" +
         "    );" +
-        "    float uiX = (fract(aMeta.x * 19.7) - 0.5) * 1.75 + (uAspect > 1.15 ? 0.16 : 0.0);" +
+        "    float uiX = (fract(pHash * 19.7) - 0.5) * 1.72 + (uAspect > 1.15 ? 0.16 : 0.0);" +
         "    float uiY = uUiSpawnY + (fract(aMeta.y * 11.3) - 0.5) * 0.34;" +
-        "    vec3 uiTarget = vec3(uiX, uiY, 0.24 + (fract(aMeta.x * 7.3) - 0.5) * 0.22);" +
+        "    vec3 uiTarget = vec3(uiX, uiY, 0.22 + (fract(pHash * 7.3) - 0.5) * 0.22);" +
         "    vec3 burstPos = pos + explodeVec * burst;" +
-        "    pos = mix(burstPos, mix(pos, uiTarget, sin(arc * 1.5708) * 0.56), isUiSeed);" +
+        "    pos = mix(burstPos, mix(pos, uiTarget, sin(arc * 1.5708) * 0.54), isUiSeed);" +
         "    glint += arc * (0.11 + isUiSeed * 0.18);" +
         "  }" +
+        "  float camDist = 3.05 - sin(uMorph * 3.14159265) * uCategoryWarp * 0.95;" +
         "  float persp = 2.05 / max(0.45, camDist - pos.z);" +
         "  vec2 proj = vec2(pos.x / uAspect, pos.y) * persp;" +
-        "  if (uMouseActive > 0.01 && uMode < 0.5) {" +
+        "  float heroWeight = (1.0 - step(0.5, uFromMode)) * (1.0 - e) + (1.0 - step(0.5, uToMode)) * e;" +
+        "  if (uMouseActive > 0.01 && heroWeight > 0.02) {" +
         "    vec2 md = proj - uMouse;" +
         "    float mlen = length(md);" +
         "    float mRad = 0.44;" +
         "    if (mlen < mRad && mlen > 0.001) {" +
         "      float push = (mRad - mlen) / mRad;" +
-        "      proj += (md / mlen) * push * push * 0.022 * uMouseActive;" +
+        "      proj += (md / mlen) * push * push * 0.022 * uMouseActive * heroWeight;" +
         "    }" +
         "  }" +
         "  gl_Position = vec4(proj, clamp(-pos.z * 0.25, -0.99, 0.99), 1.0);" +
@@ -873,8 +889,10 @@
           loc.uCategoryWarp = gl.getUniformLocation(glProgram, "uCategoryWarp");
           loc.uRotX = gl.getUniformLocation(glProgram, "uRotX");
           loc.uRotY = gl.getUniformLocation(glProgram, "uRotY");
-          loc.uMode = gl.getUniformLocation(glProgram, "uMode");
-          loc.uObjLift = gl.getUniformLocation(glProgram, "uObjLift");
+          loc.uFromMode = gl.getUniformLocation(glProgram, "uFromMode");
+          loc.uToMode = gl.getUniformLocation(glProgram, "uToMode");
+          loc.uFromLift = gl.getUniformLocation(glProgram, "uFromLift");
+          loc.uToLift = gl.getUniformLocation(glProgram, "uToLift");
           loc.uUiSpawnY = gl.getUniformLocation(glProgram, "uUiSpawnY");
           loc.uFullBackdrop = gl.getUniformLocation(glProgram, "uFullBackdrop");
           loc.uLoader = gl.getUniformLocation(glProgram, "uLoader");
@@ -933,6 +951,15 @@
       if (!edges.length) edges = fills;
       var out = new Float32Array(count * 3);
       var rng = makeRng(ow * 31 + oh);
+      var si, sj, tmpPt;
+      for (si = edges.length - 1; si > 0; si--) {
+        sj = Math.floor(rng() * (si + 1));
+        tmpPt = edges[si]; edges[si] = edges[sj]; edges[sj] = tmpPt;
+      }
+      for (si = fills.length - 1; si > 0; si--) {
+        sj = Math.floor(rng() * (si + 1));
+        tmpPt = fills[si]; fills[si] = fills[sj]; fills[sj] = tmpPt;
+      }
       var edgeCount = Math.floor(count * 0.42);
       for (var i = 0; i < count; i++) {
         var pt, z;
@@ -1469,11 +1496,16 @@
       });
     }, 320);
 
-    function setWebGLTargets(newShape, instant, isCategorySwitch, goingDown) {
+    function setWebGLTargets(newShape, newLift, instant, isCategorySwitch, goingDown) {
       var nextArr = buildShape3D(newShape);
+      var nextMode = modeForShape(newShape);
       if (instant || prefersReduced) {
         arrFrom.set(nextArr);
         arrTo.set(nextArr);
+        fromMode = nextMode;
+        toMode = nextMode;
+        fromObjLift = newLift;
+        toObjLift = newLift;
         morphProgress = 1.0;
         morphCategoryWarp = 0.0;
       } else {
@@ -1483,12 +1515,16 @@
           arrFrom[k] = arrFrom[k] + (arrTo[k] - arrFrom[k]) * eCur;
         }
         arrTo.set(nextArr);
+        fromMode = eCur > 0.5 ? toMode : fromMode;
+        fromObjLift = fromObjLift + (toObjLift - fromObjLift) * eCur;
+        toMode = nextMode;
+        toObjLift = newLift;
         morphProgress = 0.0;
-        morphDuration = isCategorySwitch ? 1.55 : 1.15;
+        morphDuration = isCategorySwitch ? 1.55 : 1.25;
         morphDir = goingDown ? 1.0 : -1.0;
         morphCategoryWarp = isCategorySwitch ? 1.0 : 0.0;
       }
-      currentMode = modeForShape(newShape);
+      currentMode = nextMode;
       if (gl && glProgram) {
         gl.bindBuffer(gl.ARRAY_BUFFER, bufFrom);
         gl.bufferData(gl.ARRAY_BUFFER, arrFrom, gl.DYNAMIC_DRAW);
@@ -1535,14 +1571,21 @@
       }
       if (heroSubEl) heroSubEl.classList.toggle("is-hidden", currentIndex !== 0);
 
+      if (currentIndex !== 0 && loaderOn > 0.0) {
+        loaderOn = 0.0;
+        loaderExiting = true;
+        if (window.vocoRevealChrome) window.vocoRevealChrome();
+      }
+
       var isTopLayout = slide.layout === "top";
       var isSplitLayout = slide.layout === "split";
       var isCenterLayout = slide.layout === "center";
-      setWebGLTargets(activeShape, instant, categoryChanged, goingDown);
+      targetObjLift = isSplitLayout ? -0.03 : (isTopLayout ? -0.54 : 0.58);
+      var shapeLiftForSlide = activeShape === "monogram" ? 0.0 : targetObjLift;
+      setWebGLTargets(activeShape, shapeLiftForSlide, instant, categoryChanged, goingDown);
       targetHasUI = (slide.title || slide.subtitle) ? 1.0 : 0.0;
       targetFullBackdrop = slide.fullBackdrop ? 1.0 : 0.0;
       targetSlideLight = isSlideToneLight ? 1.0 : 0.0;
-      targetObjLift = isSplitLayout ? -0.03 : (isTopLayout ? -0.54 : 0.58);
       targetUiSpawnY = isSplitLayout ? -0.52 : (isTopLayout ? 0.44 : -0.46);
       targetUiCenterY = isSplitLayout ? 0.16 : (isCenterLayout ? 0.50 : (isTopLayout ? 0.72 : 0.30));
       if (instant) {
@@ -1973,9 +2016,11 @@
           loaderOn = Math.max(0.0, loaderOn - dt * 1.45);
         } else if (loaderState && loaderState.done) {
           loaderExiting = true;
-          delete shapeCache.monogram;
-          setWebGLTargets("monogram", false, false, true);
-          morphDuration = loaderState.fast ? 1.05 : 1.45;
+          if (currentIndex === 0) {
+            delete shapeCache.monogram;
+            setWebGLTargets("monogram", 0.0, false, false, true);
+            morphDuration = loaderState.fast ? 1.05 : 1.45;
+          }
           setTimeout(function () { if (window.vocoRevealChrome) window.vocoRevealChrome(); }, loaderState.fast ? 520 : 780);
         }
       }
@@ -2019,8 +2064,10 @@
         gl.uniform1f(loc.uCategoryWarp, morphCategoryWarp);
         gl.uniform1f(loc.uRotX, camRotX);
         gl.uniform1f(loc.uRotY, camRotY);
-        gl.uniform1f(loc.uMode, currentMode);
-        gl.uniform1f(loc.uObjLift, currentObjLift);
+        gl.uniform1f(loc.uFromMode, fromMode);
+        gl.uniform1f(loc.uToMode, toMode);
+        gl.uniform1f(loc.uFromLift, fromObjLift);
+        gl.uniform1f(loc.uToLift, toObjLift);
         gl.uniform1f(loc.uUiSpawnY, currentUiSpawnY);
         gl.uniform1f(loc.uFullBackdrop, currentFullBackdrop);
         gl.uniform1f(loc.uLoader, loaderOn);
