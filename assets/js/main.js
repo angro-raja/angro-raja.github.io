@@ -526,11 +526,11 @@
         "  pos.z += arc * (0.40 + uCategoryWarp * 1.55) * cos(aMeta.y + uTime * 0.8);" +
         "  float glint = 0.0;" +
         "  if (uMode < 0.5) {" +
-        "    glint = (0.5 + 0.5 * sin(uTime * 0.85)) * 0.68;" +
-        "    pos.y += sin(uTime * 0.90 - pos.x * 1.9) * 0.011;" +
-        "    pos.z += cos(uTime * 0.75 + pos.x * 1.5) * 0.012;" +
-        "    float rY0 = uRotY * 0.14 + sin(uTime * 0.40) * 0.042;" +
-        "    float rX0 = uRotX * 0.10 + cos(uTime * 0.34) * 0.024;" +
+        "    float idleW = 1.0 - uMouseActive * 0.65;" +
+        "    pos.y += sin(uTime * 0.65 - pos.x * 1.4) * 0.012;" +
+        "    pos.z += cos(uTime * 0.55 + pos.y * 1.6) * 0.014;" +
+        "    float rY0 = uRotY * 0.18 + sin(uTime * 0.34) * 0.13 * idleW;" +
+        "    float rX0 = uRotX * 0.12 + cos(uTime * 0.26) * 0.075 * idleW;" +
         "    float cy0 = cos(rY0), sy0 = sin(rY0);" +
         "    pos.xz = mat2(cy0, -sy0, sy0, cy0) * pos.xz;" +
         "    float cx0 = cos(rX0), sx0 = sin(rX0);" +
@@ -733,10 +733,10 @@
         out = sampleExtruded3D(function (octx, ow, oh) {
           octx.textAlign = "center";
           octx.textBaseline = "middle";
-          octx.font = "700 132px 'Space Grotesk', Inter, sans-serif";
+          octx.font = "700 144px 'Space Grotesk', Inter, sans-serif";
           octx.fillText("ANGRO", ow / 2, oh * 0.32);
           octx.fillText("RAJA", ow / 2, oh * 0.70);
-        }, PARTICLE_COUNT, isCompact ? 0.88 : 0.96, isCompact ? 0.48 : 0.54, 0.085, 620, 340, 0.22);
+        }, PARTICLE_COUNT, isCompact ? 1.02 : 1.24, isCompact ? 0.56 : 0.68, 0.11, 660, 360, 0.24);
         var starStart = Math.floor(PARTICLE_COUNT * 0.96);
         for (i = starStart; i < PARTICLE_COUNT; i++) {
           out[i * 3] = (rng() - 0.5) * 3.4;
@@ -1121,9 +1121,9 @@
       setWebGLTargets(activeShape, instant, categoryChanged, goingDown);
       targetHasUI = (slide.title || slide.subtitle) ? 1.0 : 0.0;
 
-      var rgb = slide.color ? hexToRgb(slide.color) : (currentTheme() === "light" ? [28, 26, 23] : [236, 238, 242]);
+      var rgb = slide.color ? hexToRgb(slide.color) : (currentTheme() === "light" ? [28, 26, 23] : [234, 237, 242]);
       targetColorA = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
-      var rgbB = activeShape === "monogram" ? [206, 228, 159] : [Math.min(255, rgb[0] + 45), Math.min(255, rgb[1] + 45), Math.min(255, rgb[2] + 45)];
+      var rgbB = activeShape === "monogram" ? [250, 251, 255] : [Math.min(255, rgb[0] + 45), Math.min(255, rgb[1] + 45), Math.min(255, rgb[2] + 45)];
       targetColorB = [rgbB[0] / 255, rgbB[1] / 255, rgbB[2] / 255];
 
       function updateCenterDom() {
