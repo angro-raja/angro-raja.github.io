@@ -328,6 +328,8 @@
     var currentIndex = 0;
     var activeShape = slidesData[0].shape || "monogram";
     var lastWheelTime = 0;
+    var wheelAccum = 0;
+    var wheelResetTimer = null;
     var touchStartY = 0;
     var pointer = { x: 0, y: 0, active: false };
     var mouseSmooth = { x: 0, y: 0, active: 0 };
@@ -524,11 +526,8 @@
         "  pos.z += arc * (0.40 + uCategoryWarp * 1.55) * cos(aMeta.y + uTime * 0.8);" +
         "  float glint = 0.0;" +
         "  if (uMode < 0.5) {" +
-        "    float sweep = mod(uTime * 0.48, 3.6) - 1.8;" +
-        "    glint = smoothstep(0.32, 0.0, abs(pos.x - sweep));" +
-        "    pos.y += sin(uTime * 1.15 - pos.x * 2.8) * 0.018;" +
-        "    float rY0 = uRotY * 0.32 + sin(uTime * 0.35) * 0.06;" +
-        "    float rX0 = uRotX * 0.25 + cos(uTime * 0.42) * 0.04;" +
+        "    float rY0 = uRotY * 0.07 + sin(uTime * 0.25) * 0.012;" +
+        "    float rX0 = uRotX * 0.05 + cos(uTime * 0.30) * 0.008;" +
         "    float cy0 = cos(rY0), sy0 = sin(rY0);" +
         "    pos.xz = mat2(cy0, -sy0, sy0, cy0) * pos.xz;" +
         "    float cx0 = cos(rX0), sx0 = sin(rX0);" +
@@ -569,9 +568,11 @@
         "  if (uMouseActive > 0.01) {" +
         "    vec2 md = proj - uMouse;" +
         "    float mlen = length(md);" +
-        "    if (mlen < 0.28 && mlen > 0.001) {" +
-        "      float push = (0.28 - mlen) / 0.28;" +
-        "      proj += (md / mlen) * push * push * 0.065 * uMouseActive;" +
+        "    float mRad = uMode < 0.5 ? 0.16 : 0.28;" +
+        "    float mForce = uMode < 0.5 ? 0.016 : 0.065;" +
+        "    if (mlen < mRad && mlen > 0.001) {" +
+        "      float push = (mRad - mlen) / mRad;" +
+        "      proj += (md / mlen) * push * push * mForce * uMouseActive;" +
         "    }" +
         "  }" +
         "  gl_Position = vec4(proj, clamp(-pos.z * 0.25, -0.99, 0.99), 1.0);" +
@@ -1102,7 +1103,7 @@
 
       var rgb = slide.color ? hexToRgb(slide.color) : (currentTheme() === "light" ? [28, 26, 23] : [227, 229, 234]);
       targetColorA = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
-      var rgbB = activeShape === "monogram" ? [206, 228, 159] : [Math.min(255, rgb[0] + 45), Math.min(255, rgb[1] + 45), Math.min(255, rgb[2] + 45)];
+      var rgbB = activeShape === "monogram" ? [242, 244, 248] : [Math.min(255, rgb[0] + 45), Math.min(255, rgb[1] + 45), Math.min(255, rgb[2] + 45)];
       targetColorB = [rgbB[0] / 255, rgbB[1] / 255, rgbB[2] / 255];
 
       function updateCenterDom() {
@@ -1310,11 +1311,20 @@
         if ((e.deltaY > 0 && canDown) || (e.deltaY < 0 && canUp)) return;
       }
       var now = Date.now();
-      if (now - lastWheelTime < 520) return;
-      if (Math.abs(e.deltaY) < 16) return;
+      if (now - lastWheelTime < 950) {
+        wheelAccum = 0;
+        return;
+      }
+      if (Math.abs(e.deltaY) < 4) return;
+      wheelAccum += e.deltaY;
+      if (wheelResetTimer) clearTimeout(wheelResetTimer);
+      wheelResetTimer = setTimeout(function () { wheelAccum = 0; }, 220);
+      if (Math.abs(wheelAccum) < 85) return;
+      var dir = wheelAccum > 0 ? 1 : -1;
+      wheelAccum = 0;
       lastWheelTime = now;
-      if (e.deltaY > 0 && currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
-      else if (e.deltaY < 0 && currentIndex > 0) applySlide(currentIndex - 1, false);
+      if (dir > 0 && currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
+      else if (dir < 0 && currentIndex > 0) applySlide(currentIndex - 1, false);
     }, { passive: true });
 
     document.addEventListener("keydown", function (e) {
