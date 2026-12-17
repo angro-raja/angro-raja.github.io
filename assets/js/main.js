@@ -526,10 +526,11 @@
         "  pos.z += arc * (0.40 + uCategoryWarp * 1.55) * cos(aMeta.y + uTime * 0.8);" +
         "  float glint = 0.0;" +
         "  if (uMode < 0.5) {" +
-        "    pos.y += sin(uTime * 0.95 - pos.x * 2.1) * 0.014;" +
-        "    pos.z += cos(uTime * 0.8 + pos.x * 1.6) * 0.016;" +
-        "    float rY0 = uRotY * 0.14 + sin(uTime * 0.42) * 0.048;" +
-        "    float rX0 = uRotX * 0.10 + cos(uTime * 0.36) * 0.028;" +
+        "    glint = (0.5 + 0.5 * sin(uTime * 0.85)) * 0.68;" +
+        "    pos.y += sin(uTime * 0.90 - pos.x * 1.9) * 0.011;" +
+        "    pos.z += cos(uTime * 0.75 + pos.x * 1.5) * 0.012;" +
+        "    float rY0 = uRotY * 0.14 + sin(uTime * 0.40) * 0.042;" +
+        "    float rX0 = uRotX * 0.10 + cos(uTime * 0.34) * 0.024;" +
         "    float cy0 = cos(rY0), sy0 = sin(rY0);" +
         "    pos.xz = mat2(cy0, -sy0, sy0, cy0) * pos.xz;" +
         "    float cx0 = cos(rX0), sx0 = sin(rX0);" +
@@ -565,7 +566,7 @@
         "    pos.yz = mat2(cx3, -sx3, sx3, cx3) * pos.yz;" +
         "  }" +
         "  float camDist = 3.05 - sin(uMorph * 3.14159265) * uCategoryWarp * 0.95;" +
-        "  if (uMode >= 0.5) { pos *= 0.66; pos.y += 0.50; }" +
+        "  if (uMode >= 0.5) { pos *= 0.56; pos.y += 0.58; }" +
         "  float persp = 2.05 / max(0.45, camDist - pos.z);" +
         "  vec2 proj = vec2(pos.x / uAspect, pos.y) * persp;" +
         "  if (uMouseActive > 0.01 && uMode < 0.5) {" +
@@ -733,15 +734,15 @@
           octx.textAlign = "center";
           octx.textBaseline = "middle";
           if (isCompact) {
-            octx.font = "700 108px 'Space Grotesk', Inter, sans-serif";
+            octx.font = "700 112px 'Space Grotesk', Inter, sans-serif";
             octx.fillText("ANGRO", ow / 2, oh * 0.34);
             octx.fillText("RAJA", ow / 2, oh * 0.68);
           } else {
-            octx.font = "700 132px 'Space Grotesk', Inter, sans-serif";
-            octx.fillText("ANGRO RAJA", ow / 2, oh / 2 + 4);
+            octx.font = "700 138px 'Space Grotesk', Inter, sans-serif";
+            octx.fillText("A N G R O   R A J A", ow / 2, oh / 2 + 4);
           }
-        }, PARTICLE_COUNT, isCompact ? 1.04 : 1.78, isCompact ? 0.54 : 0.43, 0.18, isCompact ? 460 : 960, isCompact ? 280 : 220, 0.12);
-        var starStart = Math.floor(PARTICLE_COUNT * 0.93);
+        }, PARTICLE_COUNT, isCompact ? 1.06 : 1.72, isCompact ? 0.52 : 0.38, 0.085, isCompact ? 460 : 1240, isCompact ? 280 : 220, 0.12);
+        var starStart = Math.floor(PARTICLE_COUNT * 0.96);
         for (i = starStart; i < PARTICLE_COUNT; i++) {
           out[i * 3] = (rng() - 0.5) * 3.4;
           out[i * 3 + 1] = (rng() - 0.5) * 2.1;
@@ -752,13 +753,35 @@
       }
 
       if (shape === "sphere") {
+        // Lai, madala profiiliga 3D süsteemiarhitektuuri horisont (3 kihti + ühendatud tuumasõlm — mahub puhtalt pealkirja kohale!)
+        var nRing = Math.floor(PARTICLE_COUNT * 0.54);
+        var nLayers = Math.floor(PARTICLE_COUNT * 0.32);
         for (i = 0; i < PARTICLE_COUNT; i++) {
-          phi = Math.acos(1 - (2 * (i + 0.5)) / PARTICLE_COUNT);
-          theta = Math.PI * (1 + Math.sqrt(5)) * i;
-          r = 0.86 + Math.sin(phi * 5.0) * 0.03 + (rng() - 0.5) * 0.025;
-          out[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-          out[i * 3 + 1] = r * Math.cos(phi);
-          out[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+          if (i < nRing) {
+            // Lai 3D elliptiline süsteemide orbiidivöö
+            ang = (i / nRing) * Math.PI * 2.0 * 3.0;
+            var bandR = 0.85 + (i % 5) * 0.14 + (rng() - 0.5) * 0.04;
+            out[i * 3] = Math.cos(ang) * bandR * 1.25;
+            out[i * 3 + 1] = Math.sin(ang * 2.0) * 0.12 + (rng() - 0.5) * 0.04;
+            out[i * 3 + 2] = Math.sin(ang) * bandR * 0.72;
+          } else if (i < nRing + nLayers) {
+            // 3 horisontaalset taristukihti (Riistvara / Võrk / Teenused)
+            var tier = i % 3;
+            var ty = (tier - 1) * 0.22;
+            var uL = (rng() - 0.5) * 1.75;
+            var vL = (rng() - 0.5) * 0.55;
+            out[i * 3] = uL;
+            out[i * 3 + 1] = ty + (rng() - 0.5) * 0.025;
+            out[i * 3 + 2] = vL;
+          } else {
+            // Keskne helendav 3D tuumasfäär
+            phi = Math.acos(1 - 2 * rng());
+            theta = rng() * Math.PI * 2;
+            r = 0.28 + (rng() - 0.5) * 0.03;
+            out[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+            out[i * 3 + 1] = r * Math.cos(phi);
+            out[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+          }
         }
         shapeCache[shape] = out;
         return out;
@@ -1103,9 +1126,9 @@
       setWebGLTargets(activeShape, instant, categoryChanged, goingDown);
       targetHasUI = (slide.title || slide.subtitle) ? 1.0 : 0.0;
 
-      var rgb = slide.color ? hexToRgb(slide.color) : (currentTheme() === "light" ? [28, 26, 23] : [227, 229, 234]);
+      var rgb = slide.color ? hexToRgb(slide.color) : (currentTheme() === "light" ? [28, 26, 23] : [236, 238, 242]);
       targetColorA = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
-      var rgbB = activeShape === "monogram" ? [242, 244, 248] : [Math.min(255, rgb[0] + 45), Math.min(255, rgb[1] + 45), Math.min(255, rgb[2] + 45)];
+      var rgbB = activeShape === "monogram" ? [206, 228, 159] : [Math.min(255, rgb[0] + 45), Math.min(255, rgb[1] + 45), Math.min(255, rgb[2] + 45)];
       targetColorB = [rgbB[0] / 255, rgbB[1] / 255, rgbB[2] / 255];
 
       function updateCenterDom() {

@@ -447,7 +447,7 @@ textarea:focus-visible {
 }
 
 .stage-center.has-cards {
-  top: 67%;
+  top: 71%;
   width: min(860px, calc(100vw - 290px));
 }
 
@@ -677,7 +677,7 @@ textarea:focus-visible {
 /* HerasymenkoX-stiilis arhitektuurne 1px joontabel (A / B / C) — läbipaistev, ilma AI klaaskaartide ja ikooniruutudeta */
 .stage-cards {
   width: 100%;
-  margin-top: 20px;
+  margin-top: 14px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
@@ -709,7 +709,7 @@ textarea:focus-visible {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 16px 18px 18px;
+  padding: 12px 15px 13px;
   border-left: 1px solid var(--line);
   animation: cardFloatIn 0.48s var(--ease-hx) both;
   transition: background-color 0.28s var(--ease-hx);
@@ -800,7 +800,7 @@ textarea:focus-visible {
 
 /* Sleek HerasymenkoX tekstilingid animeeritud allajoonega (ilma paksude pill-nupukastideta) */
 .stage-actions {
-  margin-top: 22px;
+  margin-top: 13px;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
@@ -4044,36 +4044,42 @@ a.hx-bento-card:hover {
   display: none !important;
 }
 
-/* 2. Slaidi alumine lisainfo riba + horisontaalne side-scroll detailipaneel */
+/* 2. Kompaktne üherealine slaidi lisainfo riba + horisontaalne side-scroll detailipaneel */
 .stage-extra-strip {
   width: 100%;
-  margin-top: 12px;
-  padding: 10px 4px 0;
+  margin-top: 8px;
+  padding: 4px 4px 0;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
-  gap: 10px 26px;
+  gap: 18px;
+  overflow: hidden;
   pointer-events: auto;
 }
 
 .stage-extra-item {
   display: inline-flex;
   align-items: baseline;
-  gap: 8px;
-  font-size: 11.5px;
+  gap: 6px;
+  font-size: 11px;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .stage-extra-label {
-  font-size: 9.5px;
-  letter-spacing: 0.11em;
+  font-size: 9px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--slide-accent, var(--hx-accent));
   opacity: 0.85;
+  flex-shrink: 0;
 }
 
 .stage-extra-val {
   color: var(--fg-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ennisz-stage.is-side-open .stage-center {
