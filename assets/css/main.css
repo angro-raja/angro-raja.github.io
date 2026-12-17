@@ -447,7 +447,8 @@ textarea:focus-visible {
 }
 
 .stage-center.has-cards {
-  width: min(820px, calc(100vw - 270px));
+  top: 65%;
+  width: min(860px, calc(100vw - 290px));
 }
 
 .stage-kicker {
@@ -676,18 +677,28 @@ textarea:focus-visible {
 /* HerasymenkoX-stiilis arhitektuurne 1px joontabel (A / B / C) — läbipaistev, ilma AI klaaskaartide ja ikooniruutudeta */
 .stage-cards {
   width: 100%;
-  margin-top: 26px;
+  margin-top: 20px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
   text-align: left;
   pointer-events: auto;
   border-top: 1px solid color-mix(in srgb, var(--slide-accent, var(--hx-accent)) 36%, transparent);
-  border-bottom: 1px solid var(--line-strong);
-  background: rgba(10, 10, 13, 0.34);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(8, 10, 14, 0.14);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   transition: border-color 0.45s var(--ease-hx);
+}
+
+.hx-ledger-cell h3,
+.hx-ledger-cell p {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+}
+
+[data-theme="light"] .hx-ledger-cell h3,
+[data-theme="light"] .hx-ledger-cell p {
+  text-shadow: none;
 }
 
 [data-theme="light"] .stage-cards {

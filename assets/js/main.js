@@ -526,8 +526,10 @@
         "  pos.z += arc * (0.40 + uCategoryWarp * 1.55) * cos(aMeta.y + uTime * 0.8);" +
         "  float glint = 0.0;" +
         "  if (uMode < 0.5) {" +
-        "    float rY0 = uRotY * 0.07 + sin(uTime * 0.25) * 0.012;" +
-        "    float rX0 = uRotX * 0.05 + cos(uTime * 0.30) * 0.008;" +
+        "    pos.y += sin(uTime * 0.95 - pos.x * 2.1) * 0.014;" +
+        "    pos.z += cos(uTime * 0.8 + pos.x * 1.6) * 0.016;" +
+        "    float rY0 = uRotY * 0.14 + sin(uTime * 0.42) * 0.048;" +
+        "    float rX0 = uRotX * 0.10 + cos(uTime * 0.36) * 0.028;" +
         "    float cy0 = cos(rY0), sy0 = sin(rY0);" +
         "    pos.xz = mat2(cy0, -sy0, sy0, cy0) * pos.xz;" +
         "    float cx0 = cos(rX0), sx0 = sin(rX0);" +
@@ -563,13 +565,14 @@
         "    pos.yz = mat2(cx3, -sx3, sx3, cx3) * pos.yz;" +
         "  }" +
         "  float camDist = 3.05 - sin(uMorph * 3.14159265) * uCategoryWarp * 0.95;" +
+        "  if (uMode >= 0.5) { pos.y += 0.24; }" +
         "  float persp = 2.05 / max(0.45, camDist - pos.z);" +
         "  vec2 proj = vec2(pos.x / uAspect, pos.y) * persp;" +
         "  if (uMouseActive > 0.01) {" +
         "    vec2 md = proj - uMouse;" +
         "    float mlen = length(md);" +
-        "    float mRad = uMode < 0.5 ? 0.16 : 0.28;" +
-        "    float mForce = uMode < 0.5 ? 0.016 : 0.065;" +
+        "    float mRad = uMode < 0.5 ? 0.44 : 0.32;" +
+        "    float mForce = uMode < 0.5 ? 0.022 : 0.055;" +
         "    if (mlen < mRad && mlen > 0.001) {" +
         "      float push = (mRad - mlen) / mRad;" +
         "      proj += (md / mlen) * push * push * mForce * uMouseActive;" +
@@ -608,9 +611,9 @@
         "  }" +
         "  float uiDim = 1.0;" +
         "  if (uHasUI > 0.5) {" +
-        "    vec2 cd = (screen - vec2(0.5, 0.48)) / vec2(0.26, 0.20);" +
+        "    vec2 cd = (screen - vec2(0.5, 0.30)) / vec2(0.32, 0.20);" +
         "    float r2 = clamp(dot(cd, cd), 0.0, 1.0);" +
-        "    uiDim = mix(0.62, 1.0, r2);" +
+        "    uiDim = mix(0.55, 1.0, r2);" +
         "  }" +
         "  vec3 col = mix(uColorA, uColorB, clamp(vRole * 0.55 + vGlint, 0.0, 1.0));" +
         "  if (uLightMode > 0.5) {" +
