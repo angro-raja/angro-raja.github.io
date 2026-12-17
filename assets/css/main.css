@@ -492,7 +492,7 @@ textarea:focus-visible {
 .stage-hero-sub {
   position: fixed;
   left: 50%;
-  top: calc(50% + clamp(56px, 8.2vh, 88px));
+  top: calc(50% + clamp(104px, 14vh, 146px));
   transform: translate(-50%, 0);
   z-index: 26;
   display: flex;
