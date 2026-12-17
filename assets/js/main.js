@@ -483,6 +483,45 @@
       });
     }
 
+    var camRotX = 0;
+    var camRotY = 0;
+
+    function sampleLogo3D(drawFn, count, scaleX, scaleY, depthZ) {
+      var off = document.createElement("canvas");
+      var ow = 360;
+      var oh = 260;
+      off.width = ow;
+      off.height = oh;
+      var octx = off.getContext("2d");
+      octx.clearRect(0, 0, ow, oh);
+      octx.fillStyle = "#ffffff";
+      octx.strokeStyle = "#ffffff";
+      drawFn(octx, ow, oh);
+      var img = octx.getImageData(0, 0, ow, oh).data;
+      var cands = [];
+      for (var y = 0; y < oh; y += 3) {
+        for (var x = 0; x < ow; x += 3) {
+          if (img[(y * ow + x) * 4 + 3] > 90) cands.push([x, y]);
+        }
+      }
+      var res = [];
+      for (var i = 0; i < count; i++) {
+        var c = cands.length ? cands[Math.floor((i / count) * cands.length)] : [ow / 2, oh / 2];
+        var nx = (c[0] / ow - 0.5) * 2;
+        var ny = (c[1] / oh - 0.5) * 2;
+        var nz = Math.sin(nx * 1.8 + ny * 1.4) * depthZ + (Math.random() - 0.5) * 14;
+        res.push({
+          tx: width / 2 + nx * scaleX,
+          ty: height / 2 + ny * scaleY,
+          bx: nx * scaleX,
+          by: ny * scaleY,
+          bz: nz,
+          lane: 10
+        });
+      }
+      return res;
+    }
+
     var particles = [];
     for (var i = 0; i < PARTICLE_COUNT; i++) {
       var a0 = Math.random() * Math.PI * 2;
@@ -500,11 +539,11 @@
         lane: 0,
         angle: 0,
         radius: 0,
-        r: 0.9 + Math.random() * 1.15,
-        alpha: 0.34 + Math.random() * 0.66,
+        r: 0.9 + Math.random() * 1.2,
+        alpha: 0.36 + Math.random() * 0.64,
         phase: Math.random() * Math.PI * 2,
         speed: 0.4 + Math.random() * 0.9,
-        spring: 0.044 + Math.random() * 0.026
+        spring: 0.032 + Math.random() * 0.024
       });
     }
 
@@ -714,322 +753,187 @@
       }
 
       if (shape === "hospital-ha") {
-        // Minimalistlik haigla Proxmox HA: 2 puhast välimist klastrirõngast + 28 peent VDI punkti ülemisel/alumisel väliskaarel
-        var hx = Math.min(width * 0.31, 370);
-        var hy = Math.min(height * 0.34, 248);
-        var ringNodeR = s * 0.145;
+        var rHA = Math.min(width * 0.24, height * 0.34, 270);
         for (i = 0; i < count; i++) {
-          if (i < count * 0.62) {
+          if (i < count * 0.56) {
             var isN1 = i % 2 === 0;
-            var nx = cx + (isN1 ? -hx * 0.84 : hx * 0.84);
-            var rN = ringNodeR * (0.65 + ((i % 3) / 3) * 0.38);
-            ang = (i / count) * Math.PI * 16;
-            pts.push({ tx: nx + Math.cos(ang) * rN, ty: cy + Math.sin(ang) * rN, bx: nx, angle: ang, radius: rN, lane: isN1 ? 1 : -1 });
+            var uCube = (i % 12);
+            var tEdge = ((i * 19) % 100) / 100 - 0.5;
+            var cw = rHA * 0.34;
+            var ch = rHA * 0.52;
+            var cd = rHA * 0.34;
+            var oxC = isN1 ? -rHA * 0.58 : rHA * 0.58;
+            var pxC = 0, pyC = 0, pzC = 0;
+            if (uCube < 4) { pxC = tEdge * cw; pyC = (uCube % 2 === 0 ? -0.5 : 0.5) * ch; pzC = (uCube < 2 ? -0.5 : 0.5) * cd; }
+            else if (uCube < 8) { pyC = tEdge * ch; pxC = (uCube % 2 === 0 ? -0.5 : 0.5) * cw; pzC = (uCube < 6 ? -0.5 : 0.5) * cd; }
+            else { pzC = tEdge * cd; pxC = (uCube % 2 === 0 ? -0.5 : 0.5) * cw; pyC = (uCube < 10 ? -0.5 : 0.5) * ch; }
+            pts.push({ tx: cx + oxC + pxC, ty: cy + pyC, bx: oxC + pxC, by: pyC, bz: pzC, lane: 11 });
           } else {
-            // 28 vaikset VDI tööjaama ülemisel ja alumisel avatud väliskaarel (ei sega keskmist UI-d)
             var vIdx = i % 28;
-            var topArc = vIdx < 14;
-            var idxRow = topArc ? vIdx : vIdx - 14;
-            var fracV = idxRow / 13 - 0.5;
-            var vx = cx + fracV * Math.min(width * 0.66, 790);
-            var vy = cy + (topArc ? -hy * 0.96 - Math.cos(fracV * Math.PI * 0.8) * 18 : hy * 0.96 + Math.cos(fracV * Math.PI * 0.8) * 18);
-            ang = i * 1.1;
-            pts.push({ tx: vx + Math.cos(ang) * 3.5, ty: vy + Math.sin(ang) * 3.5, bx: fracV + 0.5, lane: 3 });
+            var aV = (vIdx / 28) * Math.PI * 2;
+            var rrV = rHA * 1.05;
+            pts.push({
+              tx: cx + Math.cos(aV) * rrV,
+              ty: cy + Math.sin(aV) * rrV * 0.42,
+              bx: Math.cos(aV) * rrV,
+              by: Math.sin(aV) * rrV * 0.42 + (Math.random() - 0.5) * 6,
+              bz: Math.sin(aV) * rrV * 0.85,
+              lane: 12
+            });
           }
         }
         return pts;
       }
 
       if (shape === "raid") {
-        // Teemakohane: 2U/4U serverikapi kettasahtlid vasakul & paremal serval + RAID-1 peegeldussiini ülemine/alumine kanal
-        var rackX = Math.min(width * 0.40, 485);
-        var rackH = Math.min(height * 0.50, 340);
-        var bayCount = 6;
-        var busW = Math.min(width * 0.68, 820);
-        var busY = Math.min(height * 0.35, 255);
+        var rRaid = Math.min(width * 0.24, height * 0.34, 265);
         for (i = 0; i < count; i++) {
-          if (i < count * 0.56) {
-            var isLeft = i % 2 === 0;
-            var bayIdx = Math.floor(i / 2) % bayCount;
-            var bxBase = cx + (isLeft ? -rackX : rackX);
-            var byBase = cy - rackH / 2 + (bayIdx + 0.5) * (rackH / bayCount);
-            var uBay = ((i * 23) % 100) / 100 - 0.5;
-            pts.push({
-              tx: bxBase + uBay * 66,
-              ty: byBase + ((i % 3) - 1) * 4.5,
-              bx: uBay + 0.5,
-              by: bayIdx,
-              lane: isLeft ? 1 : -1
-            });
-          } else {
-            var isTopBus = i % 2 === 0;
-            var tBus = ((i * 31) % 100) / 100;
-            pts.push({
-              tx: cx + (tBus - 0.5) * busW,
-              ty: cy + (isTopBus ? -busY : busY) + (Math.random() - 0.5) * 2.5,
-              bx: tBus,
-              lane: isTopBus ? 2 : 3
-            });
-          }
-        }
-        return pts;
-      }
-
-      if (shape === "tree") {
-        // Teemakohane: Windows 4-ruuduline arhitektuurne võrestik äärtes + Active Directory OU harud üleval/all
-        var paneX = Math.min(width * 0.41, 495);
-        var paneSize = Math.min(width * 0.08, 84);
-        var adTopY = cy - Math.min(height * 0.34, 245);
-        var adBotY = cy + Math.min(height * 0.34, 245);
-        var adSpan = Math.min(width * 0.64, 780);
-        for (i = 0; i < count; i++) {
-          if (i < count * 0.54) {
-            var wing = i % 2 === 0 ? -1 : 1;
-            var paneIdx = Math.floor(i / 2) % 4;
-            var colP = paneIdx % 2;
-            var rowP = Math.floor(paneIdx / 2);
-            var pcx = cx + wing * paneX + (colP - 0.5) * (paneSize + 10);
-            var pcy = cy + (rowP - 0.5) * (paneSize + 10);
-            var sideP = i % 4;
-            var fP = ((i * 17) % 100) / 100 - 0.5;
-            var halfP = paneSize * 0.46;
-            if (sideP === 0) { x = pcx + fP * paneSize * 0.92; y = pcy - halfP; }
-            else if (sideP === 1) { x = pcx + fP * paneSize * 0.92; y = pcy + halfP; }
-            else if (sideP === 2) { x = pcx - halfP; y = pcy + fP * paneSize * 0.92; }
-            else { x = pcx + halfP; y = pcy + fP * paneSize * 0.92; }
-            pts.push({ tx: x, ty: y, bx: fP + 0.5, lane: 1 });
-          } else {
-            var isTopAd = i % 2 === 0;
-            var tAd = ((i * 29) % 100) / 100;
-            pts.push({
-              tx: cx + (tAd - 0.5) * adSpan,
-              ty: isTopAd ? adTopY : adBotY,
-              bx: tAd,
-              lane: isTopAd ? 2 : 3
-            });
-          }
-        }
-        return pts;
-      }
-
-      if (shape === "topology") {
-        // Teemakohane: 3 kommutaatoriga VLAN 66/77 trunk-magistraal ülal + fiiber-uplinkid äärtes + ligipääsupordid all
-        var netW = Math.min(width * 0.70, 860);
-        var netTop = cy - Math.min(height * 0.34, 248);
-        var netBot = cy + Math.min(height * 0.34, 248);
-        for (i = 0; i < count; i++) {
-          if (i < count * 0.44) {
-            var tTrunk = i / (count * 0.44);
-            pts.push({
-              tx: cx + (tTrunk - 0.5) * netW,
-              ty: netTop + (i % 2 === 0 ? -6 : 6),
-              bx: tTrunk,
-              lane: 1
-            });
-          } else if (i < count * 0.72) {
-            var isLeftFib = i % 2 === 0;
-            var tFib = ((i * 19) % 100) / 100;
-            pts.push({
-              tx: cx + (isLeftFib ? -netW * 0.5 : netW * 0.5),
-              ty: netTop + tFib * (netBot - netTop),
-              bx: tFib,
-              lane: 2
-            });
-          } else {
-            var tBot = ((i * 23) % 100) / 100;
-            pts.push({
-              tx: cx + (tBot - 0.5) * netW,
-              ty: netBot + (Math.random() - 0.5) * 3,
-              bx: tBot,
-              lane: 3
-            });
-          }
-        }
-        return pts;
-      }
-
-      if (shape === "ai-agents") {
-        // Teemakohane: Multi-agent närvivõrgu tähelepanukaared üleval & all + token-voo sambad vasakul/paremal
-        var aiSpanX = Math.min(width * 0.41, 495);
-        var aiArcY = Math.min(height * 0.33, 240);
-        for (i = 0; i < count; i++) {
-          if (i < count * 0.62) {
-            var isUpper = i % 2 === 0;
-            var arcBand = Math.floor(i / 2) % 3;
-            var uArc = ((i * 17) % 100) / 100;
-            var xArc = cx + (uArc - 0.5) * aiSpanX * 2;
-            var lift = Math.sin(uArc * Math.PI) * (58 + arcBand * 22);
-            var yArc = cy + (isUpper ? -aiArcY * 0.76 - lift : aiArcY * 0.76 + lift);
-            pts.push({ tx: xArc, ty: yArc, bx: uArc, by: arcBand, lane: isUpper ? 1 : 2 });
-          } else {
-            var isInCol = i % 2 === 0;
-            var rowTok = (i % 7) - 3;
-            var tTok = ((i * 29) % 100) / 100;
-            pts.push({
-              tx: cx + (isInCol ? -aiSpanX : aiSpanX) + (tTok - 0.5) * 28,
-              ty: cy + rowTok * 38,
-              bx: tTok,
-              lane: 3
-            });
-          }
-        }
-        return pts;
-      }
-
-      if (shape === "linux-terminal") {
-        // Teemakohane: Linux CLI käsuribad ülemises/alumises avatud tsoonis + Docker konteineriplokid äärtes
-        var tw = Math.min(width * 0.72, 880);
-        var th = Math.min(height * 0.66, 510);
-        var tl = cx - tw / 2;
-        var tt = cy - th / 2;
-        for (i = 0; i < count; i++) {
-          if (i < count * 0.42) {
-            // Ülemine ja alumine terminali logi/käsuvoog (vaba tsoon tekstist eemal)
-            var isTopCli = i % 2 === 0;
-            var lineIdx = Math.floor(i / 2) % 2;
-            var uCli = ((i * 19) % 100) / 100;
-            pts.push({
-              tx: tl + 28 + uCli * (tw - 56),
-              ty: isTopCli ? (tt + 18 + lineIdx * 14) : (tt + th - 16 - lineIdx * 14),
-              bx: uCli,
-              lane: 1
-            });
-          } else if (i < count * 0.88) {
-            // Vasaku ja parema serva Docker konteinerite virnad (4 konteinerit kummalgi küljel)
-            var isLeftDock = i % 2 === 0;
-            var boxIdx = Math.floor(i / 2) % 4;
-            var bxD = isLeftDock ? (tl + 22) : (tl + tw - 22);
-            var byD = cy - 114 + boxIdx * 76;
-            var edgeD = i % 4;
-            var fD = ((i * 23) % 100) / 100 - 0.5;
-            if (edgeD === 0) { x = bxD + fD * 34; y = byD - 20; }
-            else if (edgeD === 1) { x = bxD + fD * 34; y = byD + 20; }
-            else if (edgeD === 2) { x = bxD - 17; y = byD + fD * 40; }
-            else { x = bxD + 17; y = byD + fD * 40; }
-            pts.push({ tx: x, ty: y, bx: fD + 0.5, lane: 2 });
-          } else {
-            // Üks vilkuv bash kursor üleval vasakul
-            var curX = tl + 26 + ((i * 5) % 8);
-            var curY = tt + 12 + ((i * 7) % 14);
-            pts.push({ tx: curX, ty: curY, lane: 4 });
-          }
-        }
-        return pts;
-      }
-
-      if (shape === "skills-orbit") {
-        // Kaks puhast kaldus välimist orbiiti (raamib kaardid ilma segamata)
-        var skRx = Math.min(width * 0.41, 490);
-        var skRy = Math.min(height * 0.34, 265);
-        for (i = 0; i < count; i++) {
-          var orbitIdx = i % 2;
-          ang = (i / count) * Math.PI * 16;
-          var tilt = orbitIdx === 0 ? -0.18 : 0.18;
-          var rxS = skRx * (0.92 + orbitIdx * 0.08);
-          var ryS = skRy * (0.88 + orbitIdx * 0.10);
-          var oxS = Math.cos(ang) * rxS;
-          var oyS = Math.sin(ang) * ryS;
+          var platter = i % 3;
+          var angR = (i / count) * Math.PI * 22;
+          var radR = rRaid * (0.32 + ((i * 13) % 100) / 100 * 0.68);
+          var pyR = (platter - 1) * (rRaid * 0.36);
           pts.push({
-            tx: cx + oxS * Math.cos(tilt) - oyS * Math.sin(tilt),
-            ty: cy + oxS * Math.sin(tilt) + oyS * Math.cos(tilt),
-            angle: ang,
-            bx: rxS,
-            by: ryS,
-            bz: tilt,
-            lane: orbitIdx + 1
+            tx: cx + Math.cos(angR) * radR,
+            ty: cy + pyR,
+            bx: Math.cos(angR) * radR,
+            by: pyR + Math.sin(angR * 2) * 4,
+            bz: Math.sin(angR) * radR,
+            lane: 11
           });
         }
         return pts;
       }
 
-      if (shape === "smart-home") {
-        // Teemakohane: Home Assistant koduautomaatika korruseplaan äärtes + MQTT/Zigbee andurite siinid üleval & all
-        var hmX = Math.min(width * 0.41, 495);
-        var hmH = Math.min(height * 0.48, 320);
-        var hmBusW = Math.min(width * 0.68, 820);
-        var hmBusY = Math.min(height * 0.34, 248);
+      if (shape === "tree") {
+        var rWin = Math.min(width * 0.20, height * 0.30, 215);
+        return sampleLogo3D(function (octx, ow, oh) {
+          var gap = 14;
+          var pw = 104;
+          var ph = 86;
+          var sx = ow / 2 - pw - gap / 2;
+          var sy = oh / 2 - ph - gap / 2;
+          octx.fillRect(sx, sy, pw, ph);
+          octx.fillRect(sx + pw + gap, sy, pw, ph);
+          octx.fillRect(sx, sy + ph + gap, pw, ph);
+          octx.fillRect(sx + pw + gap, sy + ph + gap, pw, ph);
+        }, count, rWin * 1.15, rWin * 0.92, 26);
+      }
+
+      if (shape === "topology") {
+        var rNet = Math.min(width * 0.24, height * 0.34, 270);
         for (i = 0; i < count; i++) {
-          if (i < count * 0.56) {
-            var hmSide = i % 2 === 0 ? -1 : 1;
-            var roomIdx = Math.floor(i / 2) % 3;
-            var rcx = cx + hmSide * hmX;
-            var rcy = cy - hmH * 0.32 + roomIdx * (hmH * 0.32);
-            var sideE = i % 4;
-            var fH = ((i * 19) % 100) / 100 - 0.5;
-            if (sideE === 0) { x = rcx + fH * 78; y = rcy - 36; }
-            else if (sideE === 1) { x = rcx + fH * 78; y = rcy + 36; }
-            else if (sideE === 2) { x = rcx - 39; y = rcy + fH * 72; }
-            else { x = rcx + 39; y = rcy + fH * 72; }
-            pts.push({ tx: x, ty: y, bx: fH + 0.5, by: roomIdx, lane: 1 });
-          } else {
-            var isTopBusH = i % 2 === 0;
-            var uBusH = ((i * 23) % 100) / 100;
-            pts.push({
-              tx: cx + (uBusH - 0.5) * hmBusW,
-              ty: cy + (isTopBusH ? -hmBusY : hmBusY) + (Math.random() - 0.5) * 2.5,
-              bx: uBusH,
-              lane: isTopBusH ? 2 : 3
-            });
-          }
+          var ringN = i % 3;
+          var aN = (i / count) * Math.PI * 18;
+          var tiltN = (ringN - 1) * 0.62;
+          var xN = Math.cos(aN) * rNet;
+          var yN = Math.sin(aN) * rNet * Math.cos(tiltN);
+          var zN = Math.sin(aN) * rNet * Math.sin(tiltN);
+          pts.push({ tx: cx + xN, ty: cy + yN, bx: xN, by: yN, bz: zN, lane: 11 });
         }
         return pts;
       }
 
-      if (shape === "design-mechanics") {
-        // Teemakohane: Vasakul kuldlõike disainivõrestik & Bézier-kaar, paremal OBD-II tahhomeetri diagnostikakaar
-        var dmX = Math.min(width * 0.41, 490);
-        var dmR = Math.min(height * 0.24, 155);
-        var dmSpan = Math.min(width * 0.66, 800);
-        var dmY = Math.min(height * 0.35, 250);
+      if (shape === "ai-agents") {
+        var rAi = Math.min(width * 0.24, height * 0.35, 275);
         for (i = 0; i < count; i++) {
-          if (i < count * 0.34) {
-            var fG = ((i * 17) % 100) / 100 - 0.5;
-            var segG = i % 4;
-            if (segG === 0) { x = cx - dmX + fG * 96; y = cy - 96; }
-            else if (segG === 1) { x = cx - dmX + fG * 96; y = cy + 96; }
-            else if (segG === 2) { x = cx - dmX - 48; y = cy + fG * 192; }
-            else { x = cx - dmX + 48; y = cy + fG * 192; }
-            pts.push({ tx: x, ty: y, bx: fG + 0.5, lane: 1 });
-          } else if (i < count * 0.70) {
-            var tDial = (i - count * 0.34) / (count * 0.36);
-            var dialAng = -Math.PI * 0.78 + tDial * Math.PI * 1.56;
-            var dialR = dmR * (0.76 + (i % 2) * 0.14);
-            pts.push({
-              tx: cx + dmX + Math.cos(dialAng) * dialR * 0.62,
-              ty: cy + Math.sin(dialAng) * dialR * 0.85,
-              bx: tDial,
-              angle: dialAng,
-              lane: 2
-            });
-          } else {
-            var isTopDm = i % 2 === 0;
-            var uDm = ((i * 29) % 100) / 100;
-            pts.push({
-              tx: cx + (uDm - 0.5) * dmSpan,
-              ty: cy + (isTopDm ? -dmY : dmY),
-              bx: uDm,
-              lane: 3
-            });
-          }
+          var shell = i % 2 === 0 ? 1.0 : 0.56;
+          var phiA = Math.acos(1 - (2 * (i + 0.5)) / count);
+          var thetaA = Math.PI * (1 + Math.sqrt(5)) * i;
+          var rrA = rAi * shell;
+          var ax = rrA * Math.sin(phiA) * Math.cos(thetaA);
+          var ay = rrA * Math.cos(phiA);
+          var az = rrA * Math.sin(phiA) * Math.sin(thetaA);
+          pts.push({ tx: cx + ax, ty: cy + ay, bx: ax, by: ay, bz: az, lane: 11 });
+        }
+        return pts;
+      }
+
+      if (shape === "linux-terminal") {
+        var rLin = Math.min(width * 0.22, height * 0.31, 240);
+        return sampleLogo3D(function (octx, ow, oh) {
+          octx.lineWidth = 18;
+          octx.lineCap = "round";
+          octx.lineJoin = "round";
+          octx.beginPath();
+          octx.moveTo(ow * 0.22, oh * 0.24);
+          octx.lineTo(ow * 0.48, oh * 0.50);
+          octx.lineTo(ow * 0.22, oh * 0.76);
+          octx.stroke();
+          octx.beginPath();
+          octx.moveTo(ow * 0.54, oh * 0.74);
+          octx.lineTo(ow * 0.80, oh * 0.74);
+          octx.stroke();
+          octx.lineWidth = 6;
+          octx.strokeRect(ow * 0.08, oh * 0.10, ow * 0.84, oh * 0.80);
+        }, count, rLin * 1.18, rLin * 0.88, 22);
+      }
+
+      if (shape === "smart-home") {
+        var rHm = Math.min(width * 0.21, height * 0.31, 225);
+        return sampleLogo3D(function (octx, ow, oh) {
+          octx.lineWidth = 14;
+          octx.lineCap = "round";
+          octx.lineJoin = "round";
+          octx.beginPath();
+          octx.moveTo(ow * 0.16, oh * 0.48);
+          octx.lineTo(ow * 0.50, oh * 0.14);
+          octx.lineTo(ow * 0.84, oh * 0.48);
+          octx.lineTo(ow * 0.76, oh * 0.48);
+          octx.lineTo(ow * 0.76, oh * 0.86);
+          octx.lineTo(ow * 0.24, oh * 0.86);
+          octx.lineTo(ow * 0.24, oh * 0.48);
+          octx.closePath();
+          octx.stroke();
+          octx.lineWidth = 10;
+          octx.beginPath();
+          octx.moveTo(ow * 0.50, oh * 0.84);
+          octx.lineTo(ow * 0.50, oh * 0.44);
+          octx.moveTo(ow * 0.50, oh * 0.66);
+          octx.lineTo(ow * 0.38, oh * 0.54);
+          octx.moveTo(ow * 0.50, oh * 0.62);
+          octx.lineTo(ow * 0.62, oh * 0.50);
+          octx.stroke();
+          [[0.50, 0.40], [0.36, 0.52], [0.64, 0.48]].forEach(function (nd) {
+            octx.beginPath();
+            octx.arc(ow * nd[0], oh * nd[1], 11, 0, Math.PI * 2);
+            octx.fill();
+          });
+        }, count, rHm * 1.12, rHm * 0.96, 26);
+      }
+
+      if (shape === "design-mechanics") {
+        var rGear = Math.min(width * 0.22, height * 0.32, 235);
+        for (i = 0; i < count; i++) {
+          var aG = (i / count) * Math.PI * 2;
+          var layerG = i % 3;
+          var tooth = Math.cos(aG * 12) > 0.15 ? 1.14 : 0.92;
+          var radG = layerG === 0 ? rGear * tooth : layerG === 1 ? rGear * 0.64 : rGear * 0.28;
+          var gz = (layerG - 1) * 18 + Math.sin(aG * 6) * 8;
+          pts.push({
+            tx: cx + Math.cos(aG) * radG,
+            ty: cy + Math.sin(aG) * radG,
+            bx: Math.cos(aG) * radG,
+            by: Math.sin(aG) * radG,
+            bz: gz,
+            lane: 11
+          });
         }
         return pts;
       }
 
       if (shape === "hobbies-audio") {
-        // Kaks puhast kuldset helilainet ülemises ja alumises avatud servas (ei sega kaarte!)
-        var audW = Math.min(width * 0.72, 880);
-        var audOffsetY = Math.min(height * 0.32, 236);
+        var audW = Math.min(width * 0.56, 680);
         for (i = 0; i < count; i++) {
-          var waveRow = i % 2;
+          var strand = i % 5;
           var normA = (i / count) - 0.5;
-          var baseRowY = cy + (waveRow === 0 ? -audOffsetY : audOffsetY);
+          var zA = (strand - 2) * 34;
           pts.push({
             tx: cx + normA * audW,
-            ty: baseRowY,
-            bx: normA,
-            by: waveRow,
-            bz: baseRowY,
-            lane: 1
+            ty: cy,
+            bx: normA * audW,
+            by: strand,
+            bz: zA,
+            lane: 13
           });
         }
         return pts;
@@ -1519,236 +1423,34 @@
       var cosX = Math.cos(rotX);
       var sinX = Math.sin(rotX);
 
-      // Minimalistlikud herasymenkox.com arhitektuursed taustajooned — ühendavad osakeste skulptuurid ja UI-võrgustiku üheks tervikuks
+      // Puhtad ennisz.com-stiilis kaamera 3D pöördenurgad (hiir + sujuv hingamine)
+      var targetCamY = pointer.active ? pxNorm * 0.55 : 0;
+      var targetCamX = pointer.active ? -pyNorm * 0.38 : 0;
+      camRotY += (targetCamY - camRotY) * 0.05;
+      camRotX += (targetCamX - camRotX) * 0.05;
+
       function drawSceneVectors(isLight) {
         var cxV = width / 2;
         var cyV = height / 2;
-        var sV = Math.min(width, height);
         ctx.save();
-        var colStr = rCol + "," + gCol + "," + bCol;
         var accentRgb = isLight ? "28,26,23" : "206,228,159";
         var alphaMul = isLight ? 0.45 : 1.0;
 
-        // Ühtne arhitektuurne raam (peened + ristmärgid neljas nurgas, aktiivse kategooria toonis)
-        var frameW = Math.min(width * 0.74, 940);
-        var frameH = Math.min(height * 0.66, 530);
-        var fl = cxV - frameW / 2;
-        var fr = cxV + frameW / 2;
-        var ft = cyV - frameH / 2;
-        var fb = cyV + frameH / 2;
-        var cross = 6;
-        ctx.strokeStyle = "rgba(" + (activeShape === "monogram" ? accentRgb : colStr) + "," + (0.24 * alphaMul).toFixed(3) + ")";
-        ctx.lineWidth = 1;
-        [[fl, ft], [fr, ft], [fl, fb], [fr, fb]].forEach(function (pt) {
-          ctx.beginPath();
-          ctx.moveTo(pt[0] - cross, pt[1]);
-          ctx.lineTo(pt[0] + cross, pt[1]);
-          ctx.moveTo(pt[0], pt[1] - cross);
-          ctx.lineTo(pt[0], pt[1] + cross);
-          ctx.stroke();
-        });
-
-        if (activeShape === "monogram") {
-          // Ülipuhas minimalistlik avaleht: ei lõika ANGRO RAJA nime, vaid õrn silmapiirijoon allpool
-          ctx.strokeStyle = "rgba(" + accentRgb + "," + (0.08 * alphaMul).toFixed(3) + ")";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(fl + 40, cyV + 148);
-          ctx.lineTo(fr - 40, cyV + 148);
-          ctx.stroke();
-        } else if (activeShape === "sphere") {
-          var rS = sV * 0.40;
-          ctx.strokeStyle = "rgba(" + colStr + "," + (0.10 * alphaMul).toFixed(3) + ")";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.ellipse(cxV, cyV, rS * 1.24, rS * 0.86, 0, 0, Math.PI * 2);
-          ctx.stroke();
-        } else if (activeShape === "ai-agents") {
-          // Multi-agent tähelepanukaared (ülemine ja alumine vaba ruum) + token-veerud äärtes
-          var aiSpanV = Math.min(width * 0.41, 495);
-          var aiArcYV = Math.min(height * 0.33, 240);
-          ctx.lineWidth = 1;
-          [-1, 1].forEach(function (dirY) {
-            for (var band = 0; band < 3; band++) {
-              ctx.strokeStyle = "rgba(" + colStr + "," + ((0.13 - band * 0.025) * alphaMul).toFixed(3) + ")";
-              ctx.beginPath();
-              var liftV = 58 + band * 22;
-              ctx.moveTo(cxV - aiSpanV, cyV + dirY * aiArcYV * 0.76);
-              ctx.quadraticCurveTo(cxV, cyV + dirY * (aiArcYV * 0.76 + liftV * 1.7), cxV + aiSpanV, cyV + dirY * aiArcYV * 0.76);
-              ctx.stroke();
-            }
-          });
-        } else if (activeShape === "hospital-ha") {
-          // Puhas haigla EKG südamelöök üleval avatud ruumis (pistaatsia-roheline elumärk)
-          var ecgSpan = Math.min(width * 0.62, 740);
+        if (activeShape === "hospital-ha") {
+          var ecgSpan = Math.min(width * 0.46, 560);
           var ecgStart = cxV - ecgSpan / 2;
-          var ecgBaseY = cyV - Math.min(height * 0.34, 245);
+          var ecgBaseY = cyV - Math.min(height * 0.34, 240);
           ctx.lineWidth = 1.15;
-          ctx.strokeStyle = "rgba(" + accentRgb + "," + (0.36 * alphaMul).toFixed(3) + ")";
+          ctx.strokeStyle = "rgba(" + accentRgb + "," + (0.34 * alphaMul).toFixed(3) + ")";
           ctx.beginPath();
-          var stepsE = 110;
+          var stepsE = 100;
           for (var es = 0; es <= stepsE; es++) {
             var uE = es / stepsE;
             var xE = ecgStart + uE * ecgSpan;
-            var yE = ecgBaseY - ecgWave(uE - tNow * 0.22) * 24;
+            var yE = ecgBaseY - ecgWave(uE - tNow * 0.22) * 22;
             if (es === 0) ctx.moveTo(xE, yE);
             else ctx.lineTo(xE, yE);
           }
-          ctx.stroke();
-        } else if (activeShape === "raid") {
-          // Serverikapi 2U/4U kettasahtlite raamid vasakul/paremal + RAID-1 peegeldussiini jooned üleval/all
-          var rXV = Math.min(width * 0.40, 485);
-          var rHV = Math.min(height * 0.50, 340);
-          var bWV = Math.min(width * 0.68, 820);
-          var bYV = Math.min(height * 0.35, 255);
-          ctx.strokeStyle = "rgba(" + colStr + "," + (0.14 * alphaMul).toFixed(3) + ")";
-          ctx.lineWidth = 1;
-          [-1, 1].forEach(function (sideR) {
-            var rx0 = cxV + sideR * rXV - 38;
-            ctx.strokeRect(rx0, cyV - rHV / 2, 76, rHV);
-            for (var bi = 1; bi < 6; bi++) {
-              var ly = cyV - rHV / 2 + bi * (rHV / 6);
-              ctx.beginPath();
-              ctx.moveTo(rx0, ly);
-              ctx.lineTo(rx0 + 76, ly);
-              ctx.stroke();
-            }
-          });
-          [-1, 1].forEach(function (sideB) {
-            ctx.beginPath();
-            ctx.moveTo(cxV - bWV / 2, cyV + sideB * bYV);
-            ctx.lineTo(cxV + bWV / 2, cyV + sideB * bYV);
-            ctx.stroke();
-          });
-        } else if (activeShape === "tree") {
-          // Windows 4-ruudulised aknaraamid äärtes + Active Directory OU horisontaalmagistraalid üleval/all
-          var pXV = Math.min(width * 0.41, 495);
-          var pSz = Math.min(width * 0.08, 84);
-          var adSp = Math.min(width * 0.64, 780);
-          var adY = Math.min(height * 0.34, 245);
-          ctx.strokeStyle = "rgba(" + colStr + "," + (0.14 * alphaMul).toFixed(3) + ")";
-          ctx.lineWidth = 1;
-          [-1, 1].forEach(function (wingV) {
-            for (var pIdx = 0; pIdx < 4; pIdx++) {
-              var px0 = cxV + wingV * pXV + ((pIdx % 2) - 0.5) * (pSz + 10) - pSz * 0.46;
-              var py0 = cyV + (Math.floor(pIdx / 2) - 0.5) * (pSz + 10) - pSz * 0.46;
-              ctx.strokeRect(px0, py0, pSz * 0.92, pSz * 0.92);
-            }
-          });
-          [-1, 1].forEach(function (dirAd) {
-            var yLine = cyV + dirAd * adY;
-            ctx.beginPath();
-            ctx.moveTo(cxV - adSp / 2, yLine);
-            ctx.lineTo(cxV + adSp / 2, yLine);
-            ctx.stroke();
-            [-0.5, 0, 0.5].forEach(function (fracN) {
-              ctx.beginPath();
-              ctx.arc(cxV + fracN * adSp, yLine, 3.5, 0, Math.PI * 2);
-              ctx.stroke();
-            });
-          });
-        } else if (activeShape === "topology") {
-          // VLAN 66/77 3 kommutaatori šassii ülal + fiiber-uplinkid külgedel + access-pordid all
-          var nWV = Math.min(width * 0.70, 860);
-          var nTopV = cyV - Math.min(height * 0.34, 248);
-          var nBotV = cyV + Math.min(height * 0.34, 248);
-          ctx.strokeStyle = "rgba(" + colStr + "," + (0.16 * alphaMul).toFixed(3) + ")";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(cxV - nWV / 2, nTopV);
-          ctx.lineTo(cxV + nWV / 2, nTopV);
-          ctx.moveTo(cxV - nWV / 2, nTopV);
-          ctx.lineTo(cxV - nWV / 2, nBotV);
-          ctx.moveTo(cxV + nWV / 2, nTopV);
-          ctx.lineTo(cxV + nWV / 2, nBotV);
-          ctx.moveTo(cxV - nWV / 2, nBotV);
-          ctx.lineTo(cxV + nWV / 2, nBotV);
-          ctx.stroke();
-          [-0.32, 0, 0.32].forEach(function (swFrac) {
-            ctx.strokeRect(cxV + swFrac * nWV - 30, nTopV - 10, 60, 20);
-          });
-        } else if (activeShape === "linux-terminal") {
-          var twT = Math.min(width * 0.72, 880);
-          var thT = Math.min(height * 0.66, 510);
-          var tlT = cxV - twT / 2;
-          var ttT = cyV - thT / 2;
-          ctx.strokeStyle = "rgba(" + colStr + "," + (0.14 * alphaMul).toFixed(3) + ")";
-          ctx.lineWidth = 1;
-          ctx.strokeRect(tlT, ttT, twT, thT);
-          ctx.beginPath();
-          ctx.moveTo(tlT, ttT + 38);
-          ctx.lineTo(tlT + twT, ttT + 38);
-          ctx.moveTo(tlT, ttT + thT - 34);
-          ctx.lineTo(tlT + twT, ttT + thT - 34);
-          ctx.stroke();
-          for (var wd = 0; wd < 3; wd++) {
-            ctx.fillStyle = "rgba(" + colStr + "," + ((0.42 - wd * 0.1) * alphaMul).toFixed(2) + ")";
-            ctx.beginPath();
-            ctx.arc(tlT + 18 + wd * 12, ttT + 19, 2.2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        } else if (activeShape === "smart-home") {
-          var hmXV = Math.min(width * 0.41, 495);
-          var hmHV = Math.min(height * 0.48, 320);
-          var hmBW = Math.min(width * 0.68, 820);
-          var hmBY = Math.min(height * 0.34, 248);
-          ctx.strokeStyle = "rgba(" + colStr + "," + (0.15 * alphaMul).toFixed(3) + ")";
-          ctx.lineWidth = 1;
-          [-1, 1].forEach(function (sideHm) {
-            for (var rm = 0; rm < 3; rm++) {
-              var rxH = cxV + sideHm * hmXV - 39;
-              var ryH = cyV - hmHV * 0.32 + rm * (hmHV * 0.32) - 36;
-              ctx.strokeRect(rxH, ryH, 78, 72);
-              ctx.beginPath();
-              ctx.arc(rxH + 12, ryH + 12, 2.5, 0, Math.PI * 2);
-              ctx.stroke();
-            }
-          });
-          [-1, 1].forEach(function (dirH) {
-            ctx.beginPath();
-            ctx.moveTo(cxV - hmBW / 2, cyV + dirH * hmBY);
-            ctx.lineTo(cxV + hmBW / 2, cyV + dirH * hmBY);
-            ctx.stroke();
-          });
-        } else if (activeShape === "design-mechanics") {
-          var dmXV = Math.min(width * 0.41, 490);
-          var dmRV = Math.min(height * 0.24, 155);
-          ctx.strokeStyle = "rgba(" + colStr + "," + (0.15 * alphaMul).toFixed(3) + ")";
-          ctx.lineWidth = 1;
-          ctx.strokeRect(cxV - dmXV - 48, cyV - 96, 96, 192);
-          ctx.beginPath();
-          ctx.moveTo(cxV - dmXV - 48, cyV - 96);
-          ctx.lineTo(cxV - dmXV + 48, cyV + 96);
-          ctx.moveTo(cxV - dmXV - 48, cyV + 22);
-          ctx.lineTo(cxV - dmXV + 48, cyV + 22);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.ellipse(cxV + dmXV, cyV, dmRV * 0.62, dmRV * 0.85, 0, -Math.PI * 0.78, Math.PI * 0.78);
-          ctx.stroke();
-        } else if (activeShape === "hobbies-audio") {
-          // Dante 48kHz kahekanaliline helilaine + ekvalaiseri mõõteskaala ülemises ja alumises servas
-          var audWV = Math.min(width * 0.72, 880);
-          var audOff = Math.min(height * 0.33, 240);
-          [-1, 1].forEach(function (sideW, wIdx) {
-            ctx.lineWidth = 1.1;
-            ctx.strokeStyle = "rgba(" + colStr + "," + (0.24 * alphaMul).toFixed(3) + ")";
-            ctx.beginPath();
-            var baseY = cyV + sideW * audOff;
-            for (var sx = 0; sx <= 90; sx++) {
-              var uA = sx / 90 - 0.5;
-              var xA = cxV + uA * audWV;
-              var env = Math.cos(uA * Math.PI);
-              var yA = baseY + Math.sin(uA * (8 + wIdx * 2) + tNow * 1.45 + wIdx) * 15 * env;
-              if (sx === 0) ctx.moveTo(xA, yA);
-              else ctx.lineTo(xA, yA);
-            }
-            ctx.stroke();
-          });
-        } else if (activeShape === "halo") {
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = "rgba(" + accentRgb + "," + (0.12 * alphaMul).toFixed(3) + ")";
-          ctx.beginPath();
-          ctx.ellipse(cxV, cyV, sV * 0.35 * 1.24, sV * 0.35 * 0.82, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
         ctx.restore();
@@ -1799,67 +1501,49 @@
             tx = cx + x1 * persp;
             ty = cy + y1 * persp;
             boost = Math.max(0.25, Math.min(0.95, persp));
-          } else if (activeShape === "hospital-ha") {
-            if (p.lane === 1 || p.lane === -1) {
-              var haNode = p.angle + tNow * 0.22 * p.lane;
-              tx = p.bx + Math.cos(haNode) * p.radius;
-              ty = cy + Math.sin(haNode) * p.radius;
-            } else if (p.lane === 3) {
-              tx += Math.cos(tNow * 0.9 + p.phase) * 1.1;
-              ty += Math.sin(tNow * 0.9 + p.phase) * 1.1;
-              var pulseVdi = Math.floor(tNow * 3.5) % 28;
-              if (i % 28 === pulseVdi) { boost = 1.6; sizeBoost = 1.25; useGreen = true; }
+          } else if (p.lane === 10) {
+            var rYLogo = Math.sin(tNow * 0.45) * 0.24 + camRotY * 0.9;
+            var rXLogo = Math.cos(tNow * 0.38) * 0.14 + camRotX * 0.85;
+            var cYL = Math.cos(rYLogo), sYL = Math.sin(rYLogo);
+            var cXL = Math.cos(rXLogo), sXL = Math.sin(rXLogo);
+            var lx1 = p.bx * cYL - p.bz * sYL;
+            var lz1 = p.bx * sYL + p.bz * cYL;
+            var ly1 = p.by * cXL - lz1 * sXL;
+            var lz2 = p.by * sXL + lz1 * cXL;
+            var pL = 760 / (760 + lz2);
+            tx = cx + lx1 * pL + Math.cos(tNow * 0.9 + p.phase) * 1.4;
+            ty = cy + ly1 * pL + Math.sin(tNow * 0.8 + p.phase) * 1.4;
+            boost = Math.max(0.45, Math.min(1.15, pL));
+            sizeBoost = Math.max(0.7, Math.min(1.25, pL));
+          } else if (p.lane === 11 || p.lane === 12) {
+            var spinY = rotY + camRotY;
+            var spinX = rotX + camRotX;
+            var cY3 = Math.cos(spinY), sY3 = Math.sin(spinY);
+            var cX3 = Math.cos(spinX), sX3 = Math.sin(spinX);
+            var x3 = p.bx * cY3 - p.bz * sY3;
+            var z3 = p.bx * sY3 + p.bz * cY3;
+            var y3 = p.by * cX3 - z3 * sX3;
+            var z4 = p.by * sX3 + z3 * cX3;
+            var p3 = 720 / (720 + z4);
+            tx = cx + x3 * p3 + Math.sin(tNow * 1.1 + p.phase) * 1.2;
+            ty = cy + y3 * p3 + Math.cos(tNow * 0.95 + p.phase) * 1.2;
+            boost = Math.max(0.32, Math.min(1.18, p3));
+            sizeBoost = Math.max(0.65, Math.min(1.3, p3));
+            if (p.lane === 12 && (i % 28 === Math.floor(tNow * 3.5) % 28)) {
+              boost = 1.6;
+              sizeBoost = 1.35;
+              useGreen = true;
             }
-          } else if (activeShape === "ai-agents") {
-            if (p.lane === 1 || p.lane === 2) {
-              var tokA = (tNow * 0.28 + (p.lane === 2 ? 0.5 : 0)) % 1;
-              if (Math.abs(p.bx - tokA) < 0.045) { boost = 1.65; sizeBoost = 1.25; }
-            } else {
-              tx += Math.cos(tNow * 0.9 + p.phase) * 1.2;
-            }
-          } else if (activeShape === "linux-terminal") {
-            if (p.lane === 4) {
-              boost = Math.sin(tNow * 4.2) > 0 ? 1.7 : 0.15;
-              sizeBoost = 1.2;
-            } else if (p.lane === 1) {
-              var logPos = (tNow * 0.26) % 1;
-              if (Math.abs(p.bx - logPos) < 0.04) { boost = 1.55; sizeBoost = 1.2; }
-            }
-          } else if (activeShape === "raid") {
-            if (p.lane === 2 || p.lane === 3) {
-              var syncPos = (tNow * 0.30 + (p.lane === 3 ? 0.5 : 0)) % 1;
-              if (Math.abs(p.bx - syncPos) < 0.05) { boost = 1.7; sizeBoost = 1.28; }
-            } else {
-              var ledWave = Math.floor(tNow * 2.2) % 6;
-              if (p.by === ledWave) { boost = 1.45; }
-            }
-          } else if (activeShape === "tree") {
-            if (p.lane === 2 || p.lane === 3) {
-              var gpoPos = (tNow * 0.24 + (p.lane === 3 ? 0.5 : 0)) % 1;
-              if (Math.abs(p.bx - gpoPos) < 0.05) { boost = 1.6; sizeBoost = 1.25; }
-            }
-          } else if (activeShape === "smart-home") {
-            if (p.lane === 2 || p.lane === 3) {
-              var mqPos = (tNow * 0.28 + (p.lane === 3 ? 0.5 : 0)) % 1;
-              if (Math.abs(p.bx - mqPos) < 0.045) { boost = 1.65; sizeBoost = 1.25; }
-            } else {
-              var activeRoom = Math.floor(tNow * 1.4) % 3;
-              if (p.by === activeRoom) { boost = 1.4; }
-            }
-          } else if (activeShape === "design-mechanics") {
-            if (p.lane === 2) {
-              var rpm = (Math.sin(tNow * 0.9) * 0.5 + 0.5) * 0.85 + 0.1;
-              if (Math.abs(p.bx - rpm) < 0.06) { boost = 1.7; sizeBoost = 1.28; }
-            } else if (p.lane === 3) {
-              var obd = (tNow * 0.25) % 1;
-              if (Math.abs(p.bx - obd) < 0.04) { boost = 1.5; }
-            }
-          } else if (activeShape === "hobbies-audio") {
-            var envA = Math.cos(p.bx * Math.PI);
-            ty = p.bz + Math.sin(p.bx * (8 + p.by * 2) + tNow * 1.45 + p.by) * 15 * envA;
-          } else if (activeShape === "topology") {
-            var pktT = (tNow * 0.32) % 1;
-            if (Math.abs(p.bx - pktT) < 0.045) { boost = 1.65; sizeBoost = 1.25; }
+          } else if (p.lane === 13) {
+            var uRib = p.bx / (Math.min(width * 0.56, 680) || 1);
+            var envRib = Math.cos(uRib * Math.PI);
+            var waveRib = Math.sin(uRib * 7.5 + tNow * 1.55 + p.by * 0.65) * 62 * envRib;
+            var rz = p.bz + Math.cos(uRib * 5 + tNow * 1.2) * 32;
+            var pR = 760 / (760 + rz);
+            tx = cx + p.bx * pR + camRotY * 45;
+            ty = cy + (waveRib + (p.by - 2) * 18) * pR + camRotX * 35;
+            boost = Math.max(0.4, Math.min(1.15, pR));
+            sizeBoost = Math.max(0.7, Math.min(1.25, pR));
           } else {
             tx += Math.cos(tNow * p.speed * 0.6 + p.phase) * 0.9;
             ty += Math.sin(tNow * p.speed * 0.6 + p.phase) * 0.9;
@@ -1875,27 +1559,26 @@
             if (d2 < 12100 && d2 > 1) {
               var dist = Math.sqrt(d2);
               var push = (110 - dist) / 110;
-              p.vx += (dx / dist) * push * 0.72;
-              p.vy += (dy / dist) * push * 0.72;
+              p.vx += (dx / dist) * push * 0.78;
+              p.vy += (dy / dist) * push * 0.78;
             }
           }
 
-          p.vx *= 0.8;
-          p.vy *= 0.8;
+          p.vx *= 0.85;
+          p.vy *= 0.85;
           p.x += p.vx;
           p.y += p.vy;
         }
 
-        // Rahulik, silmasõbralik läbipaistvus ja pehme UI kaitsetsoon keskmes (ei sega teksti ega kaarte!)
-        var baseMul = activeShape === "monogram" ? 0.96 : 0.62;
+        var baseMul = activeShape === "monogram" ? 0.96 : 0.76;
         var drawAlpha = Math.min(0.96, p.alpha * boost * baseMul);
         if (hasCenterText) {
-          var rxZone = activeSlide.cards ? 430 : 300;
-          var ryZone = activeSlide.cards ? 185 : 95;
+          var rxZone = activeSlide.cards ? 380 : 280;
+          var ryZone = activeSlide.cards ? 160 : 90;
           var dxZ = (p.x - cx) / rxZone;
           var dyZ = (p.y - (cy + 10)) / ryZone;
           var dZ = Math.min(1, dxZ * dxZ + dyZ * dyZ);
-          drawAlpha *= 0.22 + 0.78 * dZ;
+          drawAlpha *= 0.42 + 0.58 * dZ;
         }
 
         if (useGreen) {
