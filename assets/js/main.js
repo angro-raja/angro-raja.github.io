@@ -357,6 +357,8 @@
     var loaderExiting = false;
     var currentObjLift = 0.58;
     var targetObjLift = 0.58;
+    var currentUiSpawnY = -0.46;
+    var targetUiSpawnY = -0.46;
     var currentUiCenterY = 0.30;
     var targetUiCenterY = 0.30;
     var currentFullBackdrop = 0.0;
@@ -388,6 +390,7 @@
     var railSkillsSublist = document.getElementById("rail-skills-sublist");
     var railSubButtons = document.querySelectorAll("[data-slide-jump]");
     var railTrackFill1 = document.getElementById("rail-track-fill-1");
+    var railTrackFillPersonal = document.getElementById("rail-track-fill-personal");
     var railTrackFill2 = document.getElementById("rail-track-fill-2");
     var railTrackFill3 = document.getElementById("rail-track-fill-3");
     var centerExtra = document.getElementById("stage-extra-strip");
@@ -686,6 +689,7 @@
         "uniform float uLoader;" +
         "uniform float uLoad;" +
         "uniform float uObjLift;" +
+        "uniform float uUiSpawnY;" +
         "uniform float uFullBackdrop;" +
         "uniform float uAspect;" +
         "uniform float uDpr;" +
@@ -777,6 +781,21 @@
         "    pos *= pScale; pos.y += pLift;" +
         "    if (uAspect > 1.15) { pos.x += 0.16; }" +
         "  }" +
+        "  if (arc > 0.001 && uLoader < 0.05) {" +
+        "    float burst = arc * (0.88 + uCategoryWarp * 0.55);" +
+        "    float isUiSeed = step(0.68, fract(aMeta.y * 4.37));" +
+        "    vec3 explodeVec = vec3(" +
+        "      cos(aMeta.y * 3.0 + aMeta.x * 6.28) * (1.28 + aMeta.z * 0.55)," +
+        "      sin(aMeta.y * 2.1 - uMorphDir * 0.7) * (0.92 + aMeta.z * 0.35)," +
+        "      sin(aMeta.y * 4.7 + aMeta.x * 3.1) * (1.15 + uCategoryWarp * 0.85)" +
+        "    );" +
+        "    float uiX = (fract(aMeta.x * 19.7) - 0.5) * 1.95 + (uAspect > 1.15 ? 0.16 : 0.0);" +
+        "    float uiY = uUiSpawnY + (fract(aMeta.y * 11.3) - 0.5) * 0.44;" +
+        "    vec3 uiTarget = vec3(uiX, uiY, 0.35 + (fract(aMeta.x * 7.3) - 0.5) * 0.35);" +
+        "    vec3 burstPos = pos + explodeVec * burst;" +
+        "    pos = mix(burstPos, mix(pos, uiTarget, sin(arc * 1.5708) * 0.92), isUiSeed);" +
+        "    glint += arc * (0.24 + isUiSeed * 0.38);" +
+        "  }" +
         "  float persp = 2.05 / max(0.45, camDist - pos.z);" +
         "  vec2 proj = vec2(pos.x / uAspect, pos.y) * persp;" +
         "  if (uMouseActive > 0.01 && uMode < 0.5) {" +
@@ -856,6 +875,7 @@
           loc.uRotY = gl.getUniformLocation(glProgram, "uRotY");
           loc.uMode = gl.getUniformLocation(glProgram, "uMode");
           loc.uObjLift = gl.getUniformLocation(glProgram, "uObjLift");
+          loc.uUiSpawnY = gl.getUniformLocation(glProgram, "uUiSpawnY");
           loc.uFullBackdrop = gl.getUniformLocation(glProgram, "uFullBackdrop");
           loc.uLoader = gl.getUniformLocation(glProgram, "uLoader");
           loc.uLoad = gl.getUniformLocation(glProgram, "uLoad");
@@ -965,46 +985,106 @@
         return out;
       }
 
-      if (shape === "constellation") {
-        // Slaid 02: sama tume plaatina-tähistaeva stiil mis avalehel — ANGRO RAJA muundub 3D ühendatud sõlmede tähtkujuks keskel
-        var monoStars = buildShape3D("monogram");
-        var starCut = Math.floor(PARTICLE_COUNT * 0.96);
-        var hubs = [
-          [0.0, 0.0, 0.0],
-          [-0.95, 0.34, 0.22], [0.95, 0.30, -0.20],
-          [-0.72, -0.44, -0.28], [0.76, -0.40, 0.26],
-          [0.0, 0.66, -0.18], [0.0, -0.64, 0.20],
-          [-1.32, -0.05, 0.08], [1.32, 0.04, -0.08],
-          [-0.42, 0.26, 0.56], [0.44, -0.22, 0.56],
-          [-0.44, -0.18, -0.56], [0.42, 0.24, -0.56],
-          [0.0, 0.04, 0.72]
-        ];
-        var edgesC = [
-          [0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,9],[0,10],[0,11],[0,12],[0,13],
-          [1,5],[5,2],[2,8],[8,4],[4,6],[6,3],[3,7],[7,1],
-          [1,9],[9,13],[13,10],[10,4],[2,12],[12,11],[11,3],[5,12],[6,10],[7,11],[8,9]
-        ];
-        var nHubPts = Math.floor(starCut * 0.42);
+      if (shape === "astrolabe") {
+        // Slaid 02: skulpturaalne 3D mitmekihiline orbitaal-astrolaab + tihe Fibonacci tuum + avalehe taustatähed
+        var monoSt = buildShape3D("monogram");
+        var stCut = Math.floor(PARTICLE_COUNT * 0.96);
+        var nCore = Math.floor(stCut * 0.28);
+        var nDisk = Math.floor(stCut * 0.44);
+        var goldA = Math.PI * (3.0 - Math.sqrt(5.0));
         for (i = 0; i < PARTICLE_COUNT; i++) {
-          if (i >= starCut) {
-            out[i * 3] = monoStars[i * 3];
-            out[i * 3 + 1] = monoStars[i * 3 + 1];
-            out[i * 3 + 2] = monoStars[i * 3 + 2];
-          } else if (i < nHubPts) {
-            var hNode = hubs[i % hubs.length];
-            var hRad = (i % hubs.length === 0 ? 0.16 : 0.095) * Math.pow(rng(), 0.45);
-            theta = rng() * Math.PI * 2.0;
-            phi = Math.acos(2.0 * rng() - 1.0);
-            out[i * 3] = hNode[0] + hRad * Math.sin(phi) * Math.cos(theta);
-            out[i * 3 + 1] = hNode[1] + hRad * Math.sin(phi) * Math.sin(theta);
-            out[i * 3 + 2] = hNode[2] + hRad * Math.cos(phi);
+          if (i >= stCut) {
+            out[i * 3] = monoSt[i * 3];
+            out[i * 3 + 1] = monoSt[i * 3 + 1];
+            out[i * 3 + 2] = monoSt[i * 3 + 2];
+          } else if (i < nCore) {
+            var cy = 1.0 - (i / Math.max(1, nCore - 1)) * 2.0;
+            var cr = Math.sqrt(Math.max(0.0, 1.0 - cy * cy));
+            theta = goldA * i;
+            var radC = 0.38 * (0.86 + 0.14 * (i % 3));
+            out[i * 3] = Math.cos(theta) * cr * radC;
+            out[i * 3 + 1] = cy * radC;
+            out[i * 3 + 2] = Math.sin(theta) * cr * radC;
+          } else if (i < nCore + nDisk) {
+            var dIdx = i - nCore;
+            ang = (dIdx / nDisk) * Math.PI * 2.0 * 6.0;
+            var track = dIdx % 6;
+            var diskR = 0.66 + track * 0.135 + (rng() - 0.5) * 0.024;
+            var dx = Math.cos(ang) * diskR * 1.24;
+            var dz = Math.sin(ang) * diskR * 0.88;
+            var tiltD = 0.34;
+            out[i * 3] = dx;
+            out[i * 3 + 1] = dz * Math.sin(tiltD) + Math.sin(ang * 3.0) * 0.035;
+            out[i * 3 + 2] = dz * Math.cos(tiltD);
           } else {
-            var ed = edgesC[i % edgesC.length];
-            var pA = hubs[ed[0]], pB = hubs[ed[1]];
-            var tE = rng();
-            out[i * 3] = pA[0] + (pB[0] - pA[0]) * tE + (rng() - 0.5) * 0.022;
-            out[i * 3 + 1] = pA[1] + (pB[1] - pA[1]) * tE + (rng() - 0.5) * 0.022;
-            out[i * 3 + 2] = pA[2] + (pB[2] - pA[2]) * tE + (rng() - 0.5) * 0.022;
+            var gIdx = i - nCore - nDisk;
+            var gTotal = Math.max(1, stCut - nCore - nDisk);
+            var ringId = gIdx % 3;
+            ang = (gIdx / gTotal) * Math.PI * 2.0 * 3.0;
+            var gR = ringId === 0 ? 0.96 : (ringId === 1 ? 1.14 : 0.78);
+            var gx = Math.cos(ang) * gR;
+            var gy = Math.sin(ang) * gR;
+            var inc = ringId === 0 ? 1.02 : (ringId === 1 ? -0.88 : 1.42);
+            var rotZ = ringId === 0 ? 0.45 : (ringId === 1 ? -0.52 : 0.0);
+            var y1 = gy * Math.cos(inc);
+            var z1 = gy * Math.sin(inc);
+            out[i * 3] = gx * Math.cos(rotZ) - y1 * Math.sin(rotZ);
+            out[i * 3 + 1] = gx * Math.sin(rotZ) + y1 * Math.cos(rotZ);
+            out[i * 3 + 2] = z1;
+          }
+        }
+        shapeCache[shape] = out;
+        return out;
+      }
+
+      if (shape === "webgl-prism") {
+        // Isiklik projekt 01: 3D topelt-oktaeeder kristallvõre + sisemine tuum + orbiit
+        var vertsP = [[0,0.98,0],[0,-0.98,0],[0.92,0,0],[-0.92,0,0],[0,0,0.92],[0,0,-0.92]];
+        var edgesP = [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
+        var nEdgesP = Math.floor(PARTICLE_COUNT * 0.62);
+        for (i = 0; i < PARTICLE_COUNT; i++) {
+          if (i < nEdgesP) {
+            var ep = edgesP[i % edgesP.length];
+            var layerScale = (i % 2 === 0) ? 1.0 : 0.56;
+            var tp = rng();
+            var va = vertsP[ep[0]], vb = vertsP[ep[1]];
+            out[i * 3] = (va[0] + (vb[0] - va[0]) * tp) * layerScale + (rng() - 0.5) * 0.022;
+            out[i * 3 + 1] = (va[1] + (vb[1] - va[1]) * tp) * layerScale + (rng() - 0.5) * 0.022;
+            out[i * 3 + 2] = (va[2] + (vb[2] - va[2]) * tp) * layerScale + (rng() - 0.5) * 0.022;
+          } else {
+            ang = ((i - nEdgesP) / Math.max(1, PARTICLE_COUNT - nEdgesP)) * Math.PI * 2.0 * 2.0;
+            var pr = 1.18 + (rng() - 0.5) * 0.06;
+            out[i * 3] = Math.cos(ang) * pr;
+            out[i * 3 + 1] = Math.sin(ang * 2.0) * 0.24;
+            out[i * 3 + 2] = Math.sin(ang) * pr;
+          }
+        }
+        shapeCache[shape] = out;
+        return out;
+      }
+
+      if (shape === "homelab-core") {
+        // Isiklik projekt 02: 3D 4-tasandiline koduserveri virn + ümbritsev AI-impulsside spiraal
+        var nStack = Math.floor(PARTICLE_COUNT * 0.64);
+        for (i = 0; i < PARTICLE_COUNT; i++) {
+          if (i < nStack) {
+            var blade = i % 4;
+            var by = -0.54 + blade * 0.36;
+            var bx = (rng() - 0.5) * 1.32;
+            var bz = (rng() - 0.5) * 0.86;
+            if (i % 3 !== 0) {
+              if (rng() > 0.5) bx = (bx > 0 ? 0.66 : -0.66);
+              else bz = (bz > 0 ? 0.43 : -0.43);
+            }
+            out[i * 3] = bx;
+            out[i * 3 + 1] = by + (rng() - 0.5) * 0.045;
+            out[i * 3 + 2] = bz;
+          } else {
+            var hs = (i - nStack) / Math.max(1, PARTICLE_COUNT - nStack);
+            ang = hs * Math.PI * 2.0 * 3.5;
+            out[i * 3] = Math.cos(ang) * 1.08;
+            out[i * 3 + 1] = (hs - 0.5) * 1.45;
+            out[i * 3 + 2] = Math.sin(ang) * 1.08;
           }
         }
         shapeCache[shape] = out;
@@ -1361,7 +1441,7 @@
     }
 
     setTimeout(function () {
-      ["constellation", "hospital-ha", "raid", "tree", "topology", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "design-mechanics", "halo"].forEach(function (sh) {
+      ["astrolabe", "hospital-ha", "webgl-prism", "homelab-core", "raid", "tree", "topology", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "design-mechanics", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);
@@ -1440,6 +1520,7 @@
       targetFullBackdrop = slide.fullBackdrop ? 1.0 : 0.0;
       targetSlideLight = isSlideToneLight ? 1.0 : 0.0;
       targetObjLift = isSplitLayout ? 0.02 : (isTopLayout ? -0.54 : 0.58);
+      targetUiSpawnY = isSplitLayout ? -0.52 : (isTopLayout ? 0.44 : -0.46);
       targetUiCenterY = isSplitLayout ? 0.16 : (isCenterLayout ? 0.50 : (isTopLayout ? 0.72 : 0.30));
       if (instant) {
         currentObjLift = targetObjLift;
@@ -1572,26 +1653,35 @@
             centerActions.innerHTML = "";
           }
         }
-        if (centerWrap) centerWrap.classList.remove("is-transitioning");
+        if (centerWrap) {
+          centerWrap.classList.remove("is-transitioning");
+          centerWrap.classList.remove("is-particle-emerge");
+          void centerWrap.offsetWidth;
+          if (!instant && !prefersReduced && (slide.title || hasCards)) {
+            centerWrap.classList.add("is-particle-emerge");
+          }
+        }
       }
 
       if (textSwapTimer) clearTimeout(textSwapTimer);
       if (instant || prefersReduced || !centerWrap) {
         updateCenterDom();
       } else {
+        centerWrap.classList.remove("is-particle-emerge");
         centerWrap.classList.add("is-transitioning");
-        textSwapTimer = setTimeout(updateCenterDom, categoryChanged ? 280 : 170);
+        textSwapTimer = setTimeout(updateCenterDom, categoryChanged ? 320 : 250);
       }
 
       var isFirstSlide = currentIndex === 0;
+      var isSecondSlide = currentIndex === 1;
       var isLastSlide = currentIndex === slidesData.length - 1;
       if (scrollHint) {
-        scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isLastSlide);
+        scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isSecondSlide && !isLastSlide);
         scrollHint.classList.toggle("is-back-top", isLastSlide);
-        scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : "Keri alla jätkamiseks");
+        scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : (isSecondSlide ? "Keri alla, et avada e-portfoolio" : "Keri alla jätkamiseks"));
       }
       if (scrollLabel) {
-        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : "Keri alla jätkamiseks";
+        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : (isSecondSlide ? "Keri alla, et avada e-portfoolio" : "Keri alla jätkamiseks");
       }
       if (stageCounter) {
         var curStr = (currentIndex + 1 < 10 ? "0" : "") + (currentIndex + 1);
@@ -1621,19 +1711,21 @@
       });
 
       if (railTrackFill1 && railTrackFill2) {
-        var workIndex = currentIndex - workOffset;
-        if (workIndex === 0) {
-          railTrackFill1.style.opacity = "1";
-          railTrackFill1.style.transform = "translateY(0px)";
-          railTrackFill2.style.opacity = "0";
-        } else if (workIndex >= 1 && workIndex < workCount) {
-          railTrackFill1.style.opacity = "0";
-          railTrackFill2.style.opacity = "1";
-          railTrackFill2.style.transform = "translateY(" + (workIndex - 1) * 27 + "px)";
-        } else {
-          railTrackFill1.style.opacity = "0";
-          railTrackFill2.style.opacity = "0";
+        var grp = isWork ? (slide.group || 0) : 0;
+        var grpIdx = 0;
+        if (grp) {
+          for (var gi = workOffset; gi < currentIndex; gi++) {
+            if (slidesData[gi] && slidesData[gi].group === grp) grpIdx++;
+          }
         }
+        railTrackFill1.style.opacity = grp === 1 ? "1" : "0";
+        if (grp === 1) railTrackFill1.style.transform = "translateY(" + (grpIdx * 27) + "px)";
+        if (railTrackFillPersonal) {
+          railTrackFillPersonal.style.opacity = grp === 3 ? "1" : "0";
+          if (grp === 3) railTrackFillPersonal.style.transform = "translateY(" + (grpIdx * 27) + "px)";
+        }
+        railTrackFill2.style.opacity = grp === 2 ? "1" : "0";
+        if (grp === 2) railTrackFill2.style.transform = "translateY(" + (grpIdx * 27) + "px)";
       }
       if (railTrackFill3) {
         var skillsOffset = workOffset + workCount;
@@ -1762,8 +1854,15 @@
     if (scrollHint) {
       scrollHint.addEventListener("click", function () {
         if (currentIndex === slidesData.length - 1) applySlide(0, false);
-        else if (currentIndex === 0 && slidesData.length > 1) applySlide(1, false);
+        else if ((currentIndex === 0 || currentIndex === 1) && currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
       });
+    }
+
+    function findSlideIndexBySlug(slugKey) {
+      for (var si = 0; si < slidesData.length; si++) {
+        if (slidesData[si] && slidesData[si].caseData && slidesData[si].caseData.slug === slugKey) return si;
+      }
+      return -1;
     }
 
     // Hoia kogu portfoolio navigeerimine (sh mobiilisahtel ja Ctrl+K otsing) otse avalehe slaidide ja küljepaneelide sees
@@ -1771,30 +1870,37 @@
       if (!href) return false;
       var h = href.toLowerCase();
       if (h.indexOf("mailto:") === 0 || h.indexOf("tel:") === 0 || h.indexOf("github.com") !== -1 || h.indexOf("docs.google.com") !== -1) return false;
-      var slugMap = {
-        "proxmox-ha-katastroofitaaste": 2,
-        "serveri-riistvara-ja-salvestuslaborid": 3,
-        "windows-ad-gpo-dhcp-praktikumid": 4,
-        "arvutivorgud-vlan-ja-marsruutimine": 5,
-        "taristuteenused-linux-ja-skriptimine": 6
-      };
-      for (var sk in slugMap) {
+      var knownSlugs = [
+        "proxmox-ha-katastroofitaaste",
+        "serveri-riistvara-ja-salvestuslaborid",
+        "windows-ad-gpo-dhcp-praktikumid",
+        "arvutivorgud-vlan-ja-marsruutimine",
+        "taristuteenused-linux-ja-skriptimine"
+      ];
+      for (var ki = 0; ki < knownSlugs.length; ki++) {
+        var sk = knownSlugs[ki];
         if (h.indexOf(sk) !== -1) {
-          applySlide(slugMap[sk], false);
-          setTimeout(function () { openSidePanel(slidesData[slugMap[sk]]); }, 240);
-          return true;
+          var foundIdx = findSlideIndexBySlug(sk);
+          if (foundIdx !== -1) {
+            applySlide(foundIdx, false);
+            setTimeout(function () { openSidePanel(slidesData[foundIdx]); }, 260);
+            return true;
+          }
         }
       }
-      if (h.indexOf("minust") !== -1) { applySlide(1, false); setTimeout(function () { openSidePanel(slidesData[1]); }, 240); return true; }
+      var skillsStart = workOffset + workCount;
+      if (h.indexOf("minust") !== -1) { applySlide(1, false); setTimeout(function () { openSidePanel(slidesData[1]); }, 260); return true; }
       if (h.indexOf("opingud") !== -1 || h.indexOf("praktilised-tood") !== -1) {
-        applySlide(3, false);
-        setTimeout(function () { if (slidesData[3] && slidesData[3].altCaseData) openSidePanel(slidesData[3], slidesData[3].altCaseData); }, 240);
+        var vocoIdx = findSlideIndexBySlug("serveri-riistvara-ja-salvestuslaborid");
+        if (vocoIdx === -1) vocoIdx = workOffset;
+        applySlide(vocoIdx, false);
+        setTimeout(function () { if (slidesData[vocoIdx] && slidesData[vocoIdx].altCaseData) openSidePanel(slidesData[vocoIdx], slidesData[vocoIdx].altCaseData); }, 260);
         return true;
       }
-      if (h.indexOf("projektid") !== -1) { applySlide(2, false); return true; }
-      if (h.indexOf("dante") !== -1) { applySlide(9, false); setTimeout(function () { openSidePanel(slidesData[9]); }, 240); return true; }
-      if (h.indexOf("oskused") !== -1) { applySlide(7, false); return true; }
-      if (h.indexOf("kontakt") !== -1) { applySlide(slidesData.length - 1, false); setTimeout(function () { openSidePanel(slidesData[slidesData.length - 1]); }, 240); return true; }
+      if (h.indexOf("projektid") !== -1) { applySlide(workOffset, false); return true; }
+      if (h.indexOf("dante") !== -1) { applySlide(skillsStart + 2, false); setTimeout(function () { openSidePanel(slidesData[skillsStart + 2]); }, 260); return true; }
+      if (h.indexOf("oskused") !== -1) { applySlide(skillsStart, false); return true; }
+      if (h.indexOf("kontakt") !== -1) { applySlide(slidesData.length - 1, false); setTimeout(function () { openSidePanel(slidesData[slidesData.length - 1]); }, 260); return true; }
       return false;
     }
 
@@ -1852,6 +1958,7 @@
       }
       hasUISmooth += (targetHasUI - hasUISmooth) * 0.07;
       currentObjLift += (targetObjLift - currentObjLift) * 0.055;
+      currentUiSpawnY += (targetUiSpawnY - currentUiSpawnY) * 0.08;
       currentUiCenterY += (targetUiCenterY - currentUiCenterY) * 0.06;
       currentFullBackdrop += (targetFullBackdrop - currentFullBackdrop) * 0.06;
       var effectiveTargetLight = (currentTheme() === "light" || targetSlideLight > 0.5) ? 1.0 : 0.0;
@@ -1891,6 +1998,7 @@
         gl.uniform1f(loc.uRotY, camRotY);
         gl.uniform1f(loc.uMode, currentMode);
         gl.uniform1f(loc.uObjLift, currentObjLift);
+        gl.uniform1f(loc.uUiSpawnY, currentUiSpawnY);
         gl.uniform1f(loc.uFullBackdrop, currentFullBackdrop);
         gl.uniform1f(loc.uLoader, loaderOn);
         gl.uniform1f(loc.uLoad, loadDisplay);
