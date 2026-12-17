@@ -61,27 +61,15 @@
 
 <!-- Sleek pre-cache laadimisekraan -->
 <div id="hx-preloader" class="hx-preloader" aria-hidden="true">
-    <div class="hx-preloader-inner">
-        <div class="hx-preloader-top">
-            <span class="hx-brand-mark" aria-hidden="true">A</span>
-            <span class="hx-preloader-name">ANGRO RAJA</span>
-        </div>
-        <div class="hx-preloader-bar"><span id="hx-preloader-fill" class="hx-preloader-fill"></span></div>
-        <div class="hx-preloader-meta mono">
-            <span id="hx-preloader-status">OPTIMITSEERIN RESSURSSE</span>
-            <span id="hx-preloader-pct">000%</span>
-        </div>
-    </div>
+    <div class="hx-preloader-bar"><span id="hx-preloader-fill" class="hx-preloader-fill"></span></div>
 </div>
 <script>
     (function () {
-        try {
-            if (sessionStorage.getItem('voco_preloaded') === '1') {
-                var el = document.getElementById('hx-preloader');
-                if (el) el.classList.add('is-fast');
-            }
-        } catch (e) {}
-    })();
+        var fast = false;
+        try { fast = sessionStorage.getItem('voco_preloaded') === '1'; } catch (e) {}
+        var el = document.getElementById('hx-preloader');
+        if (fast && el) el.classList.add('is-fast');
+            })();
 </script>
 
 <a class="skip-link" href="#main-content">Liigu põhisisu juurde</a>

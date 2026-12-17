@@ -5,26 +5,51 @@
      0. Sleek Pre-Cache Loader (fondid + lõuend + eellaadimine)
      ======================================================================== */
   (function initPreloader() {
+    var root = document.documentElement;
     var loader = document.getElementById("hx-preloader");
-    if (!loader) return;
+    var state = window.vocoLoader = { p: 0, done: false, fast: false };
+
+    window.vocoRevealChrome = function () {
+      if (!root.classList.contains("is-loading")) return;
+      root.classList.remove("is-loading");
+      root.classList.add("is-revealed");
+    };
+
+    if (!loader) {
+      state.p = 1;
+      state.done = true;
+      window.vocoRevealChrome();
+      return;
+    }
+
     var fill = document.getElementById("hx-preloader-fill");
-    var pctEl = document.getElementById("hx-preloader-pct");
-    var statusEl = document.getElementById("hx-preloader-status");
     var isFast = loader.classList.contains("is-fast");
+    var isStage = loader.classList.contains("is-stage");
     var finished = false;
+    state.fast = isFast;
+
+    function setP(p) {
+      state.p = p;
+      if (fill) fill.style.transform = "scaleX(" + p.toFixed(3) + ")";
+    }
 
     function finishLoader() {
       if (finished) return;
       finished = true;
-      if (fill) fill.style.width = "100%";
-      if (pctEl) pctEl.textContent = "100%";
+      setP(1);
+      state.done = true;
       try { sessionStorage.setItem("voco_preloaded", "1"); } catch (e) {}
+      if (isStage) {
+        // Avalehel joonistab laadimisriba WebGL osakeste mootor ise ja muundab selle nimeks
+        loader.style.display = "none";
+        if (!window.vocoStageLoader) window.vocoRevealChrome();
+        else setTimeout(window.vocoRevealChrome, 3200);
+        return;
+      }
       setTimeout(function () {
         loader.classList.add("is-done");
-        setTimeout(function () {
-          loader.style.display = "none";
-        }, 420);
-      }, isFast ? 60 : 180);
+        setTimeout(function () { loader.style.display = "none"; }, 760);
+      }, isFast ? 0 : 260);
     }
 
     if (isFast) {
@@ -34,14 +59,17 @@
 
     var p = 0;
     var tick = setInterval(function () {
-      p = Math.min(92, p + Math.floor(10 + Math.random() * 14));
-      if (fill) fill.style.width = p + "%";
-      if (pctEl) pctEl.textContent = (p < 10 ? "00" : p < 100 ? "0" : "") + p + "%";
-    }, 65);
+      p = Math.min(0.9, p + 0.04 + Math.random() * 0.07);
+      setP(p);
+    }, 90);
 
     var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-    var minDelay = new Promise(function (resolve) { setTimeout(resolve, 460); });
-    Promise.all([fontsReady, minDelay]).then(function () {
+    var pageLoaded = new Promise(function (resolve) {
+      if (document.readyState === "complete") resolve();
+      else window.addEventListener("load", resolve, { once: true });
+    });
+    var minDelay = new Promise(function (resolve) { setTimeout(resolve, isStage ? 1100 : 520); });
+    Promise.all([fontsReady, pageLoaded, minDelay]).then(function () {
       clearInterval(tick);
       finishLoader();
     });
@@ -49,7 +77,7 @@
     setTimeout(function () {
       clearInterval(tick);
       finishLoader();
-    }, 1500);
+    }, 3200);
   })();
 
   /* ========================================================================
@@ -347,6 +375,10 @@
     var currentMode = 0.0;
     var hasUISmooth = 0.0;
     var targetHasUI = 0.0;
+    var loaderState = window.vocoLoader || null;
+    var loaderOn = 0.0;
+    var loadDisplay = 0.0;
+    var loaderExiting = false;
     var currentObjLift = 0.58;
     var targetObjLift = 0.58;
     var currentUiCenterY = 0.30;
@@ -506,6 +538,8 @@
         "uniform float uRotX;" +
         "uniform float uRotY;" +
         "uniform float uMode;" +
+        "uniform float uLoader;" +
+        "uniform float uLoad;" +
         "uniform float uObjLift;" +
         "uniform float uAspect;" +
         "uniform float uDpr;" +
@@ -529,7 +563,15 @@
         "  pos.y += arc * uMorphDir * (0.28 + uCategoryWarp * 0.45) * (0.35 + aMeta.x * 0.65);" +
         "  pos.z += arc * (0.40 + uCategoryWarp * 1.55) * cos(aMeta.y + uTime * 0.8);" +
         "  float glint = 0.0;" +
-        "  if (uMode < 0.5) {" +
+        "  float unlit = 0.0;" +
+        "  if (uLoader > 0.5) {" +
+        "    float frac = (aTo.x + 1.0) * 0.5;" +
+        "    unlit = smoothstep(uLoad - 0.015, uLoad + 0.015, frac);" +
+        "    pos.y += unlit * sin(aMeta.y * 7.0 + uTime * 1.3) * 0.045;" +
+        "    pos.y += (1.0 - unlit) * sin(uTime * 2.2 + aTo.x * 9.0) * 0.004;" +
+        "    pos.z += unlit * cos(aMeta.y * 5.0 + uTime) * 0.08;" +
+        "    glint = exp(-abs(frac - uLoad) * 48.0) * 0.9;" +
+        "  } else if (uMode < 0.5) {" +
         "    float idleW = 1.0 - uMouseActive * 0.45;" +
         "    pos.y += sin(uTime * 1.12 - pos.x * 2.05) * 0.026 + cos(uTime * 0.68 + pos.x * 0.9) * 0.011;" +
         "    pos.z += cos(uTime * 0.92 + pos.x * 1.75 + aMeta.y * 0.25) * 0.042;" +
@@ -593,7 +635,7 @@
         "  float ptSize = aMeta.z * persp * (3.6 + glint * 1.8 + arc * 1.1) * uDpr;" +
         "  gl_PointSize = clamp(ptSize, 2.0, 12.0);" +
         "  float depthFade = clamp((persp - 0.35) * 1.35, 0.38, 1.0);" +
-        "  vAlpha = depthFade * (0.76 + aMeta.w * 0.24 + glint * 0.35);" +
+        "  vAlpha = depthFade * (0.76 + aMeta.w * 0.24 + glint * 0.35) * mix(1.0, 0.16, unlit);" +
         "  vRole = aMeta.w;" +
         "  vGlint = glint;" +
         "}";
@@ -655,6 +697,8 @@
           loc.uRotY = gl.getUniformLocation(glProgram, "uRotY");
           loc.uMode = gl.getUniformLocation(glProgram, "uMode");
           loc.uObjLift = gl.getUniformLocation(glProgram, "uObjLift");
+          loc.uLoader = gl.getUniformLocation(glProgram, "uLoader");
+          loc.uLoad = gl.getUniformLocation(glProgram, "uLoad");
           loc.uAspect = gl.getUniformLocation(glProgram, "uAspect");
           loc.uDpr = gl.getUniformLocation(glProgram, "uDpr");
           loc.uMouse = gl.getUniformLocation(glProgram, "uMouse");
@@ -741,6 +785,23 @@
       var out = new Float32Array(PARTICLE_COUNT * 3);
       var rng = makeRng(shape.length * 997 + shape.charCodeAt(0) * 37);
       var i, phi, theta, r, x, y, z, u, v, ang;
+
+      if (shape === "loader-bar") {
+        // Minimalistlik osakeste laadimisriba (muundub hiljem ANGRO RAJA nimeks)
+        var barStars = Math.floor(PARTICLE_COUNT * 0.96);
+        for (i = 0; i < PARTICLE_COUNT; i++) {
+          if (i < barStars) {
+            out[i * 3] = (i / barStars) * 2.0 - 1.0 + (rng() - 0.5) * 0.004;
+            out[i * 3 + 1] = 0.02 + (rng() - 0.5) * 0.014;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.03;
+          } else {
+            out[i * 3] = (rng() - 0.5) * 3.4;
+            out[i * 3 + 1] = (rng() - 0.5) * 2.1;
+            out[i * 3 + 2] = (rng() - 0.5) * 1.4 - 0.3;
+          }
+        }
+        return out;
+      }
 
       if (shape === "monogram") {
         var isCompact = width < 760;
@@ -1472,6 +1533,21 @@
       mouseSmooth.x += (pointer.x - mouseSmooth.x) * 0.1;
       mouseSmooth.y += (pointer.y - mouseSmooth.y) * 0.1;
       mouseSmooth.active += ((pointer.active ? 1.0 : 0.0) - mouseSmooth.active) * 0.08;
+      if (loaderOn > 0.5) {
+        var lpTarget = loaderState ? loaderState.p : 1;
+        loadDisplay += (lpTarget - loadDisplay) * Math.min(1, dt * 5.0);
+        if (loaderState && loaderState.done && loadDisplay > 0.985 && !loaderExiting) {
+          loaderExiting = true;
+          loadDisplay = 1.0;
+          setTimeout(function () {
+            delete shapeCache.monogram; // fondid on nüüd kindlasti laetud
+            loaderOn = 0.0;
+            setWebGLTargets("monogram", false, false, true);
+            morphDuration = 1.75;
+            setTimeout(function () { if (window.vocoRevealChrome) window.vocoRevealChrome(); }, 900);
+          }, 220);
+        }
+      }
       hasUISmooth += (targetHasUI - hasUISmooth) * 0.07;
       currentObjLift += (targetObjLift - currentObjLift) * 0.055;
       currentUiCenterY += (targetUiCenterY - currentUiCenterY) * 0.06;
@@ -1510,6 +1586,8 @@
         gl.uniform1f(loc.uRotY, camRotY);
         gl.uniform1f(loc.uMode, currentMode);
         gl.uniform1f(loc.uObjLift, currentObjLift);
+        gl.uniform1f(loc.uLoader, loaderOn);
+        gl.uniform1f(loc.uLoad, loadDisplay);
         gl.uniform1f(loc.uAspect, (width || 1) / (height || 1));
         gl.uniform1f(loc.uDpr, dpr);
         gl.uniform2f(loc.uMouse, mouseSmooth.x, mouseSmooth.y);
@@ -1529,6 +1607,23 @@
 
     if (window.location.hash === "#projektid") applySlide(workOffset, true);
     else applySlide(0, true);
+
+    if (gl && glProgram && document.documentElement.classList.contains("is-loading") && loaderState && !loaderState.fast) {
+      window.vocoStageLoader = true;
+      var barArr = buildShape3D("loader-bar");
+      arrFrom.set(barArr);
+      arrTo.set(barArr);
+      morphProgress = 1.0;
+      morphCategoryWarp = 0.0;
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufFrom);
+      gl.bufferData(gl.ARRAY_BUFFER, arrFrom, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufTo);
+      gl.bufferData(gl.ARRAY_BUFFER, arrTo, gl.DYNAMIC_DRAW);
+      loaderOn = 1.0;
+      loadDisplay = loaderState.p || 0;
+    } else if (window.vocoRevealChrome) {
+      window.vocoRevealChrome();
+    }
     window.requestAnimationFrame(render);
   }
 
