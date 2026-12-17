@@ -565,17 +565,16 @@
         "    pos.yz = mat2(cx3, -sx3, sx3, cx3) * pos.yz;" +
         "  }" +
         "  float camDist = 3.05 - sin(uMorph * 3.14159265) * uCategoryWarp * 0.95;" +
-        "  if (uMode >= 0.5) { pos.y += 0.24; }" +
+        "  if (uMode >= 0.5) { pos *= 0.66; pos.y += 0.50; }" +
         "  float persp = 2.05 / max(0.45, camDist - pos.z);" +
         "  vec2 proj = vec2(pos.x / uAspect, pos.y) * persp;" +
-        "  if (uMouseActive > 0.01) {" +
+        "  if (uMouseActive > 0.01 && uMode < 0.5) {" +
         "    vec2 md = proj - uMouse;" +
         "    float mlen = length(md);" +
-        "    float mRad = uMode < 0.5 ? 0.44 : 0.32;" +
-        "    float mForce = uMode < 0.5 ? 0.022 : 0.055;" +
+        "    float mRad = 0.44;" +
         "    if (mlen < mRad && mlen > 0.001) {" +
         "      float push = (mRad - mlen) / mRad;" +
-        "      proj += (md / mlen) * push * push * mForce * uMouseActive;" +
+        "      proj += (md / mlen) * push * push * 0.022 * uMouseActive;" +
         "    }" +
         "  }" +
         "  gl_Position = vec4(proj, clamp(-pos.z * 0.25, -0.99, 0.99), 1.0);" +
@@ -734,14 +733,14 @@
           octx.textAlign = "center";
           octx.textBaseline = "middle";
           if (isCompact) {
-            octx.font = "700 96px 'Space Grotesk', Inter, sans-serif";
+            octx.font = "700 108px 'Space Grotesk', Inter, sans-serif";
             octx.fillText("ANGRO", ow / 2, oh * 0.34);
             octx.fillText("RAJA", ow / 2, oh * 0.68);
           } else {
-            octx.font = "700 116px 'Space Grotesk', Inter, sans-serif";
+            octx.font = "700 132px 'Space Grotesk', Inter, sans-serif";
             octx.fillText("ANGRO RAJA", ow / 2, oh / 2 + 4);
           }
-        }, PARTICLE_COUNT, isCompact ? 0.85 : 1.38, isCompact ? 0.45 : 0.34, 0.16, isCompact ? 420 : 880, isCompact ? 260 : 210, 0.10);
+        }, PARTICLE_COUNT, isCompact ? 1.04 : 1.78, isCompact ? 0.54 : 0.43, 0.18, isCompact ? 460 : 960, isCompact ? 280 : 220, 0.12);
         var starStart = Math.floor(PARTICLE_COUNT * 0.93);
         for (i = starStart; i < PARTICLE_COUNT; i++) {
           out[i * 3] = (rng() - 0.5) * 3.4;

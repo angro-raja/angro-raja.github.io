@@ -447,7 +447,7 @@ textarea:focus-visible {
 }
 
 .stage-center.has-cards {
-  top: 65%;
+  top: 67%;
   width: min(860px, calc(100vw - 290px));
 }
 
