@@ -374,9 +374,6 @@
     var stageCounter = document.getElementById("stage-counter");
     var stageDots = document.querySelectorAll(".stage-dot");
     var heroSubEl = document.getElementById("stage-hero-sub");
-    var heroBackdropEl = document.getElementById("stage-hero-backdrop");
-    var heroRailCueEl = document.getElementById("stage-hero-rail-cue");
-    var stageRailEl = stage.querySelector(".stage-rail");
     var catCurtainEl = document.getElementById("stage-cat-curtain");
     var catLabelEl = document.getElementById("stage-cat-label");
     var centerWrap = document.getElementById("stage-center");
@@ -385,7 +382,6 @@
     var centerTitleLink = document.getElementById("stage-title-link");
     var centerTitleText = document.getElementById("stage-title-text");
     var centerSubtitle = document.getElementById("stage-subtitle");
-    var centerDossier = document.getElementById("stage-dossier-board");
     var centerOverview = document.getElementById("stage-overview-board");
     var centerCards = document.getElementById("stage-cards");
     var centerActions = document.getElementById("stage-actions");
@@ -800,13 +796,20 @@
         "    float cx4 = cos(rX4), sx4 = sin(rX4);" +
         "    p.yz = mat2(cx4, -sx4, sx4, cx4) * p.yz;" +
         "  } else {" +
-        "    float rY5 = sin(uTime * 0.32) * 0.26 + uRotY * 0.62;" +
-        "    float rX5 = 0.30 + cos(uTime * 0.26) * 0.05 + uRotX * 0.42;" +
+        "    float maxAx = max(abs(raw.x), max(abs(raw.y), abs(raw.z)));" +
+        "    if (maxAx < 0.18) {" +
+        "      float cr = -uTime * 0.52;" +
+        "      float ccr = cos(cr), scr = sin(cr);" +
+        "      p.xz = mat2(ccr, -scr, scr, ccr) * p.xz;" +
+        "      p.xy = mat2(ccr, scr, -scr, ccr) * p.xy;" +
+        "    }" +
+        "    float rY5 = 0.62 + uTime * 0.21 + uRotY * 0.92;" +
+        "    float rX5 = 0.42 + sin(uTime * 0.32) * 0.09 + uRotX * 0.68;" +
         "    float cy5 = cos(rY5), sy5 = sin(rY5);" +
         "    p.xz = mat2(cy5, -sy5, sy5, cy5) * p.xz;" +
         "    float cx5 = cos(rX5), sx5 = sin(rX5);" +
         "    p.yz = mat2(cx5, -sx5, sx5, cx5) * p.yz;" +
-        "    gOut = smoothstep(0.68, 1.0, sin(raw.x * 2.4 - uTime * 1.65)) * 0.32;" +
+        "    gOut = smoothstep(0.45, 1.0, sin(maxAx * 9.5 - uTime * 1.75)) * 0.36 + (1.0 - step(0.18, maxAx)) * 0.24;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.54 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.52) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -1059,17 +1062,17 @@
       }
 
       if (shape === "systems-backbone") {
-        // Slaid 02 ("Ehitan süsteeme, mis kestavad"): täielikult kandiline, isomeetriline 3D taristumaatriks — 3 astmelist serverimonoliiti + 90-kraadised ortogonaalsed magistraalid + kahekihiline ristkülikukujuline 3D raam nurgasammastega (ilma ovaalide ja ringideta)
+        // Slaid 02 ("Ehitan süsteeme, mis kestavad"): puhas ja täpne kandiline 3D hüperkuup (Tesseract) — välimine kuup + struktureeritud tahuvõre + 8 diagonaaltuge + sisemine kuup + vastassuunas pöörlev tuumakuup
         var monoSt = buildShape3D("monogram");
         var stCut = Math.floor(PARTICLE_COUNT * 0.96);
-        var nNodes = Math.floor(stCut * 0.52);
-        var nBus = Math.floor(stCut * 0.20);
-        var nodesCfg = [
-          { cx: -0.92, cy: -0.03, cz: -0.02, hx: 0.29, hy: 0.16, hz: 0.21, master: false },
-          { cx:  0.00, cy:  0.01, cz:  0.03, hx: 0.36, hy: 0.21, hz: 0.25, master: true  },
-          { cx:  0.92, cy: -0.03, cz: -0.02, hx: 0.29, hy: 0.16, hz: 0.21, master: false }
-        ];
-        var boxEdges = [
+        var nOuter = Math.floor(stCut * 0.42);
+        var nFaces = Math.floor(stCut * 0.14);
+        var nStruts = Math.floor(stCut * 0.14);
+        var nInner = Math.floor(stCut * 0.18);
+        var H1 = 0.52;
+        var H0 = 0.26;
+        var H2 = 0.115;
+        var cubeEdges = [
           [[-1, -1, -1], [ 1, -1, -1]], [[ 1, -1, -1], [ 1, -1,  1]],
           [[ 1, -1,  1], [-1, -1,  1]], [[-1, -1,  1], [-1, -1, -1]],
           [[-1,  1, -1], [ 1,  1, -1]], [[ 1,  1, -1], [ 1,  1,  1]],
@@ -1077,129 +1080,61 @@
           [[-1, -1, -1], [-1,  1, -1]], [[ 1, -1, -1], [ 1,  1, -1]],
           [[ 1, -1,  1], [ 1,  1,  1]], [[-1, -1,  1], [-1,  1,  1]]
         ];
+        var cubeCorners = [
+          [-1, -1, -1], [ 1, -1, -1], [ 1, -1,  1], [-1, -1,  1],
+          [-1,  1, -1], [ 1,  1, -1], [ 1,  1,  1], [-1,  1,  1]
+        ];
 
         for (i = 0; i < stCut; i++) {
-          if (i < nNodes) {
-            var nd = nodesCfg[i % 3];
-            var ni = (i / 3) | 0;
-            if (nd.master && ni % 7 === 6) {
-              // Keskmise peaserveri ülemine astmeline 3D kontrollmoodul (kandiline kroon)
-              var ce = boxEdges[ni % 12];
-              var tc = rng();
-              x = nd.cx + (ce[0][0] + (ce[1][0] - ce[0][0]) * tc) * 0.22;
-              y = nd.cy + nd.hy + 0.055 + (ce[0][1] + (ce[1][1] - ce[0][1]) * tc) * 0.055;
-              z = nd.cz + (ce[0][2] + (ce[1][2] - ce[0][2]) * tc) * 0.15;
-            } else if (ni % 3 !== 2) {
-              // 12 teravat 90-kraadist korpuseserva + horisontaalsed 1U rack-riiulijooned
-              var eIdx = ni % 15;
-              var te = rng();
-              if (eIdx < 12) {
-                var be0 = boxEdges[eIdx];
-                x = nd.cx + (be0[0][0] + (be0[1][0] - be0[0][0]) * te) * nd.hx;
-                y = nd.cy + (be0[0][1] + (be0[1][1] - be0[0][1]) * te) * nd.hy;
-                z = nd.cz + (be0[0][2] + (be0[1][2] - be0[0][2]) * te) * nd.hz;
-              } else {
-                var shelfY = eIdx === 12 ? 0.34 : (eIdx === 13 ? -0.34 : 0.0);
-                x = nd.cx + (te - 0.5) * 2.0 * nd.hx;
-                y = nd.cy + shelfY * nd.hy;
-                z = nd.cz + nd.hz;
-              }
-              x += (rng() - 0.5) * 0.005;
-              y += (rng() - 0.5) * 0.005;
-              z += (rng() - 0.5) * 0.005;
-            } else {
-              // Kandilised vertikaalsed NVMe sahtlid ja ruudukujulised olekumajakad esipaneelil
-              z = nd.cz + nd.hz + 0.005 + (rng() - 0.5) * 0.004;
-              var slots = nd.master ? 6 : 4;
-              var slotIdx = ni % (slots + 2);
-              if (slotIdx < slots) {
-                var spanX = nd.hx * 1.42;
-                var sx0 = nd.cx - spanX * 0.5 + (slotIdx / Math.max(1, slots - 1)) * spanX * 0.76;
-                if (ni % 2 === 0) {
-                  x = sx0 + (ni % 4 === 0 ? -0.016 : 0.016);
-                  y = nd.cy + (rng() - 0.5) * (nd.hy * 1.36);
-                } else {
-                  x = sx0 + (rng() - 0.5) * 0.032;
-                  y = nd.cy + (ni % 4 === 1 ? 0.68 : -0.68) * nd.hy;
-                }
-              } else {
-                // Kandiline 2x2 olekuindikaatori ruut paremal ülanurgas
-                var sqX = nd.cx + nd.hx * 0.72 + (slotIdx === slots ? -0.025 : 0.025);
-                var sqY = nd.cy + nd.hy * 0.48;
-                x = sqX + (rng() - 0.5) * 0.022;
-                y = sqY + (rng() - 0.5) * 0.022;
-              }
+          if (i < nOuter) {
+            // Välimise kuubi 12 teravat serva + rõhutatud nurgad
+            var eo = cubeEdges[i % 12];
+            var to = rng();
+            if (i % 4 === 0) {
+              to = to < 0.5 ? to * 0.28 : 1.0 - (1.0 - to) * 0.28;
             }
-          } else if (i < nNodes + nBus) {
-            // Sirged 90-kraadised ortogonaalsed magistraalsillad ja L-kujulised siinid raamini
-            var bi2 = i - nNodes;
-            var bTot = Math.max(1, nBus);
-            var tb2 = rng();
-            if (bi2 / bTot < 0.58) {
-              var leftGap = bi2 % 2 === 0;
-              var lane = (bi2 / 2) | 0;
-              var xStart = leftGap ? -0.63 : 0.36;
-              var xEnd = leftGap ? -0.36 : 0.63;
-              x = xStart + (xEnd - xStart) * tb2;
-              y = (lane % 3 - 1) * 0.055 + (rng() - 0.5) * 0.005;
-              z = (lane % 2 === 0 ? 0.11 : -0.09) + (rng() - 0.5) * 0.005;
-            } else {
-              // 90-kraadised külgmised L-magistraalid välisservade suunas
-              var qSide = bi2 % 4;
-              var sgnX = (qSide < 2) ? -1.0 : 1.0;
-              var sgnZ = (qSide % 2 === 0) ? 1.0 : -1.0;
-              if (tb2 < 0.55) {
-                var uSeg = tb2 / 0.55;
-                x = sgnX * (1.21 + uSeg * 0.41);
-                z = sgnZ * 0.16;
-              } else {
-                var vSeg = (tb2 - 0.55) / 0.45;
-                x = sgnX * 1.62;
-                z = sgnZ * (0.16 + vSeg * 0.48);
-              }
-              y = -0.04 + (rng() - 0.5) * 0.006;
-            }
+            x = (eo[0][0] + (eo[1][0] - eo[0][0]) * to) * H1 + (rng() - 0.5) * 0.004;
+            y = (eo[0][1] + (eo[1][1] - eo[0][1]) * to) * H1 + (rng() - 0.5) * 0.004;
+            z = (eo[0][2] + (eo[1][2] - eo[0][2]) * to) * H1 + (rng() - 0.5) * 0.004;
+          } else if (i < nOuter + nFaces) {
+            // Korrapärane 6x6 arhitektuurne punktmaatriks välimise kuubi 6 tahul
+            var fi = i - nOuter;
+            var faceId = fi % 6;
+            var cellId = ((fi / 6) | 0) % 36;
+            var gu = (((cellId % 6) - 2.5) / 3.5) * H1;
+            var gv = ((((cellId / 6) | 0) - 2.5) / 3.5) * H1;
+            if (faceId === 0) { x = H1; y = gu; z = gv; }
+            else if (faceId === 1) { x = -H1; y = gu; z = gv; }
+            else if (faceId === 2) { x = gu; y = H1; z = gv; }
+            else if (faceId === 3) { x = gu; y = -H1; z = gv; }
+            else if (faceId === 4) { x = gu; y = gv; z = H1; }
+            else { x = gu; y = gv; z = -H1; }
+            x += (rng() - 0.5) * 0.002;
+            y += (rng() - 0.5) * 0.002;
+            z += (rng() - 0.5) * 0.002;
+          } else if (i < nOuter + nFaces + nStruts) {
+            // 8 tesserakti diagonaaltuge sisemise ja välimise kuubi nurkade vahel
+            var si2 = i - nOuter - nFaces;
+            var cn = cubeCorners[si2 % 8];
+            var ts = rng();
+            var rS = H0 + (H1 - H0) * ts;
+            x = cn[0] * rS + (rng() - 0.5) * 0.0035;
+            y = cn[1] * rS + (rng() - 0.5) * 0.0035;
+            z = cn[2] * rS + (rng() - 0.5) * 0.0035;
+          } else if (i < nOuter + nFaces + nStruts + nInner) {
+            // Sisemise kuubi 12 teravat serva
+            var ei = cubeEdges[(i - nOuter - nFaces - nStruts) % 12];
+            var ti = rng();
+            x = (ei[0][0] + (ei[1][0] - ei[0][0]) * ti) * H0 + (rng() - 0.5) * 0.0035;
+            y = (ei[0][1] + (ei[1][1] - ei[0][1]) * ti) * H0 + (rng() - 0.5) * 0.0035;
+            z = (ei[0][2] + (ei[1][2] - ei[0][2]) * ti) * H0 + (rng() - 0.5) * 0.0035;
           } else {
-            // Kandiline kahekihiline 3D arhitektuurne perimeetriraam + L-nurgasambad (0 ovaali!)
-            var hi = i - nNodes - nBus;
-            var hRem = Math.max(1, stCut - nNodes - nBus);
-            var hFrac = hi / hRem;
-            if (hFrac < 0.72) {
-              var outerF = hi % 2 === 0;
-              var fHx = outerF ? 1.62 : 1.44;
-              var fHz = outerF ? 0.64 : 0.49;
-              var fY = outerF ? -0.04 : -0.10;
-              var sideF = (hi >> 1) % 4;
-              var tf = (rng() - 0.5) * 2.0;
-              if (sideF === 0) { x = tf * fHx; z = fHz; }
-              else if (sideF === 1) { x = tf * fHx; z = -fHz; }
-              else if (sideF === 2) { x = fHx; z = tf * fHz; }
-              else { x = -fHx; z = tf * fHz; }
-              y = fY + (rng() - 0.5) * 0.006;
-            } else {
-              // 4 teravat 3D L-nurgaklambrit + vertikaalsed nurgasambad (±1.62, ±0.64)
-              var cIdx2 = hi % 4;
-              var cxS = (cIdx2 < 2) ? -1.62 : 1.62;
-              var czS = (cIdx2 % 2 === 0) ? -0.64 : 0.64;
-              var arm = (hi >> 2) % 3;
-              var ta = rng();
-              if (arm === 0) {
-                x = cxS;
-                z = czS;
-                y = -0.15 + ta * 0.30;
-              } else if (arm === 1) {
-                x = cxS - (cxS > 0 ? 1 : -1) * ta * 0.22;
-                z = czS;
-                y = 0.15;
-              } else {
-                x = cxS;
-                z = czS - (czS > 0 ? 1 : -1) * ta * 0.18;
-                y = 0.15;
-              }
-              x += (rng() - 0.5) * 0.005;
-              y += (rng() - 0.5) * 0.005;
-              z += (rng() - 0.5) * 0.005;
-            }
+            // Vastassuunas pöörlev keskne tuumakuup
+            var ec = cubeEdges[i % 12];
+            var tc2 = rng();
+            x = (ec[0][0] + (ec[1][0] - ec[0][0]) * tc2) * H2 + (rng() - 0.5) * 0.003;
+            y = (ec[0][1] + (ec[1][1] - ec[0][1]) * tc2) * H2 + (rng() - 0.5) * 0.003;
+            z = (ec[0][2] + (ec[1][2] - ec[0][2]) * tc2) * H2 + (rng() - 0.5) * 0.003;
           }
           out[i * 3] = x;
           out[i * 3 + 1] = y;
@@ -1272,27 +1207,12 @@
       if (shape === "monogram") {
         var isCompact = width < 760;
         out = sampleExtruded3D(function (octx, ow, oh) {
+          octx.textAlign = "center";
           octx.textBaseline = "middle";
-          octx.font = "700 184px 'Space Grotesk', Inter, sans-serif";
-          function drawTrackedRow(txt, yPos, tracking) {
-            var chs = txt.split("");
-            var ws = [];
-            var tot = 0;
-            for (var ci = 0; ci < chs.length; ci++) {
-              var cw = octx.measureText(chs[ci]).width;
-              ws.push(cw);
-              tot += cw + (ci > 0 ? tracking : 0);
-            }
-            var cx = (ow - tot) * 0.5;
-            octx.textAlign = "left";
-            for (var cj = 0; cj < chs.length; cj++) {
-              octx.fillText(chs[cj], cx, yPos);
-              cx += ws[cj] + tracking;
-            }
-          }
-          drawTrackedRow("ANGRO", oh * 0.275, 10);
-          drawTrackedRow("RAJA", oh * 0.725, 24);
-        }, PARTICLE_COUNT, isCompact ? 1.16 : 1.42, isCompact ? 0.55 : 0.67, 0.11, 880, 480, 0.135, 0.48);
+          octx.font = "700 158px 'Space Grotesk', Inter, sans-serif";
+          octx.fillText("ANGRO", ow / 2, oh * 0.295);
+          octx.fillText("RAJA", ow / 2, oh * 0.715);
+        }, PARTICLE_COUNT, isCompact ? 0.90 : 1.05, isCompact ? 0.475 : 0.553, 0.082, 740, 390, 0.125, 0.46);
         var starStart = Math.floor(PARTICLE_COUNT * 0.96);
         for (i = starStart; i < PARTICLE_COUNT; i++) {
           out[i * 3] = (rng() - 0.5) * 3.4;
@@ -1736,8 +1656,6 @@
         centerWrap.classList.toggle("is-dir-up", !goingDown);
       }
       if (heroSubEl) heroSubEl.classList.toggle("is-hidden", currentIndex !== 0);
-      if (heroBackdropEl) heroBackdropEl.classList.toggle("is-hidden", currentIndex !== 0);
-      if (heroRailCueEl) heroRailCueEl.classList.toggle("is-hidden", currentIndex !== 0);
 
       if (currentIndex !== 0 && loaderOn > 0.0) {
         loaderOn = 0.0;
@@ -1749,12 +1667,11 @@
       var isSplitLayout = slide.layout === "split";
       var isCenterLayout = slide.layout === "center";
       var isOverviewLayout = slide.layout === "overview";
-      var isDossierLayout = slide.layout === "dossier";
       var isIntroBottom = Boolean(slide.introBottom);
-      targetObjLift = isSplitLayout ? 0.11 : (isTopLayout ? -0.66 : (isDossierLayout ? 0.72 : (isIntroBottom ? 0.68 : 0.66)));
+      targetObjLift = isSplitLayout ? 0.11 : (isTopLayout ? -0.66 : (isIntroBottom ? 0.69 : 0.66));
       var shapeLiftForSlide = activeShape === "monogram" ? 0.0 : targetObjLift;
       setWebGLTargets(activeShape, shapeLiftForSlide, instant, categoryChanged, goingDown);
-      targetHasUI = (slide.title || slide.subtitle || isOverviewLayout || isDossierLayout) ? 1.0 : 0.0;
+      targetHasUI = (slide.title || slide.subtitle || isOverviewLayout) ? 1.0 : 0.0;
       targetFullBackdrop = slide.fullBackdrop ? 1.0 : 0.0;
       targetSlideLight = isSlideToneLight ? 1.0 : 0.0;
       targetUiSpawnY = isSplitLayout ? -0.52 : (isTopLayout ? 0.44 : -0.46);
@@ -1778,31 +1695,26 @@
       targetColorB = [rgbB[0] / 255, rgbB[1] / 255, rgbB[2] / 255];
 
       function updateCenterDom() {
-        var hasDossier = isDossierLayout;
-        var hasCards = !hasDossier && Array.isArray(slide.cards) && slide.cards.length > 0;
+        var hasCards = Array.isArray(slide.cards) && slide.cards.length > 0;
         var hasOverview = isOverviewLayout && Array.isArray(slide.overviewGroups) && slide.overviewGroups.length > 0;
-        var hasActions = !hasDossier && Array.isArray(slide.actions) && slide.actions.length > 0;
+        var hasActions = Array.isArray(slide.actions) && slide.actions.length > 0;
         if (centerWrap) {
           centerWrap.style.setProperty("--slide-accent", slideAccentHex);
-          centerWrap.classList.toggle("is-empty", !slide.title && !slide.subtitle && !hasCards && !hasOverview && !hasDossier);
+          centerWrap.classList.toggle("is-empty", !slide.title && !slide.subtitle && !hasCards && !hasOverview);
           centerWrap.classList.toggle("is-work", isWork);
           centerWrap.classList.toggle("has-cards", hasCards);
           centerWrap.classList.toggle("is-layout-top", isTopLayout);
           centerWrap.classList.toggle("is-layout-split", isSplitLayout);
           centerWrap.classList.toggle("is-layout-center", isCenterLayout);
           centerWrap.classList.toggle("is-layout-overview", isOverviewLayout);
-          centerWrap.classList.toggle("is-layout-dossier", isDossierLayout);
-          centerWrap.classList.toggle("is-intro-bottom", isIntroBottom && !isDossierLayout);
+          centerWrap.classList.toggle("is-intro-bottom", isIntroBottom);
           centerWrap.classList.toggle("is-about-wide", Boolean(slide.about));
         }
         if (centerKicker) {
-          centerKicker.hidden = hasDossier || !slide.kicker;
-          centerKicker.textContent = hasDossier ? "" : (slide.kicker || "");
+          centerKicker.hidden = !slide.kicker;
+          centerKicker.textContent = slide.kicker || "";
         }
-        if (hasDossier) {
-          if (centerTitle) { centerTitle.hidden = true; centerTitle.innerHTML = ""; }
-          if (centerTitleLink) { centerTitleLink.hidden = true; centerTitleLink.onclick = null; }
-        } else if (slide.titleOpensSide && slide.caseData && centerTitleLink && centerTitleText && centerTitle) {
+        if (slide.titleOpensSide && slide.caseData && centerTitleLink && centerTitleText && centerTitle) {
           centerTitle.hidden = true;
           centerTitleLink.hidden = false;
           centerTitleLink.setAttribute("href", "#detail");
@@ -1824,73 +1736,8 @@
           centerTitle.innerHTML = slide.title || "";
         }
         if (centerSubtitle) {
-          centerSubtitle.hidden = hasDossier || !slide.subtitle;
-          centerSubtitle.textContent = hasDossier ? "" : (slide.subtitle || "");
-        }
-        if (centerDossier) {
-          if (hasDossier) {
-            centerDossier.hidden = false;
-            var specsArr = Array.isArray(slide.dossierSpecs) ? slide.dossierSpecs : [];
-            var specsHtml = "";
-            specsArr.forEach(function (sp, sIdx) {
-              var numCode = "0" + (sIdx + 1);
-              specsHtml +=
-                '<div class="dos-spec-cell">' +
-                  '<span class="dos-spec-key mono"><span class="dos-spec-idx">' + numCode + '</span>' + escHtml(sp.key || "") + '</span>' +
-                  '<strong class="dos-spec-val">' + escHtml(sp.val || "") + '</strong>' +
-                '</div>';
-            });
-            var pillarsHtml = "";
-            (slide.cards || []).forEach(function (cd, cIdx) {
-              var mCode = cd.code || ("0" + (cIdx + 1));
-              pillarsHtml +=
-                '<article class="dos-pillar">' +
-                  '<div class="dos-pillar-top">' +
-                    '<span class="dos-pillar-tag mono">' + escHtml(mCode) + '</span>' +
-                    '<h3>' + escHtml(cd.title || "") + '</h3>' +
-                  '</div>' +
-                  '<p>' + escHtml(cd.desc || "") + '</p>' +
-                '</article>';
-            });
-            var ctaLabel = (Array.isArray(slide.actions) && slide.actions[0] && slide.actions[0].label)
-              ? slide.actions[0].label.replace(/\s*→\s*$/, "")
-              : "Ava täielik profiil, CV & motivatsioonikiri";
-            centerDossier.innerHTML =
-              '<div class="dos-frame">' +
-                '<span class="dos-corner dos-c-tl" aria-hidden="true"></span>' +
-                '<span class="dos-corner dos-c-tr" aria-hidden="true"></span>' +
-                '<span class="dos-corner dos-c-bl" aria-hidden="true"></span>' +
-                '<span class="dos-corner dos-c-br" aria-hidden="true"></span>' +
-                '<div class="dos-topbar mono">' +
-                  '<span class="dos-topbar-left"><span class="dos-sq" aria-hidden="true"></span>TUTVUSTUS // ANGRO RAJA</span>' +
-                  '<span class="dos-topbar-right"><span>VOCO · IS26 · TARTU</span><span class="dos-topbar-sep" aria-hidden="true">|</span><span class="dos-topbar-accent">KEVAD 2027</span></span>' +
-                '</div>' +
-                '<div class="dos-main">' +
-                  '<div class="dos-lead-cell">' +
-                    '<button type="button" class="dos-title-btn" data-dos-open-side="1">' +
-                      '<span class="dos-title-txt">' + (slide.title || "") + '</span>' +
-                      '<span class="dos-title-box mono" aria-hidden="true">↗</span>' +
-                    '</button>' +
-                    (slide.subtitle ? '<p class="dos-lead-text">' + escHtml(slide.subtitle) + '</p>' : '') +
-                  '</div>' +
-                  '<div class="dos-spec-grid">' + specsHtml + '</div>' +
-                '</div>' +
-                '<div class="dos-pillars">' + pillarsHtml + '</div>' +
-                '<button type="button" class="dos-cta-bar mono" data-dos-open-side="1">' +
-                  '<span class="dos-cta-meta">DOSSIER // CV · MOTIVATSIOONIKIRI · SERTIFIKAADID</span>' +
-                  '<span class="dos-cta-action">' + escHtml(ctaLabel) + ' <span class="dos-cta-arrow" aria-hidden="true">→</span></span>' +
-                '</button>' +
-              '</div>';
-            centerDossier.scrollTop = 0;
-            centerDossier.querySelectorAll("[data-dos-open-side]").forEach(function (btnEl) {
-              btnEl.addEventListener("click", function () {
-                if (slide.caseData) openSidePanel(slide);
-              });
-            });
-          } else {
-            centerDossier.hidden = true;
-            centerDossier.innerHTML = "";
-          }
+          centerSubtitle.hidden = !slide.subtitle;
+          centerSubtitle.textContent = slide.subtitle || "";
         }
         if (centerOverview) {
           if (hasOverview) {
@@ -2053,7 +1900,7 @@
           centerWrap.classList.remove("is-transitioning");
           centerWrap.classList.remove("is-particle-emerge");
           void centerWrap.offsetWidth;
-          if (!instant && !prefersReduced && (slide.title || hasCards || hasOverview || hasDossier)) {
+          if (!instant && !prefersReduced && (slide.title || hasCards || hasOverview)) {
             centerWrap.classList.add("is-particle-emerge");
           }
         }
@@ -2177,11 +2024,6 @@
           return;
         }
       }
-      if (centerDossier && !centerDossier.hidden && centerDossier.contains(e.target)) {
-        var dosDown = centerDossier.scrollTop + centerDossier.clientHeight < centerDossier.scrollHeight - 4;
-        var dosUp = centerDossier.scrollTop > 4;
-        if ((e.deltaY > 0 && dosDown) || (e.deltaY < 0 && dosUp)) return;
-      }
       if (centerOverview && !centerOverview.hidden && centerOverview.contains(e.target)) {
         var ovDown = centerOverview.scrollTop + centerOverview.clientHeight < centerOverview.scrollHeight - 4;
         var ovUp = centerOverview.scrollTop > 4;
@@ -2250,14 +2092,11 @@
         touchStartY = e.touches[0].clientY;
         var tgt = e.target;
         var cardBox = tgt && tgt.closest ? tgt.closest(".stage-cards") : null;
-        var dosBox = tgt && tgt.closest ? tgt.closest(".stage-dossier-board") : null;
         var ovBox = tgt && tgt.closest ? tgt.closest(".stage-overview-board") : null;
         var sideBox = tgt && tgt.closest ? tgt.closest(".stage-side-inner") : null;
         touchInScrollable = false;
         if (sideBox && sideBox.scrollHeight > sideBox.clientHeight + 4) {
           touchInScrollable = "side";
-        } else if (dosBox && dosBox.scrollHeight > dosBox.clientHeight + 4) {
-          touchInScrollable = "dossier";
         } else if (ovBox && ovBox.scrollHeight > ovBox.clientHeight + 4) {
           touchInScrollable = "overview";
         } else if (cardBox && cardBox.scrollHeight > cardBox.clientHeight + 4) {
@@ -2281,10 +2120,6 @@
         var atTop = sideInner.scrollTop <= 2;
         var atBottom = sideInner.scrollTop + sideInner.clientHeight >= sideInner.scrollHeight - 2;
         if (!((dy > 0 && atBottom) || (dy < 0 && atTop))) return;
-      } else if (touchInScrollable === "dossier" && centerDossier) {
-        var dTop = centerDossier.scrollTop <= 2;
-        var dBot = centerDossier.scrollTop + centerDossier.clientHeight >= centerDossier.scrollHeight - 2;
-        if (!((dy > 0 && dBot) || (dy < 0 && dTop))) return;
       } else if (touchInScrollable === "overview" && centerOverview) {
         var oTop = centerOverview.scrollTop <= 2;
         var oBot = centerOverview.scrollTop + centerOverview.clientHeight >= centerOverview.scrollHeight - 2;
@@ -2330,10 +2165,6 @@
       else if (dy < 0 && currentIndex > 0) applySlide(currentIndex - 1, false);
     }, { passive: true });
 
-    if (stageRailEl) {
-      stageRailEl.addEventListener("mouseenter", function () { stage.classList.add("is-rail-hovered"); });
-      stageRailEl.addEventListener("mouseleave", function () { stage.classList.remove("is-rail-hovered"); });
-    }
     if (railHomeBtn) railHomeBtn.addEventListener("click", function () { applySlide(0, false); });
     if (railWorkBtn) railWorkBtn.addEventListener("click", function () { applySlide(workOffset, false); });
     railSubButtons.forEach(function (btn) {
