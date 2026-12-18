@@ -1927,21 +1927,52 @@
         if (centerCards) {
           if (hasCards) {
             centerCards.hidden = false;
+            centerCards.classList.toggle("is-cols-4", slide.cards.length === 4);
             centerCards.innerHTML = "";
             slide.cards.forEach(function (cardData) {
               var isJump = typeof cardData.jump === "number";
-              var el = document.createElement(cardData.href ? "a" : (isJump ? "button" : "div"));
-              if (isJump) el.type = "button";
-              el.className = "hx-ledger-cell" + ((cardData.href || isJump) ? " is-clickable" : "");
-              if (cardData.href) el.setAttribute("href", cardData.href);
+              var isCopy = Boolean(cardData.copy);
+              var el = document.createElement(cardData.href ? "a" : ((isJump || isCopy) ? "button" : "div"));
+              if (isJump || isCopy) el.type = "button";
+              el.className = "hx-ledger-cell" + ((cardData.href || isJump || isCopy) ? " is-clickable" : "") + (isCopy ? " is-copy-cell" : "");
+              if (cardData.href) {
+                el.setAttribute("href", cardData.href);
+                if (cardData.href.indexOf("http") === 0) {
+                  el.setAttribute("target", "_blank");
+                  el.setAttribute("rel", "noopener noreferrer");
+                }
+              }
               if (isJump) el.addEventListener("click", function () { applySlide(cardData.jump, false); });
+              var badgeHtml = "";
+              if (isCopy) {
+                badgeHtml = '<span class="hx-cell-badge mono">KOPEERI ⎘</span>';
+              } else if (cardData.href && cardData.href.indexOf("http") === 0) {
+                badgeHtml = '<span class="hx-cell-badge mono">GITHUB ↗</span>';
+              }
               el.innerHTML =
-                '<h3>' + cardData.title + '</h3>' +
+                '<div class="hx-cell-top"><h3>' + cardData.title + '</h3>' + badgeHtml + '</div>' +
                 '<p>' + cardData.desc + '</p>';
+              if (isCopy) {
+                el.addEventListener("click", function () {
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(cardData.copy).catch(function () {});
+                  }
+                  var b = el.querySelector(".hx-cell-badge");
+                  if (b) {
+                    b.textContent = "KOPEERITUD ✓";
+                    el.classList.add("is-copied");
+                    setTimeout(function () {
+                      b.textContent = "KOPEERI ⎘";
+                      el.classList.remove("is-copied");
+                    }, 1600);
+                  }
+                });
+              }
               centerCards.appendChild(el);
             });
           } else {
             centerCards.hidden = true;
+            centerCards.classList.remove("is-cols-4");
             centerCards.innerHTML = "";
           }
         }
@@ -1977,7 +2008,12 @@
               if (typeof act.jump === "number") {
                 btn = document.createElement("button");
                 btn.type = "button";
-                btn.addEventListener("click", function () { applySlide(act.jump, false); });
+                btn.addEventListener("click", function () {
+                  applySlide(act.jump, false);
+                  if (act.openSide && slidesData[act.jump] && slidesData[act.jump].caseData) {
+                    setTimeout(function () { openSidePanel(slidesData[act.jump]); }, 340);
+                  }
+                });
               } else if (act.openAllModules) {
                 btn = document.createElement("button");
                 btn.type = "button";

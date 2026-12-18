@@ -6070,6 +6070,49 @@ body.is-stage-light-slide .menu-toggle span {
   animation-delay: 0.16s;
 }
 
+/* 4-veeruline kontaktiriba kopeeritavate kaartide ja GitHub linkidega */
+.stage-cards.is-cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.hx-cell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hx-cell-badge {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  padding: 2px 6px;
+  border: 1px solid rgba(206, 228, 159, 0.28);
+  background: rgba(206, 228, 159, 0.06);
+  color: var(--slide-accent, var(--hx-accent));
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.2s var(--ease-hx), color 0.2s var(--ease-hx), border-color 0.2s var(--ease-hx);
+}
+
+.hx-ledger-cell.is-clickable:hover .hx-cell-badge,
+.hx-ledger-cell.is-copied .hx-cell-badge {
+  background: var(--slide-accent, var(--hx-accent));
+  border-color: var(--slide-accent, var(--hx-accent));
+  color: #0b0c0e;
+}
+
+@media (max-width: 1040px) {
+  .stage-cards.is-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .stage-cards.is-cols-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
 @keyframes railWorkPulse {
   0% { color: #cee49f; transform: translateX(0); text-shadow: 0 0 0 transparent; }
   30% { color: #cee49f; transform: translateX(6px); text-shadow: 0 0 18px rgba(206, 228, 159, 0.55); }
