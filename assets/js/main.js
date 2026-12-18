@@ -403,7 +403,33 @@
     var sideBody = document.getElementById("stage-side-body");
     var sideBackBtn = document.getElementById("stage-side-back");
     var sideInner = sidePanel ? sidePanel.querySelector(".stage-side-inner") : null;
+    var sideHintEl = sidePanel ? sidePanel.querySelector(".stage-side-hint") : null;
+    var defaultSideHint = sideHintEl ? sideHintEl.textContent : "Keri ↑ / ↓ järgmisele teemale · ← sulge";
     var isSideOpen = false;
+    var lastSideScrollTime = 0;
+    var sideEdgeArmedDir = 0;
+    var sideEdgeArmedAt = 0;
+    var sideHintResetTimer = null;
+
+    function resetSideEdgeLatch() {
+      sideEdgeArmedDir = 0;
+      sideEdgeArmedAt = 0;
+      if (sideHintResetTimer) {
+        clearTimeout(sideHintResetTimer);
+        sideHintResetTimer = null;
+      }
+      if (sideHintEl) {
+        sideHintEl.textContent = defaultSideHint;
+        sideHintEl.classList.remove("is-armed");
+      }
+    }
+
+    if (sideInner) {
+      sideInner.addEventListener("scroll", function () {
+        lastSideScrollTime = Date.now();
+        if (sideEdgeArmedDir !== 0) resetSideEdgeLatch();
+      }, { passive: true });
+    }
 
     function escHtml(str) {
       return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -412,6 +438,7 @@
     function closeSidePanel() {
       if (!isSideOpen) return;
       isSideOpen = false;
+      resetSideEdgeLatch();
       stage.classList.remove("is-side-open");
       if (sidePanel) sidePanel.setAttribute("aria-hidden", "true");
     }
@@ -419,6 +446,8 @@
     function openSidePanel(slide, customCase) {
       var c = customCase || (slide && slide.caseData);
       if (!sidePanel || !sideBody || !slide || !c) return;
+      resetSideEdgeLatch();
+      lastSideScrollTime = Date.now();
       var kickerTxt = c.kicker || slide.kicker || c.module || "";
       var html =
         '<div class="side-detail-head">' +
@@ -699,6 +728,7 @@
         "uniform float uUiSpawnY;" +
         "uniform float uFullBackdrop;" +
         "uniform float uAspect;" +
+        "uniform float uVhScale;" +
         "uniform float uDpr;" +
         "uniform vec2 uMouse;" +
         "uniform float uMouseActive;" +
@@ -773,7 +803,7 @@
         "    p.yz = mat2(cx5, -sx5, sx5, cx5) * p.yz;" +
         "    gOut = smoothstep(0.68, 1.0, sin(raw.x * 2.4 - uTime * 1.65)) * 0.32;" +
         "  }" +
-        "  float baseScale = uAspect < 1.0 ? 0.56 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.56;" +
+        "  float baseScale = (uAspect < 1.0 ? 0.54 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.52) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
         "  float pScale = mix(baseScale, fullScale, uFullBackdrop);" +
         "  float pLift = mix(uAspect < 1.0 ? 0.72 : lift, 0.0, uFullBackdrop);" +
@@ -907,6 +937,7 @@
           loc.uLoader = gl.getUniformLocation(glProgram, "uLoader");
           loc.uLoad = gl.getUniformLocation(glProgram, "uLoad");
           loc.uAspect = gl.getUniformLocation(glProgram, "uAspect");
+          loc.uVhScale = gl.getUniformLocation(glProgram, "uVhScale");
           loc.uDpr = gl.getUniformLocation(glProgram, "uDpr");
           loc.uMouse = gl.getUniformLocation(glProgram, "uMouse");
           loc.uMouseActive = gl.getUniformLocation(glProgram, "uMouseActive");
@@ -1150,8 +1181,8 @@
       }
 
       if (shape === "webgl-prism") {
-        // Isiklik projekt 01: 3D topelt-oktaeeder kristallvõre + sisemine tuum + orbiit
-        var vertsP = [[0,0.98,0],[0,-0.98,0],[0.92,0,0],[-0.92,0,0],[0,0,0.92],[0,0,-0.92]];
+        // Isiklik projekt 01: 3D topelt-oktaeeder kristallvõre + sisemine tuum + orbiit (kompaktne split-raami keskel)
+        var vertsP = [[0,0.78,0],[0,-0.78,0],[0.78,0,0],[-0.78,0,0],[0,0,0.78],[0,0,-0.78]];
         var edgesP = [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
         var nEdgesP = Math.floor(PARTICLE_COUNT * 0.62);
         for (i = 0; i < PARTICLE_COUNT; i++) {
@@ -1160,14 +1191,14 @@
             var layerScale = (i % 2 === 0) ? 1.0 : 0.56;
             var tp = rng();
             var va = vertsP[ep[0]], vb = vertsP[ep[1]];
-            out[i * 3] = (va[0] + (vb[0] - va[0]) * tp) * layerScale + (rng() - 0.5) * 0.022;
-            out[i * 3 + 1] = (va[1] + (vb[1] - va[1]) * tp) * layerScale + (rng() - 0.5) * 0.022;
-            out[i * 3 + 2] = (va[2] + (vb[2] - va[2]) * tp) * layerScale + (rng() - 0.5) * 0.022;
+            out[i * 3] = (va[0] + (vb[0] - va[0]) * tp) * layerScale + (rng() - 0.5) * 0.02;
+            out[i * 3 + 1] = (va[1] + (vb[1] - va[1]) * tp) * layerScale + (rng() - 0.5) * 0.02;
+            out[i * 3 + 2] = (va[2] + (vb[2] - va[2]) * tp) * layerScale + (rng() - 0.5) * 0.02;
           } else {
             ang = ((i - nEdgesP) / Math.max(1, PARTICLE_COUNT - nEdgesP)) * Math.PI * 2.0 * 2.0;
-            var pr = 1.18 + (rng() - 0.5) * 0.06;
+            var pr = 0.98 + (rng() - 0.5) * 0.05;
             out[i * 3] = Math.cos(ang) * pr;
-            out[i * 3 + 1] = Math.sin(ang * 2.0) * 0.24;
+            out[i * 3 + 1] = Math.sin(ang * 2.0) * 0.19;
             out[i * 3 + 2] = Math.sin(ang) * pr;
           }
         }
@@ -1181,22 +1212,22 @@
         for (i = 0; i < PARTICLE_COUNT; i++) {
           if (i < nStack) {
             var blade = i % 4;
-            var by = -0.54 + blade * 0.36;
-            var bx = (rng() - 0.5) * 1.32;
-            var bz = (rng() - 0.5) * 0.86;
+            var by = -0.39 + blade * 0.26;
+            var bx = (rng() - 0.5) * 1.18;
+            var bz = (rng() - 0.5) * 0.76;
             if (i % 3 !== 0) {
-              if (rng() > 0.5) bx = (bx > 0 ? 0.66 : -0.66);
-              else bz = (bz > 0 ? 0.43 : -0.43);
+              if (rng() > 0.5) bx = (bx > 0 ? 0.59 : -0.59);
+              else bz = (bz > 0 ? 0.38 : -0.38);
             }
             out[i * 3] = bx;
-            out[i * 3 + 1] = by + (rng() - 0.5) * 0.045;
+            out[i * 3 + 1] = by + (rng() - 0.5) * 0.036;
             out[i * 3 + 2] = bz;
           } else {
             var hs = (i - nStack) / Math.max(1, PARTICLE_COUNT - nStack);
             ang = hs * Math.PI * 2.0 * 3.5;
-            out[i * 3] = Math.cos(ang) * 1.08;
-            out[i * 3 + 1] = (hs - 0.5) * 1.45;
-            out[i * 3 + 2] = Math.sin(ang) * 1.08;
+            out[i * 3] = Math.cos(ang) * 0.94;
+            out[i * 3 + 1] = (hs - 0.5) * 1.06;
+            out[i * 3 + 2] = Math.sin(ang) * 0.94;
           }
         }
         shapeCache[shape] = out;
@@ -1311,10 +1342,10 @@
         var nBridge = Math.floor(PARTICLE_COUNT * 0.12);
         for (i = 0; i < PARTICLE_COUNT; i++) {
           if (i < nServer) {
-            var side = i % 2 === 0 ? -0.56 : 0.56;
+            var side = i % 2 === 0 ? -0.50 : 0.50;
             var face = i % 6;
             var u1 = rng() - 0.5, u2 = rng() - 0.5;
-            var sw = 0.34, sh = 0.72, sd = 0.34;
+            var sw = 0.30, sh = 0.60, sd = 0.30;
             if (face === 0) { x = u1 * sw; y = u2 * sh; z = sd * 0.5; }
             else if (face === 1) { x = u1 * sw; y = u2 * sh; z = -sd * 0.5; }
             else if (face === 2) { x = sw * 0.5; y = u2 * sh; z = u1 * sd; }
@@ -1327,21 +1358,21 @@
             out[i * 3 + 1] = y;
             out[i * 3 + 2] = z;
           } else if (i < nServer + nBridge) {
-            u = (rng() - 0.5) * 0.80;
+            u = (rng() - 0.5) * 0.72;
             ang = rng() * Math.PI * 2;
-            r = 0.055 + rng() * 0.03;
+            r = 0.048 + rng() * 0.025;
             out[i * 3] = u;
             out[i * 3 + 1] = Math.cos(ang) * r;
             out[i * 3 + 2] = Math.sin(ang) * r;
           } else {
             var vdi = i % 28;
             ang = (vdi / 28) * Math.PI * 2;
-            var clusterR = 0.045 * rng();
+            var clusterR = 0.04 * rng();
             var ca = rng() * Math.PI * 2;
-            var orbR = 1.06;
+            var orbR = 0.94;
             out[i * 3] = Math.cos(ang) * orbR + Math.cos(ca) * clusterR;
-            out[i * 3 + 1] = Math.sin(ang) * orbR * 0.36 + (rng() - 0.5) * 0.05;
-            out[i * 3 + 2] = Math.sin(ang) * orbR * 0.88 + Math.sin(ca) * clusterR;
+            out[i * 3 + 1] = Math.sin(ang) * orbR * 0.32 + (rng() - 0.5) * 0.04;
+            out[i * 3 + 2] = Math.sin(ang) * orbR * 0.80 + Math.sin(ca) * clusterR;
           }
         }
         shapeCache[shape] = out;
@@ -1392,7 +1423,7 @@
           octx.moveTo(cx0 + g / 2, cy0 + g / 2); octx.lineTo(cx0 + 152, cy0 + g / 2);
           octx.lineTo(cx0 + 152, cy0 + 138); octx.lineTo(cx0 + g / 2, cy0 + 117);
           octx.closePath(); octx.fill();
-        }, PARTICLE_COUNT, 0.94, 0.78, 0.24, 420, 340, 0.0);
+        }, PARTICLE_COUNT, 0.80, 0.64, 0.22, 420, 340, 0.0);
         shapeCache[shape] = out;
         return out;
       }
@@ -1403,7 +1434,7 @@
           if (i < nGlobe) {
             var merid = i % 12;
             var isLat = i % 2 === 0;
-            r = 0.62;
+            r = 0.52;
             if (isLat) {
               var lat = ((merid / 12) - 0.5) * Math.PI * 0.86;
               ang = rng() * Math.PI * 2;
@@ -1420,7 +1451,7 @@
           } else {
             var ring = i % 3;
             ang = rng() * Math.PI * 2;
-            var rr = 0.94 + ring * 0.08 + (rng() - 0.5) * 0.03;
+            var rr = 0.76 + ring * 0.06 + (rng() - 0.5) * 0.025;
             var tilt = (ring - 1) * 0.72;
             x = Math.cos(ang) * rr;
             y = Math.sin(ang) * rr * Math.cos(tilt);
@@ -1448,7 +1479,7 @@
           octx.stroke();
           octx.lineWidth = 10;
           octx.strokeRect(ow * 0.10, oh * 0.12, ow * 0.80, oh * 0.76);
-        }, PARTICLE_COUNT, 1.05, 0.76, 0.24, 440, 320, 0.0);
+        }, PARTICLE_COUNT, 0.88, 0.62, 0.22, 440, 320, 0.0);
         shapeCache[shape] = out;
         return out;
       }
@@ -1460,21 +1491,21 @@
           if (i < nCore) {
             phi = Math.acos(1 - (2 * (i + 0.5)) / nCore);
             theta = Math.PI * (1 + Math.sqrt(5)) * i;
-            r = 0.46 + (rng() - 0.5) * 0.05;
+            r = 0.38 + (rng() - 0.5) * 0.04;
             out[i * 3] = r * Math.sin(phi) * Math.cos(theta);
             out[i * 3 + 1] = r * Math.cos(phi);
             out[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
           } else if (i < nCore + nHelix) {
             var strand = i % 2 === 0 ? 0 : Math.PI;
             u = ((i - nCore) / nHelix) * Math.PI * 6.0;
-            r = 0.82 + (rng() - 0.5) * 0.06;
+            r = 0.66 + (rng() - 0.5) * 0.045;
             out[i * 3] = Math.cos(u + strand) * r;
-            out[i * 3 + 1] = (((i - nCore) / nHelix) - 0.5) * 1.45;
+            out[i * 3 + 1] = (((i - nCore) / nHelix) - 0.5) * 1.08;
             out[i * 3 + 2] = Math.sin(u + strand) * r;
           } else {
             phi = Math.acos(1 - 2 * rng());
             theta = rng() * Math.PI * 2;
-            r = 0.98 + (rng() - 0.5) * 0.04;
+            r = 0.78 + (rng() - 0.5) * 0.035;
             out[i * 3] = r * Math.sin(phi) * Math.cos(theta);
             out[i * 3 + 1] = r * Math.cos(phi);
             out[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
@@ -1513,7 +1544,7 @@
             octx.arc(ow * nd[0], oh * nd[1], 16, 0, Math.PI * 2);
             octx.fill();
           });
-        }, PARTICLE_COUNT, 0.92, 0.84, 0.24, 400, 360, 0.0);
+        }, PARTICLE_COUNT, 0.76, 0.66, 0.22, 400, 360, 0.0);
         shapeCache[shape] = out;
         return out;
       }
@@ -1535,19 +1566,19 @@
       if (shape === "design-mechanics") {
         for (i = 0; i < PARTICLE_COUNT; i++) {
           ang = rng() * Math.PI * 2;
-          var tooth = Math.cos(ang * 12.0) > 0.12 ? 0.94 : 0.76;
+          var tooth = Math.cos(ang * 12.0) > 0.12 ? 0.78 : 0.63;
           var part = i % 10;
           if (part < 5) {
-            r = (0.58 + rng() * (tooth - 0.58));
-            z = (rng() - 0.5) * 0.26;
+            r = (0.48 + rng() * (tooth - 0.48));
+            z = (rng() - 0.5) * 0.22;
           } else if (part < 7) {
             var spoke = Math.floor(rng() * 6) * (Math.PI / 3);
-            r = 0.22 + rng() * 0.38;
+            r = 0.18 + rng() * 0.32;
             ang = spoke + (rng() - 0.5) * 0.14;
-            z = (rng() - 0.5) * 0.20;
+            z = (rng() - 0.5) * 0.18;
           } else {
-            r = 0.22 + (rng() - 0.5) * 0.05;
-            z = (rng() - 0.5) * 0.30;
+            r = 0.18 + (rng() - 0.5) * 0.04;
+            z = (rng() - 0.5) * 0.25;
           }
           out[i * 3] = Math.cos(ang) * r;
           out[i * 3 + 1] = Math.sin(ang) * r;
@@ -1561,11 +1592,11 @@
       for (i = 0; i < PARTICLE_COUNT; i++) {
         u = (i / PARTICLE_COUNT) * Math.PI * 2.0 * 3.0;
         v = rng() * Math.PI * 2.0;
-        var tubeR = 0.14 * (0.45 + 0.55 * rng());
-        var bigR = 0.62 + 0.24 * Math.cos(3.0 * u / 2.0);
+        var tubeR = 0.11 * (0.45 + 0.55 * rng());
+        var bigR = 0.52 + 0.19 * Math.cos(3.0 * u / 2.0);
         var tx = bigR * Math.cos(u);
         var ty = bigR * Math.sin(u);
-        var tz = 0.34 * Math.sin(3.0 * u / 2.0);
+        var tz = 0.28 * Math.sin(3.0 * u / 2.0);
         out[i * 3] = tx + Math.cos(v) * Math.cos(u) * tubeR;
         out[i * 3 + 1] = ty + Math.cos(v) * Math.sin(u) * tubeR;
         out[i * 3 + 2] = tz + Math.sin(v) * tubeR;
@@ -1666,7 +1697,7 @@
       var isCenterLayout = slide.layout === "center";
       var isOverviewLayout = slide.layout === "overview";
       var isIntroBottom = Boolean(slide.introBottom);
-      targetObjLift = isSplitLayout ? -0.03 : (isTopLayout ? -0.54 : (isIntroBottom ? 0.68 : 0.58));
+      targetObjLift = isSplitLayout ? 0.11 : (isTopLayout ? -0.66 : (isIntroBottom ? 0.68 : 0.66));
       var shapeLiftForSlide = activeShape === "monogram" ? 0.0 : targetObjLift;
       setWebGLTargets(activeShape, shapeLiftForSlide, instant, categoryChanged, goingDown);
       targetHasUI = (slide.title || slide.subtitle || isOverviewLayout) ? 1.0 : 0.0;
@@ -1742,32 +1773,38 @@
             centerOverview.hidden = false;
             var colsHtml = "";
             slide.overviewGroups.forEach(function (grp) {
-              var acc = grp.accent || "#cee49f";
               var linksHtml = "";
               (grp.items || []).forEach(function (it) {
-                var attr = it.openAllModules
-                  ? 'data-ov-all-modules="1"'
-                  : ('data-ov-jump="' + Number(it.jump || 0) + '"');
-                linksHtml +=
-                  '<button type="button" class="ov-triptych-link" ' + attr + '>' +
-                  '<span class="ov-triptych-link-title">' + escHtml(it.title) + '</span>' +
-                  '<span class="ov-triptych-link-right mono">' +
-                  (it.pill ? '<span class="ov-triptych-pill">' + escHtml(it.pill) + '</span>' : '') +
-                  '<span class="ov-triptych-arrow" aria-hidden="true">→</span>' +
-                  '</span>' +
-                  '</button>';
+                var metaSpan = it.meta ? '<span class="ov-link-meta mono">' + escHtml(it.meta) + '</span>' : '';
+                if (it.extUrl) {
+                  linksHtml +=
+                    '<a class="ov-link" href="' + escHtml(it.extUrl) + '" target="_blank" rel="noopener noreferrer">' +
+                    '<span class="ov-link-title">' + escHtml(it.title) + '</span>' +
+                    '<span class="ov-link-right">' + metaSpan + '<span class="ov-link-arrow mono" aria-hidden="true">↗</span></span>' +
+                    '</a>';
+                } else {
+                  var attr = it.openAllModules
+                    ? 'data-ov-all-modules="1"'
+                    : ('data-ov-jump="' + Number(it.jump || 0) + '"' + (it.openSide ? ' data-ov-open-side="1"' : ''));
+                  linksHtml +=
+                    '<button type="button" class="ov-link" ' + attr + '>' +
+                    '<span class="ov-link-title">' + escHtml(it.title) + '</span>' +
+                    '<span class="ov-link-right">' + metaSpan + '<span class="ov-link-arrow mono" aria-hidden="true">→</span></span>' +
+                    '</button>';
+                }
               });
               colsHtml +=
-                '<article class="ov-triptych-col" style="--ov-accent:' + escHtml(acc) + ';">' +
-                '<div class="ov-triptych-top">' +
-                '<div class="ov-triptych-eyebrow mono">' +
-                '<span class="ov-triptych-num">' + escHtml(grp.num || "") + '</span>' +
-                '<span class="ov-triptych-badge">' + escHtml(grp.badge || "") + '</span>' +
+                '<article class="ov-col">' +
+                '<div class="ov-col-head">' +
+                '<div class="ov-col-index mono">' +
+                '<span class="ov-col-num">' + escHtml(grp.num || "") + '</span>' +
+                '<span class="ov-col-sep" aria-hidden="true">/</span>' +
+                '<span class="ov-col-code">' + escHtml(grp.code || "") + '</span>' +
                 '</div>' +
-                '<h3 class="ov-triptych-title">' + escHtml(grp.label) + '</h3>' +
-                (grp.desc ? '<p class="ov-triptych-desc">' + escHtml(grp.desc) + '</p>' : '') +
+                '<h3 class="ov-col-title">' + escHtml(grp.label) + '</h3>' +
+                (grp.desc ? '<p class="ov-col-desc">' + escHtml(grp.desc) + '</p>' : '') +
                 '</div>' +
-                '<div class="ov-triptych-links">' + linksHtml + '</div>' +
+                '<div class="ov-col-list">' + linksHtml + '</div>' +
                 '</article>';
             });
             centerOverview.innerHTML = '<div class="ov-triptych">' + colsHtml + '</div>';
@@ -1775,7 +1812,13 @@
             centerOverview.querySelectorAll("[data-ov-jump]").forEach(function (el) {
               el.addEventListener("click", function () {
                 var jIdx = parseInt(el.getAttribute("data-ov-jump"), 10);
-                if (!isNaN(jIdx)) applySlide(jIdx, false);
+                var wantSide = el.getAttribute("data-ov-open-side") === "1";
+                if (!isNaN(jIdx)) {
+                  applySlide(jIdx, false);
+                  if (wantSide && slidesData[jIdx] && slidesData[jIdx].caseData) {
+                    setTimeout(function () { openSidePanel(slidesData[jIdx]); }, 340);
+                  }
+                }
               });
             });
             centerOverview.querySelectorAll("[data-ov-all-modules]").forEach(function (el) {
@@ -1992,9 +2035,23 @@
     window.addEventListener("wheel", function (e) {
       if (isAnyOverlayOpen()) return;
       if (isSideOpen && sideInner) {
-        var canDown = sideInner.scrollTop + sideInner.clientHeight < sideInner.scrollHeight - 4;
-        var canUp = sideInner.scrollTop > 4;
-        if ((e.deltaY > 0 && canDown) || (e.deltaY < 0 && canUp)) return;
+        var isScrollableSide = sideInner.scrollHeight > sideInner.clientHeight + 4;
+        var canDown = isScrollableSide && (sideInner.scrollTop + sideInner.clientHeight < sideInner.scrollHeight - 3);
+        var canUp = isScrollableSide && (sideInner.scrollTop > 3);
+        if ((e.deltaY > 0 && canDown) || (e.deltaY < 0 && canUp)) {
+          if (!sideInner.contains(e.target)) {
+            sideInner.scrollTop += e.deltaY;
+          }
+          lastSideScrollTime = Date.now();
+          wheelAccum = 0;
+          if (sideEdgeArmedDir !== 0) resetSideEdgeLatch();
+          return;
+        }
+        // Inerts- ja kiirkerimise kaitse: vahetult pärast akna sisu kerimist ei lase ülejäägil teemat vahetada
+        if (Date.now() - lastSideScrollTime < 850) {
+          wheelAccum = 0;
+          return;
+        }
       }
       if (centerOverview && !centerOverview.hidden && centerOverview.contains(e.target)) {
         var ovDown = centerOverview.scrollTop + centerOverview.clientHeight < centerOverview.scrollHeight - 4;
@@ -2010,9 +2067,36 @@
       wheelAccum += e.deltaY;
       if (wheelResetTimer) clearTimeout(wheelResetTimer);
       wheelResetTimer = setTimeout(function () { wheelAccum = 0; }, 220);
-      if (Math.abs(wheelAccum) < 85) return;
+      if (Math.abs(wheelAccum) < (isSideOpen ? 95 : 85)) return;
       var dir = wheelAccum > 0 ? 1 : -1;
       wheelAccum = 0;
+
+      if (isSideOpen) {
+        // Double-scroll failsafe: esimene kerimine piiril lukustab märguande, alles teine eraldi kerimine vahetab teemat
+        var canMoveSlide = (dir > 0 && currentIndex < slidesData.length - 1) || (dir < 0 && currentIndex > 0);
+        if (!canMoveSlide) return;
+        if (sideEdgeArmedDir === dir && (now - sideEdgeArmedAt) >= 380 && (now - sideEdgeArmedAt) <= 2800) {
+          lastWheelTime = now;
+          resetSideEdgeLatch();
+          if (dir > 0) applySlide(currentIndex + 1, false);
+          else applySlide(currentIndex - 1, false);
+          return;
+        }
+        if (sideEdgeArmedDir !== dir || (now - sideEdgeArmedAt) > 2800) {
+          sideEdgeArmedDir = dir;
+          sideEdgeArmedAt = now;
+          if (sideHintEl) {
+            sideHintEl.textContent = dir > 0
+              ? "Jõudsid lõppu — keri veel kord ↓ järgmisele teemale"
+              : "Oled alguses — keri veel kord ↑ eelmisele teemale";
+            sideHintEl.classList.add("is-armed");
+          }
+          if (sideHintResetTimer) clearTimeout(sideHintResetTimer);
+          sideHintResetTimer = setTimeout(resetSideEdgeLatch, 2800);
+        }
+        return;
+      }
+
       lastWheelTime = now;
       if (dir > 0 && currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
       else if (dir < 0 && currentIndex > 0) applySlide(currentIndex - 1, false);
@@ -2080,6 +2164,30 @@
 
       if (Math.abs(dy) < 48 || Math.abs(dy) < Math.abs(dx)) return;
       var nowT = Date.now();
+      if (isSideOpen) {
+        if (nowT - lastSideScrollTime < 650) return;
+        var tDir = dy > 0 ? 1 : -1;
+        var canTouchMove = (tDir > 0 && currentIndex < slidesData.length - 1) || (tDir < 0 && currentIndex > 0);
+        if (!canTouchMove) return;
+        if (sideEdgeArmedDir === tDir && (nowT - sideEdgeArmedAt) >= 300 && (nowT - sideEdgeArmedAt) <= 2800) {
+          lastTouchNavTime = nowT;
+          resetSideEdgeLatch();
+          if (tDir > 0) applySlide(currentIndex + 1, false);
+          else applySlide(currentIndex - 1, false);
+          return;
+        }
+        sideEdgeArmedDir = tDir;
+        sideEdgeArmedAt = nowT;
+        if (sideHintEl) {
+          sideHintEl.textContent = tDir > 0
+            ? "Jõudsid lõppu — pühi veel kord ↑ järgmisele teemale"
+            : "Oled alguses — pühi veel kord ↓ eelmisele teemale";
+          sideHintEl.classList.add("is-armed");
+        }
+        if (sideHintResetTimer) clearTimeout(sideHintResetTimer);
+        sideHintResetTimer = setTimeout(resetSideEdgeLatch, 2800);
+        return;
+      }
       if (nowT - lastTouchNavTime < 650) return;
       lastTouchNavTime = nowT;
       if (dy > 0 && currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
@@ -2254,6 +2362,7 @@
         gl.uniform1f(loc.uLoader, loaderOn);
         gl.uniform1f(loc.uLoad, loadDisplay);
         gl.uniform1f(loc.uAspect, (width || 1) / (height || 1));
+        gl.uniform1f(loc.uVhScale, Math.min(1.0, Math.max(0.74, (height || 900) / 920)));
         gl.uniform1f(loc.uDpr, dpr);
         gl.uniform2f(loc.uMouse, mouseSmooth.x, mouseSmooth.y);
         gl.uniform1f(loc.uMouseActive, mouseSmooth.active);
