@@ -5849,3 +5849,106 @@ body.is-stage-light-slide .menu-toggle span {
     top: calc(50% + clamp(64px, 10.5vh, 88px));
   }
 }
+
+/* Suurem ja selgem esmane CTA (nt "AVA LÕPUTÖÖ →") */
+.hx-stage-link.is-hero-cta {
+  margin-top: 6px;
+  padding: 10px 22px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  border: 1px solid color-mix(in srgb, var(--slide-accent, var(--hx-accent)) 52%, transparent);
+  background: color-mix(in srgb, var(--slide-accent, var(--hx-accent)) 10%, rgba(10, 11, 15, 0.45));
+  color: var(--slide-accent, var(--hx-accent));
+  transition: background-color 0.25s var(--ease-hx), color 0.25s var(--ease-hx), border-color 0.25s var(--ease-hx), transform 0.25s var(--ease-hx);
+}
+
+.hx-stage-link.is-hero-cta::after {
+  display: none;
+}
+
+.hx-stage-link.is-hero-cta:hover {
+  background: var(--slide-accent, var(--hx-accent));
+  border-color: var(--slide-accent, var(--hx-accent));
+  color: #0b0c0e;
+  transform: translateY(-1px);
+}
+
+/* Täiustatud Proxmox HA simulaator (pve01 / Node1 & pve02 / Node2) */
+.side-ha-qpill {
+  font-size: 9.5px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(125, 216, 152, 0.35);
+  background: rgba(125, 216, 152, 0.1);
+  color: #7dd898;
+}
+
+.side-ha-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.side-sim-btn {
+  transition: background-color 0.2s var(--ease-hx), color 0.2s var(--ease-hx), border-color 0.2s var(--ease-hx);
+}
+
+.side-sim-btn:hover {
+  background: var(--slide-accent, var(--hx-accent));
+  color: #0b0c0e;
+}
+
+.side-sim-btn.is-restore {
+  border-color: #7dd898;
+  background: rgba(125, 216, 152, 0.14);
+  color: #7dd898;
+}
+
+.side-sim-btn.is-restore:hover {
+  background: #7dd898;
+  color: #0b0c0e;
+}
+
+.side-ha-meter {
+  margin-top: 8px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.side-ha-meter span {
+  display: block;
+  height: 100%;
+  background: #7dd898;
+  transition: width 0.45s var(--ease-hx), background-color 0.3s var(--ease);
+}
+
+.side-ha-node.is-down .side-ha-meter span {
+  background: #ff7b7b;
+}
+
+.side-ha-meta {
+  margin-top: 6px;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--fg);
+  opacity: 0.9;
+}
+
+.side-ha-progress {
+  margin-top: 10px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.side-ha-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #e88472, #cee49f, #7dd898);
+  transition: width 0.55s var(--ease-hx);
+}

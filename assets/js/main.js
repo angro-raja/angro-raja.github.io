@@ -443,22 +443,32 @@
 
       if (c.widget === "ha-sim") {
         html +=
-          '<div class="side-widget-box" id="side-ha-sim">' +
+          '<div class="side-widget-box side-ha-pro" id="side-ha-sim">' +
             '<div class="side-widget-head">' +
-              '<span class="mono">INTERAKTIIVNE PROXMOX HA FAILOVER SIMULAATOR // TARTUDIAG-CL</span>' +
-              '<button type="button" class="side-sim-btn mono" data-side-ha-toggle>Simuleeri pve01 riket ⚡</button>' +
+              '<span class="mono">PROXMOX VE 9.1 HA FAILOVER SIMULAATOR // TARTUDIAG-CL</span>' +
+              '<span class="side-ha-qpill mono" data-ha-quorum>QUORUM 3/3 · QDEVICE OK · ZFS 5m</span>' +
+            '</div>' +
+            '<div class="side-ha-controls">' +
+              '<button type="button" class="side-sim-btn mono" data-side-ha-fail="1">Simuleeri pve01 (Node1) riket ⚡</button>' +
+              '<button type="button" class="side-sim-btn mono" data-side-ha-fail="2">Simuleeri pve02 (Node2) riket ⚡</button>' +
+              '<button type="button" class="side-sim-btn is-restore mono" data-side-ha-restore hidden>Käivita Live Failback (0s) ↺</button>' +
             '</div>' +
             '<div class="side-ha-nodes">' +
               '<div class="side-ha-node is-online" data-ha-node="1">' +
-                '<div class="side-ha-node-top"><strong class="mono">pve01 · 10.94.1.11</strong><span class="side-ha-badge mono" data-ha-state="1">ONLINE · QUORUM</span></div>' +
-                '<p data-ha-vms="1">Kriitilised haigla VM-id (AD/DNS, HIS, PACS) + 14 Windows 11 VDI töökohta</p>' +
+                '<div class="side-ha-node-top"><strong class="mono">pve01 (Node1) · 10.94.1.11</strong><span class="side-ha-badge mono" data-ha-state="1">ONLINE · MASTER</span></div>' +
+                '<div class="side-ha-meter"><span data-ha-bar="1" style="width:50%"></span></div>' +
+                '<div class="side-ha-meta mono" data-ha-vdi="1">14 / 28 Win11 VDI · AD/DNS · HIS · PACS</div>' +
+                '<p data-ha-vms="1">Dell iDRAC monitooring · local-zfs 5-min automaatne replikatsioon → pve02 (Node2)</p>' +
               '</div>' +
               '<div class="side-ha-node is-online" data-ha-node="2">' +
-                '<div class="side-ha-node-top"><strong class="mono">pve02 · 10.94.1.12</strong><span class="side-ha-badge mono" data-ha-state="2">ONLINE · ZFS REPLIKA (5m)</span></div>' +
-                '<p data-ha-vms="2"> Sekundaarsed teenused + 14 VDI töökohta · Valmis HA ülevõtuks (~60s)</p>' +
+                '<div class="side-ha-node-top"><strong class="mono">pve02 (Node2) · 10.94.1.12</strong><span class="side-ha-badge mono" data-ha-state="2">ONLINE · ZFS REPLIKA</span></div>' +
+                '<div class="side-ha-meter"><span data-ha-bar="2" style="width:50%"></span></div>' +
+                '<div class="side-ha-meta mono" data-ha-vdi="2">14 / 28 Win11 VDI · Sekundaarsed teenused</div>' +
+                '<p data-ha-vms="2">Dell iDRAC monitooring · Valmis ~60s automaatseks HA ülevõtuks ilma SAN-ita</p>' +
               '</div>' +
             '</div>' +
-            '<div class="side-ha-log mono" data-ha-log>Olek: Klaster terve · QDevice quorum 3/3 · ZFS replikatsioon RPO &lt; 15 min</div>' +
+            '<div class="side-ha-progress" data-ha-prog-wrap hidden><div class="side-ha-progress-bar" data-ha-prog-bar></div></div>' +
+            '<div class="side-ha-log mono" data-ha-log>[OK] tartudiag-cl terve · pve01 (Node1) &lt;=&gt; pve02 (Node2) ZFS sync RPO &lt; 15 min · QDevice 3/3</div>' +
           '</div>';
       }
 
@@ -573,35 +583,101 @@
     }
 
     function wireSidePanelWidgets(rootEl) {
-      var haBtn = rootEl.querySelector("[data-side-ha-toggle]");
-      if (haBtn) {
-        var failed = false;
-        haBtn.addEventListener("click", function () {
-          failed = !failed;
-          var n1 = rootEl.querySelector('[data-ha-node="1"]');
-          var s1 = rootEl.querySelector('[data-ha-state="1"]');
-          var v1 = rootEl.querySelector('[data-ha-vms="1"]');
-          var s2 = rootEl.querySelector('[data-ha-state="2"]');
-          var v2 = rootEl.querySelector('[data-ha-vms="2"]');
-          var lg = rootEl.querySelector("[data-ha-log]");
-          if (failed) {
-            if (n1) { n1.classList.remove("is-online"); n1.classList.add("is-down"); }
-            if (s1) s1.textContent = "OFFLINE · TOITEKATKESTUS";
-            if (v1) v1.textContent = "Sõlm kättesaamatu — HA Manager käivitas automaatse ülevõtu";
-            if (s2) s2.textContent = "ACTIVE HA MASTER · 28/28 VDI";
-            if (v2) v2.textContent = "Kõik kriitilised haigla VM-id + 28 VDI-d taastatud ~58 sekundiga ZFS replikast!";
-            if (lg) lg.textContent = "HA sündmus: pve01 kaotas ühenduse -> Quorum 2/3 (pve02 + QDevice) -> Failover valmis 58s (0 andmekadu)";
-            haBtn.textContent = "Taasta pve01 klastrisse ↺";
-          } else {
-            if (n1) { n1.classList.remove("is-down"); n1.classList.add("is-online"); }
-            if (s1) s1.textContent = "ONLINE · QUORUM";
-            if (v1) v1.textContent = "Kriitilised haigla VM-id (AD/DNS, HIS, PACS) + 14 Windows 11 VDI töökohta";
-            if (s2) s2.textContent = "ONLINE · ZFS REPLIKA (5m)";
-            if (v2) v2.textContent = "Sekundaarsed teenused + 14 VDI töökohta · Valmis HA ülevõtuks (~60s)";
-            if (lg) lg.textContent = "Olek: Klaster taastatud · Live-migratsioon tagasi pve01 peale · Quorum 3/3";
-            haBtn.textContent = "Simuleeri pve01 riket ⚡";
-          }
+      var haSim = rootEl.querySelector("#side-ha-sim");
+      if (haSim) {
+        var haTimers = [];
+        function clearHaTimers() {
+          while (haTimers.length) clearTimeout(haTimers.pop());
+        }
+        var failBtns = haSim.querySelectorAll("[data-side-ha-fail]");
+        var restoreBtn = haSim.querySelector("[data-side-ha-restore]");
+        var n1 = haSim.querySelector('[data-ha-node="1"]');
+        var n2 = haSim.querySelector('[data-ha-node="2"]');
+        var s1 = haSim.querySelector('[data-ha-state="1"]');
+        var s2 = haSim.querySelector('[data-ha-state="2"]');
+        var b1 = haSim.querySelector('[data-ha-bar="1"]');
+        var b2 = haSim.querySelector('[data-ha-bar="2"]');
+        var d1 = haSim.querySelector('[data-ha-vdi="1"]');
+        var d2 = haSim.querySelector('[data-ha-vdi="2"]');
+        var v1 = haSim.querySelector('[data-ha-vms="1"]');
+        var v2 = haSim.querySelector('[data-ha-vms="2"]');
+        var qEl = haSim.querySelector("[data-ha-quorum]");
+        var pWrap = haSim.querySelector("[data-ha-prog-wrap]");
+        var pBar = haSim.querySelector("[data-ha-prog-bar]");
+        var lg = haSim.querySelector("[data-ha-log]");
+
+        function triggerNodeFail(downId) {
+          clearHaTimers();
+          var upId = downId === "1" ? "2" : "1";
+          var downName = downId === "1" ? "pve01 (Node1)" : "pve02 (Node2)";
+          var upName = upId === "1" ? "pve01 (Node1)" : "pve02 (Node2)";
+          var nDown = downId === "1" ? n1 : n2;
+          var nUp = downId === "1" ? n2 : n1;
+          var sDown = downId === "1" ? s1 : s2;
+          var sUp = downId === "1" ? s2 : s1;
+          var bDown = downId === "1" ? b1 : b2;
+          var bUp = downId === "1" ? b2 : b1;
+          var dDown = downId === "1" ? d1 : d2;
+          var dUp = downId === "1" ? d2 : d1;
+          var vDown = downId === "1" ? v1 : v2;
+          var vUp = downId === "1" ? v2 : v1;
+
+          if (nDown) { nDown.classList.remove("is-online"); nDown.classList.add("is-down"); }
+          if (nUp) { nUp.classList.remove("is-down"); nUp.classList.add("is-online"); }
+          if (sDown) sDown.textContent = "OFFLINE · RIKE";
+          if (bDown) bDown.style.width = "0%";
+          if (dDown) dDown.textContent = "0 / 28 Win11 VDI · Kättesaamatu";
+          if (vDown) vDown.textContent = "Corosync heartbeat kadus — HA Manager isoleeris sõlme (" + downName + ")";
+          if (sUp) sUp.textContent = "FAILOVER KÄIVITUS…";
+          if (qEl) qEl.textContent = "QUORUM 2/3 (" + upName.split(" ")[0].toUpperCase() + " + QDEVICE) · OK";
+          if (pWrap) pWrap.hidden = false;
+          if (pBar) pBar.style.width = "22%";
+          if (lg) lg.textContent = "[00:12] lrm: " + downName + " dead -> Quorum 2/3 kinnitatud -> HA Manager alustab ZFS ülevõttu…";
+          if (restoreBtn) restoreBtn.hidden = false;
+
+          haTimers.push(setTimeout(function () {
+            if (pBar) pBar.style.width = "64%";
+            if (bUp) bUp.style.width = "78%";
+            if (sUp) sUp.textContent = "ZFS SNAPSHOT MOUNT…";
+            if (lg) lg.textContent = "[00:36] " + upName + ": ZFS 5-min replika aktiveeritud -> AD/DNS, HIS, PACS + Win11 VDI-d käivituvad…";
+          }, 650));
+
+          haTimers.push(setTimeout(function () {
+            if (pBar) pBar.style.width = "100%";
+            if (bUp) bUp.style.width = "100%";
+            if (sUp) sUp.textContent = "ACTIVE HA MASTER · 28/28 VDI";
+            if (dUp) dUp.textContent = "28 / 28 Win11 VDI · KÕIK KLIINILISED TEENUSED ONLINE";
+            if (vUp) vUp.textContent = "Automaatne failover lõpetatud 58 sekundiga (0 andmekadu, RPO < 15 min)";
+            if (lg) lg.textContent = "[00:58] FAILOVER VALMIS: " + upName + " teenindab 28/28 VDI-d + AD/HIS/PACS · Klõpsa Live Failback taastamiseks";
+          }, 1350));
+        }
+
+        failBtns.forEach(function (fb) {
+          fb.addEventListener("click", function () {
+            triggerNodeFail(fb.getAttribute("data-side-ha-fail") || "1");
+          });
         });
+
+        if (restoreBtn) {
+          restoreBtn.addEventListener("click", function () {
+            clearHaTimers();
+            if (n1) { n1.classList.remove("is-down"); n1.classList.add("is-online"); }
+            if (n2) { n2.classList.remove("is-down"); n2.classList.add("is-online"); }
+            if (s1) s1.textContent = "ONLINE · MASTER";
+            if (s2) s2.textContent = "ONLINE · ZFS REPLIKA";
+            if (b1) b1.style.width = "50%";
+            if (b2) b2.style.width = "50%";
+            if (d1) d1.textContent = "14 / 28 Win11 VDI · AD/DNS · HIS · PACS";
+            if (d2) d2.textContent = "14 / 28 Win11 VDI · Sekundaarsed teenused";
+            if (v1) v1.textContent = "Dell iDRAC monitooring · local-zfs 5-min automaatne replikatsioon → pve02 (Node2)";
+            if (v2) v2.textContent = "Dell iDRAC monitooring · Valmis ~60s automaatseks HA ülevõtuks ilma SAN-ita";
+            if (qEl) qEl.textContent = "QUORUM 3/3 · QDEVICE OK · ZFS 5m";
+            if (pWrap) pWrap.hidden = true;
+            if (pBar) pBar.style.width = "0%";
+            if (lg) lg.textContent = "[LIVE FAILBACK] 0s katkestusega migratsioon valmis · pve01 (Node1) & pve02 (Node2) tasakaalus · Quorum 3/3";
+            restoreBtn.hidden = true;
+          });
+        }
       }
 
       rootEl.querySelectorAll("[data-dante-cell]").forEach(function (cell) {
@@ -789,7 +865,7 @@
         "    p.yz = mat2(cx5, -sx5, sx5, cx5) * p.yz;" +
         "    gOut = smoothstep(0.55, 1.0, sin(raw.x * 2.4 - uTime * 1.65)) * 0.34 + isCore * 0.28;" +
         "  }" +
-        "  float baseScale = (uAspect < 1.0 ? 0.54 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.52) * uVhScale;" +
+        "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.65) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
         "  float pScale = mix(baseScale, fullScale, uFullBackdrop);" +
         "  float pLift = mix(uAspect < 1.0 ? 0.72 : lift, 0.0, uFullBackdrop);" +
@@ -1314,41 +1390,78 @@
       }
 
       if (shape === "hospital-ha") {
-        var nServer = Math.floor(PARTICLE_COUNT * 0.52);
-        var nBridge = Math.floor(PARTICLE_COUNT * 0.12);
+        // Majutuskeskkonna lõputöö: 2 teravat Proxmox HA serverikappi (pve01 / pve02) + meditsiiniline 3D EKG südamelöök & ZFS replikatsioonisild + 3D meditsiinirist + 28 VDI töökohta perimeetril
+        var nRacks = Math.floor(PARTICLE_COUNT * 0.44);
+        var nEcg = Math.floor(PARTICLE_COUNT * 0.18);
+        var nCross = Math.floor(PARTICLE_COUNT * 0.14);
+        var rackEdges = [
+          [[-1, -1, -1], [ 1, -1, -1]], [[ 1, -1, -1], [ 1, -1,  1]],
+          [[ 1, -1,  1], [-1, -1,  1]], [[-1, -1,  1], [-1, -1, -1]],
+          [[-1,  1, -1], [ 1,  1, -1]], [[ 1,  1, -1], [ 1,  1,  1]],
+          [[ 1,  1,  1], [-1,  1,  1]], [[-1,  1,  1], [-1,  1, -1]],
+          [[-1, -1, -1], [-1,  1, -1]], [[ 1, -1, -1], [ 1,  1, -1]],
+          [[ 1, -1,  1], [ 1,  1,  1]], [[-1, -1,  1], [-1,  1,  1]]
+        ];
         for (i = 0; i < PARTICLE_COUNT; i++) {
-          if (i < nServer) {
-            var side = i % 2 === 0 ? -0.50 : 0.50;
-            var face = i % 6;
-            var u1 = rng() - 0.5, u2 = rng() - 0.5;
-            var sw = 0.30, sh = 0.60, sd = 0.30;
-            if (face === 0) { x = u1 * sw; y = u2 * sh; z = sd * 0.5; }
-            else if (face === 1) { x = u1 * sw; y = u2 * sh; z = -sd * 0.5; }
-            else if (face === 2) { x = sw * 0.5; y = u2 * sh; z = u1 * sd; }
-            else if (face === 3) { x = -sw * 0.5; y = u2 * sh; z = u1 * sd; }
-            else {
-              var bay = (Math.floor(rng() * 6) - 2.5) * (sh / 6.5);
-              x = u1 * sw * 0.96; y = bay; z = (rng() > 0.5 ? 0.5 : -0.5) * sd;
+          if (i < nRacks) {
+            var rSide = i % 2 === 0 ? -0.76 : 0.76;
+            var ri2 = (i / 2) | 0;
+            var hxR = 0.21, hyR = 0.36, hzR = 0.21;
+            if (ri2 % 3 !== 2) {
+              var re2 = rackEdges[ri2 % 12];
+              var tr2 = rng();
+              x = rSide + (re2[0][0] + (re2[1][0] - re2[0][0]) * tr2) * hxR;
+              y = (re2[0][1] + (re2[1][1] - re2[0][1]) * tr2) * hyR;
+              z = (re2[0][2] + (re2[1][2] - re2[0][2]) * tr2) * hzR;
+            } else {
+              // 6 horisontaalset 1U serveriplaati mõlemas kapis
+              var bladeIdx = ri2 % 6;
+              var byR = ((bladeIdx / 5) - 0.5) * 1.55 * hyR;
+              x = rSide + (rng() - 0.5) * 1.9 * hxR;
+              y = byR + (rng() - 0.5) * 0.008;
+              z = (ri2 % 2 === 0 ? 1 : -1) * hzR;
             }
-            out[i * 3] = side + x;
+            out[i * 3] = x + (rng() - 0.5) * 0.005;
+            out[i * 3 + 1] = y + (rng() - 0.5) * 0.005;
+            out[i * 3 + 2] = z + (rng() - 0.5) * 0.005;
+          } else if (i < nRacks + nEcg) {
+            // Reaalne meditsiiniline EKG südamelöögi laine + alumine ZFS replikatsioonisiini joon pve01 <-> pve02 vahel
+            var ei2 = i - nRacks;
+            u = rng();
+            x = (u - 0.5) * 1.10;
+            if (ei2 % 4 !== 0) {
+              y = ecgWave(u) * 0.24 - 0.02 + (rng() - 0.5) * 0.009;
+              z = (rng() - 0.5) * 0.03;
+            } else {
+              y = -0.22 + (rng() - 0.5) * 0.008;
+              z = (ei2 % 8 === 0 ? 0.08 : -0.08) + (rng() - 0.5) * 0.006;
+            }
+            out[i * 3] = x;
             out[i * 3 + 1] = y;
             out[i * 3 + 2] = z;
-          } else if (i < nServer + nBridge) {
-            u = (rng() - 0.5) * 0.72;
-            ang = rng() * Math.PI * 2;
-            r = 0.048 + rng() * 0.025;
-            out[i * 3] = u;
-            out[i * 3 + 1] = Math.cos(ang) * r;
-            out[i * 3 + 2] = Math.sin(ang) * r;
+          } else if (i < nRacks + nEcg + nCross) {
+            // 3D meditsiinirist klastri kohal (kriitilised haiglateenused)
+            var horiz = i % 2 === 0;
+            if (horiz) {
+              x = (rng() - 0.5) * 0.34;
+              y = 0.32 + (rng() - 0.5) * 0.11;
+            } else {
+              x = (rng() - 0.5) * 0.11;
+              y = 0.32 + (rng() - 0.5) * 0.34;
+            }
+            z = (rng() - 0.5) * 0.06;
+            out[i * 3] = x;
+            out[i * 3 + 1] = y;
+            out[i * 3 + 2] = z;
           } else {
+            // 28 Windows 11 VDI klienditöökohta laial korrapärasel orbiidiringil
             var vdi = i % 28;
             ang = (vdi / 28) * Math.PI * 2;
-            var clusterR = 0.04 * rng();
-            var ca = rng() * Math.PI * 2;
-            var orbR = 0.94;
-            out[i * 3] = Math.cos(ang) * orbR + Math.cos(ca) * clusterR;
-            out[i * 3 + 1] = Math.sin(ang) * orbR * 0.32 + (rng() - 0.5) * 0.04;
-            out[i * 3 + 2] = Math.sin(ang) * orbR * 0.80 + Math.sin(ca) * clusterR;
+            var sq = (rng() - 0.5) * 0.045;
+            var sq2 = (rng() - 0.5) * 0.045;
+            out[i * 3] = Math.cos(ang) * 1.24 + sq;
+            out[i * 3 + 1] = -0.34 + Math.sin(ang) * 0.12 + (rng() - 0.5) * 0.02;
+            out[i * 3 + 2] = Math.sin(ang) * 0.62 + sq2;
           }
         }
         shapeCache[shape] = out;
@@ -1673,7 +1786,7 @@
       var isCenterLayout = slide.layout === "center";
       var isOverviewLayout = slide.layout === "overview";
       var isIntroBottom = Boolean(slide.introBottom);
-      targetObjLift = isSplitLayout ? 0.11 : (isTopLayout ? -0.66 : (isIntroBottom ? 0.69 : 0.66));
+      targetObjLift = isSplitLayout ? 0.08 : (isTopLayout ? -0.68 : (isIntroBottom ? 0.72 : 0.70));
       var shapeLiftForSlide = activeShape === "monogram" ? 0.0 : targetObjLift;
       setWebGLTargets(activeShape, shapeLiftForSlide, instant, categoryChanged, goingDown);
       targetHasUI = (slide.title || slide.subtitle || isOverviewLayout) ? 1.0 : 0.0;
@@ -1891,7 +2004,7 @@
                 btn = document.createElement("a");
                 btn.setAttribute("href", act.url || "#");
               }
-              btn.className = "hx-stage-link mono" + (act.primary ? " is-primary" : "");
+              btn.className = "hx-stage-link mono" + (act.primary ? " is-primary" : "") + (act.large ? " is-hero-cta" : "");
               var suffix = act.primary && (act.label || "").indexOf("→") === -1 && (act.label || "").indexOf("↑") === -1 ? " →" : "";
               btn.textContent = (act.label || "") + suffix;
               centerActions.appendChild(btn);
