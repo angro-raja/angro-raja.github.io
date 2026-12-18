@@ -526,11 +526,11 @@ textarea:focus-visible {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    var(--line-strong) 14%,
-    var(--line-strong) 86%,
+    rgba(206, 228, 159, 0.45) 14%,
+    rgba(206, 228, 159, 0.45) 86%,
     transparent 100%
   );
-  opacity: 0.72;
+  opacity: 0.85;
 }
 
 .hx-hero-rule::before,
@@ -540,8 +540,8 @@ textarea:focus-visible {
   top: -2px;
   width: 1px;
   height: 5px;
-  background: var(--fg-faint);
-  opacity: 0.55;
+  background: #cee49f;
+  opacity: 0.65;
 }
 
 .hx-hero-rule::before {
@@ -565,8 +565,8 @@ textarea:focus-visible {
   font-weight: 500;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--fg);
-  opacity: 0.86;
+  color: #cee49f;
+  opacity: 0.94;
   text-align: left;
   white-space: nowrap;
 }
@@ -584,9 +584,30 @@ textarea:focus-visible {
   font-size: 10.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--fg-muted);
+  color: #cee49f;
+  opacity: 0.76;
   text-align: right;
   white-space: nowrap;
+}
+
+[data-theme="light"] .hx-hero-rule {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(58, 107, 41, 0.35) 14%,
+    rgba(58, 107, 41, 0.35) 86%,
+    transparent 100%
+  );
+}
+
+[data-theme="light"] .hx-hero-rule::before,
+[data-theme="light"] .hx-hero-rule::after {
+  background: #3a6b29;
+}
+
+[data-theme="light"] .hx-hero-datum-role,
+[data-theme="light"] .hx-hero-datum-loc {
+  color: #3a6b29;
 }
 
 @media (max-width: 720px) {
@@ -727,6 +748,17 @@ textarea:focus-visible {
   border-left: 1px solid var(--line);
   animation: cardFloatIn 0.48s var(--ease-hx) both;
   transition: background-color 0.28s var(--ease-hx);
+}
+
+button.hx-ledger-cell {
+  background: transparent;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 
 .hx-ledger-cell:first-child {

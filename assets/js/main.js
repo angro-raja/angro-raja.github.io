@@ -1013,7 +1013,7 @@
       }
 
       if (shape === "systems-backbone") {
-        // Slaid 02 ("Ehitan süsteeme, mis kestavad"): terav 3D-ekstrudeeritud 3-kihiline serverivirn + sümmeetrilised võrgusiinid ja sõlmed
+        // Slaid 02 ("Ehitan süsteeme, mis kestavad"): 3D-ekstrudeeritud 19" serverikapp (kommutaator + kettasahtlid + UPS) + ühendatud sysadmin CLI terminal (>_)
         var monoSt = buildShape3D("monogram");
         var stCut = Math.floor(PARTICLE_COUNT * 0.96);
         out = sampleExtruded3D(function (octx, ow, oh) {
@@ -1033,59 +1033,107 @@
             octx.fill();
           }
 
-          // Vasakud ja paremad 45-kraadised trükkplaadi/võrgu magistraalrajad + 6 lõppsõlme
-          octx.lineWidth = 14;
+          // Vasakul: 19" Serverikapi raam ja 4 rackmount-moodulit (Switch, Compute, Storage, UPS)
+          var rx = cx - 305, ry = cy - 142, rw = 290, rh = 284;
+          rRect(rx, ry, rw, rh, 18);
+
+          // Keskne struktureeritud võrgusiin serverikapi ja sysadmin terminali vahel
+          octx.lineWidth = 11;
           octx.lineCap = "round";
           octx.lineJoin = "round";
-          var traces = [
-            [[-152, -74], [-222, -74], [-258, -96], [-302, -96]],
-            [[-152, 0],   [-288, 0]],
-            [[-152, 74],  [-222, 74],  [-258, 96],  [-302, 96]],
-            [[152, -74],  [222, -74],  [258, -96],  [302, -96]],
-            [[152, 0],    [288, 0]],
-            [[152, 74],   [222, 74],   [258, 96],   [302, 96]]
-          ];
-          traces.forEach(function (pts) {
+          var busY = [-58, 0, 58];
+          for (var bi = 0; bi < busY.length; bi++) {
             octx.beginPath();
-            octx.moveTo(cx + pts[0][0], cy + pts[0][1]);
-            for (var ti = 1; ti < pts.length; ti++) {
-              octx.lineTo(cx + pts[ti][0], cy + pts[ti][1]);
-            }
+            octx.moveTo(rx + rw - 4, cy + busY[bi]);
+            octx.lineTo(cx + 68, cy + busY[bi]);
             octx.stroke();
-            var last = pts[pts.length - 1];
-            octx.beginPath();
-            octx.arc(cx + last[0], cy + last[1], 23, 0, Math.PI * 2);
-            octx.fill();
-          });
-
-          // Keskne 3-kihiline 1U/2U serveriplokk (3 ümarate nurkadega moodulit)
-          var bw = 304, bh = 56, gap = 18;
-          for (var b = -1; b <= 1; b++) {
-            var by = cy + b * (bh + gap) - bh / 2;
-            rRect(cx - bw / 2, by, bw, bh, 14);
           }
+          // Keskmine võrgusõlm / patch-sõlm siinil
+          octx.beginPath();
+          octx.arc(cx + 26, cy, 20, 0, Math.PI * 2);
+          octx.fill();
 
-          // Negatiivse ruumi väljalõiked: kettasahtlid, siiniriba, staatuse LED-rõngad ja võrgusõlmede südamikud
+          // Paremal: Sysadmin CLI Terminal / Halduskonsool (ekraan + jalg + alus)
+          var tx = cx + 66, ty = cy - 114, tw = 244, th = 186;
+          rRect(tx, ty, tw, th, 16);
+          // Monitori jalg ja alus
+          rRect(tx + tw / 2 - 18, ty + th - 2, 36, 36, 4);
+          rRect(tx + tw / 2 - 64, ty + th + 28, 128, 16, 8);
+
+          // Negatiivse ruumi väljalõiked: kapi moodulid, RJ45 pordid, hot-swap kettasahtlid, terminali ">_" viip
           octx.globalCompositeOperation = "destination-out";
-          for (var b2 = -1; b2 <= 1; b2++) {
-            var my = cy + b2 * (bh + gap);
-            for (var s = 0; s < 3; s++) {
-              rRect(cx - 126 + s * 22, my - 14, 11, 28, 4);
-            }
-            rRect(cx - 42, my - 5.5, 108, 11, 5);
-            octx.beginPath();
-            octx.arc(cx + 94, my, 9.5, 0, Math.PI * 2);
-            octx.arc(cx + 122, my, 9.5, 0, Math.PI * 2);
-            octx.fill();
-          }
-          traces.forEach(function (pts) {
-            var last = pts[pts.length - 1];
-            octx.beginPath();
-            octx.arc(cx + last[0], cy + last[1], 10, 0, Math.PI * 2);
-            octx.fill();
-          });
+
+          // Serverikapi sisemised moodulite vahed ja kinnitusdetailid
+          var ux = rx + 18, uw = rw - 36;
+          // 1U Switch / Patch panel (8 RJ45 porti)
+          var u1y = ry + 20;
+          rRect(ux, u1y, uw, 44, 7);
+          // 2U Compute Server (4 vertikaalset NVMe sahtlit + LED-id)
+          var u2y = ry + 76;
+          rRect(ux, u2y, uw, 58, 8);
+          // 2U Storage / RAID Array (horisontaalsed kettamoodulid)
+          var u3y = ry + 146;
+          rRect(ux, u3y, uw, 58, 8);
+          // 1U UPS / Toiteplokk
+          var u4y = ry + 216;
+          rRect(ux, u4y, uw, 46, 7);
+
+          // Terminali ekraani sisu väljalõige (raam jääb alles)
+          rRect(tx + 18, ty + 18, tw - 36, th - 36, 9);
+
+          // Võrgusõlme keskmine auk
+          octx.beginPath();
+          octx.arc(cx + 26, cy, 8, 0, Math.PI * 2);
+          octx.fill();
+
           octx.globalCompositeOperation = "source-over";
-        }, PARTICLE_COUNT, 1.24, 0.49, 0.22, 760, 300, 0.0);
+
+          // Lisame väljalõigatud moodulite sisse positiivsed riistvaradetailid (pordid, kettad, ">_" viip)
+          // 1U Switch: 7 RJ45 klotsi + 2 SFP+ moodulit
+          for (var p = 0; p < 6; p++) {
+            rRect(ux + 12 + p * 28, u1y + 12, 18, 20, 3);
+          }
+          rRect(ux + uw - 56, u1y + 10, 20, 24, 4);
+          rRect(ux + uw - 30, u1y + 10, 18, 24, 4);
+
+          // 2U Compute: 4 vertikaalset kettasahtlit + 2 staatuse LED rõngast
+          for (var d = 0; d < 4; d++) {
+            rRect(ux + 12 + d * 36, u2y + 11, 26, 36, 4);
+          }
+          octx.beginPath();
+          octx.arc(ux + uw - 44, u2y + 29, 9, 0, Math.PI * 2);
+          octx.arc(ux + uw - 20, u2y + 29, 9, 0, Math.PI * 2);
+          octx.fill();
+
+          // 2U Storage: 3x2 horisontaalset RAID kettasiini
+          for (var r = 0; r < 2; r++) {
+            for (var c = 0; c < 3; c++) {
+              rRect(ux + 12 + c * 78, u3y + 11 + r * 20, 66, 14, 4);
+            }
+          }
+
+          // 1U UPS: laetuse indikaatorribad + toitelüliti
+          for (var b = 0; b < 5; b++) {
+            rRect(ux + 14 + b * 24, u4y + 14, 16, 18, 3);
+          }
+          octx.beginPath();
+          octx.arc(ux + uw - 26, u4y + 23, 10, 0, Math.PI * 2);
+          octx.fill();
+
+          // Terminali ekraanil ">_" CLI viip ja 3 telemeetria käsurida
+          octx.lineWidth = 10;
+          octx.beginPath();
+          octx.moveTo(tx + 44, ty + 54);
+          octx.lineTo(tx + 68, ty + 70);
+          octx.lineTo(tx + 44, ty + 86);
+          octx.stroke();
+          // "_" kursor
+          rRect(tx + 80, ty + 80, 28, 10, 3);
+          // Käsuread / logid
+          rRect(tx + 44, ty + 108, 146, 10, 4);
+          rRect(tx + 44, ty + 128, 112, 10, 4);
+          rRect(tx + 44, ty + 148, 132, 10, 4);
+        }, PARTICLE_COUNT, 1.24, 0.64, 0.25, 720, 380, 0.0);
 
         for (i = stCut; i < PARTICLE_COUNT; i++) {
           out[i * 3] = monoSt[i * 3];
@@ -1606,7 +1654,9 @@
 
       var rgb = slide.color ? hexToRgb(slide.color) : (currentTheme() === "light" ? [28, 26, 23] : [234, 237, 242]);
       targetColorA = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
-      var rgbB = activeShape === "monogram" ? [250, 251, 255] : [Math.min(255, rgb[0] + 45), Math.min(255, rgb[1] + 45), Math.min(255, rgb[2] + 45)];
+      var rgbB = activeShape === "monogram"
+        ? (currentTheme() === "light" ? [56, 102, 46] : [206, 228, 159])
+        : [Math.min(255, rgb[0] + 45), Math.min(255, rgb[1] + 45), Math.min(255, rgb[2] + 45)];
       targetColorB = [rgbB[0] / 255, rgbB[1] / 255, rgbB[2] / 255];
 
       function updateCenterDom() {
@@ -1656,9 +1706,12 @@
             centerCards.hidden = false;
             centerCards.innerHTML = "";
             slide.cards.forEach(function (cardData) {
-              var el = document.createElement(cardData.href ? "a" : "div");
-              el.className = "hx-ledger-cell" + (cardData.href ? " is-clickable" : "");
+              var isJump = typeof cardData.jump === "number";
+              var el = document.createElement(cardData.href ? "a" : (isJump ? "button" : "div"));
+              if (isJump) el.type = "button";
+              el.className = "hx-ledger-cell" + ((cardData.href || isJump) ? " is-clickable" : "");
               if (cardData.href) el.setAttribute("href", cardData.href);
+              if (isJump) el.addEventListener("click", function () { applySlide(cardData.jump, false); });
               el.innerHTML =
                 '<h3>' + cardData.title + '</h3>' +
                 '<p>' + cardData.desc + '</p>';
@@ -1749,14 +1802,15 @@
 
       var isFirstSlide = currentIndex === 0;
       var isSecondSlide = currentIndex === 1;
+      var isOverviewSlide = currentIndex === 2;
       var isLastSlide = currentIndex === slidesData.length - 1;
       if (scrollHint) {
-        scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isSecondSlide && !isLastSlide);
+        scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isSecondSlide && !isOverviewSlide && !isLastSlide);
         scrollHint.classList.toggle("is-back-top", isLastSlide);
-        scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : (isSecondSlide ? "Keri alla, et avada e-portfoolio" : "Keri alla jätkamiseks"));
+        scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : (isSecondSlide ? "Keri alla, et avada e-portfoolio ülevaade" : (isOverviewSlide ? "Keri alla: kooli projektid ja lõputöö" : "Keri alla jätkamiseks")));
       }
       if (scrollLabel) {
-        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : (isSecondSlide ? "Keri alla, et avada e-portfoolio" : "Keri alla jätkamiseks");
+        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : (isSecondSlide ? "Keri alla, et avada e-portfoolio" : (isOverviewSlide ? "Keri alla: kooli projektid" : "Keri alla jätkamiseks"));
       }
       if (stageCounter) {
         var curStr = (currentIndex + 1 < 10 ? "0" : "") + (currentIndex + 1);
@@ -1929,7 +1983,7 @@
     if (scrollHint) {
       scrollHint.addEventListener("click", function () {
         if (currentIndex === slidesData.length - 1) applySlide(0, false);
-        else if ((currentIndex === 0 || currentIndex === 1) && currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
+        else if (currentIndex <= 2 && currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
       });
     }
 
@@ -1997,6 +2051,10 @@
         if (!slide.color) {
           var rgbT = currentTheme() === "light" ? [28, 26, 23] : [227, 229, 234];
           targetColorA = [rgbT[0] / 255, rgbT[1] / 255, rgbT[2] / 255];
+          if (activeShape === "monogram") {
+            var rgbTB = currentTheme() === "light" ? [56, 102, 46] : [206, 228, 159];
+            targetColorB = [rgbTB[0] / 255, rgbTB[1] / 255, rgbTB[2] / 255];
+          }
         }
       });
     });
