@@ -9,8 +9,8 @@
   --bg-raised-hover: #1b1d25;
   --bg-chip: #1e2029;
   --fg: #e3e5ea;
-  --fg-muted: #a7a8ac;
-  --fg-faint: #7c7c80;
+  --fg-muted: #b0b3bb;
+  --fg-faint: #9296a0;
   --line: #1c202a;
   --line-strong: #2c3140;
   --ok: #3db634;
@@ -72,6 +72,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -79,6 +80,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   background-color: var(--bg);
@@ -127,7 +129,7 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 1.5px solid var(--fg);
+  outline: 2px solid var(--hx-accent, #cee49f);
   outline-offset: 3px;
 }
 
@@ -5951,4 +5953,78 @@ body.is-stage-light-slide .menu-toggle span {
   width: 0%;
   background: linear-gradient(90deg, #e88472, #cee49f, #7dd898);
   transition: width 0.55s var(--ease-hx);
+}
+
+/* WebGL / No-JS varutüpograafia ja ligipääsetavus (WCAG + prefers-reduced-motion) */
+.stage-hero-fallback {
+  display: none;
+  position: fixed;
+  left: 50%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-family: "Space Grotesk", var(--font-sans);
+  font-size: clamp(54px, 10.5vw, 128px);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  pointer-events: none;
+}
+
+.ennisz-stage.is-webgl-fallback.is-hero-slide .stage-hero-fallback {
+  display: flex;
+}
+
+.stage-noscript-hero {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: #0a0b0d;
+  color: #e3e5ea;
+  text-align: center;
+}
+
+.stage-noscript-hero h1 {
+  margin: 0;
+  font-family: "Space Grotesk", var(--font-sans);
+  font-size: clamp(48px, 10vw, 112px);
+  line-height: 0.95;
+}
+
+.stage-noscript-hero nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #cee49f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  html.is-revealed .hx-topbar,
+  html.is-revealed .stage-rail,
+  html.is-revealed .stage-pager,
+  html.is-revealed .hud-corner,
+  html.is-revealed .stage-hero-sub,
+  html.is-revealed .stage-bottom-center,
+  .stage-center.is-particle-emerge .stage-head-group,
+  .stage-center.is-particle-emerge .stage-cards,
+  .stage-center.is-particle-emerge .hx-ledger-cell,
+  .stage-center.is-particle-emerge .stage-extra-strip,
+  .stage-center.is-particle-emerge .stage-actions {
+    animation: none !important;
+  }
 }

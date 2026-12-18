@@ -2101,6 +2101,18 @@
           railTrackFill3.style.opacity = "0";
         }
       }
+      stage.classList.toggle("is-hero-slide", currentIndex === 0);
+      if (prefersReduced && gl && glProgram) {
+        hasUISmooth = targetHasUI;
+        currentObjLift = targetObjLift;
+        currentUiCenterY = targetUiCenterY;
+        currentFullBackdrop = targetFullBackdrop;
+        for (var ciR = 0; ciR < 3; ciR++) {
+          currentColorA[ciR] = targetColorA[ciR];
+          currentColorB[ciR] = targetColorB[ciR];
+        }
+        window.requestAnimationFrame(render);
+      }
     }
 
     function resize() {
@@ -2110,6 +2122,7 @@
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+      if (prefersReduced && gl && glProgram) window.requestAnimationFrame(render);
     }
 
     resize();
@@ -2455,10 +2468,14 @@
       if (!prefersReduced) window.requestAnimationFrame(render);
     }
 
+    if (!gl || !glProgram) {
+      stage.classList.add("is-webgl-fallback");
+    }
+
     if (window.location.hash === "#projektid") applySlide(workOffset, true);
     else applySlide(0, true);
 
-    if (gl && glProgram && document.documentElement.classList.contains("is-loading")) {
+    if (gl && glProgram && !prefersReduced && document.documentElement.classList.contains("is-loading")) {
       window.vocoStageLoader = true;
       var spaceArr = buildShape3D("loader-space");
       arrFrom.set(spaceArr);
