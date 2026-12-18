@@ -711,10 +711,10 @@
         "  float isStar = step(0.959, aMeta.x);" +
         "  if (m < 0.5) {" +
         "    float idleW = 1.0 - uMouseActive * 0.45;" +
-        "    p.y += sin(uTime * 1.12 - p.x * 2.05) * 0.026 + cos(uTime * 0.68 + p.x * 0.9) * 0.011;" +
-        "    p.z += cos(uTime * 0.92 + p.x * 1.75 + aMeta.y * 0.25) * 0.042;" +
-        "    float rY0 = uRotY * 0.22 + sin(uTime * 0.48) * 0.19 * idleW;" +
-        "    float rX0 = uRotX * 0.15 + cos(uTime * 0.36) * 0.105 * idleW;" +
+        "    p.y += sin(uTime * 0.82 - p.x * 1.35) * 0.010 + cos(uTime * 0.52 + p.x * 0.65) * 0.004;" +
+        "    p.z += cos(uTime * 0.72 + p.x * 1.25 + aMeta.y * 0.25) * 0.022;" +
+        "    float rY0 = uRotY * 0.20 + sin(uTime * 0.40) * 0.105 * idleW;" +
+        "    float rX0 = uRotX * 0.13 + cos(uTime * 0.30) * 0.055 * idleW;" +
         "    float cy0 = cos(rY0), sy0 = sin(rY0);" +
         "    p.xz = mat2(cy0, -sy0, sy0, cy0) * p.xz;" +
         "    float cx0 = cos(rX0), sx0 = sin(rX0);" +
@@ -754,7 +754,7 @@
         "    p.xz = mat2(cy3, -sy3, sy3, cy3) * p.xz;" +
         "    float cx3 = cos(rX3), sx3 = sin(rX3);" +
         "    p.yz = mat2(cx3, -sx3, sx3, cx3) * p.yz;" +
-        "  } else {" +
+        "  } else if (m < 4.5) {" +
         "    float wf = sin(p.x * 1.85 + uTime * 0.72) * 0.08 + cos(p.y * 2.4 - uTime * 0.54 + p.z * 2.0) * 0.06;" +
         "    p.z += wf * 1.4;" +
         "    p.y += wf * 0.45;" +
@@ -764,6 +764,14 @@
         "    p.xz = mat2(cy4, -sy4, sy4, cy4) * p.xz;" +
         "    float cx4 = cos(rX4), sx4 = sin(rX4);" +
         "    p.yz = mat2(cx4, -sx4, sx4, cx4) * p.yz;" +
+        "  } else {" +
+        "    float rY5 = sin(uTime * 0.32) * 0.26 + uRotY * 0.62;" +
+        "    float rX5 = 0.30 + cos(uTime * 0.26) * 0.05 + uRotX * 0.42;" +
+        "    float cy5 = cos(rY5), sy5 = sin(rY5);" +
+        "    p.xz = mat2(cy5, -sy5, sy5, cy5) * p.xz;" +
+        "    float cx5 = cos(rX5), sx5 = sin(rX5);" +
+        "    p.yz = mat2(cx5, -sx5, sx5, cx5) * p.yz;" +
+        "    gOut = smoothstep(0.68, 1.0, sin(raw.x * 2.4 - uTime * 1.65)) * 0.32;" +
         "  }" +
         "  float baseScale = uAspect < 1.0 ? 0.56 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.56;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -983,6 +991,7 @@
 
     function modeForShape(shape) {
       if (shape === "monogram") return 0.0;
+      if (shape === "systems-backbone") return 5.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "tree" || shape === "linux-terminal" || shape === "smart-home") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
@@ -1014,145 +1023,116 @@
       }
 
       if (shape === "systems-backbone") {
-        // Slaid 02 ("Ehitan süsteeme, mis kestavad"): tõeline 3D pöörlev 42U serverikapp (5 moodulit: Switch, 2x Proxmox HV, ZFS RAID, UPS) + kahekordne telemeetriaorbiit ja 6 võrgusõlme
+        // Slaid 02 ("Ehitan süsteeme, mis kestavad"): lai, maitsekas ja arhitektuurne 3-sõlmeline 3D HA-serveriklaster + topelt fiibersillad + rahulik horisontaalne telemeetriahorisont lehe ülaosas
         var monoSt = buildShape3D("monogram");
         var stCut = Math.floor(PARTICLE_COUNT * 0.96);
-        var nFrame = Math.floor(stCut * 0.25);
-        var nBlades = Math.floor(stCut * 0.47);
-        var rx = 0.41, ry = 0.56, rz = 0.27;
-        var frameEdges = [
-          [[-rx, -ry, -rz], [-rx,  ry, -rz]],
-          [[ rx, -ry, -rz], [ rx,  ry, -rz]],
-          [[ rx, -ry,  rz], [ rx,  ry,  rz]],
-          [[-rx, -ry,  rz], [-rx,  ry,  rz]],
-          [[-rx,  ry, -rz], [ rx,  ry, -rz]],
-          [[ rx,  ry, -rz], [ rx,  ry,  rz]],
-          [[ rx,  ry,  rz], [-rx,  ry,  rz]],
-          [[-rx,  ry,  rz], [-rx,  ry, -rz]],
-          [[-rx, -ry, -rz], [ rx, -ry, -rz]],
-          [[ rx, -ry, -rz], [ rx, -ry,  rz]],
-          [[ rx, -ry,  rz], [-rx, -ry,  rz]],
-          [[-rx, -ry,  rz], [-rx, -ry, -rz]]
+        var nNodes = Math.floor(stCut * 0.56);
+        var nBus = Math.floor(stCut * 0.14);
+        var nodesCfg = [
+          { cx: -0.88, cy: -0.02, cz: -0.02, hx: 0.31, hy: 0.125, hz: 0.22, master: false },
+          { cx:  0.00, cy:  0.04, cz:  0.05, hx: 0.37, hy: 0.155, hz: 0.25, master: true  },
+          { cx:  0.88, cy: -0.02, cz: -0.02, hx: 0.31, hy: 0.125, hz: 0.22, master: false }
         ];
-        var bladeYs = [0.40, 0.20, 0.0, -0.20, -0.40];
-        var bw = 0.37, bd = 0.24, bh = 0.052;
+        var boxEdges = [
+          [[-1, -1, -1], [ 1, -1, -1]], [[ 1, -1, -1], [ 1, -1,  1]],
+          [[ 1, -1,  1], [-1, -1,  1]], [[-1, -1,  1], [-1, -1, -1]],
+          [[-1,  1, -1], [ 1,  1, -1]], [[ 1,  1, -1], [ 1,  1,  1]],
+          [[ 1,  1,  1], [-1,  1,  1]], [[-1,  1,  1], [-1,  1, -1]],
+          [[-1, -1, -1], [-1,  1, -1]], [[ 1, -1, -1], [ 1,  1, -1]],
+          [[ 1, -1,  1], [ 1,  1,  1]], [[-1, -1,  1], [-1,  1,  1]]
+        ];
 
         for (i = 0; i < stCut; i++) {
-          if (i < nFrame) {
-            // 12 laserteravat 3D serverikapi kandeposti ja raamiserva
-            var fe = frameEdges[i % 12];
-            var tf = rng();
-            x = fe[0][0] + (fe[1][0] - fe[0][0]) * tf + (rng() - 0.5) * 0.011;
-            y = fe[0][1] + (fe[1][1] - fe[0][1]) * tf + (rng() - 0.5) * 0.011;
-            z = fe[0][2] + (fe[1][2] - fe[0][2]) * tf + (rng() - 0.5) * 0.011;
-          } else if (i < nFrame + nBlades) {
-            // 5 horisontaalset 3D rackmount-moodulit + esipaneeli pordid, NVMe/RAID kettasahtlid ja LED-id
-            var bi = i - nFrame;
-            var bIdx = bi % 5;
-            var by0 = bladeYs[bIdx];
-            var sub = (bi / 5) | 0;
-            if (sub % 2 === 0) {
-              // Mooduli 3D korpuse servad ja külgrelsid
-              var be = sub % 8;
-              var tb = rng();
-              if (be === 0) { x = (tb - 0.5) * 2 * bw; y = by0 + bh; z = bd; }
-              else if (be === 1) { x = (tb - 0.5) * 2 * bw; y = by0 - bh; z = bd; }
-              else if (be === 2) { x = (tb - 0.5) * 2 * bw; y = by0 + bh * 0.7; z = -bd; }
-              else if (be === 3) { x = (tb - 0.5) * 2 * bw; y = by0 - bh * 0.7; z = -bd; }
-              else if (be === 4) { x = -bw; y = by0 + (rng() - 0.5) * bh * 1.6; z = (tb - 0.5) * 2 * bd; }
-              else if (be === 5) { x =  bw; y = by0 + (rng() - 0.5) * bh * 1.6; z = (tb - 0.5) * 2 * bd; }
-              else if (be === 6) { x = -bw; y = by0 + (tb - 0.5) * 2 * bh; z = bd; }
-              else { x = bw; y = by0 + (tb - 0.5) * 2 * bh; z = bd; }
-              x += (rng() - 0.5) * 0.009;
-              y += (rng() - 0.5) * 0.009;
-              z += (rng() - 0.5) * 0.009;
-            } else {
-              // Esipaneeli riistvara telemeetria (Switch RJ45/SFP+, Proxmox NVMe sahtlid, ZFS RAID kettad, UPS)
-              z = bd + 0.008 + (rng() - 0.5) * 0.008;
-              if (bIdx === 0) {
-                // 1U Core Switch: 12 RJ45 / SFP+ pordipesa
-                var port = sub % 12;
-                var px0 = -0.31 + port * 0.056;
-                var pa = rng() * Math.PI * 2;
-                x = px0 + Math.cos(pa) * 0.016;
-                y = by0 + Math.sin(pa) * 0.022;
-              } else if (bIdx === 1 || bIdx === 2) {
-                // 2x Proxmox VE Hypervisor: 6 vertikaalset hot-swap NVMe sahtlit + iDRAC staatuse LED-id
-                var slot = sub % 8;
-                if (slot < 6) {
-                  x = -0.31 + slot * 0.072 + (rng() - 0.5) * 0.016;
-                  y = by0 + (rng() - 0.5) * 0.076;
-                } else {
-                  var ledA = rng() * Math.PI * 2;
-                  var ledR = 0.016 * Math.sqrt(rng());
-                  x = (slot === 6 ? 0.21 : 0.29) + Math.cos(ledA) * ledR;
-                  y = by0 + Math.sin(ledA) * ledR;
-                }
-              } else if (bIdx === 3) {
-                // ZFS / RAID Salvestusmassiiv: 10 tihedat SAS/SSD kettakassetti
-                var disk = sub % 10;
-                x = -0.32 + disk * 0.071 + (rng() - 0.5) * 0.018;
-                y = by0 + (rng() - 0.5) * 0.078;
+          if (i < nNodes) {
+            // 3 laia madala profiiliga 3D rackmount-serverisõlme (Node A, Core Master, Node B)
+            var nd = nodesCfg[i % 3];
+            var ni = (i / 3) | 0;
+            if (ni % 3 !== 2) {
+              // 12 arhitektuurset 3D korpuse serva + vaheplaat
+              var eIdx = ni % 14;
+              var te = rng();
+              if (eIdx < 12) {
+                var be0 = boxEdges[eIdx];
+                x = nd.cx + (be0[0][0] + (be0[1][0] - be0[0][0]) * te) * nd.hx;
+                y = nd.cy + (be0[0][1] + (be0[1][1] - be0[0][1]) * te) * nd.hy;
+                z = nd.cz + (be0[0][2] + (be0[1][2] - be0[0][2]) * te) * nd.hz;
               } else {
-                // Enterprise UPS / PDU: koormusriba + toitesõlm
-                if (sub % 5 === 0) {
-                  var pwrA = rng() * Math.PI * 2;
-                  x = 0.27 + Math.cos(pwrA) * 0.024;
-                  y = by0 + Math.sin(pwrA) * 0.024;
+                // Horisontaalne 1U rack-vaheplaat esiküljel
+                x = nd.cx + (te - 0.5) * 2.0 * nd.hx;
+                y = nd.cy + (eIdx === 12 ? 0.0 : -nd.hy * 0.35);
+                z = nd.cz + nd.hz;
+              }
+              x += (rng() - 0.5) * 0.008;
+              y += (rng() - 0.5) * 0.008;
+              z += (rng() - 0.5) * 0.008;
+            } else {
+              // Maitsekad esipaneeli riistvaradetailid (NVMe sahtlijooned + staatuse majakad)
+              z = nd.cz + nd.hz + 0.006 + (rng() - 0.5) * 0.006;
+              if (nd.master) {
+                var mp = ni % 8;
+                if (mp < 6) {
+                  x = nd.cx - 0.25 + mp * 0.082 + (rng() - 0.5) * 0.012;
+                  y = nd.cy + (mp % 2 === 0 ? 0.055 : -0.055) + (rng() - 0.5) * 0.022;
                 } else {
-                  x = -0.31 + rng() * 0.48;
-                  y = by0 + (sub % 2 === 0 ? 0.016 : -0.016) + (rng() - 0.5) * 0.007;
+                  var ma = rng() * Math.PI * 2;
+                  var mr = 0.018 * Math.sqrt(rng());
+                  x = nd.cx + (mp === 6 ? 0.22 : 0.28) + Math.cos(ma) * mr;
+                  y = nd.cy + Math.sin(ma) * mr;
+                }
+              } else {
+                var sp = ni % 6;
+                if (sp < 4) {
+                  x = nd.cx - 0.21 + sp * 0.095 + (rng() - 0.5) * 0.009;
+                  y = nd.cy + (rng() - 0.5) * (nd.hy * 1.35);
+                } else {
+                  var sa = rng() * Math.PI * 2;
+                  var sr = 0.015 * Math.sqrt(rng());
+                  x = nd.cx + (sp === 4 ? 0.17 : 0.23) + Math.cos(sa) * sr;
+                  y = nd.cy + 0.03 + Math.sin(sa) * sr;
                 }
               }
             }
+          } else if (i < nNodes + nBus) {
+            // Topelt HA fiiber- ja sünkroonsillad kolme serverisõlme vahel
+            var bi2 = i - nNodes;
+            var leftGap = bi2 % 2 === 0;
+            var lane = (bi2 / 2) | 0;
+            var tb2 = rng();
+            var xStart = leftGap ? -0.57 : 0.37;
+            var xEnd = leftGap ? -0.37 : 0.57;
+            x = xStart + (xEnd - xStart) * tb2;
+            y = (lane % 2 === 0 ? 0.035 : -0.025) + (rng() - 0.5) * 0.007;
+            z = (lane % 4 < 2 ? 0.09 : -0.07) + (rng() - 0.5) * 0.007;
           } else {
-            // 2 ristuvat 3D võrgu/seire telemeetriaorbiiti + 6 satelliitsõlme ja fiiber-uplink kiired
-            var oi = i - nFrame - nBlades;
-            var oRem = Math.max(1, stCut - nFrame - nBlades);
-            var frac = oi / oRem;
-            if (frac < 0.68) {
-              var ringIdx = oi % 2;
-              ang = rng() * Math.PI * 2;
-              var rr0 = (ringIdx === 0 ? 0.96 : 1.07) + (rng() - 0.5) * 0.018;
-              var tx0 = ringIdx === 0 ? 0.52 : -0.46;
-              var tz0 = ringIdx === 0 ? 0.34 : -0.38;
-              var cx0 = Math.cos(ang) * rr0;
-              var sz0 = Math.sin(ang) * rr0;
-              var y1 = -sz0 * Math.sin(tx0);
-              var z1 = sz0 * Math.cos(tx0);
-              x = cx0 * Math.cos(tz0) - y1 * Math.sin(tz0);
-              y = cx0 * Math.sin(tz0) + y1 * Math.cos(tz0);
-              z = z1;
+            // Lai, rahulik kahekordne elliptiline 3D võrguhorisont + 8 telemeetriasõlme
+            var hi = i - nNodes - nBus;
+            var hRem = Math.max(1, stCut - nNodes - nBus);
+            if (hi / hRem < 0.80) {
+              var outer = hi % 2 === 0;
+              ang = rng() * Math.PI * 2.0;
+              var erx = (outer ? 1.62 : 1.48) + (rng() - 0.5) * 0.016;
+              var erz = (outer ? 0.78 : 0.68) + (rng() - 0.5) * 0.016;
+              var rawX = Math.cos(ang) * erx;
+              var rawZ = Math.sin(ang) * erz;
+              var tiltH = outer ? 0.11 : -0.09;
+              x = rawX;
+              y = rawZ * Math.sin(tiltH) - 0.02 + (rng() - 0.5) * 0.008;
+              z = rawZ * Math.cos(tiltH);
             } else {
-              // 6 helendavat 3D võrgusõlme + uplink ühenduskiired kommutaatorisse
-              var nodeIdx = oi % 6;
-              var nAng = (nodeIdx / 6) * Math.PI * 2 + 0.35;
-              var nRing = nodeIdx % 2;
-              var nRad = nRing === 0 ? 0.96 : 1.07;
-              var ntx = nRing === 0 ? 0.52 : -0.46;
-              var ntz = nRing === 0 ? 0.34 : -0.38;
-              var ncx = Math.cos(nAng) * nRad;
-              var nsz = Math.sin(nAng) * nRad;
-              var ny1 = -nsz * Math.sin(ntx);
-              var nz1 = nsz * Math.cos(ntx);
-              var nx = ncx * Math.cos(ntz) - ny1 * Math.sin(ntz);
-              var ny = ncx * Math.sin(ntz) + ny1 * Math.cos(ntz);
-              var nz = nz1;
-              if (oi % 3 === 0) {
-                // Uplink kiir serverikapi kommutaatorist võrgusõlme
-                var tu = 0.32 + rng() * 0.68;
-                x = nx * tu + (rng() - 0.5) * 0.01;
-                y = 0.40 * (1.0 - tu) + ny * tu + (rng() - 0.5) * 0.01;
-                z = nz * tu + (rng() - 0.5) * 0.01;
-              } else {
-                // Tihe 3D võrgusõlme tuum
-                phi = Math.acos(1 - 2 * rng());
-                theta = rng() * Math.PI * 2;
-                r = 0.044 * Math.cbrt(rng());
-                x = nx + r * Math.sin(phi) * Math.cos(theta);
-                y = ny + r * Math.cos(phi);
-                z = nz + r * Math.sin(phi) * Math.sin(theta);
-              }
+              var wp = hi % 8;
+              var wAng = (wp / 8) * Math.PI * 2.0 + 0.38;
+              var wOuter = wp % 2 === 0;
+              var wx = Math.cos(wAng) * (wOuter ? 1.62 : 1.48);
+              var wz0 = Math.sin(wAng) * (wOuter ? 0.78 : 0.68);
+              var wt = wOuter ? 0.11 : -0.09;
+              var wy = wz0 * Math.sin(wt) - 0.02;
+              var wz = wz0 * Math.cos(wt);
+              phi = Math.acos(1 - 2 * rng());
+              theta = rng() * Math.PI * 2;
+              r = 0.034 * Math.cbrt(rng());
+              x = wx + r * Math.sin(phi) * Math.cos(theta);
+              y = wy + r * Math.cos(phi);
+              z = wz + r * Math.sin(phi) * Math.sin(theta);
             }
           }
           out[i * 3] = x;
@@ -1685,7 +1665,8 @@
       var isSplitLayout = slide.layout === "split";
       var isCenterLayout = slide.layout === "center";
       var isOverviewLayout = slide.layout === "overview";
-      targetObjLift = isSplitLayout ? -0.03 : (isTopLayout ? -0.54 : 0.58);
+      var isIntroBottom = Boolean(slide.introBottom);
+      targetObjLift = isSplitLayout ? -0.03 : (isTopLayout ? -0.54 : (isIntroBottom ? 0.68 : 0.58));
       var shapeLiftForSlide = activeShape === "monogram" ? 0.0 : targetObjLift;
       setWebGLTargets(activeShape, shapeLiftForSlide, instant, categoryChanged, goingDown);
       targetHasUI = (slide.title || slide.subtitle || isOverviewLayout) ? 1.0 : 0.0;
@@ -1724,6 +1705,7 @@
           centerWrap.classList.toggle("is-layout-split", isSplitLayout);
           centerWrap.classList.toggle("is-layout-center", isCenterLayout);
           centerWrap.classList.toggle("is-layout-overview", isOverviewLayout);
+          centerWrap.classList.toggle("is-intro-bottom", isIntroBottom);
           centerWrap.classList.toggle("is-about-wide", Boolean(slide.about));
         }
         if (centerKicker) {
@@ -1758,37 +1740,51 @@
         if (centerOverview) {
           if (hasOverview) {
             centerOverview.hidden = false;
-            var sumHtml = slide.overviewSummary
-              ? '<div class="ov-head-meta mono">' + escHtml(slide.overviewSummary) + '</div>'
-              : "";
-            var bandsHtml = "";
+            var colsHtml = "";
             slide.overviewGroups.forEach(function (grp) {
               var acc = grp.accent || "#cee49f";
-              var rowsHtml = "";
+              var linksHtml = "";
               (grp.items || []).forEach(function (it) {
-                rowsHtml +=
-                  '<button type="button" class="ov-row" data-ov-jump="' + Number(it.jump || 0) + '" style="--ov-accent:' + escHtml(acc) + ';">' +
-                  '<span class="ov-row-num mono">' + escHtml(it.num) + '</span>' +
-                  '<span class="ov-row-title">' + escHtml(it.title) + '</span>' +
-                  '<span class="ov-row-tag mono">' + escHtml(it.tag || "") + '</span>' +
-                  '<span class="ov-row-arrow mono" aria-hidden="true">→</span>' +
+                var attr = it.openAllModules
+                  ? 'data-ov-all-modules="1"'
+                  : ('data-ov-jump="' + Number(it.jump || 0) + '"');
+                linksHtml +=
+                  '<button type="button" class="ov-triptych-link" ' + attr + '>' +
+                  '<span class="ov-triptych-link-title">' + escHtml(it.title) + '</span>' +
+                  '<span class="ov-triptych-link-right mono">' +
+                  (it.pill ? '<span class="ov-triptych-pill">' + escHtml(it.pill) + '</span>' : '') +
+                  '<span class="ov-triptych-arrow" aria-hidden="true">→</span>' +
+                  '</span>' +
                   '</button>';
               });
-              bandsHtml +=
-                '<div class="ov-band" style="--ov-accent:' + escHtml(acc) + ';">' +
-                '<div class="ov-band-label">' +
-                '<span class="ov-band-name">' + escHtml(grp.label) + '</span>' +
-                (grp.sub ? '<span class="ov-band-sub mono">' + escHtml(grp.sub) + '</span>' : '') +
+              colsHtml +=
+                '<article class="ov-triptych-col" style="--ov-accent:' + escHtml(acc) + ';">' +
+                '<div class="ov-triptych-top">' +
+                '<div class="ov-triptych-eyebrow mono">' +
+                '<span class="ov-triptych-num">' + escHtml(grp.num || "") + '</span>' +
+                '<span class="ov-triptych-badge">' + escHtml(grp.badge || "") + '</span>' +
                 '</div>' +
-                '<div class="ov-band-list">' + rowsHtml + '</div>' +
-                '</div>';
+                '<h3 class="ov-triptych-title">' + escHtml(grp.label) + '</h3>' +
+                (grp.desc ? '<p class="ov-triptych-desc">' + escHtml(grp.desc) + '</p>' : '') +
+                '</div>' +
+                '<div class="ov-triptych-links">' + linksHtml + '</div>' +
+                '</article>';
             });
-            centerOverview.innerHTML = sumHtml + '<div class="ov-directory">' + bandsHtml + '</div>';
+            centerOverview.innerHTML = '<div class="ov-triptych">' + colsHtml + '</div>';
             centerOverview.scrollTop = 0;
             centerOverview.querySelectorAll("[data-ov-jump]").forEach(function (el) {
               el.addEventListener("click", function () {
                 var jIdx = parseInt(el.getAttribute("data-ov-jump"), 10);
                 if (!isNaN(jIdx)) applySlide(jIdx, false);
+              });
+            });
+            centerOverview.querySelectorAll("[data-ov-all-modules]").forEach(function (el) {
+              el.addEventListener("click", function () {
+                var donor = null;
+                for (var di = 0; di < slidesData.length; di++) {
+                  if (slidesData[di] && slidesData[di].altCaseData) { donor = slidesData[di]; break; }
+                }
+                if (donor && donor.altCaseData) openSidePanel(donor, donor.altCaseData);
               });
             });
           } else {
@@ -1854,7 +1850,10 @@
                 btn = document.createElement("button");
                 btn.type = "button";
                 btn.addEventListener("click", function () {
-                  var donor = slidesData[workOffset + 1] || slide;
+                  var donor = null;
+                  for (var di = 0; di < slidesData.length; di++) {
+                    if (slidesData[di] && slidesData[di].altCaseData) { donor = slidesData[di]; break; }
+                  }
                   if (donor && donor.altCaseData) openSidePanel(donor, donor.altCaseData);
                 });
               } else if (act.altSideOpen && slide.altCaseData) {
@@ -1903,18 +1902,16 @@
       }
 
       var isFirstSlide = currentIndex === 0;
-      var isSecondSlide = currentIndex === 1;
-      var isOverviewSlide = currentIndex === 2;
       var isLastSlide = currentIndex === slidesData.length - 1;
       stage.classList.toggle("is-work-active", isWork);
-      stage.classList.toggle("is-work-overview", isOverviewSlide);
+      stage.classList.toggle("is-work-overview", false);
       if (scrollHint) {
-        scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isSecondSlide && !isLastSlide);
+        scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isLastSlide);
         scrollHint.classList.toggle("is-back-top", isLastSlide);
-        scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : (isSecondSlide ? "Keri alla, et avada e-portfoolio ülevaade" : "Keri alla jätkamiseks"));
+        scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : "Keri alla jätkamiseks");
       }
       if (scrollLabel) {
-        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : (isSecondSlide ? "Keri alla, et avada e-portfoolio" : "Keri alla jätkamiseks");
+        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : "Keri alla jätkamiseks";
       }
       if (stageCounter) {
         var curStr = (currentIndex + 1 < 10 ? "0" : "") + (currentIndex + 1);
@@ -1932,7 +1929,7 @@
       var isSkills = slide.section === "skills";
       var isContact = slide.section === "contact";
       stage.classList.toggle("is-skills-active", isSkills);
-      if (railHomeBtn) railHomeBtn.classList.toggle("is-active", !isWork && !isSkills && !isContact);
+      if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 1);
       if (railWorkBtn) railWorkBtn.classList.toggle("is-active", isWork);
       if (railSkillsBtn) railSkillsBtn.classList.toggle("is-active", isSkills);
       if (railContactBtn) railContactBtn.classList.toggle("is-active", isContact);
