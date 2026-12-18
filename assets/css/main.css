@@ -208,8 +208,13 @@ textarea:focus-visible {
 .hud-br {
   bottom: 26px;
   right: 28px;
+  max-width: none;
   text-align: right;
   color: var(--fg-muted);
+}
+
+.hud-br .hx-br-cluster {
+  white-space: nowrap;
 }
 
 .hud-inline {
@@ -6070,16 +6075,38 @@ body.is-stage-light-slide .menu-toggle span {
   animation-delay: 0.16s;
 }
 
-/* 4-veeruline kontaktiriba kopeeritavate kaartide ja GitHub linkidega */
+/* 2×2 kontaktiriba kopeeritavate kaartide ja GitHub linkidega */
 .stage-cards.is-cols-4 {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stage-cards.is-cols-4 .hx-ledger-cell {
+  padding: 13px 18px;
+}
+
+.stage-cards.is-cols-4 .hx-ledger-cell:nth-child(odd) {
+  border-left: 0;
+  padding-left: 6px;
+}
+
+.stage-cards.is-cols-4 .hx-ledger-cell:nth-child(even) {
+  padding-right: 6px;
+}
+
+.stage-cards.is-cols-4 .hx-ledger-cell:nth-child(n+3) {
+  border-top: 1px solid var(--line);
 }
 
 .hx-cell-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
+}
+
+.hx-cell-top h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .hx-cell-badge {
@@ -6101,15 +6128,16 @@ body.is-stage-light-slide .menu-toggle span {
   color: #0b0c0e;
 }
 
-@media (max-width: 1040px) {
-  .stage-cards.is-cols-4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 640px) {
   .stage-cards.is-cols-4 {
     grid-template-columns: 1fr;
+  }
+  .stage-cards.is-cols-4 .hx-ledger-cell {
+    border-left: 0;
+    padding: 10px 12px;
+  }
+  .stage-cards.is-cols-4 .hx-ledger-cell:nth-child(n+2) {
+    border-top: 1px solid var(--line);
   }
 }
 
