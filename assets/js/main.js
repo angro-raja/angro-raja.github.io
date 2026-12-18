@@ -983,7 +983,7 @@
 
     function modeForShape(shape) {
       if (shape === "monogram") return 0.0;
-      if (shape === "about-field") return 4.0;
+      if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "tree" || shape === "linux-terminal" || shape === "smart-home") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
@@ -1236,6 +1236,28 @@
           out[i * 3] = (rng() - 0.5) * 3.4;
           out[i * 3 + 1] = (rng() - 0.5) * 2.1;
           out[i * 3 + 2] = (rng() - 0.5) * 1.4 - 0.3;
+        }
+        shapeCache[shape] = out;
+        return out;
+      }
+
+      if (shape === "overview-halo") {
+        // E-portfoolio ülevaate rahulik taust: keskne lugemisala on 100% puhas must, osakesed taanduvad kaugele perimeetri tähistaevasse
+        var monoOv = buildShape3D("monogram");
+        var ovCut = Math.floor(PARTICLE_COUNT * 0.96);
+        for (i = 0; i < PARTICLE_COUNT; i++) {
+          if (i < ovCut) {
+            ang = (i / ovCut) * Math.PI * 2.0 + (rng() - 0.5) * 0.08;
+            var rxO = 2.55 + rng() * 1.15;
+            var ryO = 1.55 + rng() * 0.75;
+            out[i * 3] = Math.cos(ang) * rxO;
+            out[i * 3 + 1] = Math.sin(ang) * ryO;
+            out[i * 3 + 2] = -2.3 - rng() * 1.5;
+          } else {
+            out[i * 3] = monoOv[i * 3] * 1.15;
+            out[i * 3 + 1] = monoOv[i * 3 + 1] * 1.15;
+            out[i * 3 + 2] = -1.6 - rng() * 0.9;
+          }
         }
         shapeCache[shape] = out;
         return out;
@@ -1573,7 +1595,7 @@
     }
 
     setTimeout(function () {
-      ["systems-backbone", "hospital-ha", "webgl-prism", "homelab-core", "raid", "tree", "topology", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "design-mechanics", "halo"].forEach(function (sh) {
+      ["systems-backbone", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "raid", "tree", "topology", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "design-mechanics", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);
@@ -1678,11 +1700,15 @@
         lightModeSmooth = (currentTheme() === "light" || isSlideToneLight) ? 1.0 : 0.0;
       }
 
-      var rgb = slide.color ? hexToRgb(slide.color) : (currentTheme() === "light" ? [28, 26, 23] : [234, 237, 242]);
+      var rgb = activeShape === "overview-halo"
+        ? (currentTheme() === "light" ? [140, 145, 138] : [78, 86, 82])
+        : (slide.color ? hexToRgb(slide.color) : (currentTheme() === "light" ? [28, 26, 23] : [234, 237, 242]));
       targetColorA = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
-      var rgbB = (activeShape === "monogram" || activeShape === "systems-backbone")
-        ? (currentTheme() === "light" ? [56, 102, 46] : [206, 228, 159])
-        : [Math.min(255, rgb[0] + 45), Math.min(255, rgb[1] + 45), Math.min(255, rgb[2] + 45)];
+      var rgbB = activeShape === "overview-halo"
+        ? (currentTheme() === "light" ? [120, 132, 118] : [98, 112, 96])
+        : ((activeShape === "monogram" || activeShape === "systems-backbone")
+          ? (currentTheme() === "light" ? [56, 102, 46] : [206, 228, 159])
+          : [Math.min(255, rgb[0] + 45), Math.min(255, rgb[1] + 45), Math.min(255, rgb[2] + 45)]);
       targetColorB = [rgbB[0] / 255, rgbB[1] / 255, rgbB[2] / 255];
 
       function updateCenterDom() {
@@ -1732,53 +1758,32 @@
         if (centerOverview) {
           if (hasOverview) {
             centerOverview.hidden = false;
-            var kpiHtml = "";
-            if (Array.isArray(slide.overviewKpis) && slide.overviewKpis.length) {
-              kpiHtml = '<div class="ov-kpi-bar">';
-              slide.overviewKpis.forEach(function (kp) {
-                kpiHtml +=
-                  '<div class="ov-kpi-pill">' +
-                  '<strong class="ov-kpi-val mono">' + escHtml(kp.val) + '</strong>' +
-                  '<span class="ov-kpi-lbl mono">' + escHtml(kp.label) + '</span>' +
-                  '</div>';
-              });
-              kpiHtml += '</div>';
-            }
-            var topColsHtml = "";
-            var bottomHtml = "";
+            var sumHtml = slide.overviewSummary
+              ? '<div class="ov-head-meta mono">' + escHtml(slide.overviewSummary) + '</div>'
+              : "";
+            var bandsHtml = "";
             slide.overviewGroups.forEach(function (grp) {
               var acc = grp.accent || "#cee49f";
-              var itemsHtml = "";
+              var rowsHtml = "";
               (grp.items || []).forEach(function (it) {
-                itemsHtml +=
-                  '<button type="button" class="ov-item-card" data-ov-jump="' + Number(it.jump || 0) + '" style="--ov-accent:' + escHtml(acc) + ';">' +
-                  '<div class="ov-item-top mono">' +
-                  '<span class="ov-item-num">' + escHtml(it.num) + '</span>' +
-                  '<span class="ov-item-badge">' + escHtml(it.badge) + '</span>' +
-                  '</div>' +
-                  '<div class="ov-item-title-row">' +
-                  '<h4>' + escHtml(it.title) + '</h4>' +
-                  '<span class="ov-item-arrow mono" aria-hidden="true">↗</span>' +
-                  '</div>' +
-                  (it.meta ? '<div class="ov-item-meta mono">' + escHtml(it.meta) + '</div>' : '') +
-                  '<p class="ov-item-desc">' + escHtml(it.desc) + '</p>' +
+                rowsHtml +=
+                  '<button type="button" class="ov-row" data-ov-jump="' + Number(it.jump || 0) + '" style="--ov-accent:' + escHtml(acc) + ';">' +
+                  '<span class="ov-row-num mono">' + escHtml(it.num) + '</span>' +
+                  '<span class="ov-row-title">' + escHtml(it.title) + '</span>' +
+                  '<span class="ov-row-tag mono">' + escHtml(it.tag || "") + '</span>' +
+                  '<span class="ov-row-arrow mono" aria-hidden="true">→</span>' +
                   '</button>';
               });
-              var secHtml =
-                '<section class="ov-group ov-group-' + escHtml(grp.layout || "stack") + '" style="--ov-accent:' + escHtml(acc) + ';">' +
-                '<div class="ov-group-head mono">' +
-                '<span class="ov-group-code">' + escHtml(grp.code) + '</span>' +
-                '<span class="ov-group-sub">' + escHtml(grp.label) + '</span>' +
+              bandsHtml +=
+                '<div class="ov-band" style="--ov-accent:' + escHtml(acc) + ';">' +
+                '<div class="ov-band-label">' +
+                '<span class="ov-band-name">' + escHtml(grp.label) + '</span>' +
+                (grp.sub ? '<span class="ov-band-sub mono">' + escHtml(grp.sub) + '</span>' : '') +
                 '</div>' +
-                '<div class="ov-group-items">' + itemsHtml + '</div>' +
-                '</section>';
-              if (grp.layout === "grid4") bottomHtml += secHtml;
-              else topColsHtml += secHtml;
+                '<div class="ov-band-list">' + rowsHtml + '</div>' +
+                '</div>';
             });
-            centerOverview.innerHTML =
-              kpiHtml +
-              '<div class="ov-matrix-top">' + topColsHtml + '</div>' +
-              bottomHtml;
+            centerOverview.innerHTML = sumHtml + '<div class="ov-directory">' + bandsHtml + '</div>';
             centerOverview.scrollTop = 0;
             centerOverview.querySelectorAll("[data-ov-jump]").forEach(function (el) {
               el.addEventListener("click", function () {
@@ -1926,6 +1931,7 @@
 
       var isSkills = slide.section === "skills";
       var isContact = slide.section === "contact";
+      stage.classList.toggle("is-skills-active", isSkills);
       if (railHomeBtn) railHomeBtn.classList.toggle("is-active", !isWork && !isSkills && !isContact);
       if (railWorkBtn) railWorkBtn.classList.toggle("is-active", isWork);
       if (railSkillsBtn) railSkillsBtn.classList.toggle("is-active", isSkills);

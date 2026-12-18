@@ -5346,19 +5346,22 @@ body.is-stage-light-slide .menu-toggle span {
 }
 
 /* ==========================================================================
-   E-PORTFOOLIO FOOKUSREŽIIM KÜLGRIBAL + DRASTILISELT ERISTUV ÜLEVAATE MAATRIKS
+   KÜLGRIBA FOOKUSREŽIIM (E-PORTFOOLIO + OSKUSED / HUVID) & SWISS INDEKS-ÜLEVAADE
    ========================================================================== */
 
-/* Külgribal hägustame/taandame sujuvalt kõik E-portfooliosse mittekuuluvad osad,
-   kui kasutaja sirvib E-portfooliot — kursoriga peale liikudes taastub kohene klikitavus */
+/* Külgribal hägustame/taandame sujuvalt aktiivsesse sektsiooni mittekuuluvad osad,
+   et fookus oleks kohe arusaadav — kursoriga peale liikudes taastub klikitavus */
 .ennisz-stage .rail-main-btn {
   transition: color 0.22s var(--ease), opacity 0.38s var(--ease), filter 0.38s var(--ease), transform 0.38s var(--ease);
 }
 
 .ennisz-stage.is-work-active #rail-home-btn,
 .ennisz-stage.is-work-active #rail-skills-btn,
-.ennisz-stage.is-work-active #rail-contact-btn {
-  opacity: 0.16;
+.ennisz-stage.is-work-active #rail-contact-btn,
+.ennisz-stage.is-skills-active #rail-home-btn,
+.ennisz-stage.is-skills-active #rail-work-btn,
+.ennisz-stage.is-skills-active #rail-contact-btn {
+  opacity: 0.15;
   filter: blur(2.2px);
   transform: translateX(-5px) scale(0.95);
 }
@@ -5376,62 +5379,60 @@ body.is-stage-light-slide .menu-toggle span {
 .ennisz-stage.is-work-active #rail-contact-btn:hover,
 .ennisz-stage.is-work-active #rail-home-btn:focus-visible,
 .ennisz-stage.is-work-active #rail-skills-btn:focus-visible,
-.ennisz-stage.is-work-active #rail-contact-btn:focus-visible {
+.ennisz-stage.is-work-active #rail-contact-btn:focus-visible,
+.ennisz-stage.is-skills-active #rail-home-btn:hover,
+.ennisz-stage.is-skills-active #rail-work-btn:hover,
+.ennisz-stage.is-skills-active #rail-contact-btn:hover,
+.ennisz-stage.is-skills-active #rail-home-btn:focus-visible,
+.ennisz-stage.is-skills-active #rail-work-btn:focus-visible,
+.ennisz-stage.is-skills-active #rail-contact-btn:focus-visible {
   opacity: 0.92;
   filter: blur(0);
   transform: translateX(0) scale(1);
 }
 
-.ennisz-stage.is-work-active #rail-work-btn {
+.ennisz-stage.is-work-active #rail-work-btn,
+.ennisz-stage.is-skills-active #rail-skills-btn {
   color: var(--fg);
   font-weight: 600;
   letter-spacing: 0.01em;
 }
 
-.ennisz-stage.is-work-active #rail-work-sublist.is-open {
+.ennisz-stage.is-work-active #rail-work-sublist.is-open,
+.ennisz-stage.is-skills-active #rail-skills-sublist.is-open {
   padding: 6px 0 6px 2px;
 }
 
-/* E-portfoolio ülevaate Command-Matrix paigutus (eristub drastiliselt tavaslaididest) */
+/* E-portfoolio ülevaade — ülipuhas, õhuline Swiss Editorial sisukord ilma kastimürata */
 .stage-center.is-layout-overview {
   top: 50%;
-  width: min(980px, calc(100vw - 260px));
+  width: min(820px, calc(100vw - 280px));
   align-items: stretch;
   text-align: left;
 }
 
 @media (min-width: 1041px) {
   .stage-center.is-layout-overview {
-    left: calc(50% + 94px);
-    width: min(980px, calc(100vw - 350px));
+    left: calc(50% + 76px);
+    width: min(820px, calc(100vw - 420px));
   }
 }
 
 .stage-center.is-layout-overview .stage-head-group {
-  position: relative;
   align-items: flex-start;
   text-align: left;
-  padding-right: 260px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid rgba(206, 228, 159, 0.22);
+  padding-bottom: 14px;
 }
 
 .stage-center.is-layout-overview .stage-kicker {
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
 .stage-center.is-layout-overview .stage-title,
 .stage-center.is-layout-overview .stage-title-link {
-  font-size: clamp(24px, 2.7vw, 35px);
-  line-height: 1.08;
-}
-
-.stage-center.is-layout-overview .stage-subtitle {
-  margin-top: 5px;
-  max-width: 66ch;
-  font-size: 13px;
-  line-height: 1.45;
-  text-align: left;
+  font-size: clamp(28px, 3.1vw, 40px);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
 }
 
 .stage-center.is-layout-overview .stage-foot-group {
@@ -5441,292 +5442,230 @@ body.is-stage-light-slide .menu-toggle span {
 .stage-overview-board {
   position: relative;
   width: 100%;
-  margin-top: 12px;
   pointer-events: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
 .stage-overview-board[hidden] {
   display: none !important;
 }
 
-/* KPI telemeetriapillid ülevaate päise paremas nurgas */
-.ov-kpi-bar {
+.ov-head-meta {
   position: absolute;
-  top: -76px;
-  right: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ov-kpi-pill {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  padding: 6px 11px;
-  border-radius: 8px;
-  background: rgba(14, 18, 24, 0.72);
-  border: 1px solid rgba(206, 228, 159, 0.22);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.ov-kpi-val {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.1;
-  color: #cee49f;
-}
-
-.ov-kpi-lbl {
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--fg-faint);
-  margin-top: 2px;
-}
-
-/* Ülemine 2-veeruline Bento sektsioon: 01 Kooli projektid + 02 Isiklikud projektid */
-.ov-matrix-top {
-  display: grid;
-  grid-template-columns: 1.02fr 1.18fr;
-  gap: 12px;
-  align-items: stretch;
-}
-
-.ov-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.ov-group-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 2px;
-}
-
-.ov-group-code {
-  font-size: 10px;
-  font-weight: 600;
+  top: -32px;
+  right: 2px;
+  font-size: 10.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ov-accent, #cee49f);
+  color: var(--fg-faint);
 }
 
-.ov-group-sub {
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
+/* 3-osaline arhitektuurne joontabel: kategooria vasakul, üherealised teemad paremal */
+.ov-directory {
+  width: 100%;
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+.ov-band {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 28px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ov-band:first-child {
+  border-top: 0;
+}
+
+.ov-band-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 8px;
+}
+
+.ov-band-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  line-height: 1.3;
+}
+
+.ov-band-name::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ov-accent, #cee49f);
+  flex-shrink: 0;
+}
+
+.ov-band-sub {
+  padding-left: 13px;
+  font-size: 9.8px;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--fg-faint);
+  opacity: 0.78;
 }
 
-.ov-group-items {
+.ov-band-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  flex: 1;
 }
 
-.ov-group-featured .ov-group-items .ov-item-card {
-  flex: 1;
-  justify-content: space-between;
-  padding: 14px 16px;
-  background: linear-gradient(155deg, rgba(232, 132, 114, 0.10) 0%, rgba(12, 15, 20, 0.76) 58%);
-  border-color: rgba(232, 132, 114, 0.28);
-}
-
-.ov-group-grid4 .ov-group-items {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-
-/* Klikitavad ülevaate moodulikaardid */
-.ov-item-card {
+.ov-row {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  text-align: left;
-  padding: 10px 12px 11px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(12, 15, 21, 0.66);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto 18px;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   color: inherit;
   font: inherit;
+  text-align: left;
   cursor: pointer;
-  overflow: hidden;
-  transition: transform 0.24s var(--ease), border-color 0.24s var(--ease), background-color 0.24s var(--ease), box-shadow 0.24s var(--ease);
+  transition: opacity 0.22s var(--ease), background-color 0.22s var(--ease);
 }
 
-.ov-item-card::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  height: 2px;
-  background: var(--ov-accent, #cee49f);
-  opacity: 0.55;
-  transition: opacity 0.24s var(--ease);
+.ov-row + .ov-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.045);
 }
 
-.ov-item-card:hover,
-.ov-item-card:focus-visible {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--ov-accent, #cee49f) 58%, transparent);
-  background: rgba(18, 23, 32, 0.86);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+.ov-directory:hover .ov-row {
+  opacity: 0.45;
 }
 
-.ov-item-card:hover::before,
-.ov-item-card:focus-visible::before {
+.ov-directory .ov-row:hover,
+.ov-directory .ov-row:focus-visible {
   opacity: 1;
+  background: rgba(255, 255, 255, 0.04);
 }
 
-.ov-item-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-bottom: 5px;
-}
-
-.ov-item-num {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  color: var(--ov-accent, #cee49f);
-}
-
-.ov-item-badge {
-  font-size: 9px;
-  letter-spacing: 0.06em;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ov-accent, #cee49f) 14%, transparent);
-  color: var(--ov-accent, #cee49f);
-  white-space: nowrap;
-}
-
-.ov-item-title-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.ov-item-card h4 {
-  margin: 0;
-  font-family: "Space Grotesk", var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--fg);
-}
-
-.ov-group-featured .ov-item-card h4 {
-  font-size: 17px;
-}
-
-.ov-item-arrow {
-  font-size: 12px;
+.ov-row-num {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   color: var(--fg-faint);
+  transition: color 0.2s var(--ease);
+}
+
+.ov-row:hover .ov-row-num,
+.ov-row:focus-visible .ov-row-num {
+  color: var(--ov-accent, #cee49f);
+}
+
+.ov-row-title {
+  font-family: "Space Grotesk", var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--fg);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: transform 0.22s var(--ease), color 0.22s var(--ease);
 }
 
-.ov-item-card:hover .ov-item-arrow {
-  transform: translate(2px, -2px);
+.ov-row:hover .ov-row-title,
+.ov-row:focus-visible .ov-row-title {
+  transform: translateX(4px);
+}
+
+.ov-row-tag {
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  color: var(--fg-faint);
+  text-align: right;
+  white-space: nowrap;
+  transition: color 0.22s var(--ease);
+}
+
+.ov-row:hover .ov-row-tag,
+.ov-row:focus-visible .ov-row-tag {
+  color: var(--fg-muted);
+}
+
+.ov-row-arrow {
+  font-size: 12px;
+  color: var(--fg-faint);
+  text-align: right;
+  transition: transform 0.22s var(--ease), color 0.22s var(--ease);
+}
+
+.ov-row:hover .ov-row-arrow,
+.ov-row:focus-visible .ov-row-arrow {
+  transform: translateX(3px);
   color: var(--ov-accent, #cee49f);
 }
 
-.ov-item-meta {
-  margin-top: 4px;
-  font-size: 9.8px;
-  letter-spacing: 0.03em;
-  color: var(--fg-muted);
-  opacity: 0.9;
-  line-height: 1.35;
-}
-
-.ov-item-desc {
-  margin: 5px 0 0;
-  font-size: 11.6px;
-  line-height: 1.42;
-  color: var(--fg-faint);
-}
-
-.ov-group-featured .ov-item-desc {
-  font-size: 12.4px;
-  line-height: 1.5;
-  color: var(--fg-muted);
-}
-
 .stage-center.is-layout-overview .stage-actions {
-  margin-top: 10px;
+  margin-top: 18px;
   justify-content: flex-start;
+  flex-wrap: nowrap;
 }
 
-/* Heleda teema tugi E-portfoolio ülevaatele */
-[data-theme="light"] .stage-center.is-layout-overview .stage-head-group {
-  border-bottom-color: rgba(58, 107, 41, 0.22);
+/* Heleda teema tugi */
+[data-theme="light"] .ov-directory {
+  border-top-color: rgba(24, 24, 27, 0.16);
+  border-bottom-color: rgba(24, 24, 27, 0.16);
 }
 
-[data-theme="light"] .ov-kpi-pill {
-  background: rgba(255, 255, 255, 0.78);
-  border-color: rgba(58, 107, 41, 0.25);
+[data-theme="light"] .ov-band {
+  border-top-color: rgba(24, 24, 27, 0.09);
 }
 
-[data-theme="light"] .ov-kpi-val {
-  color: #3a6b29;
+[data-theme="light"] .ov-row + .ov-row {
+  border-top-color: rgba(24, 24, 27, 0.06);
 }
 
-[data-theme="light"] .ov-item-card {
-  background: rgba(255, 255, 255, 0.78);
-  border-color: rgba(24, 24, 27, 0.12);
+[data-theme="light"] .ov-directory .ov-row:hover,
+[data-theme="light"] .ov-directory .ov-row:focus-visible {
+  background: rgba(24, 24, 27, 0.045);
 }
 
-[data-theme="light"] .ov-item-card:hover {
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
-}
-
-@media (max-height: 820px) and (min-width: 761px) {
-  .stage-center.is-layout-overview .stage-subtitle {
-    font-size: 12.2px;
+/* Madalama sülearvutiekraani peenhäälestus */
+@media (max-height: 780px) and (min-width: 761px) {
+  .stage-center.is-layout-overview .stage-head-group {
+    padding-bottom: 10px;
   }
-  .stage-overview-board {
-    margin-top: 8px;
-    gap: 7px;
+  .ov-band {
+    padding: 8px 0;
   }
-  .ov-item-card {
-    padding: 8px 10px 9px;
+  .ov-row {
+    padding: 7px 10px;
   }
-  .ov-group-featured .ov-group-items .ov-item-card {
-    padding: 10px 13px;
-  }
-  .ov-item-desc {
-    font-size: 11px;
-    line-height: 1.35;
+  .stage-center.is-layout-overview .stage-actions {
+    margin-top: 12px;
   }
 }
 
-/* Tahvelarvuti ja mobiili paigutus ülevaatele */
-@media (max-width: 1040px) {
+/* Tahvelarvuti ja mobiilivaade */
+@media (max-width: 920px) {
   .stage-center.is-layout-overview {
-    width: min(880px, calc(100vw - 48px));
+    width: min(760px, calc(100vw - 44px));
   }
-
-  .ov-group-grid4 .ov-group-items {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ov-band {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 10px 0;
+  }
+  .ov-band-label {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-top: 0;
+  }
+  .ov-band-sub {
+    padding-left: 0;
   }
 }
 
@@ -5735,33 +5674,27 @@ body.is-stage-light-slide .menu-toggle span {
     top: 51%;
     bottom: auto;
     transform: translate(-50%, -50%);
-    width: calc(100vw - 26px);
+    width: calc(100vw - 28px);
     max-width: none;
   }
-
-  .stage-center.is-layout-overview .stage-head-group {
-    padding-right: 0;
-  }
-
-  .ov-kpi-bar {
+  .ov-head-meta {
     position: static;
-    justify-content: flex-start;
+    margin-bottom: 8px;
   }
-
-  .ov-kpi-pill {
-    align-items: flex-start;
-    flex: 1;
-  }
-
   .stage-overview-board {
-    max-height: 54dvh;
+    max-height: 56dvh;
     overflow-y: auto;
-    padding-right: 2px;
     -webkit-overflow-scrolling: touch;
   }
-
-  .ov-matrix-top,
-  .ov-group-grid4 .ov-group-items {
-    grid-template-columns: 1fr;
+  .ov-row {
+    grid-template-columns: 24px minmax(0, 1fr) 16px;
+    padding: 8px 6px;
+  }
+  .ov-row-tag {
+    display: none;
+  }
+  .stage-center.is-layout-overview .stage-actions {
+    flex-wrap: wrap;
+    margin-top: 12px;
   }
 }
