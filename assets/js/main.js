@@ -382,6 +382,7 @@
     var centerTitleLink = document.getElementById("stage-title-link");
     var centerTitleText = document.getElementById("stage-title-text");
     var centerSubtitle = document.getElementById("stage-subtitle");
+    var centerOverview = document.getElementById("stage-overview-board");
     var centerCards = document.getElementById("stage-cards");
     var centerActions = document.getElementById("stage-actions");
     var scrollHint = document.getElementById("stage-scroll-hint");
@@ -983,7 +984,7 @@
     function modeForShape(shape) {
       if (shape === "monogram") return 0.0;
       if (shape === "about-field") return 4.0;
-      if (shape === "systems-backbone" || shape === "tree" || shape === "linux-terminal" || shape === "smart-home") return 1.0;
+      if (shape === "tree" || shape === "linux-terminal" || shape === "smart-home") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
     }
@@ -1013,127 +1014,151 @@
       }
 
       if (shape === "systems-backbone") {
-        // Slaid 02 ("Ehitan süsteeme, mis kestavad"): 3D-ekstrudeeritud 19" serverikapp (kommutaator + kettasahtlid + UPS) + ühendatud sysadmin CLI terminal (>_)
+        // Slaid 02 ("Ehitan süsteeme, mis kestavad"): tõeline 3D pöörlev 42U serverikapp (5 moodulit: Switch, 2x Proxmox HV, ZFS RAID, UPS) + kahekordne telemeetriaorbiit ja 6 võrgusõlme
         var monoSt = buildShape3D("monogram");
         var stCut = Math.floor(PARTICLE_COUNT * 0.96);
-        out = sampleExtruded3D(function (octx, ow, oh) {
-          var cx = ow / 2, cy = oh / 2;
-          function rRect(x0, y0, w0, h0, rad) {
-            octx.beginPath();
-            octx.moveTo(x0 + rad, y0);
-            octx.lineTo(x0 + w0 - rad, y0);
-            octx.quadraticCurveTo(x0 + w0, y0, x0 + w0, y0 + rad);
-            octx.lineTo(x0 + w0, y0 + h0 - rad);
-            octx.quadraticCurveTo(x0 + w0, y0 + h0, x0 + w0 - rad, y0 + h0);
-            octx.lineTo(x0 + rad, y0 + h0);
-            octx.quadraticCurveTo(x0, y0 + h0, x0, y0 + h0 - rad);
-            octx.lineTo(x0, y0 + rad);
-            octx.quadraticCurveTo(x0, y0, x0 + rad, y0);
-            octx.closePath();
-            octx.fill();
-          }
+        var nFrame = Math.floor(stCut * 0.25);
+        var nBlades = Math.floor(stCut * 0.47);
+        var rx = 0.41, ry = 0.56, rz = 0.27;
+        var frameEdges = [
+          [[-rx, -ry, -rz], [-rx,  ry, -rz]],
+          [[ rx, -ry, -rz], [ rx,  ry, -rz]],
+          [[ rx, -ry,  rz], [ rx,  ry,  rz]],
+          [[-rx, -ry,  rz], [-rx,  ry,  rz]],
+          [[-rx,  ry, -rz], [ rx,  ry, -rz]],
+          [[ rx,  ry, -rz], [ rx,  ry,  rz]],
+          [[ rx,  ry,  rz], [-rx,  ry,  rz]],
+          [[-rx,  ry,  rz], [-rx,  ry, -rz]],
+          [[-rx, -ry, -rz], [ rx, -ry, -rz]],
+          [[ rx, -ry, -rz], [ rx, -ry,  rz]],
+          [[ rx, -ry,  rz], [-rx, -ry,  rz]],
+          [[-rx, -ry,  rz], [-rx, -ry, -rz]]
+        ];
+        var bladeYs = [0.40, 0.20, 0.0, -0.20, -0.40];
+        var bw = 0.37, bd = 0.24, bh = 0.052;
 
-          // Vasakul: 19" Serverikapi raam ja 4 rackmount-moodulit (Switch, Compute, Storage, UPS)
-          var rx = cx - 305, ry = cy - 142, rw = 290, rh = 284;
-          rRect(rx, ry, rw, rh, 18);
-
-          // Keskne struktureeritud võrgusiin serverikapi ja sysadmin terminali vahel
-          octx.lineWidth = 11;
-          octx.lineCap = "round";
-          octx.lineJoin = "round";
-          var busY = [-58, 0, 58];
-          for (var bi = 0; bi < busY.length; bi++) {
-            octx.beginPath();
-            octx.moveTo(rx + rw - 4, cy + busY[bi]);
-            octx.lineTo(cx + 68, cy + busY[bi]);
-            octx.stroke();
-          }
-          // Keskmine võrgusõlm / patch-sõlm siinil
-          octx.beginPath();
-          octx.arc(cx + 26, cy, 20, 0, Math.PI * 2);
-          octx.fill();
-
-          // Paremal: Sysadmin CLI Terminal / Halduskonsool (ekraan + jalg + alus)
-          var tx = cx + 66, ty = cy - 114, tw = 244, th = 186;
-          rRect(tx, ty, tw, th, 16);
-          // Monitori jalg ja alus
-          rRect(tx + tw / 2 - 18, ty + th - 2, 36, 36, 4);
-          rRect(tx + tw / 2 - 64, ty + th + 28, 128, 16, 8);
-
-          // Negatiivse ruumi väljalõiked: kapi moodulid, RJ45 pordid, hot-swap kettasahtlid, terminali ">_" viip
-          octx.globalCompositeOperation = "destination-out";
-
-          // Serverikapi sisemised moodulite vahed ja kinnitusdetailid
-          var ux = rx + 18, uw = rw - 36;
-          // 1U Switch / Patch panel (8 RJ45 porti)
-          var u1y = ry + 20;
-          rRect(ux, u1y, uw, 44, 7);
-          // 2U Compute Server (4 vertikaalset NVMe sahtlit + LED-id)
-          var u2y = ry + 76;
-          rRect(ux, u2y, uw, 58, 8);
-          // 2U Storage / RAID Array (horisontaalsed kettamoodulid)
-          var u3y = ry + 146;
-          rRect(ux, u3y, uw, 58, 8);
-          // 1U UPS / Toiteplokk
-          var u4y = ry + 216;
-          rRect(ux, u4y, uw, 46, 7);
-
-          // Terminali ekraani sisu väljalõige (raam jääb alles)
-          rRect(tx + 18, ty + 18, tw - 36, th - 36, 9);
-
-          // Võrgusõlme keskmine auk
-          octx.beginPath();
-          octx.arc(cx + 26, cy, 8, 0, Math.PI * 2);
-          octx.fill();
-
-          octx.globalCompositeOperation = "source-over";
-
-          // Lisame väljalõigatud moodulite sisse positiivsed riistvaradetailid (pordid, kettad, ">_" viip)
-          // 1U Switch: 7 RJ45 klotsi + 2 SFP+ moodulit
-          for (var p = 0; p < 6; p++) {
-            rRect(ux + 12 + p * 28, u1y + 12, 18, 20, 3);
-          }
-          rRect(ux + uw - 56, u1y + 10, 20, 24, 4);
-          rRect(ux + uw - 30, u1y + 10, 18, 24, 4);
-
-          // 2U Compute: 4 vertikaalset kettasahtlit + 2 staatuse LED rõngast
-          for (var d = 0; d < 4; d++) {
-            rRect(ux + 12 + d * 36, u2y + 11, 26, 36, 4);
-          }
-          octx.beginPath();
-          octx.arc(ux + uw - 44, u2y + 29, 9, 0, Math.PI * 2);
-          octx.arc(ux + uw - 20, u2y + 29, 9, 0, Math.PI * 2);
-          octx.fill();
-
-          // 2U Storage: 3x2 horisontaalset RAID kettasiini
-          for (var r = 0; r < 2; r++) {
-            for (var c = 0; c < 3; c++) {
-              rRect(ux + 12 + c * 78, u3y + 11 + r * 20, 66, 14, 4);
+        for (i = 0; i < stCut; i++) {
+          if (i < nFrame) {
+            // 12 laserteravat 3D serverikapi kandeposti ja raamiserva
+            var fe = frameEdges[i % 12];
+            var tf = rng();
+            x = fe[0][0] + (fe[1][0] - fe[0][0]) * tf + (rng() - 0.5) * 0.011;
+            y = fe[0][1] + (fe[1][1] - fe[0][1]) * tf + (rng() - 0.5) * 0.011;
+            z = fe[0][2] + (fe[1][2] - fe[0][2]) * tf + (rng() - 0.5) * 0.011;
+          } else if (i < nFrame + nBlades) {
+            // 5 horisontaalset 3D rackmount-moodulit + esipaneeli pordid, NVMe/RAID kettasahtlid ja LED-id
+            var bi = i - nFrame;
+            var bIdx = bi % 5;
+            var by0 = bladeYs[bIdx];
+            var sub = (bi / 5) | 0;
+            if (sub % 2 === 0) {
+              // Mooduli 3D korpuse servad ja külgrelsid
+              var be = sub % 8;
+              var tb = rng();
+              if (be === 0) { x = (tb - 0.5) * 2 * bw; y = by0 + bh; z = bd; }
+              else if (be === 1) { x = (tb - 0.5) * 2 * bw; y = by0 - bh; z = bd; }
+              else if (be === 2) { x = (tb - 0.5) * 2 * bw; y = by0 + bh * 0.7; z = -bd; }
+              else if (be === 3) { x = (tb - 0.5) * 2 * bw; y = by0 - bh * 0.7; z = -bd; }
+              else if (be === 4) { x = -bw; y = by0 + (rng() - 0.5) * bh * 1.6; z = (tb - 0.5) * 2 * bd; }
+              else if (be === 5) { x =  bw; y = by0 + (rng() - 0.5) * bh * 1.6; z = (tb - 0.5) * 2 * bd; }
+              else if (be === 6) { x = -bw; y = by0 + (tb - 0.5) * 2 * bh; z = bd; }
+              else { x = bw; y = by0 + (tb - 0.5) * 2 * bh; z = bd; }
+              x += (rng() - 0.5) * 0.009;
+              y += (rng() - 0.5) * 0.009;
+              z += (rng() - 0.5) * 0.009;
+            } else {
+              // Esipaneeli riistvara telemeetria (Switch RJ45/SFP+, Proxmox NVMe sahtlid, ZFS RAID kettad, UPS)
+              z = bd + 0.008 + (rng() - 0.5) * 0.008;
+              if (bIdx === 0) {
+                // 1U Core Switch: 12 RJ45 / SFP+ pordipesa
+                var port = sub % 12;
+                var px0 = -0.31 + port * 0.056;
+                var pa = rng() * Math.PI * 2;
+                x = px0 + Math.cos(pa) * 0.016;
+                y = by0 + Math.sin(pa) * 0.022;
+              } else if (bIdx === 1 || bIdx === 2) {
+                // 2x Proxmox VE Hypervisor: 6 vertikaalset hot-swap NVMe sahtlit + iDRAC staatuse LED-id
+                var slot = sub % 8;
+                if (slot < 6) {
+                  x = -0.31 + slot * 0.072 + (rng() - 0.5) * 0.016;
+                  y = by0 + (rng() - 0.5) * 0.076;
+                } else {
+                  var ledA = rng() * Math.PI * 2;
+                  var ledR = 0.016 * Math.sqrt(rng());
+                  x = (slot === 6 ? 0.21 : 0.29) + Math.cos(ledA) * ledR;
+                  y = by0 + Math.sin(ledA) * ledR;
+                }
+              } else if (bIdx === 3) {
+                // ZFS / RAID Salvestusmassiiv: 10 tihedat SAS/SSD kettakassetti
+                var disk = sub % 10;
+                x = -0.32 + disk * 0.071 + (rng() - 0.5) * 0.018;
+                y = by0 + (rng() - 0.5) * 0.078;
+              } else {
+                // Enterprise UPS / PDU: koormusriba + toitesõlm
+                if (sub % 5 === 0) {
+                  var pwrA = rng() * Math.PI * 2;
+                  x = 0.27 + Math.cos(pwrA) * 0.024;
+                  y = by0 + Math.sin(pwrA) * 0.024;
+                } else {
+                  x = -0.31 + rng() * 0.48;
+                  y = by0 + (sub % 2 === 0 ? 0.016 : -0.016) + (rng() - 0.5) * 0.007;
+                }
+              }
+            }
+          } else {
+            // 2 ristuvat 3D võrgu/seire telemeetriaorbiiti + 6 satelliitsõlme ja fiiber-uplink kiired
+            var oi = i - nFrame - nBlades;
+            var oRem = Math.max(1, stCut - nFrame - nBlades);
+            var frac = oi / oRem;
+            if (frac < 0.68) {
+              var ringIdx = oi % 2;
+              ang = rng() * Math.PI * 2;
+              var rr0 = (ringIdx === 0 ? 0.96 : 1.07) + (rng() - 0.5) * 0.018;
+              var tx0 = ringIdx === 0 ? 0.52 : -0.46;
+              var tz0 = ringIdx === 0 ? 0.34 : -0.38;
+              var cx0 = Math.cos(ang) * rr0;
+              var sz0 = Math.sin(ang) * rr0;
+              var y1 = -sz0 * Math.sin(tx0);
+              var z1 = sz0 * Math.cos(tx0);
+              x = cx0 * Math.cos(tz0) - y1 * Math.sin(tz0);
+              y = cx0 * Math.sin(tz0) + y1 * Math.cos(tz0);
+              z = z1;
+            } else {
+              // 6 helendavat 3D võrgusõlme + uplink ühenduskiired kommutaatorisse
+              var nodeIdx = oi % 6;
+              var nAng = (nodeIdx / 6) * Math.PI * 2 + 0.35;
+              var nRing = nodeIdx % 2;
+              var nRad = nRing === 0 ? 0.96 : 1.07;
+              var ntx = nRing === 0 ? 0.52 : -0.46;
+              var ntz = nRing === 0 ? 0.34 : -0.38;
+              var ncx = Math.cos(nAng) * nRad;
+              var nsz = Math.sin(nAng) * nRad;
+              var ny1 = -nsz * Math.sin(ntx);
+              var nz1 = nsz * Math.cos(ntx);
+              var nx = ncx * Math.cos(ntz) - ny1 * Math.sin(ntz);
+              var ny = ncx * Math.sin(ntz) + ny1 * Math.cos(ntz);
+              var nz = nz1;
+              if (oi % 3 === 0) {
+                // Uplink kiir serverikapi kommutaatorist võrgusõlme
+                var tu = 0.32 + rng() * 0.68;
+                x = nx * tu + (rng() - 0.5) * 0.01;
+                y = 0.40 * (1.0 - tu) + ny * tu + (rng() - 0.5) * 0.01;
+                z = nz * tu + (rng() - 0.5) * 0.01;
+              } else {
+                // Tihe 3D võrgusõlme tuum
+                phi = Math.acos(1 - 2 * rng());
+                theta = rng() * Math.PI * 2;
+                r = 0.044 * Math.cbrt(rng());
+                x = nx + r * Math.sin(phi) * Math.cos(theta);
+                y = ny + r * Math.cos(phi);
+                z = nz + r * Math.sin(phi) * Math.sin(theta);
+              }
             }
           }
-
-          // 1U UPS: laetuse indikaatorribad + toitelüliti
-          for (var b = 0; b < 5; b++) {
-            rRect(ux + 14 + b * 24, u4y + 14, 16, 18, 3);
-          }
-          octx.beginPath();
-          octx.arc(ux + uw - 26, u4y + 23, 10, 0, Math.PI * 2);
-          octx.fill();
-
-          // Terminali ekraanil ">_" CLI viip ja 3 telemeetria käsurida
-          octx.lineWidth = 10;
-          octx.beginPath();
-          octx.moveTo(tx + 44, ty + 54);
-          octx.lineTo(tx + 68, ty + 70);
-          octx.lineTo(tx + 44, ty + 86);
-          octx.stroke();
-          // "_" kursor
-          rRect(tx + 80, ty + 80, 28, 10, 3);
-          // Käsuread / logid
-          rRect(tx + 44, ty + 108, 146, 10, 4);
-          rRect(tx + 44, ty + 128, 112, 10, 4);
-          rRect(tx + 44, ty + 148, 132, 10, 4);
-        }, PARTICLE_COUNT, 1.24, 0.64, 0.25, 720, 380, 0.0);
+          out[i * 3] = x;
+          out[i * 3 + 1] = y;
+          out[i * 3 + 2] = z;
+        }
 
         for (i = stCut; i < PARTICLE_COUNT; i++) {
           out[i * 3] = monoSt[i * 3];
@@ -1637,14 +1662,15 @@
       var isTopLayout = slide.layout === "top";
       var isSplitLayout = slide.layout === "split";
       var isCenterLayout = slide.layout === "center";
+      var isOverviewLayout = slide.layout === "overview";
       targetObjLift = isSplitLayout ? -0.03 : (isTopLayout ? -0.54 : 0.58);
       var shapeLiftForSlide = activeShape === "monogram" ? 0.0 : targetObjLift;
       setWebGLTargets(activeShape, shapeLiftForSlide, instant, categoryChanged, goingDown);
-      targetHasUI = (slide.title || slide.subtitle) ? 1.0 : 0.0;
+      targetHasUI = (slide.title || slide.subtitle || isOverviewLayout) ? 1.0 : 0.0;
       targetFullBackdrop = slide.fullBackdrop ? 1.0 : 0.0;
       targetSlideLight = isSlideToneLight ? 1.0 : 0.0;
       targetUiSpawnY = isSplitLayout ? -0.52 : (isTopLayout ? 0.44 : -0.46);
-      targetUiCenterY = isSplitLayout ? 0.16 : (isCenterLayout ? 0.50 : (isTopLayout ? 0.72 : 0.30));
+      targetUiCenterY = isSplitLayout ? 0.16 : ((isCenterLayout || isOverviewLayout) ? 0.50 : (isTopLayout ? 0.72 : 0.30));
       if (instant) {
         currentObjLift = targetObjLift;
         currentUiCenterY = targetUiCenterY;
@@ -1654,22 +1680,24 @@
 
       var rgb = slide.color ? hexToRgb(slide.color) : (currentTheme() === "light" ? [28, 26, 23] : [234, 237, 242]);
       targetColorA = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
-      var rgbB = activeShape === "monogram"
+      var rgbB = (activeShape === "monogram" || activeShape === "systems-backbone")
         ? (currentTheme() === "light" ? [56, 102, 46] : [206, 228, 159])
         : [Math.min(255, rgb[0] + 45), Math.min(255, rgb[1] + 45), Math.min(255, rgb[2] + 45)];
       targetColorB = [rgbB[0] / 255, rgbB[1] / 255, rgbB[2] / 255];
 
       function updateCenterDom() {
         var hasCards = Array.isArray(slide.cards) && slide.cards.length > 0;
+        var hasOverview = isOverviewLayout && Array.isArray(slide.overviewGroups) && slide.overviewGroups.length > 0;
         var hasActions = Array.isArray(slide.actions) && slide.actions.length > 0;
         if (centerWrap) {
           centerWrap.style.setProperty("--slide-accent", slideAccentHex);
-          centerWrap.classList.toggle("is-empty", !slide.title && !slide.subtitle && !hasCards);
+          centerWrap.classList.toggle("is-empty", !slide.title && !slide.subtitle && !hasCards && !hasOverview);
           centerWrap.classList.toggle("is-work", isWork);
           centerWrap.classList.toggle("has-cards", hasCards);
           centerWrap.classList.toggle("is-layout-top", isTopLayout);
           centerWrap.classList.toggle("is-layout-split", isSplitLayout);
           centerWrap.classList.toggle("is-layout-center", isCenterLayout);
+          centerWrap.classList.toggle("is-layout-overview", isOverviewLayout);
           centerWrap.classList.toggle("is-about-wide", Boolean(slide.about));
         }
         if (centerKicker) {
@@ -1700,6 +1728,68 @@
         if (centerSubtitle) {
           centerSubtitle.hidden = !slide.subtitle;
           centerSubtitle.textContent = slide.subtitle || "";
+        }
+        if (centerOverview) {
+          if (hasOverview) {
+            centerOverview.hidden = false;
+            var kpiHtml = "";
+            if (Array.isArray(slide.overviewKpis) && slide.overviewKpis.length) {
+              kpiHtml = '<div class="ov-kpi-bar">';
+              slide.overviewKpis.forEach(function (kp) {
+                kpiHtml +=
+                  '<div class="ov-kpi-pill">' +
+                  '<strong class="ov-kpi-val mono">' + escHtml(kp.val) + '</strong>' +
+                  '<span class="ov-kpi-lbl mono">' + escHtml(kp.label) + '</span>' +
+                  '</div>';
+              });
+              kpiHtml += '</div>';
+            }
+            var topColsHtml = "";
+            var bottomHtml = "";
+            slide.overviewGroups.forEach(function (grp) {
+              var acc = grp.accent || "#cee49f";
+              var itemsHtml = "";
+              (grp.items || []).forEach(function (it) {
+                itemsHtml +=
+                  '<button type="button" class="ov-item-card" data-ov-jump="' + Number(it.jump || 0) + '" style="--ov-accent:' + escHtml(acc) + ';">' +
+                  '<div class="ov-item-top mono">' +
+                  '<span class="ov-item-num">' + escHtml(it.num) + '</span>' +
+                  '<span class="ov-item-badge">' + escHtml(it.badge) + '</span>' +
+                  '</div>' +
+                  '<div class="ov-item-title-row">' +
+                  '<h4>' + escHtml(it.title) + '</h4>' +
+                  '<span class="ov-item-arrow mono" aria-hidden="true">↗</span>' +
+                  '</div>' +
+                  (it.meta ? '<div class="ov-item-meta mono">' + escHtml(it.meta) + '</div>' : '') +
+                  '<p class="ov-item-desc">' + escHtml(it.desc) + '</p>' +
+                  '</button>';
+              });
+              var secHtml =
+                '<section class="ov-group ov-group-' + escHtml(grp.layout || "stack") + '" style="--ov-accent:' + escHtml(acc) + ';">' +
+                '<div class="ov-group-head mono">' +
+                '<span class="ov-group-code">' + escHtml(grp.code) + '</span>' +
+                '<span class="ov-group-sub">' + escHtml(grp.label) + '</span>' +
+                '</div>' +
+                '<div class="ov-group-items">' + itemsHtml + '</div>' +
+                '</section>';
+              if (grp.layout === "grid4") bottomHtml += secHtml;
+              else topColsHtml += secHtml;
+            });
+            centerOverview.innerHTML =
+              kpiHtml +
+              '<div class="ov-matrix-top">' + topColsHtml + '</div>' +
+              bottomHtml;
+            centerOverview.scrollTop = 0;
+            centerOverview.querySelectorAll("[data-ov-jump]").forEach(function (el) {
+              el.addEventListener("click", function () {
+                var jIdx = parseInt(el.getAttribute("data-ov-jump"), 10);
+                if (!isNaN(jIdx)) applySlide(jIdx, false);
+              });
+            });
+          } else {
+            centerOverview.hidden = true;
+            centerOverview.innerHTML = "";
+          }
         }
         if (centerCards) {
           if (hasCards) {
@@ -1755,6 +1845,13 @@
                 btn = document.createElement("button");
                 btn.type = "button";
                 btn.addEventListener("click", function () { applySlide(act.jump, false); });
+              } else if (act.openAllModules) {
+                btn = document.createElement("button");
+                btn.type = "button";
+                btn.addEventListener("click", function () {
+                  var donor = slidesData[workOffset + 1] || slide;
+                  if (donor && donor.altCaseData) openSidePanel(donor, donor.altCaseData);
+                });
               } else if (act.altSideOpen && slide.altCaseData) {
                 btn = document.createElement("button");
                 btn.type = "button";
@@ -1785,7 +1882,7 @@
           centerWrap.classList.remove("is-transitioning");
           centerWrap.classList.remove("is-particle-emerge");
           void centerWrap.offsetWidth;
-          if (!instant && !prefersReduced && (slide.title || hasCards)) {
+          if (!instant && !prefersReduced && (slide.title || hasCards || hasOverview)) {
             centerWrap.classList.add("is-particle-emerge");
           }
         }
@@ -1804,13 +1901,15 @@
       var isSecondSlide = currentIndex === 1;
       var isOverviewSlide = currentIndex === 2;
       var isLastSlide = currentIndex === slidesData.length - 1;
+      stage.classList.toggle("is-work-active", isWork);
+      stage.classList.toggle("is-work-overview", isOverviewSlide);
       if (scrollHint) {
-        scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isSecondSlide && !isOverviewSlide && !isLastSlide);
+        scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isSecondSlide && !isLastSlide);
         scrollHint.classList.toggle("is-back-top", isLastSlide);
-        scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : (isSecondSlide ? "Keri alla, et avada e-portfoolio ülevaade" : (isOverviewSlide ? "Keri alla: kooli projektid ja lõputöö" : "Keri alla jätkamiseks")));
+        scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : (isSecondSlide ? "Keri alla, et avada e-portfoolio ülevaade" : "Keri alla jätkamiseks"));
       }
       if (scrollLabel) {
-        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : (isSecondSlide ? "Keri alla, et avada e-portfoolio" : (isOverviewSlide ? "Keri alla: kooli projektid" : "Keri alla jätkamiseks"));
+        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : (isSecondSlide ? "Keri alla, et avada e-portfoolio" : "Keri alla jätkamiseks");
       }
       if (stageCounter) {
         var curStr = (currentIndex + 1 < 10 ? "0" : "") + (currentIndex + 1);
@@ -1894,6 +1993,11 @@
         var canUp = sideInner.scrollTop > 4;
         if ((e.deltaY > 0 && canDown) || (e.deltaY < 0 && canUp)) return;
       }
+      if (centerOverview && !centerOverview.hidden && centerOverview.contains(e.target)) {
+        var ovDown = centerOverview.scrollTop + centerOverview.clientHeight < centerOverview.scrollHeight - 4;
+        var ovUp = centerOverview.scrollTop > 4;
+        if ((e.deltaY > 0 && ovDown) || (e.deltaY < 0 && ovUp)) return;
+      }
       var now = Date.now();
       if (now - lastWheelTime < 950) {
         wheelAccum = 0;
@@ -1930,10 +2034,13 @@
         touchStartY = e.touches[0].clientY;
         var tgt = e.target;
         var cardBox = tgt && tgt.closest ? tgt.closest(".stage-cards") : null;
+        var ovBox = tgt && tgt.closest ? tgt.closest(".stage-overview-board") : null;
         var sideBox = tgt && tgt.closest ? tgt.closest(".stage-side-inner") : null;
         touchInScrollable = false;
         if (sideBox && sideBox.scrollHeight > sideBox.clientHeight + 4) {
           touchInScrollable = "side";
+        } else if (ovBox && ovBox.scrollHeight > ovBox.clientHeight + 4) {
+          touchInScrollable = "overview";
         } else if (cardBox && cardBox.scrollHeight > cardBox.clientHeight + 4) {
           touchInScrollable = "cards";
         }
@@ -1955,6 +2062,10 @@
         var atTop = sideInner.scrollTop <= 2;
         var atBottom = sideInner.scrollTop + sideInner.clientHeight >= sideInner.scrollHeight - 2;
         if (!((dy > 0 && atBottom) || (dy < 0 && atTop))) return;
+      } else if (touchInScrollable === "overview" && centerOverview) {
+        var oTop = centerOverview.scrollTop <= 2;
+        var oBot = centerOverview.scrollTop + centerOverview.clientHeight >= centerOverview.scrollHeight - 2;
+        if (!((dy > 0 && oBot) || (dy < 0 && oTop))) return;
       } else if (touchInScrollable === "cards") {
         var cardsEl = document.getElementById("stage-cards");
         if (cardsEl) {
@@ -2051,7 +2162,7 @@
         if (!slide.color) {
           var rgbT = currentTheme() === "light" ? [28, 26, 23] : [227, 229, 234];
           targetColorA = [rgbT[0] / 255, rgbT[1] / 255, rgbT[2] / 255];
-          if (activeShape === "monogram") {
+          if (activeShape === "monogram" || activeShape === "systems-backbone") {
             var rgbTB = currentTheme() === "light" ? [56, 102, 46] : [206, 228, 159];
             targetColorB = [rgbTB[0] / 255, rgbTB[1] / 255, rgbTB[2] / 255];
           }
