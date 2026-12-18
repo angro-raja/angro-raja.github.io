@@ -57,34 +57,13 @@
   })();
 
   /* ========================================================================
-     1. Teema lüliti (Mode — tume #0a0a0d vaikimisi / hele #e4e2df)
+     1. Teema (ainult tume režiim #0a0a0d)
      ======================================================================== */
-  var themeButtons = document.querySelectorAll("[data-theme-toggle]");
+  document.documentElement.setAttribute("data-theme", "dark");
 
   function currentTheme() {
-    return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    return "dark";
   }
-
-  function syncThemeState() {
-    var isLight = currentTheme() === "light";
-    themeButtons.forEach(function (btn) {
-      btn.setAttribute("aria-pressed", isLight ? "true" : "false");
-      btn.classList.toggle("is-light", isLight);
-    });
-  }
-
-  syncThemeState();
-
-  themeButtons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var next = currentTheme() === "light" ? "dark" : "light";
-      document.documentElement.setAttribute("data-theme", next);
-      try {
-        localStorage.setItem("voco-ennisz-theme", next);
-      } catch (e) {}
-      syncThemeState();
-    });
-  });
 
   /* ========================================================================
      2. Mobiilimenüü sahtel
@@ -796,20 +775,19 @@
         "    float cx4 = cos(rX4), sx4 = sin(rX4);" +
         "    p.yz = mat2(cx4, -sx4, sx4, cx4) * p.yz;" +
         "  } else {" +
-        "    float maxAx = max(abs(raw.x), max(abs(raw.y), abs(raw.z)));" +
-        "    if (maxAx < 0.18) {" +
-        "      float cr = -uTime * 0.52;" +
+        "    float isCore = 1.0 - step(0.145, max(abs(raw.x), max(abs(raw.y), abs(raw.z))));" +
+        "    if (isCore > 0.5) {" +
+        "      float cr = -uTime * 0.55;" +
         "      float ccr = cos(cr), scr = sin(cr);" +
         "      p.xz = mat2(ccr, -scr, scr, ccr) * p.xz;" +
-        "      p.xy = mat2(ccr, scr, -scr, ccr) * p.xy;" +
         "    }" +
-        "    float rY5 = 0.62 + uTime * 0.21 + uRotY * 0.92;" +
-        "    float rX5 = 0.42 + sin(uTime * 0.32) * 0.09 + uRotX * 0.68;" +
+        "    float rY5 = sin(uTime * 0.24) * 0.30 + uRotY * 0.55;" +
+        "    float rX5 = 0.20 + cos(uTime * 0.20) * 0.025 + uRotX * 0.28;" +
         "    float cy5 = cos(rY5), sy5 = sin(rY5);" +
         "    p.xz = mat2(cy5, -sy5, sy5, cy5) * p.xz;" +
         "    float cx5 = cos(rX5), sx5 = sin(rX5);" +
         "    p.yz = mat2(cx5, -sx5, sx5, cx5) * p.yz;" +
-        "    gOut = smoothstep(0.45, 1.0, sin(maxAx * 9.5 - uTime * 1.75)) * 0.36 + (1.0 - step(0.18, maxAx)) * 0.24;" +
+        "    gOut = smoothstep(0.55, 1.0, sin(raw.x * 2.4 - uTime * 1.65)) * 0.34 + isCore * 0.28;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.54 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.52) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -1062,16 +1040,16 @@
       }
 
       if (shape === "systems-backbone") {
-        // Slaid 02 ("Ehitan süsteeme, mis kestavad"): puhas ja täpne kandiline 3D hüperkuup (Tesseract) — välimine kuup + struktureeritud tahuvõre + 8 diagonaaltuge + sisemine kuup + vastassuunas pöörlev tuumakuup
+        // Slaid 02 ("Ehitan süsteeme, mis kestavad"): lai, sirge ja arhitektuurne 3D hüperkuup-maatriks (Wide Tesseract) — välimine lai prisma + sisemine prisma + 8 perspektiivtuge + 3 struktuuriribi + pöörlev tuumakuup
         var monoSt = buildShape3D("monogram");
         var stCut = Math.floor(PARTICLE_COUNT * 0.96);
-        var nOuter = Math.floor(stCut * 0.42);
-        var nFaces = Math.floor(stCut * 0.14);
+        var nOuter = Math.floor(stCut * 0.38);
+        var nRibs = Math.floor(stCut * 0.18);
         var nStruts = Math.floor(stCut * 0.14);
         var nInner = Math.floor(stCut * 0.18);
-        var H1 = 0.52;
-        var H0 = 0.26;
-        var H2 = 0.115;
+        var OX = 1.32, OY = 0.33, OZ = 0.42;
+        var IX = 0.72, IY = 0.18, IZ = 0.23;
+        var CX = 0.125;
         var cubeEdges = [
           [[-1, -1, -1], [ 1, -1, -1]], [[ 1, -1, -1], [ 1, -1,  1]],
           [[ 1, -1,  1], [-1, -1,  1]], [[-1, -1,  1], [-1, -1, -1]],
@@ -1087,54 +1065,53 @@
 
         for (i = 0; i < stCut; i++) {
           if (i < nOuter) {
-            // Välimise kuubi 12 teravat serva + rõhutatud nurgad
             var eo = cubeEdges[i % 12];
             var to = rng();
-            if (i % 4 === 0) {
-              to = to < 0.5 ? to * 0.28 : 1.0 - (1.0 - to) * 0.28;
+            x = (eo[0][0] + (eo[1][0] - eo[0][0]) * to) * OX + (rng() - 0.5) * 0.004;
+            y = (eo[0][1] + (eo[1][1] - eo[0][1]) * to) * OY + (rng() - 0.5) * 0.004;
+            z = (eo[0][2] + (eo[1][2] - eo[0][2]) * to) * OZ + (rng() - 0.5) * 0.004;
+          } else if (i < nOuter + nRibs) {
+            // 3 vertikaalset ristlõike-raami (x = -0.72, 0, +0.72) + ülemine/alumine pikivõre
+            var ri = i - nOuter;
+            var ribType = ri % 5;
+            if (ribType < 3) {
+              var rxPos = (ribType - 1) * IX;
+              var re = cubeEdges[8 + ((ri / 5) | 0) % 4];
+              var edgeSub = ((ri / 5) | 0) % 4;
+              var tr = rng();
+              if (edgeSub === 0) { x = rxPos; y = OY; z = (tr * 2 - 1) * OZ; }
+              else if (edgeSub === 1) { x = rxPos; y = -OY; z = (tr * 2 - 1) * OZ; }
+              else if (edgeSub === 2) { x = rxPos; y = (tr * 2 - 1) * OY; z = OZ; }
+              else { x = rxPos; y = (tr * 2 - 1) * OY; z = -OZ; }
+            } else {
+              // Keskmised horisontaalsed pikijooned ees ja taga
+              var tr2 = rng();
+              x = (tr2 * 2 - 1) * OX;
+              y = 0.0;
+              z = (ribType === 3 ? OZ : -OZ);
             }
-            x = (eo[0][0] + (eo[1][0] - eo[0][0]) * to) * H1 + (rng() - 0.5) * 0.004;
-            y = (eo[0][1] + (eo[1][1] - eo[0][1]) * to) * H1 + (rng() - 0.5) * 0.004;
-            z = (eo[0][2] + (eo[1][2] - eo[0][2]) * to) * H1 + (rng() - 0.5) * 0.004;
-          } else if (i < nOuter + nFaces) {
-            // Korrapärane 6x6 arhitektuurne punktmaatriks välimise kuubi 6 tahul
-            var fi = i - nOuter;
-            var faceId = fi % 6;
-            var cellId = ((fi / 6) | 0) % 36;
-            var gu = (((cellId % 6) - 2.5) / 3.5) * H1;
-            var gv = ((((cellId / 6) | 0) - 2.5) / 3.5) * H1;
-            if (faceId === 0) { x = H1; y = gu; z = gv; }
-            else if (faceId === 1) { x = -H1; y = gu; z = gv; }
-            else if (faceId === 2) { x = gu; y = H1; z = gv; }
-            else if (faceId === 3) { x = gu; y = -H1; z = gv; }
-            else if (faceId === 4) { x = gu; y = gv; z = H1; }
-            else { x = gu; y = gv; z = -H1; }
-            x += (rng() - 0.5) * 0.002;
-            y += (rng() - 0.5) * 0.002;
-            z += (rng() - 0.5) * 0.002;
-          } else if (i < nOuter + nFaces + nStruts) {
-            // 8 tesserakti diagonaaltuge sisemise ja välimise kuubi nurkade vahel
-            var si2 = i - nOuter - nFaces;
+            x += (rng() - 0.5) * 0.003;
+            y += (rng() - 0.5) * 0.003;
+            z += (rng() - 0.5) * 0.003;
+          } else if (i < nOuter + nRibs + nStruts) {
+            var si2 = i - nOuter - nRibs;
             var cn = cubeCorners[si2 % 8];
             var ts = rng();
-            var rS = H0 + (H1 - H0) * ts;
-            x = cn[0] * rS + (rng() - 0.5) * 0.0035;
-            y = cn[1] * rS + (rng() - 0.5) * 0.0035;
-            z = cn[2] * rS + (rng() - 0.5) * 0.0035;
-          } else if (i < nOuter + nFaces + nStruts + nInner) {
-            // Sisemise kuubi 12 teravat serva
-            var ei = cubeEdges[(i - nOuter - nFaces - nStruts) % 12];
+            x = cn[0] * (IX + (OX - IX) * ts) + (rng() - 0.5) * 0.0035;
+            y = cn[1] * (IY + (OY - IY) * ts) + (rng() - 0.5) * 0.0035;
+            z = cn[2] * (IZ + (OZ - IZ) * ts) + (rng() - 0.5) * 0.0035;
+          } else if (i < nOuter + nRibs + nStruts + nInner) {
+            var ei = cubeEdges[(i - nOuter - nRibs - nStruts) % 12];
             var ti = rng();
-            x = (ei[0][0] + (ei[1][0] - ei[0][0]) * ti) * H0 + (rng() - 0.5) * 0.0035;
-            y = (ei[0][1] + (ei[1][1] - ei[0][1]) * ti) * H0 + (rng() - 0.5) * 0.0035;
-            z = (ei[0][2] + (ei[1][2] - ei[0][2]) * ti) * H0 + (rng() - 0.5) * 0.0035;
+            x = (ei[0][0] + (ei[1][0] - ei[0][0]) * ti) * IX + (rng() - 0.5) * 0.0035;
+            y = (ei[0][1] + (ei[1][1] - ei[0][1]) * ti) * IY + (rng() - 0.5) * 0.0035;
+            z = (ei[0][2] + (ei[1][2] - ei[0][2]) * ti) * IZ + (rng() - 0.5) * 0.0035;
           } else {
-            // Vastassuunas pöörlev keskne tuumakuup
             var ec = cubeEdges[i % 12];
             var tc2 = rng();
-            x = (ec[0][0] + (ec[1][0] - ec[0][0]) * tc2) * H2 + (rng() - 0.5) * 0.003;
-            y = (ec[0][1] + (ec[1][1] - ec[0][1]) * tc2) * H2 + (rng() - 0.5) * 0.003;
-            z = (ec[0][2] + (ec[1][2] - ec[0][2]) * tc2) * H2 + (rng() - 0.5) * 0.003;
+            x = (ec[0][0] + (ec[1][0] - ec[0][0]) * tc2) * CX + (rng() - 0.5) * 0.0025;
+            y = (ec[0][1] + (ec[1][1] - ec[0][1]) * tc2) * CX + (rng() - 0.5) * 0.0025;
+            z = (ec[0][2] + (ec[1][2] - ec[0][2]) * tc2) * CX + (rng() - 0.5) * 0.0025;
           }
           out[i * 3] = x;
           out[i * 3 + 1] = y;
@@ -1916,16 +1893,17 @@
       }
 
       var isFirstSlide = currentIndex === 0;
+      var isOverviewSlide = isOverviewLayout;
       var isLastSlide = currentIndex === slidesData.length - 1;
       stage.classList.toggle("is-work-active", isWork);
       stage.classList.toggle("is-work-overview", false);
       if (scrollHint) {
-        scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isLastSlide);
+        scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isOverviewSlide && !isLastSlide);
         scrollHint.classList.toggle("is-back-top", isLastSlide);
-        scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : "Keri alla jätkamiseks");
+        scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : (isOverviewSlide ? "Keri alla, et e-portfoolioga tutvuda" : "Keri alla jätkamiseks"));
       }
       if (scrollLabel) {
-        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : "Keri alla jätkamiseks";
+        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : (isOverviewSlide ? "Keri alla, et e-portfoolioga tutvuda" : "Keri alla jätkamiseks");
       }
       if (stageCounter) {
         var curStr = (currentIndex + 1 < 10 ? "0" : "") + (currentIndex + 1);

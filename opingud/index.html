@@ -21,18 +21,7 @@
     <link rel="prefetch" href="../opingud/index.html">
     <link rel="prefetch" href="../oskused/index.html">
     <link rel="prefetch" href="../minust/index.html">
-    <script>
-        (function () {
-            try {
-                var saved = localStorage.getItem('voco-ennisz-theme');
-                if (saved === 'light' || saved === 'dark') {
-                    document.documentElement.setAttribute('data-theme', saved);
-                } else {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                }
-            } catch (e) {}
-        })();
-    </script>
+    <script>document.documentElement.setAttribute('data-theme', 'dark');</script>
     <title>VOCO Õppemoodulid &#8211; Angro Raja — E-Portfoolio</title>
 <meta name='robots' content='max-image-preview:large' />
 	<style>img:is([sizes="auto" i], [sizes^="auto," i]) { contain-intrinsic-size: 3000px 1500px }</style>
@@ -113,13 +102,6 @@
             <span>Otsi</span>
             <kbd class="mono">⌘K</kbd>
         </button>
-
-                    <button type="button" class="ennisz-mode-btn hx-top-mode" data-theme-toggle aria-label="Vaheta heledat ja tumedat režiimi" aria-pressed="false">
-                <svg class="mode-switch-svg" width="26" height="15" viewBox="0 0 30 18" fill="none" aria-hidden="true">
-                    <rect x="0.75" y="0.75" width="28.5" height="16.5" rx="8.25" stroke="currentColor" stroke-width="1.5"/>
-                    <circle class="mode-knob" cx="9" cy="9" r="5" fill="currentColor"/>
-                </svg>
-            </button>
         
         <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Ava menüü">
             <span></span>
@@ -174,13 +156,6 @@
         </nav>
         <div class="mobile-drawer-actions">
             <button type="button" class="pill-btn pill-btn-soft" data-open-command style="width:100%;justify-content:center;">Ava kogu sisu otsing &amp; 23 laborit</button>
-            <button type="button" class="ennisz-mode-btn" data-theme-toggle aria-label="Vaheta heledat ja tumedat režiimi" aria-pressed="false" style="margin-top:10px;">
-                <svg class="mode-switch-svg" width="28" height="16" viewBox="0 0 30 18" fill="none" aria-hidden="true">
-                    <rect x="0.75" y="0.75" width="28.5" height="16.5" rx="8.25" stroke="currentColor" stroke-width="1.5"/>
-                    <circle class="mode-knob" cx="9" cy="9" r="5" fill="currentColor"/>
-                </svg>
-                <span>Vaheta teemat (Mode)</span>
-            </button>
         </div>
         <div class="mobile-drawer-meta">
             <p>Tartu vald · Praktikavalmis kevad 2027</p>
@@ -225,21 +200,21 @@
                             <a class="hx-anchor-link" href="#majutuskeskkonna-riistvara">
                                 <span class="mono text-faint">01</span>
                                 <span>Majutuskeskkonna riistvara</span>
-                                <span class="hx-anchor-badge mono">88% valmis</span>
+                                <span class="hx-anchor-badge mono">5 laborit</span>
                             </a>
                         </li>
                                             <li>
                             <a class="hx-anchor-link" href="#windows-op-susteemide-haldus">
                                 <span class="mono text-faint">02</span>
                                 <span>Windows operatsioonisüsteemide haldus</span>
-                                <span class="hx-anchor-badge mono">93% valmis</span>
+                                <span class="hx-anchor-badge mono">5 praktikumi</span>
                             </a>
                         </li>
                                             <li>
                             <a class="hx-anchor-link" href="#linux-op-susteemide-haldus">
                                 <span class="mono text-faint">03</span>
                                 <span>Linux / BSD operatsioonisüsteemide haldus</span>
-                                <span class="hx-anchor-badge mono">11% valmis · Algusfaasis</span>
+                                <span class="hx-anchor-badge mono">2 laborit</span>
                             </a>
                         </li>
                                             <li>
@@ -260,7 +235,7 @@
                             <a class="hx-anchor-link" href="#it-valdkonna-alusteadmised">
                                 <span class="mono text-faint">06</span>
                                 <span>Taristuteenused &#038; IT valdkonna alusteadmised (ITVA)</span>
-                                <span class="hx-anchor-badge mono">36–60% valmis</span>
+                                <span class="hx-anchor-badge mono">4 laborit</span>
                             </a>
                         </li>
                                     </ul>
@@ -286,7 +261,7 @@ refleksioon
                     <div class="hx-module-top mono">
                         <span class="hx-mod-code" style="color: var(--proj-accent);">MOODUL 01</span>
                         <span>Lõputöö + 5 laborit</span>
-                        <span class="hx-status-tag">88% valmis</span>
+                        <span class="hx-status-tag">Lõputöö + 5 laborit</span>
                     </div>
 
                     <h2 class="hx-module-title">Majutuskeskkonna riistvara</h2>
@@ -413,7 +388,7 @@ praktilised haldusülesanded ja powershelli käsud said hästi selgeks ning toet
                     <div class="hx-module-top mono">
                         <span class="hx-mod-code" style="color: var(--proj-accent);">MOODUL 02</span>
                         <span>5 praktikumitööd</span>
-                        <span class="hx-status-tag">93% valmis</span>
+                        <span class="hx-status-tag">5 praktikumi</span>
                     </div>
 
                     <h2 class="hx-module-title">Windows operatsioonisüsteemide haldus</h2>
@@ -525,7 +500,7 @@ linuxi keskkonna haldus on it-spetsialisti töös võtmetähtsusega ning eelmise
                     <div class="hx-module-top mono">
                         <span class="hx-mod-code" style="color: var(--proj-accent);">MOODUL 03</span>
                         <span>2 laborit + CLI</span>
-                        <span class="hx-status-tag">11% valmis · Algusfaasis</span>
+                        <span class="hx-status-tag">2 laborit + CLI</span>
                     </div>
 
                     <h2 class="hx-module-title">Linux / BSD operatsioonisüsteemide haldus</h2>
@@ -759,7 +734,7 @@ põhiteenuste tööpõhimõtted ja omavahelised seosed on selged. edaspidi pean 
                     <div class="hx-module-top mono">
                         <span class="hx-mod-code" style="color: var(--proj-accent);">MOODUL 06</span>
                         <span>4 taristulaborit + ITVA</span>
-                        <span class="hx-status-tag">36–60% valmis</span>
+                        <span class="hx-status-tag">4 laborit + ITVA</span>
                     </div>
 
                     <h2 class="hx-module-title">Taristuteenused &#038; IT valdkonna alusteadmised (ITVA)</h2>
@@ -1297,17 +1272,17 @@ põhiteenuste tööpõhimõtted ja omavahelised seosed on selged. edaspidi pean 
                                                                     <a class="hx-cmd-row" href="../opingud/index.html#majutuskeskkonna-riistvara" data-cmd-item="majutuskeskkonna riistvara serverite ja majutuskeskkondade riistvaraline ülesehitus, proxmox ve virtualiseerimisklastrid, raid/zfs/lvm-thin, iscsi, nic bonding, cockpit ning kõrgkäideldavuse (ha) ja katastroofitaaste (dr) lõputöö. proxmox ve 9.1, ha &amp; dr, zfs, raid 1, nic bonding, iscsi, cockpit, serverikapp">
                             <span class="hx-cmd-code mono">M01</span>
                             <span class="hx-cmd-main">Majutuskeskkonna riistvara</span>
-                            <span class="hx-cmd-meta mono">88% valmis →</span>
+                            <span class="hx-cmd-meta mono">Moodul →</span>
                         </a>
                                                                     <a class="hx-cmd-row" href="../opingud/index.html#windows-op-susteemide-haldus" data-cmd-item="windows operatsioonisüsteemide haldus windowsi klient- ja serveroperatsioonisüsteemide paigaldamine, kohandatud iso, kasutajate ja õiguste haldus (active directory), rühmapoliitikad (gpo), võrguskeem, dhcp ning powershell. windows server, active directory, gpo, dhcp, kohandatud iso, powershell">
                             <span class="hx-cmd-code mono">M02</span>
                             <span class="hx-cmd-main">Windows operatsioonisüsteemide haldus</span>
-                            <span class="hx-cmd-meta mono">93% valmis →</span>
+                            <span class="hx-cmd-meta mono">Moodul →</span>
                         </a>
                                                                     <a class="hx-cmd-row" href="../opingud/index.html#linux-op-susteemide-haldus" data-cmd-item="linux / bsd operatsioonisüsteemide haldus linuxi ja bsd-põhiste serverite paigaldamine, käsureapõhine administreerimine, failiõigused (chmod, chown), systemd teenused, failisüsteemid ja konteineriseeritud tarkvara (docker). debian, ubuntu, bsd, cli, chmod/chown, systemd, docker konteinerid">
                             <span class="hx-cmd-code mono">M03</span>
                             <span class="hx-cmd-main">Linux / BSD operatsioonisüsteemide haldus</span>
-                            <span class="hx-cmd-meta mono">11% valmis · Algusfaasis →</span>
+                            <span class="hx-cmd-meta mono">Moodul →</span>
                         </a>
                                                                     <a class="hx-cmd-row" href="../opingud/index.html#arvutivorgud-seadistamine" data-cmd-item="arvutivõrgud (itva Õv 4 &amp; arvutivõrgud Õv 1) osi-7 ja tcp/ip võrgumudelid, ipv4 adresseerimine, vlsm alamvõrgud, vlan 66/77 segmenteerimine, kommutaatorid ja ruuterid, dhcp, marsruutimine ning tcp/udp/icmp. vlan 66/77, cisco packet tracer, osi-7, vlsm, dhcp, marsruutimine, tcp/udp/icmp">
                             <span class="hx-cmd-code mono">M04</span>
@@ -1322,7 +1297,7 @@ põhiteenuste tööpõhimõtted ja omavahelised seosed on selged. edaspidi pean 
                                                                     <a class="hx-cmd-row" href="../opingud/index.html#it-valdkonna-alusteadmised" data-cmd-item="taristuteenused &amp; it valdkonna alusteadmised (itva) ettevõtte võrgutaristu põhiteenused (dns, dhcp, faili- ja veebiserverid, kaughaldus, seire), domeeni sidumine, spf/dkim/dmarc e-posti turve ning ressursivajaduse ja os alused. dns, domeeni sidumine, spf/dkim/dmarc, e-posti haldus, labori võrk, ressursivajadus">
                             <span class="hx-cmd-code mono">M06</span>
                             <span class="hx-cmd-main">Taristuteenused &amp; IT valdkonna alusteadmised (ITVA)</span>
-                            <span class="hx-cmd-meta mono">36–60% valmis →</span>
+                            <span class="hx-cmd-meta mono">Moodul →</span>
                         </a>
                                     </div>
             
