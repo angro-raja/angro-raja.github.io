@@ -2004,9 +2004,13 @@
                 btn = document.createElement("a");
                 btn.setAttribute("href", act.url || "#");
               }
-              btn.className = "hx-stage-link mono" + (act.primary ? " is-primary" : "") + (act.large ? " is-hero-cta" : "");
-              var suffix = act.primary && (act.label || "").indexOf("→") === -1 && (act.label || "").indexOf("↑") === -1 ? " →" : "";
-              btn.textContent = (act.label || "") + suffix;
+              btn.className = "hx-stage-link mono" + (act.primary ? " is-primary" : "") + (act.large ? " is-hero-cta" : "") + (act.scrollPrompt ? " is-scroll-prompt" : "");
+              if (act.scrollPrompt) {
+                btn.innerHTML = '<span>' + escHtml(act.label || "") + '</span><svg class="scroll-chev" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 7L9 11.5L13.5 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+              } else {
+                var suffix = act.primary && (act.label || "").indexOf("→") === -1 && (act.label || "").indexOf("↑") === -1 ? " →" : "";
+                btn.textContent = (act.label || "") + suffix;
+              }
               centerActions.appendChild(btn);
             });
           } else {
@@ -2034,17 +2038,16 @@
       }
 
       var isFirstSlide = currentIndex === 0;
-      var isOverviewSlide = isOverviewLayout;
       var isLastSlide = currentIndex === slidesData.length - 1;
       stage.classList.toggle("is-work-active", isWork);
       stage.classList.toggle("is-work-overview", false);
       if (scrollHint) {
-        scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isOverviewSlide && !isLastSlide);
+        scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isLastSlide);
         scrollHint.classList.toggle("is-back-top", isLastSlide);
-        scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : (isOverviewSlide ? "Keri alla, et e-portfoolioga tutvuda" : "Keri alla jätkamiseks"));
+        scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : "Keri alla jätkamiseks");
       }
       if (scrollLabel) {
-        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : (isOverviewSlide ? "Keri alla, et e-portfoolioga tutvuda" : "Keri alla jätkamiseks");
+        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : "Keri alla jätkamiseks";
       }
       if (stageCounter) {
         var curStr = (currentIndex + 1 < 10 ? "0" : "") + (currentIndex + 1);
@@ -2068,6 +2071,21 @@
       if (railContactBtn) railContactBtn.classList.toggle("is-active", isContact);
       if (railWorkSublist) railWorkSublist.classList.toggle("is-open", isWork);
       if (railSkillsSublist) railSkillsSublist.classList.toggle("is-open", isSkills);
+      if (!instant && !prefersReduced && isWork && prevSlide && prevSlide.section !== "work") {
+        if (railWorkBtn) {
+          railWorkBtn.classList.remove("is-rail-cue");
+          void railWorkBtn.offsetWidth;
+          railWorkBtn.classList.add("is-rail-cue");
+        }
+        if (railWorkSublist) {
+          railWorkSublist.classList.remove("is-rail-cue");
+          void railWorkSublist.offsetWidth;
+          railWorkSublist.classList.add("is-rail-cue");
+        }
+      } else if (!isWork) {
+        if (railWorkBtn) railWorkBtn.classList.remove("is-rail-cue");
+        if (railWorkSublist) railWorkSublist.classList.remove("is-rail-cue");
+      }
 
       railSubButtons.forEach(function (btn) {
         var idx = parseInt(btn.getAttribute("data-slide-jump"), 10);

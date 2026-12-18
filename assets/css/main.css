@@ -5384,6 +5384,11 @@ body.is-stage-light-slide .menu-toggle span {
 
 /* Külgribal hägustame/taandame sujuvalt aktiivsesse sektsiooni mittekuuluvad osad,
    et fookus oleks kohe arusaadav — kursoriga peale liikudes taastub klikitavus */
+.ennisz-stage .stage-rail {
+  padding: 12px 18px 12px 14px;
+  margin-left: -14px;
+}
+
 .ennisz-stage .rail-main-btn {
   transition: color 0.22s var(--ease), opacity 0.38s var(--ease), filter 0.38s var(--ease), transform 0.38s var(--ease);
 }
@@ -5407,6 +5412,10 @@ body.is-stage-light-slide .menu-toggle span {
   transform: translateX(-6px) scale(0.94);
 }
 
+.ennisz-stage.is-work-active .stage-rail:hover .rail-main-btn,
+.ennisz-stage.is-skills-active .stage-rail:hover .rail-main-btn,
+.ennisz-stage.is-work-active .stage-rail:focus-within .rail-main-btn,
+.ennisz-stage.is-skills-active .stage-rail:focus-within .rail-main-btn,
 .ennisz-stage.is-work-active #rail-home-btn:hover,
 .ennisz-stage.is-work-active #rail-skills-btn:hover,
 .ennisz-stage.is-work-active #rail-contact-btn:hover,
@@ -5422,6 +5431,11 @@ body.is-stage-light-slide .menu-toggle span {
   opacity: 0.92;
   filter: blur(0);
   transform: translateX(0) scale(1);
+}
+
+.ennisz-stage.is-work-active .stage-rail:hover .rail-main-btn:hover,
+.ennisz-stage.is-skills-active .stage-rail:hover .rail-main-btn:hover {
+  opacity: 1;
 }
 
 .ennisz-stage.is-work-active #rail-work-btn,
@@ -6008,6 +6022,63 @@ body.is-stage-light-slide .menu-toggle span {
   gap: 10px;
   font-size: 14px;
   color: #cee49f;
+}
+
+/* Ülevaate ("Tutvu e-portfoolioga") suur roheline kerimiskutse kastide all */
+.hx-stage-link.is-scroll-prompt {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #cee49f;
+  text-shadow: 0 0 18px rgba(206, 228, 159, 0.22);
+}
+
+.hx-stage-link.is-scroll-prompt::after {
+  background: #cee49f;
+  opacity: 0.55;
+}
+
+.hx-stage-link.is-scroll-prompt .scroll-chev {
+  width: 16px;
+  height: 16px;
+  color: #cee49f;
+  animation: scrollChev 1.6s ease-in-out infinite;
+}
+
+/* Külgriba viiteanimatsioon, kui keritakse alla E-portfoolio peale */
+#rail-work-btn.is-rail-cue {
+  animation: railWorkPulse 1.15s var(--ease-hx);
+}
+
+#rail-work-btn.is-rail-cue .rail-dot {
+  box-shadow: 0 0 14px rgba(206, 228, 159, 0.95);
+}
+
+#rail-work-sublist.is-rail-cue .rail-group {
+  animation: railSubCascade 0.65s var(--ease-hx) both;
+}
+
+#rail-work-sublist.is-rail-cue .rail-group:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+#rail-work-sublist.is-rail-cue .rail-group:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+@keyframes railWorkPulse {
+  0% { color: #cee49f; transform: translateX(0); text-shadow: 0 0 0 transparent; }
+  30% { color: #cee49f; transform: translateX(6px); text-shadow: 0 0 18px rgba(206, 228, 159, 0.55); }
+  100% { color: var(--fg); transform: translateX(0); text-shadow: 0 0 0 transparent; }
+}
+
+@keyframes railSubCascade {
+  0% { opacity: 0; transform: translateX(-10px); }
+  100% { opacity: 1; transform: translateX(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
