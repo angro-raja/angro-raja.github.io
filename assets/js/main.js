@@ -439,7 +439,13 @@
           '<div class="side-spec-item"><span class="mono">B // ROLL &amp; PERIOOD</span><strong>' + escHtml((c.role || "VOCO IS26") + (c.year ? " · " + c.year : "")) + '</strong></div>' +
           '<div class="side-spec-item"><span class="mono">C // TULEMUS</span><strong>' + escHtml(c.outcome || "Valmis") + '</strong></div>' +
           '<div class="side-spec-item"><span class="mono">D // TEHNOLOOGIAD</span><strong>' + escHtml(c.techs || "—") + '</strong></div>' +
-        '</div>';
+        '</div>' +
+        (c.demoUrl
+          ? '<div class="side-doc-actions">' +
+              '<button type="button" class="hx-stage-link mono is-primary is-hero-cta" data-doc-preview="' + escHtml(c.demoUrl) + '" data-doc-title="' + escHtml(c.title || "Dokument") + '">Ava lõputöö dokument (eelvaade) ⊞</button>' +
+              '<a class="hx-stage-link mono" href="' + escHtml(c.demoUrl.replace(/\/preview$/, "/view")) + '" target="_blank" rel="noopener noreferrer">Ava uuel vahelehel ↗</a>' +
+            '</div>'
+          : '');
 
       if (c.widget === "ha-sim") {
         html +=
@@ -562,7 +568,7 @@
       if (Array.isArray(c.labs) && c.labs.length > 0) {
         html += '<div class="side-labs-wrap"><div class="side-labs-title mono">SEOTUD LABORID &amp; DOKUMENDID (' + c.labs.length + ')</div><div class="side-labs-list">';
         c.labs.forEach(function (lb) {
-          var docLink = lb.doc_url || lb.url || "";
+          var docLink = lb.doc || lb.doc_url || lb.url || "";
           html +=
             '<div class="side-lab-row">' +
               '<span class="side-lab-code mono">' + escHtml(lb.code || "LAB") + '</span>' +
@@ -2081,6 +2087,9 @@
         scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isLastSlide);
         scrollHint.classList.toggle("is-back-top", isLastSlide);
         scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : "Keri alla jätkamiseks");
+        if (scrollHint.parentElement) {
+          scrollHint.parentElement.classList.toggle("is-hero-scroll", isFirstSlide);
+        }
       }
       if (scrollLabel) {
         scrollLabel.textContent = isLastSlide ? "Tagasi üles" : "Keri alla jätkamiseks";

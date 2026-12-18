@@ -206,14 +206,15 @@ textarea:focus-visible {
 }
 
 .hud-br {
-  bottom: 26px;
-  right: 28px;
+  bottom: 12px;
+  right: 24px;
   max-width: none;
   text-align: right;
   color: var(--fg-muted);
 }
 
-.hud-br .hx-br-cluster {
+.hud-br .hx-br-cluster,
+.hud-br .hx-copy-inline {
   white-space: nowrap;
 }
 
@@ -6139,6 +6140,38 @@ body.is-stage-light-slide .menu-toggle span {
   .stage-cards.is-cols-4 .hx-ledger-cell:nth-child(n+2) {
     border-top: 1px solid var(--line);
   }
+}
+
+/* Avalehe "KERI ALLA JÄTKAMISEKS" otse TULEVANE IT-SÜSTEEMIDE NOOREMSPETSIALIST all */
+.stage-bottom-center.is-hero-scroll {
+  top: calc(50% + clamp(144px, 20.5vh, 194px));
+  bottom: auto;
+}
+
+@media (max-height: 800px) and (min-width: 769px) {
+  .stage-bottom-center.is-hero-scroll {
+    top: calc(50% + clamp(128px, 19vh, 168px));
+  }
+}
+
+@media (max-width: 768px) {
+  .stage-bottom-center.is-hero-scroll {
+    top: calc(50% + clamp(126px, 19vh, 158px));
+    bottom: auto;
+  }
+}
+
+/* Lõputöö dokumendi kiirnupud külgpaneeli ülaosas */
+.side-doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.side-doc-actions .is-hero-cta {
+  margin-top: 0;
 }
 
 @keyframes railWorkPulse {
