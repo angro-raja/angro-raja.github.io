@@ -50,7 +50,7 @@
     });
     // Tähistaeva taust on alati hetkeks üksi ees — ka vahemälust tulles (~340ms), esmalaadimisel kuniks varad valmis (~760ms+)
     var minDelay = new Promise(function (resolve) {
-      setTimeout(resolve, isStage ? (isFast ? 340 : 760) : (isFast ? 60 : 280));
+      setTimeout(resolve, isStage ? (isFast ? 180 : 380) : (isFast ? 60 : 280));
     });
     Promise.all([fontsReady, pageLoaded, minDelay]).then(finishLoader);
     setTimeout(finishLoader, isFast ? 1200 : 2600);
@@ -811,29 +811,38 @@
         "  vec3 pos = mix(wFrom, wTo, e);" +
         "  float glint = mix(gFrom, gTo, e);" +
         "  float unlit = 0.0;" +
+        "  float isLanding = (1.0 - step(0.5, uFromMode)) * (1.0 - step(0.5, uToMode));" +
         "  if (uLoader > 0.01) {" +
         "    float isStarL = step(0.959, aMeta.x);" +
-        "    unlit = (1.0 - isStarL) * uLoader;" +
-        "    pos.x += sin(uTime * 0.28 + aMeta.y) * 0.035;" +
-        "    pos.y += cos(uTime * 0.24 + aMeta.y * 1.3) * 0.035;" +
+        "    unlit = (1.0 - isStarL) * uLoader * 0.52;" +
+        "    pos.x += sin(uTime * 0.35 + aMeta.y) * 0.04;" +
+        "    pos.y += cos(uTime * 0.30 + aMeta.y * 1.3) * 0.04;" +
         "  } else if (arc > 0.001) {" +
-        "    float swirl = arc * (0.65 + uCategoryWarp * 1.45) * uMorphDir;" +
-        "    float cs = cos(swirl), sn = sin(swirl);" +
-        "    vec2 sw = mat2(cs, -sn, sn, cs) * pos.xz;" +
-        "    pos.xz = mix(pos.xz, sw, arc * (0.34 + uCategoryWarp * 0.38));" +
-        "    float burst = arc * (0.38 + uCategoryWarp * 0.30);" +
-        "    float isUiSeed = step(0.84, fract(aMeta.y * 4.37)) * (1.0 - step(0.959, aMeta.x));" +
-        "    vec3 explodeVec = vec3(" +
-        "      cos(aMeta.y * 3.0 + pHash * 6.28) * (0.88 + aMeta.z * 0.35)," +
-        "      sin(aMeta.y * 2.1 - uMorphDir * 0.7) * (0.62 + aMeta.z * 0.24)," +
-        "      sin(aMeta.y * 4.7 + pHash * 3.1) * (0.68 + uCategoryWarp * 0.52)" +
-        "    );" +
-        "    float uiX = (fract(pHash * 19.7) - 0.5) * 1.72 + (uAspect > 1.15 ? 0.16 : 0.0);" +
-        "    float uiY = uUiSpawnY + (fract(aMeta.y * 11.3) - 0.5) * 0.34;" +
-        "    vec3 uiTarget = vec3(uiX, uiY, 0.22 + (fract(pHash * 7.3) - 0.5) * 0.22);" +
-        "    vec3 burstPos = pos + explodeVec * burst;" +
-        "    pos = mix(burstPos, mix(pos, uiTarget, sin(arc * 1.5708) * 0.54), isUiSeed);" +
-        "    glint += arc * (0.11 + isUiSeed * 0.18);" +
+        "    if (isLanding > 0.5) {" +
+        "      float lSwirl = arc * 0.16 * (aMeta.x - 0.5);" +
+        "      float lcs = cos(lSwirl), lsn = sin(lSwirl);" +
+        "      pos.xy = mat2(lcs, -lsn, lsn, lcs) * pos.xy;" +
+        "      pos.z += arc * 0.22 * (pHash - 0.5);" +
+        "      glint += arc * 0.24;" +
+        "    } else {" +
+        "      float swirl = arc * (0.65 + uCategoryWarp * 1.45) * uMorphDir;" +
+        "      float cs = cos(swirl), sn = sin(swirl);" +
+        "      vec2 sw = mat2(cs, -sn, sn, cs) * pos.xz;" +
+        "      pos.xz = mix(pos.xz, sw, arc * (0.34 + uCategoryWarp * 0.38));" +
+        "      float burst = arc * (0.38 + uCategoryWarp * 0.30);" +
+        "      float isUiSeed = step(0.84, fract(aMeta.y * 4.37)) * (1.0 - step(0.959, aMeta.x));" +
+        "      vec3 explodeVec = vec3(" +
+        "        cos(aMeta.y * 3.0 + pHash * 6.28) * (0.88 + aMeta.z * 0.35)," +
+        "        sin(aMeta.y * 2.1 - uMorphDir * 0.7) * (0.62 + aMeta.z * 0.24)," +
+        "        sin(aMeta.y * 4.7 + pHash * 3.1) * (0.68 + uCategoryWarp * 0.52)" +
+        "      );" +
+        "      float uiX = (fract(pHash * 19.7) - 0.5) * 1.72 + (uAspect > 1.15 ? 0.16 : 0.0);" +
+        "      float uiY = uUiSpawnY + (fract(aMeta.y * 11.3) - 0.5) * 0.34;" +
+        "      vec3 uiTarget = vec3(uiX, uiY, 0.22 + (fract(pHash * 7.3) - 0.5) * 0.22);" +
+        "      vec3 burstPos = pos + explodeVec * burst;" +
+        "      pos = mix(burstPos, mix(pos, uiTarget, sin(arc * 1.5708) * 0.54), isUiSeed);" +
+        "      glint += arc * (0.11 + isUiSeed * 0.18);" +
+        "    }" +
         "  }" +
         "  float camDist = 3.05 - sin(uMorph * 3.14159265) * uCategoryWarp * 0.95;" +
         "  float persp = 2.05 / max(0.45, camDist - pos.z);" +
@@ -1022,14 +1031,33 @@
       var i, phi, theta, r, x, y, z, u, v, ang;
 
       if (shape === "loader-space") {
-        // Avalehe tähistaeva taust: 96% nimeosakesi ootab hajutatult peidus, 4% tähti on täpselt samas tähistaevas nagu ANGRO RAJA taga
+        // Avalehe sujuv saabumine: osakesed koonduvad ühtlaselt ekraani kõigist neljast äärest (vasak, parem, ülemine, alumine) keskele kokku
         var monoRef = buildShape3D("monogram");
         var starIdx = Math.floor(PARTICLE_COUNT * 0.96);
         for (i = 0; i < PARTICLE_COUNT; i++) {
           if (i < starIdx) {
-            out[i * 3] = monoRef[i * 3] * 1.45 + (rng() - 0.5) * 1.1;
-            out[i * 3 + 1] = monoRef[i * 3 + 1] * 2.2 + (rng() - 0.5) * 0.95;
-            out[i * 3 + 2] = -0.85 - rng() * 1.1;
+            var txL = monoRef[i * 3];
+            var tyL = monoRef[i * 3 + 1];
+            var edgePick = i % 4;
+            var spread = rng();
+            if (edgePick === 0) {
+              // Vasak äär
+              out[i * 3] = -2.75 - rng() * 1.05;
+              out[i * 3 + 1] = tyL * 1.65 + (spread - 0.5) * 1.6;
+            } else if (edgePick === 1) {
+              // Parem äär
+              out[i * 3] = 2.75 + rng() * 1.05;
+              out[i * 3 + 1] = tyL * 1.65 + (spread - 0.5) * 1.6;
+            } else if (edgePick === 2) {
+              // Ülemine äär
+              out[i * 3] = txL * 2.1 + (spread - 0.5) * 2.4;
+              out[i * 3 + 1] = 1.68 + rng() * 0.78;
+            } else {
+              // Alumine äär
+              out[i * 3] = txL * 2.1 + (spread - 0.5) * 2.4;
+              out[i * 3 + 1] = -1.68 - rng() * 0.78;
+            }
+            out[i * 3 + 2] = (rng() - 0.5) * 1.2 - 0.25;
           } else {
             out[i * 3] = monoRef[i * 3];
             out[i * 3 + 1] = monoRef[i * 3 + 1];
@@ -2216,20 +2244,6 @@
       });
     });
 
-    themeButtons.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var slide = slidesData[currentIndex];
-        if (!slide.color) {
-          var rgbT = currentTheme() === "light" ? [28, 26, 23] : [227, 229, 234];
-          targetColorA = [rgbT[0] / 255, rgbT[1] / 255, rgbT[2] / 255];
-          if (activeShape === "monogram" || activeShape === "systems-backbone") {
-            var rgbTB = currentTheme() === "light" ? [56, 102, 46] : [206, 228, 159];
-            targetColorB = [rgbTB[0] / 255, rgbTB[1] / 255, rgbTB[2] / 255];
-          }
-        }
-      });
-    });
-
     var lastFrameTime = performance.now();
     var tElapsed = 0;
 
@@ -2251,15 +2265,15 @@
       mouseSmooth.active += ((pointer.active ? 1.0 : 0.0) - mouseSmooth.active) * 0.08;
       if (loaderOn > 0.001) {
         if (loaderExiting) {
-          loaderOn = Math.max(0.0, loaderOn - dt * 1.45);
+          loaderOn = Math.max(0.0, loaderOn - dt * 1.15);
         } else if (loaderState && loaderState.done) {
           loaderExiting = true;
           if (currentIndex === 0) {
             delete shapeCache.monogram;
             setWebGLTargets("monogram", 0.0, false, false, true);
-            morphDuration = loaderState.fast ? 1.05 : 1.45;
+            morphDuration = loaderState.fast ? 1.55 : 2.10;
           }
-          setTimeout(function () { if (window.vocoRevealChrome) window.vocoRevealChrome(); }, loaderState.fast ? 520 : 780);
+          setTimeout(function () { if (window.vocoRevealChrome) window.vocoRevealChrome(); }, loaderState.fast ? 460 : 780);
         }
       }
       hasUISmooth += (targetHasUI - hasUISmooth) * 0.07;

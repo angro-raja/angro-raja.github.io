@@ -4480,7 +4480,7 @@ h1, h2, h3, .stage-title, .stage-title-link, .hx-page-display, .hx-display-manif
   filter: blur(2px);
 }
 
-/* Avalehe raam ilmub alles pärast seda, kui laadimisriba on nimeks muundunud */
+/* Avalehe sujuv saabumine: kogu raam koondub kõigist ekraani äärtest pehme osakeste-teravustusega kokku */
 html.is-loading .hx-topbar,
 html.is-loading .stage-rail,
 html.is-loading .stage-pager,
@@ -4491,27 +4491,58 @@ html.is-loading .stage-bottom-center {
   pointer-events: none !important;
 }
 
-html.is-revealed .hx-topbar,
-html.is-revealed .stage-rail,
-html.is-revealed .stage-pager,
-html.is-revealed .hud-corner,
-html.is-revealed .stage-hero-sub,
-html.is-revealed .stage-bottom-center {
-  animation: chromeReveal 1.1s var(--ease-hx) backwards;
+html.is-revealed .hx-topbar {
+  animation: chromeConvergeTop 1.25s var(--ease-hx) 0.14s backwards;
 }
 
 html.is-revealed .stage-hero-sub {
-  animation-delay: 0.15s;
+  animation: chromeConvergeCenter 1.3s var(--ease-hx) 0.22s backwards;
 }
 
-html.is-revealed .stage-rail,
+html.is-revealed .stage-rail {
+  animation: chromeConvergeLeft 1.3s var(--ease-hx) 0.28s backwards;
+}
+
 html.is-revealed .stage-pager {
-  animation-delay: 0.3s;
+  animation: chromeConvergeRight 1.3s var(--ease-hx) 0.28s backwards;
 }
 
-html.is-revealed .hud-corner,
+html.is-revealed .hud-corner {
+  animation: chromeConvergeBottomRight 1.25s var(--ease-hx) 0.36s backwards;
+}
+
 html.is-revealed .stage-bottom-center {
-  animation-delay: 0.45s;
+  animation: chromeConvergeBottom 1.25s var(--ease-hx) 0.38s backwards;
+}
+
+@keyframes chromeConvergeTop {
+  from { opacity: 0; filter: blur(8px); transform: translate3d(0, -26px, 0); }
+  to { opacity: 1; filter: blur(0px); transform: translate3d(0, 0, 0); }
+}
+
+@keyframes chromeConvergeLeft {
+  from { opacity: 0; filter: blur(8px); transform: translate3d(-34px, -50%, 0); }
+  to { opacity: 1; filter: blur(0px); transform: translate3d(0, -50%, 0); }
+}
+
+@keyframes chromeConvergeRight {
+  from { opacity: 0; filter: blur(8px); transform: translate3d(34px, -50%, 0); }
+  to { opacity: 1; filter: blur(0px); transform: translate3d(0, -50%, 0); }
+}
+
+@keyframes chromeConvergeBottom {
+  from { opacity: 0; filter: blur(8px); transform: translate3d(-50%, 26px, 0); }
+  to { opacity: 1; filter: blur(0px); transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes chromeConvergeBottomRight {
+  from { opacity: 0; filter: blur(8px); transform: translate3d(26px, 22px, 0); }
+  to { opacity: 1; filter: blur(0px); transform: translate3d(0, 0, 0); }
+}
+
+@keyframes chromeConvergeCenter {
+  from { opacity: 0; filter: blur(8px); transform: translate3d(-50%, 22px, 0) scale(0.96); }
+  to { opacity: 1; filter: blur(0px); transform: translate3d(-50%, 0, 0) scale(1); }
 }
 
 @keyframes chromeReveal {
