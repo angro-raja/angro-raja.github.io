@@ -1336,11 +1336,11 @@
           octx.fillText("ANGRO", ow / 2, oh * 0.295);
           octx.fillText("RAJA", ow / 2, oh * 0.715);
         }, PARTICLE_COUNT, isCompact ? 0.90 : 1.05, isCompact ? 0.475 : 0.553, 0.082, 740, 390, 0.125, 0.46);
-        var starStart = Math.floor(PARTICLE_COUNT * 0.96);
+        var starStart = Math.floor(PARTICLE_COUNT * 0.86);
         for (i = starStart; i < PARTICLE_COUNT; i++) {
-          out[i * 3] = (rng() - 0.5) * 3.4;
-          out[i * 3 + 1] = (rng() - 0.5) * 2.1;
-          out[i * 3 + 2] = (rng() - 0.5) * 1.4 - 0.3;
+          out[i * 3] = (rng() - 0.5) * 4.2;
+          out[i * 3 + 1] = (rng() - 0.5) * 2.5;
+          out[i * 3 + 2] = (rng() - 0.5) * 1.8 - 0.35;
         }
         shapeCache[shape] = out;
         return out;

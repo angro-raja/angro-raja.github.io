@@ -77,8 +77,42 @@ html {
   overflow-x: clip;
   background-color: #0a0b0d;
   color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Sleek minimalistlikud kerimisribad paneelidel ja lehtedel */
+.stage-side-inner,
+.stage-cards,
+.ov-triptych,
+.stage-center,
+.hx-command-body {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(206, 228, 159, 0.42);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 body {
