@@ -1036,6 +1036,13 @@ div.hx-ledger-cell {
   flex-direction: column;
   align-items: flex-end;
   gap: 12px;
+  transition: opacity 0.45s var(--ease-hx), transform 0.45s var(--ease-hx);
+}
+
+.ennisz-stage.is-landing .stage-pager {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(-50%) translateX(10px) !important;
 }
 
 .stage-counter {
@@ -1081,31 +1088,24 @@ div.hx-ledger-cell {
   transform: translateX(-50%);
   z-index: 30;
   display: inline-flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(14, 15, 20, 0.52);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: rgba(232, 234, 240, 0.86);
+  gap: 4px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  color: rgba(232, 234, 240, 0.56);
   font-family: inherit;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-  transition: opacity 0.35s var(--ease-hx), color 0.22s var(--ease-hx), border-color 0.22s var(--ease-hx), background-color 0.22s var(--ease-hx), transform 0.25s var(--ease-hx);
+  transition: opacity 0.3s var(--ease-hx), color 0.2s var(--ease-hx);
 }
 
 .stage-scroll-hint:hover {
-  color: #ffffff;
-  border-color: rgba(206, 228, 159, 0.48);
-  background: rgba(20, 22, 28, 0.72);
-  transform: translateX(-50%) translateY(2px);
-}
-
-.stage-scroll-hint.is-back-top:hover {
-  transform: translateX(-50%) translateY(-2px);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .stage-scroll-hint.is-hidden {
@@ -1115,9 +1115,9 @@ div.hx-ledger-cell {
 
 .scroll-label {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: currentColor;
   white-space: nowrap;
@@ -1126,8 +1126,9 @@ div.hx-ledger-cell {
 .scroll-chev {
   display: block;
   flex-shrink: 0;
-  color: #cee49f;
-  animation: scrollChev 1.9s ease-in-out infinite;
+  color: currentColor;
+  opacity: 0.72;
+  animation: scrollChev 2.2s ease-in-out infinite;
 }
 
 @keyframes wheelDrop {
@@ -5663,24 +5664,7 @@ body.is-stage-light-slide .menu-toggle span {
 }
 
 .ov-col::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -1px;
-  height: 1px;
-  background: #cee49f;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.42s var(--ease-hx);
-}
-
-.ov-col:hover::before {
-  transform: scaleX(1);
-}
-
-.ov-col:hover {
-  background: rgba(206, 228, 159, 0.022);
+  display: none;
 }
 
 .ov-col-head {
@@ -6200,6 +6184,7 @@ body.is-stage-light-slide .menu-toggle span {
 /* 2×2 ruudustik (nt GitHub projektid ühe lehe all) */
 .stage-cards.is-cols-4 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 12px;
 }
 
 .stage-cards.is-cols-4 .hx-ledger-cell {
@@ -6263,22 +6248,23 @@ body.is-stage-light-slide .menu-toggle span {
   }
 }
 
-/* Avalehe "KERI ALLA JÄTKAMISEKS" otse TULEVANE IT-SÜSTEEMIDE NOOREMSPETSIALIST all */
+/* Avalehe kerimiskutse püsib minimalistlikult lehekülje allservas */
 .stage-bottom-center.is-hero-scroll {
-  top: calc(50% + clamp(144px, 20.5vh, 194px));
-  bottom: auto;
+  top: auto;
+  bottom: 22px;
 }
 
 @media (max-height: 800px) and (min-width: 769px) {
   .stage-bottom-center.is-hero-scroll {
-    top: calc(50% + clamp(128px, 19vh, 168px));
+    top: auto;
+    bottom: 18px;
   }
 }
 
 @media (max-width: 768px) {
   .stage-bottom-center.is-hero-scroll {
-    top: calc(50% + clamp(126px, 19vh, 158px));
-    bottom: auto;
+    top: auto;
+    bottom: 18px;
   }
 }
 

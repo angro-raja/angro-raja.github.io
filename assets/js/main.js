@@ -383,6 +383,8 @@
     var scrollHint = document.getElementById("stage-scroll-hint");
     var scrollLabel = document.getElementById("scroll-label");
     var railHomeBtn = document.getElementById("rail-home-btn");
+    var railHomeSublist = document.getElementById("rail-home-sublist");
+    var railTrackFillHome = document.getElementById("rail-track-fill-home");
     var railWorkBtn = document.getElementById("rail-work-btn");
     var railSkillsBtn = document.getElementById("rail-skills-btn");
     var railContactBtn = document.getElementById("rail-contact-btn");
@@ -1415,10 +1417,10 @@
       }
 
       if (shape === "hospital-ha") {
-        // Majutuskeskkonna lõputöö: teravamad pve01 / pve02 HA serverikapid, mitmekihiline ZFS/EKG replikatsioonisild, 3D meditsiinirist ja 28 VDI orbiit
-        var nRacks = Math.floor(PARTICLE_COUNT * 0.42);
-        var nEcg = Math.floor(PARTICLE_COUNT * 0.20);
-        var nCross = Math.floor(PARTICLE_COUNT * 0.12);
+        // Majutuskeskkonna lõputöö: 2 teravat Proxmox HA serverikappi (pve01 / pve02) + meditsiiniline 3D EKG südamelöök & ZFS replikatsioonisild + 3D meditsiinirist + 28 VDI töökohta perimeetril
+        var nRacks = Math.floor(PARTICLE_COUNT * 0.44);
+        var nEcg = Math.floor(PARTICLE_COUNT * 0.18);
+        var nCross = Math.floor(PARTICLE_COUNT * 0.14);
         var rackEdges = [
           [[-1, -1, -1], [ 1, -1, -1]], [[ 1, -1, -1], [ 1, -1,  1]],
           [[ 1, -1,  1], [-1, -1,  1]], [[-1, -1,  1], [-1, -1, -1]],
@@ -1429,67 +1431,64 @@
         ];
         for (i = 0; i < PARTICLE_COUNT; i++) {
           if (i < nRacks) {
-            var rSide = i % 2 === 0 ? -0.84 : 0.84;
+            var rSide = i % 2 === 0 ? -0.76 : 0.76;
             var ri2 = (i / 2) | 0;
-            var hxR = 0.23, hyR = 0.42, hzR = 0.23;
-            if (ri2 % 5 < 3) {
+            var hxR = 0.21, hyR = 0.36, hzR = 0.21;
+            if (ri2 % 3 !== 2) {
               var re2 = rackEdges[ri2 % 12];
               var tr2 = rng();
               x = rSide + (re2[0][0] + (re2[1][0] - re2[0][0]) * tr2) * hxR;
               y = (re2[0][1] + (re2[1][1] - re2[0][1]) * tr2) * hyR;
               z = (re2[0][2] + (re2[1][2] - re2[0][2]) * tr2) * hzR;
             } else {
-              // 8 tihedat 1U serveriplaati ja esipaneeli LED-read
-              var bladeIdx = ri2 % 8;
-              var byR = ((bladeIdx / 7) - 0.5) * 1.66 * hyR;
-              x = rSide + (rng() - 0.5) * 1.88 * hxR;
-              y = byR + (rng() - 0.5) * 0.006;
+              // 6 horisontaalset 1U serveriplaati mõlemas kapis
+              var bladeIdx = ri2 % 6;
+              var byR = ((bladeIdx / 5) - 0.5) * 1.55 * hyR;
+              x = rSide + (rng() - 0.5) * 1.9 * hxR;
+              y = byR + (rng() - 0.5) * 0.008;
               z = (ri2 % 2 === 0 ? 1 : -1) * hzR;
             }
-            out[i * 3] = x + (rng() - 0.5) * 0.004;
-            out[i * 3 + 1] = y + (rng() - 0.5) * 0.004;
-            out[i * 3 + 2] = z + (rng() - 0.5) * 0.004;
+            out[i * 3] = x + (rng() - 0.5) * 0.005;
+            out[i * 3 + 1] = y + (rng() - 0.5) * 0.005;
+            out[i * 3 + 2] = z + (rng() - 0.5) * 0.005;
           } else if (i < nRacks + nEcg) {
-            // Reaalne meditsiiniline EKG südamelöök + topelt ZFS replikatsioonikaared pve01 <-> pve02 vahel
+            // Reaalne meditsiiniline EKG südamelöögi laine + alumine ZFS replikatsioonisiini joon pve01 <-> pve02 vahel
             var ei2 = i - nRacks;
             u = rng();
-            x = (u - 0.5) * 1.24;
-            if (ei2 % 5 < 3) {
-              y = ecgWave(u) * 0.28 - 0.01 + (rng() - 0.5) * 0.008;
-              z = (rng() - 0.5) * 0.024;
-            } else if (ei2 % 5 === 3) {
-              y = -0.26 + Math.sin(u * Math.PI) * 0.09 + (rng() - 0.5) * 0.007;
-              z = 0.09 + (rng() - 0.5) * 0.006;
+            x = (u - 0.5) * 1.10;
+            if (ei2 % 4 !== 0) {
+              y = ecgWave(u) * 0.24 - 0.02 + (rng() - 0.5) * 0.009;
+              z = (rng() - 0.5) * 0.03;
             } else {
-              y = 0.22 - Math.sin(u * Math.PI) * 0.07 + (rng() - 0.5) * 0.007;
-              z = -0.09 + (rng() - 0.5) * 0.006;
+              y = -0.22 + (rng() - 0.5) * 0.008;
+              z = (ei2 % 8 === 0 ? 0.08 : -0.08) + (rng() - 0.5) * 0.006;
             }
             out[i * 3] = x;
             out[i * 3 + 1] = y;
             out[i * 3 + 2] = z;
           } else if (i < nRacks + nEcg + nCross) {
-            // Terav 3D meditsiinirist (QDevice + kriitilised teenused)
+            // 3D meditsiinirist klastri kohal (kriitilised haiglateenused)
             var horiz = i % 2 === 0;
             if (horiz) {
-              x = (rng() - 0.5) * 0.36;
-              y = 0.38 + (rng() - 0.5) * 0.11;
+              x = (rng() - 0.5) * 0.34;
+              y = 0.32 + (rng() - 0.5) * 0.11;
             } else {
               x = (rng() - 0.5) * 0.11;
-              y = 0.38 + (rng() - 0.5) * 0.36;
+              y = 0.32 + (rng() - 0.5) * 0.34;
             }
-            z = (rng() - 0.5) * 0.065;
+            z = (rng() - 0.5) * 0.06;
             out[i * 3] = x;
             out[i * 3 + 1] = y;
             out[i * 3 + 2] = z;
           } else {
-            // 28 Windows 11 VDI kliendisõlme selgel ellips-orbiidil ümber klastri
+            // 28 Windows 11 VDI klienditöökohta laial korrapärasel orbiidiringil
             var vdi = i % 28;
             ang = (vdi / 28) * Math.PI * 2;
-            var sq = (rng() - 0.5) * 0.038;
-            var sq2 = (rng() - 0.5) * 0.038;
-            out[i * 3] = Math.cos(ang) * 1.38 + sq;
-            out[i * 3 + 1] = -0.40 + Math.sin(ang) * 0.11 + (rng() - 0.5) * 0.015;
-            out[i * 3 + 2] = Math.sin(ang) * 0.68 + sq2;
+            var sq = (rng() - 0.5) * 0.045;
+            var sq2 = (rng() - 0.5) * 0.045;
+            out[i * 3] = Math.cos(ang) * 1.24 + sq;
+            out[i * 3 + 1] = -0.34 + Math.sin(ang) * 0.12 + (rng() - 0.5) * 0.02;
+            out[i * 3 + 2] = Math.sin(ang) * 0.62 + sq2;
           }
         }
         shapeCache[shape] = out;
@@ -1497,62 +1496,63 @@
       }
 
       if (shape === "github-logo") {
-        // Detailsem, pisut väiksem 3D GitHub logo + tausta osakeste efektid
-        var ghCore = Math.floor(PARTICLE_COUNT * 0.72);
+        // Sümmeetriline, sirge ja detailne 3D GitHub (Octocat) emblem + pehmed tausta osakesed
+        var ghCore = Math.floor(PARTICLE_COUNT * 0.68);
+        var ghRingN = Math.floor(PARTICLE_COUNT * 0.14);
         var ghPts = sampleExtruded3D(function (octx, ow, oh) {
-          var cx0 = ow / 2, cy0 = oh / 2, rad = Math.min(ow, oh) * 0.42;
+          var cx0 = ow / 2;
+          var cy0 = oh / 2;
+          var R = Math.min(ow, oh) * 0.42;
+          octx.clearRect(0, 0, ow, oh);
           octx.fillStyle = "#ffffff";
+          // Välimine ring (puhas sümmeetriline raam)
           octx.beginPath();
-          octx.arc(cx0, cy0, rad, 0, Math.PI * 2);
+          octx.arc(cx0, cy0, R, 0, Math.PI * 2);
           octx.fill();
-
+          // Kassi pea + kõrvad + kere sümmeetrilise väljalõikena
           octx.globalCompositeOperation = "destination-out";
-          octx.save();
-          octx.translate(cx0, cy0);
-          var sc = rad / 12.0;
-          octx.scale(sc, sc);
           octx.beginPath();
-          octx.moveTo(-2.6, 12.1);
-          octx.lineTo(-2.6, 8.6);
-          octx.bezierCurveTo(-5.8, 9.2, -6.5, 7.1, -6.5, 7.1);
-          octx.bezierCurveTo(-7.0, 5.8, -7.8, 5.4, -7.8, 5.4);
-          octx.bezierCurveTo(-8.8, 4.7, -7.7, 4.7, -7.7, 4.7);
-          octx.bezierCurveTo(-6.5, 4.8, -5.9, 5.9, -5.9, 5.9);
-          octx.bezierCurveTo(-4.8, 7.8, -3.1, 7.2, -2.4, 6.9);
-          octx.bezierCurveTo(-2.3, 6.1, -2.0, 5.6, -1.6, 5.3);
-          octx.bezierCurveTo(-4.2, 5.0, -7.0, 4.0, -7.0, -0.7);
-          octx.bezierCurveTo(-7.0, -2.0, -6.5, -3.1, -5.7, -4.0);
-          octx.bezierCurveTo(-5.8, -4.3, -6.2, -5.6, -5.6, -7.2);
-          octx.bezierCurveTo(-5.6, -7.2, -4.6, -7.5, -2.3, -5.9);
-          octx.bezierCurveTo(-1.3, -6.2, -0.3, -6.3, 0.7, -6.3);
-          octx.bezierCurveTo(1.7, -6.3, 2.7, -6.2, 3.7, -5.9);
-          octx.bezierCurveTo(6.0, -7.5, 7.0, -7.2, 7.0, -7.2);
-          octx.bezierCurveTo(7.6, -5.6, 7.2, -4.3, 7.1, -4.0);
-          octx.bezierCurveTo(7.9, -3.1, 8.4, -2.0, 8.4, -0.7);
-          octx.bezierCurveTo(8.4, 4.0, 5.6, 5.0, 3.0, 5.3);
-          octx.bezierCurveTo(3.4, 5.7, 3.8, 6.4, 3.8, 7.5);
-          octx.lineTo(3.8, 12.1);
+          // Ümar lai kassi pea
+          octx.ellipse(cx0, cy0 - R * 0.04, R * 0.50, R * 0.36, 0, 0, Math.PI * 2);
+          octx.fill();
+          // Vasak terav kõrv
+          octx.beginPath();
+          octx.moveTo(cx0 - R * 0.42, cy0 - R * 0.18);
+          octx.lineTo(cx0 - R * 0.44, cy0 - R * 0.56);
+          octx.lineTo(cx0 - R * 0.16, cy0 - R * 0.34);
           octx.closePath();
           octx.fill();
-          octx.restore();
+          // Parem täpne peegelpildis kõrv
+          octx.beginPath();
+          octx.moveTo(cx0 + R * 0.42, cy0 - R * 0.18);
+          octx.lineTo(cx0 + R * 0.44, cy0 - R * 0.56);
+          octx.lineTo(cx0 + R * 0.16, cy0 - R * 0.34);
+          octx.closePath();
+          octx.fill();
+          // Kere / õlad allapoole ringi servani
+          octx.beginPath();
+          octx.moveTo(cx0 - R * 0.25, cy0 + R * 0.26);
+          octx.quadraticCurveTo(cx0 - R * 0.28, cy0 + R * 0.72, cx0 - R * 0.26, cy0 + R * 1.02);
+          octx.lineTo(cx0 + R * 0.26, cy0 + R * 1.02);
+          octx.quadraticCurveTo(cx0 + R * 0.28, cy0 + R * 0.72, cx0 + R * 0.25, cy0 + R * 0.26);
+          octx.closePath();
+          octx.fill();
           octx.globalCompositeOperation = "source-over";
-        }, ghCore, 0.72, 0.72, 0.13, 560, 560, 0.10, 0.56);
+        }, ghCore, 0.70, 0.70, 0.09, 520, 520, 0.075, 0.58);
         out.set(ghPts.subarray(0, ghCore * 3), 0);
-        // Orbiidi rõngas + pehmed tausta osakesed ümber logo
-        var ghRing = Math.floor(PARTICLE_COUNT * 0.12);
         for (i = ghCore; i < PARTICLE_COUNT; i++) {
-          if (i < ghCore + ghRing) {
-            ang = ((i - ghCore) / ghRing) * Math.PI * 2;
-            var rr = 0.62 + (rng() - 0.5) * 0.03;
+          if (i < ghCore + ghRingN) {
+            ang = ((i - ghCore) / ghRingN) * Math.PI * 2;
+            var rr = 0.54 + (rng() - 0.5) * 0.015;
             out[i * 3] = Math.cos(ang) * rr;
-            out[i * 3 + 1] = Math.sin(ang) * rr * 0.92;
-            out[i * 3 + 2] = Math.sin(ang * 2) * 0.16 + (rng() - 0.5) * 0.02;
+            out[i * 3 + 1] = Math.sin(ang) * rr;
+            out[i * 3 + 2] = Math.sin(ang * 2) * 0.08 + (rng() - 0.5) * 0.01;
           } else {
             ang = rng() * Math.PI * 2;
-            var dr = 0.76 + rng() * 1.45;
+            var dr = 0.74 + rng() * 1.38;
             out[i * 3] = Math.cos(ang) * dr;
-            out[i * 3 + 1] = Math.sin(ang) * dr * 0.68;
-            out[i * 3 + 2] = (rng() - 0.5) * 1.1 - 0.2;
+            out[i * 3 + 1] = Math.sin(ang) * dr * 0.66;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.9 - 0.25;
           }
         }
         shapeCache[shape] = out;
@@ -2237,6 +2237,7 @@
 
       var isFirstSlide = currentIndex === 0;
       var isLastSlide = currentIndex === slidesData.length - 1;
+      stage.classList.toggle("is-landing", isFirstSlide);
       stage.classList.toggle("is-work-active", isWork);
       stage.classList.toggle("is-work-overview", false);
       if (scrollHint) {
@@ -2267,6 +2268,15 @@
       var isContact = slide.section === "contact";
       stage.classList.toggle("is-skills-active", isSkills);
       if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 2);
+      if (railHomeSublist) railHomeSublist.classList.toggle("is-open", currentIndex === 1 || currentIndex === 2);
+      if (railTrackFillHome) {
+        if (currentIndex === 1 || currentIndex === 2) {
+          railTrackFillHome.style.opacity = "1";
+          railTrackFillHome.style.transform = "translateY(" + ((currentIndex - 1) * 27) + "px)";
+        } else {
+          railTrackFillHome.style.opacity = "0";
+        }
+      }
       if (railWorkBtn) railWorkBtn.classList.toggle("is-active", isWork);
       if (railSkillsBtn) railSkillsBtn.classList.toggle("is-active", isSkills);
       if (railContactBtn) railContactBtn.classList.toggle("is-active", isContact);
