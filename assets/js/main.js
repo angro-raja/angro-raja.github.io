@@ -503,21 +503,17 @@
       }
 
       if (c.widget === "dante-matrix") {
-        var txNames = ["01 · Laval Mikrofonid", "02 · Bitwig Master L/R", "03 · Digipult Aux/Mon", "04 · Dante Virtual SC"];
-        var rxNames = ["PA Põhivõimendi", "Lava In-Ear Mon", "Salvestus / DAW", "Striim / Varu"];
         html +=
-          '<div class="side-widget-box" id="side-dante-matrix">' +
-            '<div class="side-widget-head"><span class="mono">INTERAKTIIVNE DANTE 4×4 IP-HELIMAATRIKS (48kHz · &lt;1ms · PTPv2 LOCKED)</span><span class="mono side-dante-hint">Klõpsa ristmikul ühendamiseks</span></div>' +
-            '<div class="side-dante-grid"><div class="side-dante-corner mono">TX \\ RX</div>';
-        rxNames.forEach(function (rn) { html += '<div class="side-dante-colhead mono">' + escHtml(rn) + '</div>'; });
-        txNames.forEach(function (tn, rIdx) {
-          html += '<div class="side-dante-rowhead mono">' + escHtml(tn) + '</div>';
-          rxNames.forEach(function (_, cIdx) {
-            var patched = (rIdx === cIdx) || (rIdx === 1 && cIdx === 3);
-            html += '<button type="button" class="side-dante-cell mono' + (patched ? ' is-patched' : '') + '" data-dante-cell aria-pressed="' + (patched ? 'true' : 'false') + '">' + (patched ? '✓' : '·') + '</button>';
-          });
-        });
-        html += '</div></div>';
+          '<div class="side-widget-box" id="side-dante-flow">' +
+            '<div class="side-widget-head"><span class="mono">DANTE AUDIO-OVER-IP SIGNAALIAHEL (48 kHz · &lt;1 ms · PTPv2)</span></div>' +
+            '<div class="side-dante-flow">' +
+              '<div class="side-dante-step"><span class="side-dante-step-num mono">01 // SISEND</span><strong>Lavakarbid &amp; Mikrofonid</strong><span>Analoogsignaal muundatakse otse laval digitaalseks IP-vooks.</span></div>' +
+              '<div class="side-dante-step"><span class="side-dante-step-num mono">02 // VÕRK</span><strong>Hallatav Switch (Cat6)</strong><span>Primaarne + varuvõrk, PTPv2 kellasünkroon, QoS ja IGMP snooping.</span></div>' +
+              '<div class="side-dante-step"><span class="side-dante-step-num mono">03 // JUHTIMINE</span><strong>Digipult &amp; DAW</strong><span>Dante Controller marsruutimine, salvestus ja reaalajas helitöötlus.</span></div>' +
+              '<div class="side-dante-step"><span class="side-dante-step-num mono">04 // VÄLJUND</span><strong>PA &amp; Monitooring</strong><span>Madala latentsusega edastus põhivõimenditele ja lavamonitoridele.</span></div>' +
+            '</div>' +
+            '<div class="side-dante-meta">Praktiline lavakogemus: olen Hollandis aidanud ehitada lava- ja helisüsteeme <a href="https://highteamusic.nl" target="_blank" rel="noopener noreferrer">highteamusic.nl ↗</a> ürituste jaoks.</div>' +
+          '</div>';
       }
 
     if (c.widget === "contact-box") {
@@ -1419,10 +1415,10 @@
       }
 
       if (shape === "hospital-ha") {
-        // Majutuskeskkonna lõputöö: 2 teravat Proxmox HA serverikappi (pve01 / pve02) + meditsiiniline 3D EKG südamelöök & ZFS replikatsioonisild + 3D meditsiinirist + 28 VDI töökohta perimeetril
-        var nRacks = Math.floor(PARTICLE_COUNT * 0.44);
-        var nEcg = Math.floor(PARTICLE_COUNT * 0.18);
-        var nCross = Math.floor(PARTICLE_COUNT * 0.14);
+        // Majutuskeskkonna lõputöö: teravamad pve01 / pve02 HA serverikapid, mitmekihiline ZFS/EKG replikatsioonisild, 3D meditsiinirist ja 28 VDI orbiit
+        var nRacks = Math.floor(PARTICLE_COUNT * 0.42);
+        var nEcg = Math.floor(PARTICLE_COUNT * 0.20);
+        var nCross = Math.floor(PARTICLE_COUNT * 0.12);
         var rackEdges = [
           [[-1, -1, -1], [ 1, -1, -1]], [[ 1, -1, -1], [ 1, -1,  1]],
           [[ 1, -1,  1], [-1, -1,  1]], [[-1, -1,  1], [-1, -1, -1]],
@@ -1433,64 +1429,67 @@
         ];
         for (i = 0; i < PARTICLE_COUNT; i++) {
           if (i < nRacks) {
-            var rSide = i % 2 === 0 ? -0.76 : 0.76;
+            var rSide = i % 2 === 0 ? -0.84 : 0.84;
             var ri2 = (i / 2) | 0;
-            var hxR = 0.21, hyR = 0.36, hzR = 0.21;
-            if (ri2 % 3 !== 2) {
+            var hxR = 0.23, hyR = 0.42, hzR = 0.23;
+            if (ri2 % 5 < 3) {
               var re2 = rackEdges[ri2 % 12];
               var tr2 = rng();
               x = rSide + (re2[0][0] + (re2[1][0] - re2[0][0]) * tr2) * hxR;
               y = (re2[0][1] + (re2[1][1] - re2[0][1]) * tr2) * hyR;
               z = (re2[0][2] + (re2[1][2] - re2[0][2]) * tr2) * hzR;
             } else {
-              // 6 horisontaalset 1U serveriplaati mõlemas kapis
-              var bladeIdx = ri2 % 6;
-              var byR = ((bladeIdx / 5) - 0.5) * 1.55 * hyR;
-              x = rSide + (rng() - 0.5) * 1.9 * hxR;
-              y = byR + (rng() - 0.5) * 0.008;
+              // 8 tihedat 1U serveriplaati ja esipaneeli LED-read
+              var bladeIdx = ri2 % 8;
+              var byR = ((bladeIdx / 7) - 0.5) * 1.66 * hyR;
+              x = rSide + (rng() - 0.5) * 1.88 * hxR;
+              y = byR + (rng() - 0.5) * 0.006;
               z = (ri2 % 2 === 0 ? 1 : -1) * hzR;
             }
-            out[i * 3] = x + (rng() - 0.5) * 0.005;
-            out[i * 3 + 1] = y + (rng() - 0.5) * 0.005;
-            out[i * 3 + 2] = z + (rng() - 0.5) * 0.005;
+            out[i * 3] = x + (rng() - 0.5) * 0.004;
+            out[i * 3 + 1] = y + (rng() - 0.5) * 0.004;
+            out[i * 3 + 2] = z + (rng() - 0.5) * 0.004;
           } else if (i < nRacks + nEcg) {
-            // Reaalne meditsiiniline EKG südamelöögi laine + alumine ZFS replikatsioonisiini joon pve01 <-> pve02 vahel
+            // Reaalne meditsiiniline EKG südamelöök + topelt ZFS replikatsioonikaared pve01 <-> pve02 vahel
             var ei2 = i - nRacks;
             u = rng();
-            x = (u - 0.5) * 1.10;
-            if (ei2 % 4 !== 0) {
-              y = ecgWave(u) * 0.24 - 0.02 + (rng() - 0.5) * 0.009;
-              z = (rng() - 0.5) * 0.03;
+            x = (u - 0.5) * 1.24;
+            if (ei2 % 5 < 3) {
+              y = ecgWave(u) * 0.28 - 0.01 + (rng() - 0.5) * 0.008;
+              z = (rng() - 0.5) * 0.024;
+            } else if (ei2 % 5 === 3) {
+              y = -0.26 + Math.sin(u * Math.PI) * 0.09 + (rng() - 0.5) * 0.007;
+              z = 0.09 + (rng() - 0.5) * 0.006;
             } else {
-              y = -0.22 + (rng() - 0.5) * 0.008;
-              z = (ei2 % 8 === 0 ? 0.08 : -0.08) + (rng() - 0.5) * 0.006;
+              y = 0.22 - Math.sin(u * Math.PI) * 0.07 + (rng() - 0.5) * 0.007;
+              z = -0.09 + (rng() - 0.5) * 0.006;
             }
             out[i * 3] = x;
             out[i * 3 + 1] = y;
             out[i * 3 + 2] = z;
           } else if (i < nRacks + nEcg + nCross) {
-            // 3D meditsiinirist klastri kohal (kriitilised haiglateenused)
+            // Terav 3D meditsiinirist (QDevice + kriitilised teenused)
             var horiz = i % 2 === 0;
             if (horiz) {
-              x = (rng() - 0.5) * 0.34;
-              y = 0.32 + (rng() - 0.5) * 0.11;
+              x = (rng() - 0.5) * 0.36;
+              y = 0.38 + (rng() - 0.5) * 0.11;
             } else {
               x = (rng() - 0.5) * 0.11;
-              y = 0.32 + (rng() - 0.5) * 0.34;
+              y = 0.38 + (rng() - 0.5) * 0.36;
             }
-            z = (rng() - 0.5) * 0.06;
+            z = (rng() - 0.5) * 0.065;
             out[i * 3] = x;
             out[i * 3 + 1] = y;
             out[i * 3 + 2] = z;
           } else {
-            // 28 Windows 11 VDI klienditöökohta laial korrapärasel orbiidiringil
+            // 28 Windows 11 VDI kliendisõlme selgel ellips-orbiidil ümber klastri
             var vdi = i % 28;
             ang = (vdi / 28) * Math.PI * 2;
-            var sq = (rng() - 0.5) * 0.045;
-            var sq2 = (rng() - 0.5) * 0.045;
-            out[i * 3] = Math.cos(ang) * 1.24 + sq;
-            out[i * 3 + 1] = -0.34 + Math.sin(ang) * 0.12 + (rng() - 0.5) * 0.02;
-            out[i * 3 + 2] = Math.sin(ang) * 0.62 + sq2;
+            var sq = (rng() - 0.5) * 0.038;
+            var sq2 = (rng() - 0.5) * 0.038;
+            out[i * 3] = Math.cos(ang) * 1.38 + sq;
+            out[i * 3 + 1] = -0.40 + Math.sin(ang) * 0.11 + (rng() - 0.5) * 0.015;
+            out[i * 3 + 2] = Math.sin(ang) * 0.68 + sq2;
           }
         }
         shapeCache[shape] = out;
@@ -1498,22 +1497,21 @@
       }
 
       if (shape === "github-logo") {
-        // 3D ekstrudeeritud GitHub (Octocat / Invertocat) logo
-        out = sampleExtruded3D(function (octx, ow, oh) {
+        // Detailsem, pisut väiksem 3D GitHub logo + tausta osakeste efektid
+        var ghCore = Math.floor(PARTICLE_COUNT * 0.72);
+        var ghPts = sampleExtruded3D(function (octx, ow, oh) {
           var cx0 = ow / 2, cy0 = oh / 2, rad = Math.min(ow, oh) * 0.42;
           octx.fillStyle = "#ffffff";
           octx.beginPath();
           octx.arc(cx0, cy0, rad, 0, Math.PI * 2);
           octx.fill();
 
-          // Lõika välja klassikaline Octocat siluett
           octx.globalCompositeOperation = "destination-out";
           octx.save();
           octx.translate(cx0, cy0);
           var sc = rad / 12.0;
           octx.scale(sc, sc);
           octx.beginPath();
-          // Ringjoone sees olev Octocat kuju (pea, kõrvad, õlad, kere ja saba)
           octx.moveTo(-2.6, 12.1);
           octx.lineTo(-2.6, 8.6);
           octx.bezierCurveTo(-5.8, 9.2, -6.5, 7.1, -6.5, 7.1);
@@ -1538,7 +1536,25 @@
           octx.fill();
           octx.restore();
           octx.globalCompositeOperation = "source-over";
-        }, PARTICLE_COUNT, 0.92, 0.92, 0.14, 420, 420, 0.14, 0.50);
+        }, ghCore, 0.72, 0.72, 0.13, 560, 560, 0.10, 0.56);
+        out.set(ghPts.subarray(0, ghCore * 3), 0);
+        // Orbiidi rõngas + pehmed tausta osakesed ümber logo
+        var ghRing = Math.floor(PARTICLE_COUNT * 0.12);
+        for (i = ghCore; i < PARTICLE_COUNT; i++) {
+          if (i < ghCore + ghRing) {
+            ang = ((i - ghCore) / ghRing) * Math.PI * 2;
+            var rr = 0.62 + (rng() - 0.5) * 0.03;
+            out[i * 3] = Math.cos(ang) * rr;
+            out[i * 3 + 1] = Math.sin(ang) * rr * 0.92;
+            out[i * 3 + 2] = Math.sin(ang * 2) * 0.16 + (rng() - 0.5) * 0.02;
+          } else {
+            ang = rng() * Math.PI * 2;
+            var dr = 0.76 + rng() * 1.45;
+            out[i * 3] = Math.cos(ang) * dr;
+            out[i * 3 + 1] = Math.sin(ang) * dr * 0.68;
+            out[i * 3 + 2] = (rng() - 0.5) * 1.1 - 0.2;
+          }
+        }
         shapeCache[shape] = out;
         return out;
       }
@@ -1804,18 +1820,34 @@
         return out;
       }
 
-      // Kontakt ("halo"): 3D Luminous Torus Knot (p=2, q=3)
+      // Kontakt ("halo"): lai signaalilainete & võrgusõlmede horisont (ühenduse / suhtluse teema)
+      var waveEnd = Math.floor(PARTICLE_COUNT * 0.68);
+      var arcEnd = Math.floor(PARTICLE_COUNT * 0.88);
       for (i = 0; i < PARTICLE_COUNT; i++) {
-        u = (i / PARTICLE_COUNT) * Math.PI * 2.0 * 3.0;
-        v = rng() * Math.PI * 2.0;
-        var tubeR = 0.11 * (0.45 + 0.55 * rng());
-        var bigR = 0.52 + 0.19 * Math.cos(3.0 * u / 2.0);
-        var tx = bigR * Math.cos(u);
-        var ty = bigR * Math.sin(u);
-        var tz = 0.28 * Math.sin(3.0 * u / 2.0);
-        out[i * 3] = tx + Math.cos(v) * Math.cos(u) * tubeR;
-        out[i * 3 + 1] = ty + Math.cos(v) * Math.sin(u) * tubeR;
-        out[i * 3 + 2] = tz + Math.sin(v) * tubeR;
+        if (i < waveEnd) {
+          var lane = i % 3;
+          u = rng();
+          var wx = (u - 0.5) * 3.45;
+          var phase = lane * 1.15;
+          var wy = Math.sin(u * Math.PI * 3.0 + phase) * (0.24 - lane * 0.04) + (lane - 1) * 0.22;
+          var wz = Math.cos(u * Math.PI * 2.0 + phase) * 0.26 + (rng() - 0.5) * 0.04;
+          out[i * 3] = wx;
+          out[i * 3 + 1] = wy + (rng() - 0.5) * 0.018;
+          out[i * 3 + 2] = wz;
+        } else if (i < arcEnd) {
+          // 3 laia raadio-/signaalikaart keskelt väljapoole
+          var ringIdx = i % 3;
+          var rRad = 0.42 + ringIdx * 0.42;
+          ang = (rng() - 0.5) * Math.PI * 0.82;
+          out[i * 3] = Math.sin(ang) * rRad * 1.85;
+          out[i * 3 + 1] = (Math.cos(ang) * rRad - 0.28) * 0.72 + (rng() - 0.5) * 0.015;
+          out[i * 3 + 2] = (rng() - 0.5) * 0.14;
+        } else {
+          // Hajusad tausta tähed/ühenduspunktid laias raamis
+          out[i * 3] = (rng() - 0.5) * 3.8;
+          out[i * 3 + 1] = (rng() - 0.5) * 1.25;
+          out[i * 3 + 2] = (rng() - 0.5) * 0.85;
+        }
       }
       shapeCache[shape] = out;
       return out;
@@ -2234,7 +2266,7 @@
       var isSkills = slide.section === "skills";
       var isContact = slide.section === "contact";
       stage.classList.toggle("is-skills-active", isSkills);
-      if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 1);
+      if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 2);
       if (railWorkBtn) railWorkBtn.classList.toggle("is-active", isWork);
       if (railSkillsBtn) railSkillsBtn.classList.toggle("is-active", isSkills);
       if (railContactBtn) railContactBtn.classList.toggle("is-active", isContact);

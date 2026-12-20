@@ -1077,25 +1077,35 @@ div.hx-ledger-cell {
 .stage-scroll-hint {
   position: fixed;
   left: 50%;
-  bottom: 16px;
+  bottom: 22px;
   transform: translateX(-50%);
   z-index: 30;
   display: inline-flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   gap: 8px;
-  padding: 6px 16px;
-  border: 0;
-  background: transparent;
-  color: rgba(227, 229, 234, 0.68);
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(14, 15, 20, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: rgba(232, 234, 240, 0.86);
   font-family: inherit;
   cursor: pointer;
-  transition: opacity 0.35s var(--ease-hx), color 0.25s var(--ease-hx), transform 0.25s var(--ease-hx);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  transition: opacity 0.35s var(--ease-hx), color 0.22s var(--ease-hx), border-color 0.22s var(--ease-hx), background-color 0.22s var(--ease-hx), transform 0.25s var(--ease-hx);
 }
 
 .stage-scroll-hint:hover {
-  color: var(--fg);
+  color: #ffffff;
+  border-color: rgba(206, 228, 159, 0.48);
+  background: rgba(20, 22, 28, 0.72);
   transform: translateX(-50%) translateY(2px);
+}
+
+.stage-scroll-hint.is-back-top:hover {
+  transform: translateX(-50%) translateY(-2px);
 }
 
 .stage-scroll-hint.is-hidden {
@@ -1105,44 +1115,19 @@ div.hx-ledger-cell {
 
 .scroll-label {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: currentColor;
-  opacity: 0.82;
-}
-
-.scroll-line {
-  position: relative;
-  display: block;
-  width: 1px;
-  height: 28px;
-  background: rgba(227, 229, 234, 0.16);
-  overflow: hidden;
-}
-
-.scroll-line::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: -100%;
-  width: 100%;
-  height: 60%;
-  background: linear-gradient(180deg, transparent 0%, #cee49f 65%, #ffffff 100%);
-  animation: scrollLineGlide 2.1s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  white-space: nowrap;
 }
 
 .scroll-chev {
-  animation: scrollChev 2.1s ease-in-out infinite;
-  opacity: 0.8;
-}
-
-@keyframes scrollLineGlide {
-  0% { top: -65%; opacity: 0; }
-  25% { opacity: 1; }
-  75% { opacity: 1; }
-  100% { top: 115%; opacity: 0; }
+  display: block;
+  flex-shrink: 0;
+  color: #cee49f;
+  animation: scrollChev 1.9s ease-in-out infinite;
 }
 
 @keyframes wheelDrop {
@@ -2356,8 +2341,9 @@ body.is-home-stage:not(.is-overview-mode) .hx-topbar {
   justify-content: center;
   font-size: 12px;
   font-weight: 700;
-  background: var(--hx-accent);
-  color: var(--hx-accent-ink);
+  background: linear-gradient(145deg, #191324 0%, #0b0910 100%);
+  border: 1px solid rgba(168, 156, 245, 0.28);
+  color: #f1f0f6;
 }
 
 .hx-brand-meta {
@@ -5267,6 +5253,64 @@ body.is-stage-light-slide .menu-toggle span {
   margin-top: 10px;
   font-size: 10.5px;
   color: var(--fg-muted);
+}
+
+.side-dante-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.side-dante-step {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(224, 193, 112, 0.22);
+  background: rgba(224, 193, 112, 0.05);
+}
+
+.side-dante-step-num {
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: #e0c170;
+}
+
+.side-dante-step strong {
+  font-size: 12.5px;
+  color: var(--fg);
+}
+
+.side-dante-step span:last-child {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--fg-muted);
+}
+
+.side-dante-meta {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11.5px;
+  color: var(--fg-muted);
+}
+
+.side-dante-meta a {
+  color: #e0c170;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(224, 193, 112, 0.35);
+}
+
+.side-dante-meta a:hover {
+  border-bottom-color: #e0c170;
+}
+
+@media (max-width: 720px) {
+  .side-dante-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .side-dante-grid {
