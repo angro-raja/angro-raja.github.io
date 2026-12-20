@@ -465,7 +465,11 @@
               '</button>' +
               '<a class="hx-stage-link mono" href="' + escHtml(c.demoUrl.replace(/\/preview$/, "/view")) + '" target="_blank" rel="noopener noreferrer">Ava uuel vahelehel ↗</a>' +
             '</div>'
-          : '');
+          : (c.repoUrl
+              ? '<div class="side-doc-actions">' +
+                  '<a class="hx-stage-link mono is-primary is-hero-cta" href="' + escHtml(c.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escHtml(c.repoLabel || "Ava GitHub repo ↗") + '</a>' +
+                '</div>'
+              : ''));
 
       if (c.widget === "ha-sim") {
         html +=
@@ -1119,6 +1123,7 @@
       if (shape === "monogram") return 0.0;
       if (shape === "systems-backbone") return 5.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
+      if (shape === "github-logo") return 1.0;
       if (shape === "tree" || shape === "linux-terminal" || shape === "smart-home") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
@@ -1492,22 +1497,120 @@
         return out;
       }
 
-      if (shape === "raid") {
+      if (shape === "github-logo") {
+        // 3D ekstrudeeritud GitHub (Octocat / Invertocat) logo
+        out = sampleExtruded3D(function (octx, ow, oh) {
+          var cx0 = ow / 2, cy0 = oh / 2, rad = Math.min(ow, oh) * 0.42;
+          octx.fillStyle = "#ffffff";
+          octx.beginPath();
+          octx.arc(cx0, cy0, rad, 0, Math.PI * 2);
+          octx.fill();
+
+          // Lõika välja klassikaline Octocat siluett
+          octx.globalCompositeOperation = "destination-out";
+          octx.save();
+          octx.translate(cx0, cy0);
+          var sc = rad / 12.0;
+          octx.scale(sc, sc);
+          octx.beginPath();
+          // Ringjoone sees olev Octocat kuju (pea, kõrvad, õlad, kere ja saba)
+          octx.moveTo(-2.6, 12.1);
+          octx.lineTo(-2.6, 8.6);
+          octx.bezierCurveTo(-5.8, 9.2, -6.5, 7.1, -6.5, 7.1);
+          octx.bezierCurveTo(-7.0, 5.8, -7.8, 5.4, -7.8, 5.4);
+          octx.bezierCurveTo(-8.8, 4.7, -7.7, 4.7, -7.7, 4.7);
+          octx.bezierCurveTo(-6.5, 4.8, -5.9, 5.9, -5.9, 5.9);
+          octx.bezierCurveTo(-4.8, 7.8, -3.1, 7.2, -2.4, 6.9);
+          octx.bezierCurveTo(-2.3, 6.1, -2.0, 5.6, -1.6, 5.3);
+          octx.bezierCurveTo(-4.2, 5.0, -7.0, 4.0, -7.0, -0.7);
+          octx.bezierCurveTo(-7.0, -2.0, -6.5, -3.1, -5.7, -4.0);
+          octx.bezierCurveTo(-5.8, -4.3, -6.2, -5.6, -5.6, -7.2);
+          octx.bezierCurveTo(-5.6, -7.2, -4.6, -7.5, -2.3, -5.9);
+          octx.bezierCurveTo(-1.3, -6.2, -0.3, -6.3, 0.7, -6.3);
+          octx.bezierCurveTo(1.7, -6.3, 2.7, -6.2, 3.7, -5.9);
+          octx.bezierCurveTo(6.0, -7.5, 7.0, -7.2, 7.0, -7.2);
+          octx.bezierCurveTo(7.6, -5.6, 7.2, -4.3, 7.1, -4.0);
+          octx.bezierCurveTo(7.9, -3.1, 8.4, -2.0, 8.4, -0.7);
+          octx.bezierCurveTo(8.4, 4.0, 5.6, 5.0, 3.0, 5.3);
+          octx.bezierCurveTo(3.4, 5.7, 3.8, 6.4, 3.8, 7.5);
+          octx.lineTo(3.8, 12.1);
+          octx.closePath();
+          octx.fill();
+          octx.restore();
+          octx.globalCompositeOperation = "source-over";
+        }, PARTICLE_COUNT, 0.92, 0.92, 0.14, 420, 420, 0.14, 0.50);
+        shapeCache[shape] = out;
+        return out;
+      }
+
+      if (shape === "server-room" || shape === "raid") {
+        // 3D serveriruum: 2 rida serverikappe (vasakul ja paremal), tõstetud põrandaruudustik ja laekaablirenn
+        var racks = 4;
+        var aisleHalf = 0.64;
+        var rackW = 0.42;
+        var rackH = 1.08;
+        var rackD = 0.34;
+        var rackSpacing = 0.50;
+        var zStart = -((racks - 1) * rackSpacing) * 0.5;
         for (i = 0; i < PARTICLE_COUNT; i++) {
-          if (i < PARTICLE_COUNT * 0.82) {
-            var platter = i % 3;
-            var py = (platter - 1) * 0.34;
-            ang = rng() * Math.PI * 2;
-            var track = Math.floor(rng() * 9) / 9;
-            r = 0.24 + track * 0.72 + (rng() - 0.5) * 0.025;
-            out[i * 3] = Math.cos(ang) * r;
-            out[i * 3 + 1] = py + (rng() - 0.5) * 0.028;
-            out[i * 3 + 2] = Math.sin(ang) * r;
+          var sr = rng();
+          if (sr < 0.72) {
+            // Serverikapid (vasak + parem rida)
+            var side = i % 2 === 0 ? -1 : 1;
+            var ri = Math.floor(rng() * racks);
+            var cz = zStart + ri * rackSpacing;
+            var cx = side * (aisleHalf + rackW * 0.5);
+            var part = rng();
+            if (part < 0.34) {
+              // Kapi esikülje 1U/2U horisontaalsed serveririiulid
+              var uRow = Math.floor(rng() * 10) / 9;
+              var faceX = side * aisleHalf;
+              out[i * 3] = faceX + (rng() - 0.5) * 0.014;
+              out[i * 3 + 1] = -rackH * 0.48 + uRow * (rackH * 0.94) + (rng() - 0.5) * 0.012;
+              out[i * 3 + 2] = cz + (rng() - 0.5) * (rackD * 0.92);
+            } else if (part < 0.66) {
+              // Kapi vertikaalsed postid ja servad
+              var corner = Math.floor(rng() * 4);
+              var sx = (corner & 1) ? 0.5 : -0.5;
+              var sz = (corner & 2) ? 0.5 : -0.5;
+              out[i * 3] = cx + sx * rackW + (rng() - 0.5) * 0.012;
+              out[i * 3 + 1] = (rng() - 0.5) * rackH;
+              out[i * 3 + 2] = cz + sz * rackD + (rng() - 0.5) * 0.012;
+            } else {
+              // Kapi pealis- ja põhjaplaat / küljed
+              var ySide = rng() < 0.5 ? -rackH * 0.5 : rackH * 0.5;
+              out[i * 3] = cx + (rng() - 0.5) * rackW;
+              out[i * 3 + 1] = ySide + (rng() - 0.5) * 0.012;
+              out[i * 3 + 2] = cz + (rng() - 0.5) * rackD;
+            }
+          } else if (sr < 0.88) {
+            // Tõstetud põranda ruudustik koridoris
+            var fy = -rackH * 0.5 - 0.02;
+            if (rng() < 0.5) {
+              var gx = Math.floor(rng() * 5) / 4;
+              out[i * 3] = (gx - 0.5) * (aisleHalf * 2.0);
+              out[i * 3 + 1] = fy + (rng() - 0.5) * 0.01;
+              out[i * 3 + 2] = (rng() - 0.5) * (racks * rackSpacing + 0.3);
+            } else {
+              var gz = Math.floor(rng() * 7) / 6;
+              out[i * 3] = (rng() - 0.5) * (aisleHalf * 2.0);
+              out[i * 3 + 1] = fy + (rng() - 0.5) * 0.01;
+              out[i * 3 + 2] = (gz - 0.5) * (racks * rackSpacing + 0.3);
+            }
           } else {
-            ang = rng() * Math.PI * 2;
-            out[i * 3] = Math.cos(ang) * 0.16;
-            out[i * 3 + 1] = (rng() - 0.5) * 0.84;
-            out[i * 3 + 2] = Math.sin(ang) * 0.16;
+            // Laealused kaablirennid & sillad
+            var cy = rackH * 0.56;
+            if (rng() < 0.6) {
+              var traySide = i % 2 === 0 ? -aisleHalf * 0.62 : aisleHalf * 0.62;
+              out[i * 3] = traySide + (rng() - 0.5) * 0.14;
+              out[i * 3 + 1] = cy + (rng() - 0.5) * 0.018;
+              out[i * 3 + 2] = (rng() - 0.5) * (racks * rackSpacing + 0.28);
+            } else {
+              var bridgeZ = zStart + Math.floor(rng() * racks) * rackSpacing;
+              out[i * 3] = (rng() - 0.5) * (aisleHalf * 2.1);
+              out[i * 3 + 1] = cy + (rng() - 0.5) * 0.018;
+              out[i * 3 + 2] = bridgeZ + (rng() - 0.5) * 0.04;
+            }
           }
         }
         shapeCache[shape] = out;
@@ -1719,7 +1822,7 @@
     }
 
     setTimeout(function () {
-      ["systems-backbone", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "raid", "tree", "topology", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "design-mechanics", "halo"].forEach(function (sh) {
+      ["systems-backbone", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "tree", "topology", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "design-mechanics", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);
