@@ -462,8 +462,8 @@
           ? '<div class="side-doc-actions">' +
               '<button type="button" class="hx-stage-link mono is-primary is-hero-cta" data-doc-preview="' + escHtml(c.demoUrl) + '" data-doc-title="' + escHtml(c.title || "Dokument") + '">' +
               ((c.slug === "proxmox-ha-katastroofitaaste" || (c.module && c.module.toLowerCase().indexOf("lipulaev-lõputöö") !== -1))
-                ? 'Ava lõputöö dokument (eelvaade) ⊞'
-                : 'Ava dokument (eelvaade) ⊞') +
+                ? 'Ava lõputöö dokumentatsioon'
+                : 'Ava dokumentatsioon') +
               '</button>' +
               '<a class="hx-stage-link mono" href="' + escHtml(c.demoUrl.replace(/\/preview$/, "/view")) + '" target="_blank" rel="noopener noreferrer">Ava uuel vahelehel ↗</a>' +
             '</div>'
@@ -632,6 +632,24 @@
         var pBar = haSim.querySelector("[data-ha-prog-bar]");
         var lg = haSim.querySelector("[data-ha-log]");
 
+        function runLiveFailback(downName) {
+          if (n1) { n1.classList.remove("is-down"); n1.classList.add("is-online"); }
+          if (n2) { n2.classList.remove("is-down"); n2.classList.add("is-online"); }
+          if (s1) s1.textContent = "ONLINE · MASTER";
+          if (s2) s2.textContent = "ONLINE · ZFS REPLIKA";
+          if (b1) b1.style.width = "50%";
+          if (b2) b2.style.width = "50%";
+          if (d1) d1.textContent = "14 / 28 Win11 VDI · AD/DNS · HIS · PACS";
+          if (d2) d2.textContent = "14 / 28 Win11 VDI · Sekundaarsed teenused";
+          if (v1) v1.textContent = "Dell iDRAC monitooring · local-zfs 5-min automaatne replikatsioon → pve02 (Node2)";
+          if (v2) v2.textContent = "Dell iDRAC monitooring · Valmis ~60s automaatseks HA ülevõtuks ilma SAN-ita";
+          if (qEl) qEl.textContent = "QUORUM 3/3 · QDEVICE OK · ZFS 5m";
+          if (pWrap) pWrap.hidden = true;
+          if (pBar) pBar.style.width = "0%";
+          if (lg) lg.textContent = "[AUTO FAILBACK] " + (downName ? downName + " taastus -> " : "") + "0s katkestusega Live Failback valmis · pve01 & pve02 tasakaalus · Quorum 3/3";
+          if (restoreBtn) restoreBtn.hidden = true;
+        }
+
         function triggerNodeFail(downId) {
           clearHaTimers();
           var upId = downId === "1" ? "2" : "1";
@@ -674,8 +692,19 @@
             if (sUp) sUp.textContent = "ACTIVE HA MASTER · 28/28 VDI";
             if (dUp) dUp.textContent = "28 / 28 Win11 VDI · KÕIK KLIINILISED TEENUSED ONLINE";
             if (vUp) vUp.textContent = "Automaatne failover lõpetatud 58 sekundiga (0 andmekadu, RPO < 15 min)";
-            if (lg) lg.textContent = "[00:58] FAILOVER VALMIS: " + upName + " teenindab 28/28 VDI-d + AD/HIS/PACS · Klõpsa Live Failback taastamiseks";
+            if (lg) lg.textContent = "[00:58] FAILOVER VALMIS: " + upName + " teenindab 28/28 VDI-d · Ootan " + downName + " taastumist automaatseks Live Failbackiks…";
           }, 1350));
+
+          haTimers.push(setTimeout(function () {
+            if (sDown) sDown.textContent = "TAASTUB · SYNC";
+            if (bDown) bDown.style.width = "28%";
+            if (bUp) bUp.style.width = "72%";
+            if (lg) lg.textContent = "[AUTO FAILBACK] " + downName + " taas online -> automaatne 0s Live Migration tasakaalustab klastrit…";
+          }, 2650));
+
+          haTimers.push(setTimeout(function () {
+            runLiveFailback(downName);
+          }, 3850));
         }
 
         failBtns.forEach(function (fb) {
@@ -687,21 +716,7 @@
         if (restoreBtn) {
           restoreBtn.addEventListener("click", function () {
             clearHaTimers();
-            if (n1) { n1.classList.remove("is-down"); n1.classList.add("is-online"); }
-            if (n2) { n2.classList.remove("is-down"); n2.classList.add("is-online"); }
-            if (s1) s1.textContent = "ONLINE · MASTER";
-            if (s2) s2.textContent = "ONLINE · ZFS REPLIKA";
-            if (b1) b1.style.width = "50%";
-            if (b2) b2.style.width = "50%";
-            if (d1) d1.textContent = "14 / 28 Win11 VDI · AD/DNS · HIS · PACS";
-            if (d2) d2.textContent = "14 / 28 Win11 VDI · Sekundaarsed teenused";
-            if (v1) v1.textContent = "Dell iDRAC monitooring · local-zfs 5-min automaatne replikatsioon → pve02 (Node2)";
-            if (v2) v2.textContent = "Dell iDRAC monitooring · Valmis ~60s automaatseks HA ülevõtuks ilma SAN-ita";
-            if (qEl) qEl.textContent = "QUORUM 3/3 · QDEVICE OK · ZFS 5m";
-            if (pWrap) pWrap.hidden = true;
-            if (pBar) pBar.style.width = "0%";
-            if (lg) lg.textContent = "[LIVE FAILBACK] 0s katkestusega migratsioon valmis · pve01 (Node1) & pve02 (Node2) tasakaalus · Quorum 3/3";
-            restoreBtn.hidden = true;
+            runLiveFailback("");
           });
         }
       }
@@ -1417,9 +1432,9 @@
       }
 
       if (shape === "hospital-ha") {
-        // Majutuskeskkonna lõputöö: 2 teravat Proxmox HA serverikappi (pve01 / pve02) + meditsiiniline 3D EKG südamelöök & ZFS replikatsioonisild + 3D meditsiinirist + 28 VDI töökohta perimeetril
-        var nRacks = Math.floor(PARTICLE_COUNT * 0.44);
-        var nEcg = Math.floor(PARTICLE_COUNT * 0.18);
+        // Majutuskeskkonna lõputöö: puhas arhitektuurne 2-sõlmeline Proxmox HA klaster (pve01 / pve02), ZFS/EKG sild, meditsiinirist ja sirge maandatud põrandajoon (ilma ovaalse rõngata)
+        var nRacks = Math.floor(PARTICLE_COUNT * 0.48);
+        var nBridge = Math.floor(PARTICLE_COUNT * 0.24);
         var nCross = Math.floor(PARTICLE_COUNT * 0.14);
         var rackEdges = [
           [[-1, -1, -1], [ 1, -1, -1]], [[ 1, -1, -1], [ 1, -1,  1]],
@@ -1431,64 +1446,72 @@
         ];
         for (i = 0; i < PARTICLE_COUNT; i++) {
           if (i < nRacks) {
-            var rSide = i % 2 === 0 ? -0.76 : 0.76;
+            var rSide = i % 2 === 0 ? -0.82 : 0.82;
             var ri2 = (i / 2) | 0;
-            var hxR = 0.21, hyR = 0.36, hzR = 0.21;
-            if (ri2 % 3 !== 2) {
+            var hxR = 0.22, hyR = 0.40, hzR = 0.22;
+            if (ri2 % 5 < 3) {
               var re2 = rackEdges[ri2 % 12];
               var tr2 = rng();
               x = rSide + (re2[0][0] + (re2[1][0] - re2[0][0]) * tr2) * hxR;
               y = (re2[0][1] + (re2[1][1] - re2[0][1]) * tr2) * hyR;
               z = (re2[0][2] + (re2[1][2] - re2[0][2]) * tr2) * hzR;
             } else {
-              // 6 horisontaalset 1U serveriplaati mõlemas kapis
-              var bladeIdx = ri2 % 6;
-              var byR = ((bladeIdx / 5) - 0.5) * 1.55 * hyR;
-              x = rSide + (rng() - 0.5) * 1.9 * hxR;
-              y = byR + (rng() - 0.5) * 0.008;
+              var bladeIdx = ri2 % 7;
+              var byR = ((bladeIdx / 6) - 0.5) * 1.62 * hyR;
+              x = rSide + (rng() - 0.5) * 1.88 * hxR;
+              y = byR + (rng() - 0.5) * 0.007;
               z = (ri2 % 2 === 0 ? 1 : -1) * hzR;
             }
-            out[i * 3] = x + (rng() - 0.5) * 0.005;
-            out[i * 3 + 1] = y + (rng() - 0.5) * 0.005;
-            out[i * 3 + 2] = z + (rng() - 0.5) * 0.005;
-          } else if (i < nRacks + nEcg) {
-            // Reaalne meditsiiniline EKG südamelöögi laine + alumine ZFS replikatsioonisiini joon pve01 <-> pve02 vahel
+            out[i * 3] = x + (rng() - 0.5) * 0.004;
+            out[i * 3 + 1] = y + (rng() - 0.5) * 0.004;
+            out[i * 3 + 2] = z + (rng() - 0.5) * 0.004;
+          } else if (i < nRacks + nBridge) {
+            // Reaalne EKG südamelöök + topelt sirge ZFS replikatsioonisiini joon pve01 <-> pve02 vahel
             var ei2 = i - nRacks;
             u = rng();
-            x = (u - 0.5) * 1.10;
-            if (ei2 % 4 !== 0) {
-              y = ecgWave(u) * 0.24 - 0.02 + (rng() - 0.5) * 0.009;
-              z = (rng() - 0.5) * 0.03;
+            x = (u - 0.5) * 1.20;
+            if (ei2 % 4 < 2) {
+              y = ecgWave(u) * 0.26 - 0.01 + (rng() - 0.5) * 0.008;
+              z = (rng() - 0.5) * 0.025;
+            } else if (ei2 % 4 === 2) {
+              y = -0.24 + (rng() - 0.5) * 0.007;
+              z = 0.08 + (rng() - 0.5) * 0.006;
             } else {
-              y = -0.22 + (rng() - 0.5) * 0.008;
-              z = (ei2 % 8 === 0 ? 0.08 : -0.08) + (rng() - 0.5) * 0.006;
+              y = 0.22 + (rng() - 0.5) * 0.007;
+              z = -0.08 + (rng() - 0.5) * 0.006;
             }
             out[i * 3] = x;
             out[i * 3 + 1] = y;
             out[i * 3 + 2] = z;
-          } else if (i < nRacks + nEcg + nCross) {
-            // 3D meditsiinirist klastri kohal (kriitilised haiglateenused)
+          } else if (i < nRacks + nBridge + nCross) {
+            // Terav 3D meditsiinirist klastri kohal
             var horiz = i % 2 === 0;
             if (horiz) {
-              x = (rng() - 0.5) * 0.34;
-              y = 0.32 + (rng() - 0.5) * 0.11;
+              x = (rng() - 0.5) * 0.32;
+              y = 0.38 + (rng() - 0.5) * 0.10;
             } else {
-              x = (rng() - 0.5) * 0.11;
-              y = 0.32 + (rng() - 0.5) * 0.34;
+              x = (rng() - 0.5) * 0.10;
+              y = 0.38 + (rng() - 0.5) * 0.32;
             }
-            z = (rng() - 0.5) * 0.06;
+            z = (rng() - 0.5) * 0.055;
             out[i * 3] = x;
             out[i * 3 + 1] = y;
             out[i * 3 + 2] = z;
           } else {
-            // 28 Windows 11 VDI klienditöökohta laial korrapärasel orbiidiringil
-            var vdi = i % 28;
-            ang = (vdi / 28) * Math.PI * 2;
-            var sq = (rng() - 0.5) * 0.045;
-            var sq2 = (rng() - 0.5) * 0.045;
-            out[i * 3] = Math.cos(ang) * 1.24 + sq;
-            out[i * 3 + 1] = -0.34 + Math.sin(ang) * 0.12 + (rng() - 0.5) * 0.02;
-            out[i * 3 + 2] = Math.sin(ang) * 0.62 + sq2;
+            // Puhas maandatud põrandajoon/ruudustik (ilma ovaalse rõngata)
+            var gx = (rng() - 0.5) * 2.35;
+            var gz = (rng() - 0.5) * 0.65;
+            if (i % 2 === 0) {
+              var snapZ = Math.round(gz * 3) / 3;
+              out[i * 3] = gx;
+              out[i * 3 + 1] = -0.46 + (rng() - 0.5) * 0.006;
+              out[i * 3 + 2] = snapZ + (rng() - 0.5) * 0.01;
+            } else {
+              var snapX = Math.round(gx * 2) / 2;
+              out[i * 3] = snapX + (rng() - 0.5) * 0.01;
+              out[i * 3 + 1] = -0.46 + (rng() - 0.5) * 0.006;
+              out[i * 3 + 2] = gz;
+            }
           }
         }
         shapeCache[shape] = out;
@@ -1496,63 +1519,79 @@
       }
 
       if (shape === "github-logo") {
-        // Sümmeetriline, sirge ja detailne 3D GitHub (Octocat) emblem + pehmed tausta osakesed
-        var ghCore = Math.floor(PARTICLE_COUNT * 0.68);
-        var ghRingN = Math.floor(PARTICLE_COUNT * 0.14);
-        var ghPts = sampleExtruded3D(function (octx, ow, oh) {
-          var cx0 = ow / 2;
-          var cy0 = oh / 2;
-          var R = Math.min(ow, oh) * 0.42;
-          octx.clearRect(0, 0, ow, oh);
-          octx.fillStyle = "#ffffff";
-          // Välimine ring (puhas sümmeetriline raam)
-          octx.beginPath();
-          octx.arc(cx0, cy0, R, 0, Math.PI * 2);
-          octx.fill();
-          // Kassi pea + kõrvad + kere sümmeetrilise väljalõikena
-          octx.globalCompositeOperation = "destination-out";
-          octx.beginPath();
-          // Ümar lai kassi pea
-          octx.ellipse(cx0, cy0 - R * 0.04, R * 0.50, R * 0.36, 0, 0, Math.PI * 2);
-          octx.fill();
-          // Vasak terav kõrv
-          octx.beginPath();
-          octx.moveTo(cx0 - R * 0.42, cy0 - R * 0.18);
-          octx.lineTo(cx0 - R * 0.44, cy0 - R * 0.56);
-          octx.lineTo(cx0 - R * 0.16, cy0 - R * 0.34);
-          octx.closePath();
-          octx.fill();
-          // Parem täpne peegelpildis kõrv
-          octx.beginPath();
-          octx.moveTo(cx0 + R * 0.42, cy0 - R * 0.18);
-          octx.lineTo(cx0 + R * 0.44, cy0 - R * 0.56);
-          octx.lineTo(cx0 + R * 0.16, cy0 - R * 0.34);
-          octx.closePath();
-          octx.fill();
-          // Kere / õlad allapoole ringi servani
-          octx.beginPath();
-          octx.moveTo(cx0 - R * 0.25, cy0 + R * 0.26);
-          octx.quadraticCurveTo(cx0 - R * 0.28, cy0 + R * 0.72, cx0 - R * 0.26, cy0 + R * 1.02);
-          octx.lineTo(cx0 + R * 0.26, cy0 + R * 1.02);
-          octx.quadraticCurveTo(cx0 + R * 0.28, cy0 + R * 0.72, cx0 + R * 0.25, cy0 + R * 0.26);
-          octx.closePath();
-          octx.fill();
-          octx.globalCompositeOperation = "source-over";
-        }, ghCore, 0.70, 0.70, 0.09, 520, 520, 0.075, 0.58);
-        out.set(ghPts.subarray(0, ghCore * 3), 0);
-        for (i = ghCore; i < PARTICLE_COUNT; i++) {
-          if (i < ghCore + ghRingN) {
-            ang = ((i - ghCore) / ghRingN) * Math.PI * 2;
-            var rr = 0.54 + (rng() - 0.5) * 0.015;
-            out[i * 3] = Math.cos(ang) * rr;
-            out[i * 3 + 1] = Math.sin(ang) * rr;
-            out[i * 3 + 2] = Math.sin(ang * 2) * 0.08 + (rng() - 0.5) * 0.01;
+        // Puhas 3D Git harude & commit-sõlmede graaf (main trunk + feature branch + merge + helendavad commit-kerad)
+        var nodes = [
+          [-0.95, 0.00, 0.00],
+          [-0.45, 0.00, 0.00],
+          [ 0.05, 0.00, 0.00],
+          [ 0.55, 0.00, 0.00],
+          [ 0.98, 0.00, 0.00],
+          [-0.18, 0.44, 0.08],
+          [ 0.30, 0.44, 0.08],
+          [ 0.08,-0.40,-0.08],
+          [ 0.56,-0.40,-0.08]
+        ];
+        var nNodes = Math.floor(PARTICLE_COUNT * 0.42);
+        var nEdges = Math.floor(PARTICLE_COUNT * 0.42);
+        for (i = 0; i < PARTICLE_COUNT; i++) {
+          if (i < nNodes) {
+            var nd = nodes[i % nodes.length];
+            var phiG = Math.acos(2.0 * rng() - 1.0);
+            var thG = rng() * Math.PI * 2.0;
+            var rG = (i % 7 === 0 ? 0.115 : 0.088) + (rng() - 0.5) * 0.018;
+            out[i * 3] = nd[0] + rG * Math.sin(phiG) * Math.cos(thG);
+            out[i * 3 + 1] = nd[1] + rG * Math.cos(phiG);
+            out[i * 3 + 2] = nd[2] + rG * Math.sin(phiG) * Math.sin(thG);
+          } else if (i < nNodes + nEdges) {
+            var eiG = i % 7;
+            var tG = rng();
+            if (eiG < 3) {
+              // main trunk
+              out[i * 3] = -0.95 + tG * 1.93;
+              out[i * 3 + 1] = (rng() - 0.5) * 0.016;
+              out[i * 3 + 2] = (rng() - 0.5) * 0.016;
+            } else if (eiG === 3) {
+              // fork ülemisele harule (-0.45,0) -> (-0.18,0.44)
+              var ease1 = tG * tG * (3 - 2 * tG);
+              out[i * 3] = -0.45 + tG * 0.27;
+              out[i * 3 + 1] = ease1 * 0.44 + (rng() - 0.5) * 0.014;
+              out[i * 3 + 2] = ease1 * 0.08;
+            } else if (eiG === 4) {
+              // ülemine haru (-0.18,0.44) -> (0.30,0.44)
+              out[i * 3] = -0.18 + tG * 0.48;
+              out[i * 3 + 1] = 0.44 + (rng() - 0.5) * 0.014;
+              out[i * 3 + 2] = 0.08 + (rng() - 0.5) * 0.014;
+            } else if (eiG === 5) {
+              // merge tagasi main'i (0.30,0.44) -> (0.55,0)
+              var ease2 = tG * tG * (3 - 2 * tG);
+              out[i * 3] = 0.30 + tG * 0.25;
+              out[i * 3 + 1] = (1 - ease2) * 0.44 + (rng() - 0.5) * 0.014;
+              out[i * 3 + 2] = (1 - ease2) * 0.08;
+            } else {
+              // alumine haru (-0.45,0) -> (0.08,-0.40) -> (0.56,-0.40) -> (0.98,0)
+              var seg = rng();
+              if (seg < 0.34) {
+                var st = seg / 0.34;
+                out[i * 3] = -0.45 + st * 0.53;
+                out[i * 3 + 1] = -Math.sin(st * Math.PI * 0.5) * 0.40;
+                out[i * 3 + 2] = -st * 0.08;
+              } else if (seg < 0.68) {
+                var st2 = (seg - 0.34) / 0.34;
+                out[i * 3] = 0.08 + st2 * 0.48;
+                out[i * 3 + 1] = -0.40 + (rng() - 0.5) * 0.014;
+                out[i * 3 + 2] = -0.08;
+              } else {
+                var st3 = (seg - 0.68) / 0.32;
+                out[i * 3] = 0.56 + st3 * 0.42;
+                out[i * 3 + 1] = -Math.cos(st3 * Math.PI * 0.5) * 0.40;
+                out[i * 3 + 2] = -(1 - st3) * 0.08;
+              }
+            }
           } else {
-            ang = rng() * Math.PI * 2;
-            var dr = 0.74 + rng() * 1.38;
-            out[i * 3] = Math.cos(ang) * dr;
-            out[i * 3 + 1] = Math.sin(ang) * dr * 0.66;
-            out[i * 3 + 2] = (rng() - 0.5) * 0.9 - 0.25;
+            // Hajusad tausta osakesed ümber graafi
+            out[i * 3] = (rng() - 0.5) * 3.1;
+            out[i * 3 + 1] = (rng() - 0.5) * 1.65;
+            out[i * 3 + 2] = (rng() - 0.5) * 1.0 - 0.25;
           }
         }
         shapeCache[shape] = out;
@@ -1796,25 +1835,45 @@
       }
 
       if (shape === "design-mechanics") {
+        // Minimalistlik 3D kaamera-ava / raamistuse prisma & lainerõngad (disain, video & tehnika)
+        var frameEnd = Math.floor(PARTICLE_COUNT * 0.44);
+        var irisEnd = Math.floor(PARTICLE_COUNT * 0.78);
+        var boxEdges = [
+          [[-1,-0.62,-0.16],[1,-0.62,-0.16]], [[1,-0.62,-0.16],[1,0.62,-0.16]],
+          [[1,0.62,-0.16],[-1,0.62,-0.16]], [[-1,0.62,-0.16],[-1,-0.62,-0.16]],
+          [[-1,-0.62,0.16],[1,-0.62,0.16]], [[1,-0.62,0.16],[1,0.62,0.16]],
+          [[1,0.62,0.16],[-1,0.62,0.16]], [[-1,0.62,0.16],[-1,-0.62,0.16]],
+          [[-1,-0.62,-0.16],[-1,-0.62,0.16]], [[1,-0.62,-0.16],[1,-0.62,0.16]],
+          [[1,0.62,-0.16],[1,0.62,0.16]], [[-1,0.62,-0.16],[-1,0.62,0.16]]
+        ];
         for (i = 0; i < PARTICLE_COUNT; i++) {
-          ang = rng() * Math.PI * 2;
-          var tooth = Math.cos(ang * 12.0) > 0.12 ? 0.78 : 0.63;
-          var part = i % 10;
-          if (part < 5) {
-            r = (0.48 + rng() * (tooth - 0.48));
-            z = (rng() - 0.5) * 0.22;
-          } else if (part < 7) {
-            var spoke = Math.floor(rng() * 6) * (Math.PI / 3);
-            r = 0.18 + rng() * 0.32;
-            ang = spoke + (rng() - 0.5) * 0.14;
-            z = (rng() - 0.5) * 0.18;
+          if (i < frameEnd) {
+            var be = boxEdges[i % 12];
+            var bt = rng();
+            out[i * 3] = (be[0][0] + (be[1][0] - be[0][0]) * bt) * 0.88;
+            out[i * 3 + 1] = (be[0][1] + (be[1][1] - be[0][1]) * bt) * 0.88;
+            out[i * 3 + 2] = (be[0][2] + (be[1][2] - be[0][2]) * bt);
+          } else if (i < irisEnd) {
+            // Keskmine kaamera objektiivi / ava topeltrõngas
+            ang = rng() * Math.PI * 2;
+            var ringR = i % 2 === 0 ? 0.36 : 0.22;
+            out[i * 3] = Math.cos(ang) * ringR;
+            out[i * 3 + 1] = Math.sin(ang) * ringR;
+            out[i * 3 + 2] = (i % 2 === 0 ? 0.16 : -0.10) + (rng() - 0.5) * 0.02;
           } else {
-            r = 0.18 + (rng() - 0.5) * 0.04;
-            z = (rng() - 0.5) * 0.25;
+            // Kolmandike reegli (rule of thirds) peened abijooned & tausta tähed
+            if (i % 2 === 0) {
+              var gxD = (i % 4 === 0 ? -0.29 : 0.29);
+              out[i * 3] = gxD + (rng() - 0.5) * 0.01;
+              out[i * 3 + 1] = (rng() - 0.5) * 1.06;
+              out[i * 3 + 2] = (rng() - 0.5) * 0.04;
+            } else {
+              var gyD = (i % 4 === 1 ? -0.18 : 0.18);
+              out[i * 3] = (rng() - 0.5) * 1.72;
+              out[i * 3 + 1] = gyD + (rng() - 0.5) * 0.01;
+              out[i * 3 + 2] = (rng() - 0.5) * 0.04;
+            }
           }
-          out[i * 3] = Math.cos(ang) * r;
-          out[i * 3 + 1] = Math.sin(ang) * r;
-          out[i * 3 + 2] = z;
         }
         shapeCache[shape] = out;
         return out;
@@ -2323,7 +2382,7 @@
       if (railTrackFill3) {
         var skillsOffset = workOffset + workCount;
         var skillsSubIdx = currentIndex - skillsOffset;
-        if (isSkills && skillsSubIdx >= 0 && skillsSubIdx <= 3) {
+        if (isSkills && skillsSubIdx >= 0 && skillsSubIdx <= 4) {
           railTrackFill3.style.opacity = "1";
           railTrackFill3.style.transform = "translateY(" + (skillsSubIdx * 27) + "px)";
         } else {

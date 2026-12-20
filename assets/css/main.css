@@ -2342,9 +2342,8 @@ body.is-home-stage:not(.is-overview-mode) .hx-topbar {
   justify-content: center;
   font-size: 12px;
   font-weight: 700;
-  background: linear-gradient(145deg, #191324 0%, #0b0910 100%);
-  border: 1px solid rgba(168, 156, 245, 0.28);
-  color: #f1f0f6;
+  background: var(--hx-accent);
+  color: var(--hx-accent-ink);
 }
 
 .hx-brand-meta {
