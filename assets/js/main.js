@@ -60,6 +60,22 @@
      1. Teema (ainult tume režiim #0a0a0d)
      ======================================================================== */
   document.documentElement.setAttribute("data-theme", "dark");
+  function enforceDarkTheme() {
+    if (document.documentElement.getAttribute("data-theme") !== "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+    document.documentElement.style.colorScheme = "dark";
+    if (document.body) {
+      document.body.classList.remove("is-stage-light-slide");
+    }
+    var st = document.getElementById("ennisz-stage");
+    if (st) st.classList.remove("is-slide-light");
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) enforceDarkTheme();
+  });
+  window.addEventListener("pageshow", enforceDarkTheme);
+  window.addEventListener("focus", enforceDarkTheme);
 
   function currentTheme() {
     return "dark";
@@ -442,7 +458,11 @@
         '</div>' +
         (c.demoUrl
           ? '<div class="side-doc-actions">' +
-              '<button type="button" class="hx-stage-link mono is-primary is-hero-cta" data-doc-preview="' + escHtml(c.demoUrl) + '" data-doc-title="' + escHtml(c.title || "Dokument") + '">Ava lõputöö dokument (eelvaade) ⊞</button>' +
+              '<button type="button" class="hx-stage-link mono is-primary is-hero-cta" data-doc-preview="' + escHtml(c.demoUrl) + '" data-doc-title="' + escHtml(c.title || "Dokument") + '">' +
+              ((c.slug === "proxmox-ha-katastroofitaaste" || (c.module && c.module.toLowerCase().indexOf("lipulaev-lõputöö") !== -1))
+                ? 'Ava lõputöö dokument (eelvaade) ⊞'
+                : 'Ava dokument (eelvaade) ⊞') +
+              '</button>' +
               '<a class="hx-stage-link mono" href="' + escHtml(c.demoUrl.replace(/\/preview$/, "/view")) + '" target="_blank" rel="noopener noreferrer">Ava uuel vahelehel ↗</a>' +
             '</div>'
           : '');
@@ -496,16 +516,14 @@
         html += '</div></div>';
       }
 
-      if (c.widget === "contact-box") {
+    if (c.widget === "contact-box") {
         var em = c.email || "angroraja@gmail.com";
         var ph = c.phone || "+372 5553 1836";
-        var gh = c.github || "https://github.com/angro-edu";
         html +=
           '<div class="side-contact-wrap">' +
-            '<div class="side-contact-cards">' +
+            '<div class="side-contact-cards is-two-col">' +
               '<button type="button" class="side-copy-card" data-side-copy="' + escHtml(em) + '"><span class="mono">E-POST (KLÕPSA KOPEERIMISEKS)</span><strong>' + escHtml(em) + '</strong></button>' +
               '<button type="button" class="side-copy-card" data-side-copy="' + escHtml(ph) + '"><span class="mono">TELEFON (KLÕPSA KOPEERIMISEKS)</span><strong>' + escHtml(ph) + '</strong></button>' +
-              '<a class="side-copy-card" href="' + escHtml(gh) + '" target="_blank" rel="noopener noreferrer"><span class="mono">KOODIHOIDLA</span><strong>github.com/angro-edu ↗</strong></a>' +
             '</div>' +
             '<form class="side-quick-form" data-side-mail-form data-mail-to="' + escHtml(em) + '">' +
               '<div class="side-form-row">' +
@@ -1768,11 +1786,12 @@
         }
       }
 
-      var isSlideToneLight = slide.tone === "light";
-      stage.classList.toggle("is-slide-light", isSlideToneLight);
-      document.body.classList.toggle("is-stage-light-slide", isSlideToneLight);
+      var isSlideToneLight = false;
+      stage.classList.remove("is-slide-light");
+      document.body.classList.remove("is-stage-light-slide");
+      enforceDarkTheme();
 
-      var slideAccentHex = slide.color || ((currentTheme() === "light" || isSlideToneLight) ? "#1c1a17" : "#cee49f");
+      var slideAccentHex = slide.color || "#cee49f";
       stage.style.setProperty("--slide-accent", slideAccentHex);
       if (slide.bg) stage.style.setProperty("--stage-bg", slide.bg);
       if (centerWrap) {
@@ -1797,14 +1816,14 @@
       setWebGLTargets(activeShape, shapeLiftForSlide, instant, categoryChanged, goingDown);
       targetHasUI = (slide.title || slide.subtitle || isOverviewLayout) ? 1.0 : 0.0;
       targetFullBackdrop = slide.fullBackdrop ? 1.0 : 0.0;
-      targetSlideLight = isSlideToneLight ? 1.0 : 0.0;
+      targetSlideLight = 0.0;
       targetUiSpawnY = isSplitLayout ? -0.52 : (isTopLayout ? 0.44 : -0.46);
       targetUiCenterY = isSplitLayout ? 0.16 : ((isCenterLayout || isOverviewLayout) ? 0.50 : (isTopLayout ? 0.72 : 0.30));
       if (instant) {
         currentObjLift = targetObjLift;
         currentUiCenterY = targetUiCenterY;
         currentFullBackdrop = targetFullBackdrop;
-        lightModeSmooth = (currentTheme() === "light" || isSlideToneLight) ? 1.0 : 0.0;
+        lightModeSmooth = 0.0;
       }
 
       var rgb = activeShape === "overview-halo"
@@ -1934,6 +1953,7 @@
           if (hasCards) {
             centerCards.hidden = false;
             centerCards.classList.toggle("is-cols-4", slide.cards.length === 4);
+            centerCards.classList.toggle("is-cols-2", slide.cards.length === 2);
             centerCards.innerHTML = "";
             slide.cards.forEach(function (cardData) {
               var isJump = typeof cardData.jump === "number";
@@ -1953,7 +1973,7 @@
               if (isCopy) {
                 badgeHtml = '<span class="hx-cell-badge mono">KOPEERI ⎘</span>';
               } else if (cardData.href && cardData.href.indexOf("http") === 0) {
-                badgeHtml = '<span class="hx-cell-badge mono">GITHUB ↗</span>';
+                badgeHtml = '<span class="hx-cell-badge mono">' + escHtml(cardData.badge || "GITHUB ↗") + '</span>';
               }
               el.innerHTML =
                 '<div class="hx-cell-top"><h3>' + cardData.title + '</h3>' + badgeHtml + '</div>' +
@@ -1979,6 +1999,7 @@
           } else {
             centerCards.hidden = true;
             centerCards.classList.remove("is-cols-4");
+            centerCards.classList.remove("is-cols-2");
             centerCards.innerHTML = "";
           }
         }
@@ -2470,8 +2491,8 @@
       currentUiSpawnY += (targetUiSpawnY - currentUiSpawnY) * 0.08;
       currentUiCenterY += (targetUiCenterY - currentUiCenterY) * 0.06;
       currentFullBackdrop += (targetFullBackdrop - currentFullBackdrop) * 0.06;
-      var effectiveTargetLight = (currentTheme() === "light" || targetSlideLight > 0.5) ? 1.0 : 0.0;
-      lightModeSmooth += (effectiveTargetLight - lightModeSmooth) * 0.07;
+      var effectiveTargetLight = 0.0;
+      lightModeSmooth = 0.0;
 
       for (var cIdx = 0; cIdx < 3; cIdx++) {
         currentColorA[cIdx] += (targetColorA[cIdx] - currentColorA[cIdx]) * 0.06;

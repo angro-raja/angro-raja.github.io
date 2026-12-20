@@ -3,7 +3,9 @@
    ========================================================================== */
 
 :root,
-[data-theme="dark"] {
+[data-theme="dark"],
+[data-theme="light"] {
+  color-scheme: dark;
   --bg: #0a0a0d;
   --bg-raised: #15161c;
   --bg-raised-hover: #1b1d25;
@@ -73,6 +75,8 @@
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
+  background-color: #0a0b0d;
+  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -799,16 +803,20 @@ button.hx-ledger-cell {
   transition: transform 0.38s var(--ease-hx), background-color 0.45s var(--ease-hx);
 }
 
-.hx-ledger-cell:hover::before {
+a.hx-ledger-cell:hover::before,
+button.hx-ledger-cell:hover::before,
+.hx-ledger-cell.is-clickable:hover::before {
   transform: scaleX(1);
 }
 
-.hx-ledger-cell:hover {
-  background: color-mix(in srgb, var(--slide-accent, var(--hx-accent)) 4%, transparent);
+a.hx-ledger-cell:hover,
+button.hx-ledger-cell:hover,
+.hx-ledger-cell.is-clickable:hover {
+  background: color-mix(in srgb, var(--slide-accent, var(--hx-accent)) 4.5%, transparent);
 }
 
-[data-theme="light"] .hx-ledger-cell:hover {
-  background: rgba(28, 26, 23, 0.035);
+div.hx-ledger-cell {
+  cursor: default;
 }
 
 .hx-ledger-head {
@@ -1075,18 +1083,19 @@ button.hx-ledger-cell {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 4px 14px;
+  gap: 8px;
+  padding: 6px 16px;
   border: 0;
   background: transparent;
-  color: var(--fg-muted);
+  color: rgba(227, 229, 234, 0.68);
   font-family: inherit;
   cursor: pointer;
-  transition: opacity 0.3s var(--ease), color 0.2s var(--ease);
+  transition: opacity 0.35s var(--ease-hx), color 0.25s var(--ease-hx), transform 0.25s var(--ease-hx);
 }
 
 .stage-scroll-hint:hover {
   color: var(--fg);
+  transform: translateX(-50%) translateY(2px);
 }
 
 .stage-scroll-hint.is-hidden {
@@ -1094,35 +1103,46 @@ button.hx-ledger-cell {
   pointer-events: none;
 }
 
-.scroll-mouse {
-  position: relative;
-  width: 20px;
-  height: 30px;
-  border-radius: 10px;
-  border: 1.4px solid currentColor;
-  display: flex;
-  justify-content: center;
-}
-
-.scroll-wheel {
-  width: 2.5px;
-  height: 6px;
-  border-radius: 2px;
-  background: currentColor;
-  margin-top: 5px;
-  animation: wheelDrop 1.7s ease-in-out infinite;
-}
-
 .scroll-label {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: currentColor;
+  opacity: 0.82;
+}
+
+.scroll-line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 28px;
+  background: rgba(227, 229, 234, 0.16);
+  overflow: hidden;
+}
+
+.scroll-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -100%;
+  width: 100%;
+  height: 60%;
+  background: linear-gradient(180deg, transparent 0%, #cee49f 65%, #ffffff 100%);
+  animation: scrollLineGlide 2.1s cubic-bezier(0.45, 0, 0.2, 1) infinite;
 }
 
 .scroll-chev {
-  animation: scrollChev 1.7s ease-in-out infinite;
+  animation: scrollChev 2.1s ease-in-out infinite;
+  opacity: 0.8;
+}
+
+@keyframes scrollLineGlide {
+  0% { top: -65%; opacity: 0; }
+  25% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { top: 115%; opacity: 0; }
 }
 
 @keyframes wheelDrop {
@@ -4570,27 +4590,36 @@ html.is-revealed .stage-bottom-center {
 
 .stage-center.is-transitioning.is-dir-down {
   opacity: 0;
-  filter: blur(5px);
-  transform: translate(-50%, calc(-50% - 18px)) scale(1.02);
+  filter: blur(4px);
+  transform: translate(-50%, calc(-50% - 26px)) scale(0.99);
+  transition: opacity 0.28s var(--ease-hx), filter 0.28s var(--ease-hx), transform 0.32s var(--ease-hx);
 }
 
 .stage-center.is-transitioning.is-dir-up {
   opacity: 0;
-  filter: blur(5px);
-  transform: translate(-50%, calc(-50% + 18px)) scale(1.02);
+  filter: blur(4px);
+  transform: translate(-50%, calc(-50% + 26px)) scale(0.99);
+  transition: opacity 0.28s var(--ease-hx), filter 0.28s var(--ease-hx), transform 0.32s var(--ease-hx);
 }
 
-/* Infoaknad ja pealkirjad kristalliseeruvad maitsekalt osakestepilvest */
+/* Infoaknad ja pealkirjad liiguvad pehmelt üles/alla koos kerimissuunaga */
 .stage-center.is-particle-emerge .stage-head-group {
-  animation: uiEmergeFromParticles 0.52s var(--ease-hx) both;
+  animation: uiEmergeFromParticles 0.56s var(--ease-hx) both;
+}
+
+.stage-center.is-dir-up.is-particle-emerge .stage-head-group,
+.stage-center.is-dir-up.is-particle-emerge .hx-ledger-cell,
+.stage-center.is-dir-up.is-particle-emerge .stage-extra-strip,
+.stage-center.is-dir-up.is-particle-emerge .stage-actions {
+  animation-name: uiEmergeFromTop;
 }
 
 .stage-center.is-particle-emerge .stage-cards {
-  animation: cardsShellFlash 0.65s var(--ease-hx) 0.04s both;
+  animation: cardsShellFlash 0.68s var(--ease-hx) 0.04s both;
 }
 
 .stage-center.is-particle-emerge .hx-ledger-cell {
-  animation: uiEmergeFromParticles 0.54s var(--ease-hx) both;
+  animation: uiEmergeFromParticles 0.58s var(--ease-hx) both;
 }
 
 .stage-center.is-particle-emerge .hx-ledger-cell:nth-child(1) { animation-delay: 0.04s; }
@@ -4600,14 +4629,27 @@ html.is-revealed .stage-bottom-center {
 
 .stage-center.is-particle-emerge .stage-extra-strip,
 .stage-center.is-particle-emerge .stage-actions {
-  animation: uiEmergeFromParticles 0.52s var(--ease-hx) 0.12s both;
+  animation: uiEmergeFromParticles 0.54s var(--ease-hx) 0.12s both;
 }
 
 @keyframes uiEmergeFromParticles {
   0% {
     opacity: 0;
-    filter: blur(5px) brightness(1.22);
-    transform: translate3d(0, 10px, 0) scale(0.97);
+    filter: blur(4px) brightness(1.12);
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px) brightness(1);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes uiEmergeFromTop {
+  0% {
+    opacity: 0;
+    filter: blur(4px) brightness(1.12);
+    transform: translate3d(0, -18px, 0) scale(0.985);
   }
   100% {
     opacity: 1;
@@ -5265,6 +5307,10 @@ body.is-stage-light-slide .menu-toggle span {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-top: 16px;
+}
+
+.side-contact-cards.is-two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .side-copy-card {
@@ -6076,7 +6122,38 @@ body.is-stage-light-slide .menu-toggle span {
   animation-delay: 0.16s;
 }
 
-/* 2×2 kontaktiriba kopeeritavate kaartide ja GitHub linkidega */
+.stage-cards.is-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.stage-cards.is-cols-2 .hx-ledger-cell {
+  padding: 18px 22px;
+}
+
+.stage-cards.is-cols-2 .hx-ledger-cell:first-child {
+  border-left: 0;
+  padding-left: 8px;
+}
+
+.stage-cards.is-cols-2 .hx-ledger-cell:last-child {
+  padding-right: 8px;
+}
+
+@media (max-width: 640px) {
+  .stage-cards.is-cols-2 {
+    grid-template-columns: 1fr;
+  }
+  .stage-cards.is-cols-2 .hx-ledger-cell:last-child {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding-left: 8px;
+  }
+}
+
+/* 2×2 ruudustik (nt GitHub projektid ühe lehe all) */
 .stage-cards.is-cols-4 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
