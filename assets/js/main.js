@@ -1345,42 +1345,44 @@
       }
 
       if (shape === "homelab-stack") {
-        // Kuidas ma õpin ja töötan?: enesearengu 3D kujutis — teravate raamjoontega tõusvad riisttahukad + kasvukõver noolega
-        var nSteps = Math.floor(MAIN_COUNT * 0.62);
-        var nCurve = Math.floor(MAIN_COUNT * 0.86);
-        var nArrow = Math.floor(MAIN_COUNT * 0.95);
+        // Kuidas ma õpin ja töötan?: enesearengu 3D kujutis — teravate raamjoontega tõusvad riisttahukad (tugevad y-servad!) + kasvukõver noolega
+        var nSteps = Math.floor(MAIN_COUNT * 0.68);
+        var nCurve = Math.floor(MAIN_COUNT * 0.89);
+        var nArrow = Math.floor(MAIN_COUNT * 0.96);
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nSteps) {
-            // 5 tõusvat geomeetrilist riisttahukat — 12 tugevat servajoont igal astmel
+            // 5 tõusvat geomeetrilist riisttahukat — pikematele Y-servadele antakse tihedamalt osakesi
             var stepIdx = i % 5;
             var stepX = -0.82 + stepIdx * 0.41;
             var stepTop = -0.40 + stepIdx * 0.21;
             var stepBot = -0.58;
+            var stepH = stepTop - stepBot;
             var hw = 0.13;
             var hd = 0.11;
-            var edgeIdx = Math.floor(i / 5) % 14;
             var tE = rng();
-            if (edgeIdx < 12) {
-              if (edgeIdx === 0) { out[i * 3] = stepX - hw + tE * hw * 2.0; out[i * 3 + 1] = stepTop; out[i * 3 + 2] = hd; }
-              else if (edgeIdx === 1) { out[i * 3] = stepX - hw + tE * hw * 2.0; out[i * 3 + 1] = stepTop; out[i * 3 + 2] = -hd; }
-              else if (edgeIdx === 2) { out[i * 3] = stepX - hw; out[i * 3 + 1] = stepTop; out[i * 3 + 2] = -hd + tE * hd * 2.0; }
-              else if (edgeIdx === 3) { out[i * 3] = stepX + hw; out[i * 3 + 1] = stepTop; out[i * 3 + 2] = -hd + tE * hd * 2.0; }
-              else if (edgeIdx === 4) { out[i * 3] = stepX - hw + tE * hw * 2.0; out[i * 3 + 1] = stepBot; out[i * 3 + 2] = hd; }
-              else if (edgeIdx === 5) { out[i * 3] = stepX - hw + tE * hw * 2.0; out[i * 3 + 1] = stepBot; out[i * 3 + 2] = -hd; }
-              else if (edgeIdx === 6) { out[i * 3] = stepX - hw; out[i * 3 + 1] = stepBot; out[i * 3 + 2] = -hd + tE * hd * 2.0; }
-              else if (edgeIdx === 7) { out[i * 3] = stepX + hw; out[i * 3 + 1] = stepBot; out[i * 3 + 2] = -hd + tE * hd * 2.0; }
-              else if (edgeIdx === 8) { out[i * 3] = stepX - hw; out[i * 3 + 1] = stepBot + tE * (stepTop - stepBot); out[i * 3 + 2] = hd; }
-              else if (edgeIdx === 9) { out[i * 3] = stepX + hw; out[i * 3 + 1] = stepBot + tE * (stepTop - stepBot); out[i * 3 + 2] = hd; }
-              else if (edgeIdx === 10) { out[i * 3] = stepX - hw; out[i * 3 + 1] = stepBot + tE * (stepTop - stepBot); out[i * 3 + 2] = -hd; }
-              else { out[i * 3] = stepX + hw; out[i * 3 + 1] = stepBot + tE * (stepTop - stepBot); out[i * 3 + 2] = -hd; }
+            var rPick = rng();
+            var horizWeight = 8.0 * (hw * 2.0);
+            var vertWeight = 4.0 * stepH * 2.35;
+            if (rPick < vertWeight / (vertWeight + horizWeight)) {
+              // 4 tugevat vertikaalset Y-serva
+              var vIdx = Math.floor(rng() * 4);
+              var vx = (vIdx % 2 === 0 ? -hw : hw);
+              var vz = (vIdx < 2 ? hd : -hd);
+              out[i * 3] = stepX + vx + (rng() - 0.5) * 0.009;
+              out[i * 3 + 1] = stepBot + tE * stepH;
+              out[i * 3 + 2] = vz + (rng() - 0.5) * 0.009;
+            } else {
+              // 8 horisontaalset serva (ülemine & alumine raam)
+              var hIdx = Math.floor(rng() * 8);
+              var hy = (hIdx < 4 ? stepTop : stepBot);
+              var eSub = hIdx % 4;
+              if (eSub === 0) { out[i * 3] = stepX - hw + tE * hw * 2.0; out[i * 3 + 1] = hy; out[i * 3 + 2] = hd; }
+              else if (eSub === 1) { out[i * 3] = stepX - hw + tE * hw * 2.0; out[i * 3 + 1] = hy; out[i * 3 + 2] = -hd; }
+              else if (eSub === 2) { out[i * 3] = stepX - hw; out[i * 3 + 1] = hy; out[i * 3 + 2] = -hd + tE * hd * 2.0; }
+              else { out[i * 3] = stepX + hw; out[i * 3 + 1] = hy; out[i * 3 + 2] = -hd + tE * hd * 2.0; }
               out[i * 3] += (rng() - 0.5) * 0.008;
               out[i * 3 + 1] += (rng() - 0.5) * 0.008;
               out[i * 3 + 2] += (rng() - 0.5) * 0.008;
-            } else {
-              // Õrn poolläbipaistev esipind sügavuse rõhutamiseks
-              out[i * 3] = stepX + (rng() - 0.5) * hw * 1.85;
-              out[i * 3 + 1] = stepBot + tE * (stepTop - stepBot);
-              out[i * 3 + 2] = hd;
             }
           } else if (i < nCurve) {
             var uG = (i - nSteps) / Math.max(1, nCurve - nSteps);
@@ -1486,10 +1488,10 @@
       }
 
       if (shape === "overview-halo") {
-        // Mida olen VOCO's õppinud?: ilma 3D kujutise ja ilma divideri-osakesteta — ainult rahulik kauge taust
+        // Mida olen VOCO's õppinud?: rahulik kauge taust koondatud ülemisse 75% tsooni (ei tungi alumise E-portfoolio ala peale)
         for (i = 0; i < MAIN_COUNT; i++) {
           out[i * 3] = (rng() - 0.5) * 4.8;
-          out[i * 3 + 1] = (rng() - 0.5) * 2.7;
+          out[i * 3 + 1] = -0.18 + rng() * 1.72;
           out[i * 3 + 2] = -2.4 - rng() * 1.6;
         }
         return out;
@@ -1938,24 +1940,34 @@
       }
 
       if (shape === "learning-growth") {
-        // Kuidas ma õpin ja töötan?: sümmeetriline horisontaalne 3D DNA topeltheeliks (õppimine ja praktika käsikäes)
-        var nStrands = Math.floor(MAIN_COUNT * 0.72);
+        // Kes ma olen?: pehmem, kohevam ("fluffy") osakestest 3D DNA topeltheeliks
+        var nStrands = Math.floor(MAIN_COUNT * 0.64);
+        var nRungs = Math.floor(MAIN_COUNT * 0.88);
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nStrands) {
             var uD = (i / nStrands);
             var strand = (i % 2 === 0) ? 0.0 : Math.PI;
             var angD = uD * Math.PI * 3.8 + strand;
-            out[i * 3] = (uD - 0.5) * 2.32;
-            out[i * 3 + 1] = Math.sin(angD) * 0.34 + (rng() - 0.5) * 0.016;
-            out[i * 3 + 2] = Math.cos(angD) * 0.34 + (rng() - 0.5) * 0.016;
-          } else {
+            var fuzz = (rng() - 0.5) * 0.078;
+            out[i * 3] = (uD - 0.5) * 2.34 + (rng() - 0.5) * 0.025;
+            out[i * 3 + 1] = Math.sin(angD) * 0.34 + fuzz;
+            out[i * 3 + 2] = Math.cos(angD) * 0.34 + (rng() - 0.5) * 0.078;
+          } else if (i < nRungs) {
             var rung = Math.floor(rng() * 14);
             var uR = (rung + 0.5) / 14;
             var angR = uR * Math.PI * 3.8;
             var tR = (rng() - 0.5) * 2.0;
-            out[i * 3] = (uR - 0.5) * 2.32;
-            out[i * 3 + 1] = Math.sin(angR) * 0.34 * tR;
-            out[i * 3 + 2] = Math.cos(angR) * 0.34 * tR;
+            out[i * 3] = (uR - 0.5) * 2.34 + (rng() - 0.5) * 0.028;
+            out[i * 3 + 1] = Math.sin(angR) * 0.34 * tR + (rng() - 0.5) * 0.042;
+            out[i * 3 + 2] = Math.cos(angR) * 0.34 * tR + (rng() - 0.5) * 0.042;
+          } else {
+            // Õrn kohev osakestepilv DNA ümber
+            var uAura = rng();
+            var angA = rng() * Math.PI * 2.0;
+            var rA = 0.36 + rng() * 0.24;
+            out[i * 3] = (uAura - 0.5) * 2.5;
+            out[i * 3 + 1] = Math.sin(angA) * rA;
+            out[i * 3 + 2] = Math.cos(angA) * rA;
           }
         }
         return out;
