@@ -1030,7 +1030,7 @@
         "    if (mlen < mRad && mlen > 0.0005) {" +
         "      float falloff = 1.0 - (mlen / mRad);" +
         "      float well = falloff * falloff;" +
-        "      float swirlAng = well * 2.15 * uMouseActive * heroWeight;" +
+        "      float swirlAng = well * (2.25 + uTime * 2.40) * uMouseActive * heroWeight;" +
         "      float cbh = cos(swirlAng), sbh = sin(swirlAng);" +
         "      vec2 spun = mat2(cbh, -sbh, sbh, cbh) * md;" +
         "      float pullFactor = 1.0 - well * 0.42 * uMouseActive * heroWeight;" +
@@ -1802,81 +1802,95 @@
       }
 
       if (shape === "linux-penguin") {
-        // Puhas, terav ja äratuntav istuv Linux Tux pingviini logo (ilma halota ja liigse mürata — taustaosakesed tulevad ühtlaselt shaderist!)
-        var tuxMainEnd = Math.floor(PARTICLE_COUNT * 0.72);
+        // Istuv Linux Tux pingviin sülearvutiga (pildi põhjal: ümar pea, suured silmad, nokk, sülearvuti sülle, laiali jalalestad)
+        var tuxMainEnd = Math.floor(MAIN_COUNT * 0.62);
+        var tuxLaptopEnd = Math.floor(MAIN_COUNT * 0.84);
 
         var tuxSil = sampleExtruded3D(function (octx, ow, oh) {
           var cx = ow * 0.5, cy = oh * 0.5;
           octx.fillStyle = "#fff";
-          // Pea
-          octx.beginPath(); octx.ellipse(cx, cy - 102, 50, 48, 0, 0, Math.PI * 2); octx.fill();
-          // Istuv pirnikujuline kere (laiem alumine osa)
+          // Pea (kõrgem, ümar Tuxi kuju)
+          octx.beginPath(); octx.ellipse(cx, cy - 88, 52, 54, 0, 0, Math.PI * 2); octx.fill();
+          // Kere (istuv, lai õlgadest alla)
           octx.beginPath();
-          octx.moveTo(cx - 46, cy - 72);
-          octx.bezierCurveTo(cx - 96, cy - 18, cx - 114, cy + 78, cx - 84, cy + 124);
-          octx.bezierCurveTo(cx - 56, cy + 150, cx + 56, cy + 150, cx + 84, cy + 124);
-          octx.bezierCurveTo(cx + 114, cy + 78, cx + 96, cy - 18, cx + 46, cy - 72);
+          octx.moveTo(cx - 48, cy - 58);
+          octx.bezierCurveTo(cx - 94, cy - 10, cx - 106, cy + 72, cx - 80, cy + 114);
+          octx.bezierCurveTo(cx - 50, cy + 138, cx + 50, cy + 138, cx + 80, cy + 114);
+          octx.bezierCurveTo(cx + 106, cy + 72, cx + 94, cy - 10, cx + 48, cy - 58);
           octx.closePath(); octx.fill();
-          // Kõverdunud lestad
-          octx.save(); octx.translate(cx - 102, cy + 28); octx.rotate(0.42);
-          octx.beginPath(); octx.ellipse(0, 0, 23, 66, 0, 0, Math.PI * 2); octx.fill(); octx.restore();
-          octx.save(); octx.translate(cx + 102, cy + 28); octx.rotate(-0.42);
-          octx.beginPath(); octx.ellipse(0, 0, 23, 66, 0, 0, Math.PI * 2); octx.fill(); octx.restore();
-          // Laiali istuvad jalalestad
+          // Laiali istuvad jalalestad sülearvuti alt
           octx.beginPath();
-          octx.ellipse(cx - 60, cy + 142, 48, 19, -0.14, 0, Math.PI * 2);
-          octx.ellipse(cx + 60, cy + 142, 48, 19, 0.14, 0, Math.PI * 2);
+          octx.ellipse(cx - 54, cy + 126, 44, 22, 0.22, 0, Math.PI * 2);
+          octx.ellipse(cx + 54, cy + 126, 44, 22, -0.22, 0, Math.PI * 2);
           octx.fill();
-          // Suur puhas kõhuala + silmakoopad
+          // Kõhuala väljalõige (ülaosa nähtav sülearvuti kohal) + suured silmakoopad
           octx.globalCompositeOperation = "destination-out";
           octx.beginPath();
-          octx.moveTo(cx, cy - 42);
-          octx.bezierCurveTo(cx + 58, cy - 30, cx + 74, cy + 56, cx + 48, cy + 112);
-          octx.bezierCurveTo(cx + 26, cy + 130, cx - 26, cy + 130, cx - 48, cy + 112);
-          octx.bezierCurveTo(cx - 74, cy + 56, cx - 58, cy - 30, cx, cy - 42);
-          octx.closePath(); octx.fill();
+          octx.ellipse(cx, cy + 8, 54, 52, 0, 0, Math.PI * 2);
+          octx.fill();
           octx.beginPath();
-          octx.ellipse(cx - 17, cy - 104, 12, 16, -0.08, 0, Math.PI * 2);
-          octx.ellipse(cx + 17, cy - 104, 12, 16, 0.08, 0, Math.PI * 2);
+          octx.ellipse(cx - 19, cy - 94, 15, 20, -0.06, 0, Math.PI * 2);
+          octx.ellipse(cx + 19, cy - 94, 15, 20, 0.06, 0, Math.PI * 2);
           octx.fill();
           octx.globalCompositeOperation = "source-over";
-        }, tuxMainEnd, 0.74, 0.84, 0.24, 440, 440, 0.0);
+        }, tuxMainEnd, 0.72, 0.80, 0.22, 440, 440, 0.0, 0.48);
         for (i = 0; i < tuxMainEnd * 3; i++) out[i] = tuxSil[i];
 
-        // Terav detailikiht: kõhukaar, pupillid, nokk ja istuvad jalalestad
-        for (i = tuxMainEnd; i < PARTICLE_COUNT; i++) {
+        // 3D sülearvuti sülle (lai kaas + servad + alumine äär)
+        for (i = tuxMainEnd; i < tuxLaptopEnd; i++) {
+          var lp = rng();
+          if (lp < 0.45) {
+            // Sülearvuti kaane terav raam
+            var sideL = Math.floor(rng() * 4);
+            var tL = (rng() - 0.5);
+            var lw = 0.66, lh = 0.42, ly0 = -0.14, lz0 = 0.22;
+            var lx = 0, ly = ly0;
+            if (sideL === 0) { lx = tL * lw; ly = ly0 + lh * 0.5; }
+            else if (sideL === 1) { lx = lw * 0.5; ly = ly0 + tL * lh; }
+            else if (sideL === 2) { lx = tL * lw; ly = ly0 - lh * 0.5; }
+            else { lx = -lw * 0.5; ly = ly0 + tL * lh; }
+            out[i * 3] = lx + (rng() - 0.5) * 0.008;
+            out[i * 3 + 1] = ly + (rng() - 0.5) * 0.008;
+            out[i * 3 + 2] = lz0 + (rng() - 0.5) * 0.015;
+          } else if (lp < 0.85) {
+            // Kaane täispind (pisut sügavamalt ees)
+            out[i * 3] = (rng() - 0.5) * 0.64;
+            out[i * 3 + 1] = -0.14 + (rng() - 0.5) * 0.40;
+            out[i * 3 + 2] = 0.21 + (rng() - 0.5) * 0.012;
+          } else {
+            // Sülearvuti hing / põhjajoon
+            out[i * 3] = (rng() - 0.5) * 0.64;
+            out[i * 3 + 1] = -0.35 + (rng() - 0.5) * 0.018;
+            out[i * 3 + 2] = 0.14 + (rng() - 0.5) * 0.10;
+          }
+        }
+
+        // Teravad näodetailid (silmapupillid, nokk) ja laiali jalalestad sülearvuti alt
+        for (i = tuxLaptopEnd; i < MAIN_COUNT; i++) {
           var dr = rng();
-          var dx = 0, dy = 0, dz = 0.14;
-          if (dr < 0.44) {
-            ang = rng() * Math.PI * 2;
-            var rrB = rng() < 0.56 ? 1.0 : Math.sqrt(rng()) * 0.90;
-            var yN = Math.sin(ang);
-            dx = Math.cos(ang) * 0.19 * (yN < 0 ? 1.18 : 0.84) * rrB;
-            dy = -0.16 + yN * 0.26 * rrB;
-            dz = 0.13 + (1 - rrB) * 0.055;
-          } else if (dr < 0.62) {
+          var dx = 0, dy = 0, dz = 0.15;
+          if (dr < 0.34) {
             var uBk = rng(), vBk = rng();
             if (uBk + vBk > 1) { uBk = 1 - uBk; vBk = 1 - vBk; }
-            dx = (uBk - 0.5) * 0.13 * (1 - vBk * 0.35);
-            dy = 0.27 - vBk * 0.095;
-            dz = 0.18 + (1 - vBk) * 0.068;
-          } else if (dr < 0.78) {
+            dx = (uBk - 0.5) * 0.16 * (1 - vBk * 0.30);
+            dy = 0.25 - vBk * 0.09;
+            dz = 0.19 + (1 - vBk) * 0.06;
+          } else if (dr < 0.58) {
             var eyeS = (i % 2 === 0) ? -1 : 1;
             ang = rng() * Math.PI * 2;
-            var eR = Math.sqrt(rng()) * 0.025;
-            dx = eyeS * 0.062 + Math.cos(ang) * eR;
-            dy = 0.39 + Math.sin(ang) * eR;
-            dz = 0.16;
+            var eR = Math.sqrt(rng()) * 0.028;
+            dx = eyeS * 0.068 + Math.cos(ang) * eR;
+            dy = 0.35 + Math.sin(ang) * eR;
+            dz = 0.17;
           } else {
             var fS = (i % 2 === 0) ? -1 : 1;
             ang = rng() * Math.PI * 2;
-            dx = fS * 0.20 + Math.cos(ang) * 0.15;
-            dy = -0.56 + Math.sin(ang) * 0.058;
-            dz = 0.14 + (rng() - 0.5) * 0.028;
+            dx = fS * 0.20 + Math.cos(ang) * 0.155;
+            dy = -0.45 + Math.sin(ang) * 0.072;
+            dz = 0.16 + (rng() - 0.5) * 0.03;
           }
           out[i * 3] = dx; out[i * 3 + 1] = dy; out[i * 3 + 2] = dz;
         }
-        shapeCache[shape] = out;
         return out;
       }
 
@@ -2912,7 +2926,7 @@
     }, { passive: true });
 
     if (railHomeBtn) railHomeBtn.addEventListener("click", function () { applySlide(0, false); });
-    if (railWorkBtn) railWorkBtn.addEventListener("click", function () { applySlide(3, false); });
+    if (railWorkBtn) railWorkBtn.addEventListener("click", function () { applySlide(workOffset, false); });
     railSubButtons.forEach(function (btn) {
       btn.addEventListener("click", function () {
         var idx = parseInt(btn.getAttribute("data-slide-jump"), 10);
