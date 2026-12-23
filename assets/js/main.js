@@ -877,6 +877,8 @@
         "varying float vRedTint;" +
         "varying float vBlueTint;" +
         "varying float vGrayTint;" +
+        "varying float vWhiteTint;" +
+        "varying float vKeyDim;" +
         "vec3 evalShapeWorld(vec3 raw, float m, float lift, out float gOut) {" +
         "  vec3 p = raw;" +
         "  gOut = 0.0;" +
@@ -989,6 +991,13 @@
         "    p *= 1.0 + sin(uTime * 1.1 + aMeta.y * 0.5) * 0.02;" +
         "    gOut = isSpiral * smoothstep(0.5, 1.0, sin(raw.y * 3.0 - uTime * 1.6)) * 0.28;" +
         "  } else if (m < 8.5) {" +
+        "    float isEcg = step(0.22, raw.y) * step(0.14, abs(raw.x)) * (1.0 - step(0.45, abs(raw.x)));" +
+        "    if (isEcg > 0.5) {" +
+        "      float hScan = 0.14 + mod(uTime * 0.34, 0.28);" +
+        "      float hPulse = smoothstep(0.0, 0.045, 0.075 - abs(abs(raw.x) - hScan));" +
+        "      p.y += hPulse * 0.055;" +
+        "      gOut += hPulse * 0.85;" +
+        "    }" +
         "    float rY8 = sin(uTime * 0.44) * 0.34 + uRotY * 0.82;" +
         "    float rX8 = cos(uTime * 0.34) * 0.14 + uRotX * 0.58;" +
         "    float cy8 = cos(rY8), sy8 = sin(rY8);" +
@@ -996,16 +1005,22 @@
         "    float cx8 = cos(rX8), sx8 = sin(rX8);" +
         "    p.yz = mat2(cx8, -sx8, sx8, cx8) * p.yz;" +
         "    p += vec3(sin(uTime * 0.9 + aMeta.y), cos(uTime * 0.8 + aMeta.y), 0.0) * 0.006;" +
-        "    gOut = smoothstep(0.18, -0.18, abs(p.z)) * 0.28;" +
+        "    gOut += smoothstep(0.18, -0.18, abs(p.z)) * 0.24;" +
         "  } else if (m < 9.5) {" +
+        "    float isCyl = step(-0.46, raw.y) * (1.0 - step(0.12, raw.y)) * (1.0 - step(0.22, abs(raw.z))) * (1.0 - step(0.82, abs(raw.x)));" +
+        "    if (isCyl > 0.5) {" +
+        "      float pPhase = step(0.42, abs(raw.x)) * 2.0 - 1.0;" +
+        "      p.y += sin(uTime * 5.2) * 0.092 * pPhase;" +
+        "      gOut += abs(sin(uTime * 5.2)) * 0.22;" +
+        "    }" +
         "    float rY9 = sin(uTime * 0.40) * 0.38 + uRotY * 0.82;" +
         "    float rX9 = 0.14 + cos(uTime * 0.30) * 0.10 + uRotX * 0.56;" +
         "    float cy9 = cos(rY9), sy9 = sin(rY9);" +
         "    p.xz = mat2(cy9, -sy9, sy9, cy9) * p.xz;" +
         "    float cx9 = cos(rX9), sx9 = sin(rX9);" +
         "    p.yz = mat2(cx9, -sx9, sx9, cx9) * p.yz;" +
-        "    gOut = smoothstep(0.20, -0.20, abs(p.z)) * 0.24;" +
-        "  } else {" +
+        "    gOut += smoothstep(0.20, -0.20, abs(p.z)) * 0.24;" +
+        "  } else if (m < 10.5) {" +
         "    float isMid = step(abs(raw.y), 0.055) * step(abs(raw.x), 0.46);" +
         "    if (isMid > 0.5) {" +
         "      float scan = fract((raw.x + 0.46) / 0.92 - uTime * 0.58);" +
@@ -1020,6 +1035,32 @@
         "    p.xz = mat2(cy10, -sy10, sy10, cy10) * p.xz;" +
         "    float cx10 = cos(rX10), sx10 = sin(rX10);" +
         "    p.yz = mat2(cx10, -sx10, sx10, cx10) * p.yz;" +
+        "  } else if (m < 11.5) {" +
+        "    float distC = length(raw.xy);" +
+        "    float ringR = mod(uTime * 0.48, 0.92);" +
+        "    float chipWave = smoothstep(0.0, 0.07, 0.12 - abs(distC - ringR));" +
+        "    p.z += chipWave * 0.07;" +
+        "    gOut += chipWave * 1.15;" +
+        "    float rY11 = sin(uTime * 0.34) * 0.26 + uRotY * 0.72;" +
+        "    float rX11 = cos(uTime * 0.28) * 0.12 + uRotX * 0.50;" +
+        "    float cy11 = cos(rY11), sy11 = sin(rY11);" +
+        "    p.xz = mat2(cy11, -sy11, sy11, cy11) * p.xz;" +
+        "    float cx11 = cos(rX11), sx11 = sin(rX11);" +
+        "    p.yz = mat2(cx11, -sx11, sx11, cx11) * p.yz;" +
+        "  } else {" +
+        "    float isKey = step(raw.y, -0.14) * step(abs(raw.x), 0.72);" +
+        "    if (isKey > 0.5) {" +
+        "      float kIdx = floor((raw.x + 0.72) * 7.5);" +
+        "      float press = smoothstep(0.62, 1.0, sin(uTime * 2.8 + kIdx * 1.45));" +
+        "      p.y -= press * 0.055;" +
+        "      p.z -= press * 0.022;" +
+        "    }" +
+        "    float rY12 = sin(uTime * 0.32) * 0.30 + uRotY * 0.74;" +
+        "    float rX12 = cos(uTime * 0.26) * 0.12 + uRotX * 0.52;" +
+        "    float cy12 = cos(rY12), sy12 = sin(rY12);" +
+        "    p.xz = mat2(cy12, -sy12, sy12, cy12) * p.xz;" +
+        "    float cx12 = cos(rX12), sx12 = sin(rX12);" +
+        "    p.yz = mat2(cx12, -sx12, sx12, cx12) * p.yz;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -1105,11 +1146,20 @@
         "  float isM43To = step(8.5, uToMode) * (1.0 - step(9.5, uToMode)) * (1.0 - isBgF);" +
         "  float isM43Blue = max(step(0.24, aTo.z) * step(0.20, aTo.y), step(aTo.x, -0.76));" +
         "  vBlueTint = isM43To * isM43Blue * smoothstep(0.35, 0.92, e);" +
-        "  float isHaTo = step(9.5, uToMode) * (1.0 - isBgF);" +
+        "  float isHaTo = step(9.5, uToMode) * (1.0 - step(10.5, uToMode)) * (1.0 - isBgF);" +
         "  float haCycle = mod(uTime, 14.0);" +
         "  float node1Down = smoothstep(5.5, 6.2, haCycle) * (1.0 - smoothstep(9.8, 10.6, haCycle));" +
         "  float isNode1Pt = step(aTo.x, -0.45);" +
         "  vGrayTint = isHaTo * isNode1Pt * node1Down * smoothstep(0.35, 0.92, e);" +
+        "  float isAiTo = step(6.5, uToMode) * (1.0 - step(7.5, uToMode)) * (1.0 - isBgF);" +
+        "  float isAiRing = smoothstep(0.45, 0.56, length(aTo.xz));" +
+        "  float isChipTo = step(10.5, uToMode) * (1.0 - step(11.5, uToMode)) * (1.0 - isBgF);" +
+        "  float chipPulseW = smoothstep(0.0, 0.07, 0.12 - abs(length(aTo.xy) - mod(uTime * 0.48, 0.92)));" +
+        "  vWhiteTint = max(isAiTo * isAiRing, isChipTo * chipPulseW) * smoothstep(0.35, 0.92, e);" +
+        "  float isDawTo = step(11.5, uToMode) * (1.0 - isBgF);" +
+        "  float isDawKey = step(aTo.y, -0.14) * step(abs(aTo.x), 0.72);" +
+        "  float dawPress = smoothstep(0.62, 1.0, sin(uTime * 2.8 + floor((aTo.x + 0.72) * 7.5) * 1.45));" +
+        "  vKeyDim = isDawTo * isDawKey * dawPress * 0.55;" +
         "}";
 
       var fragSrc =
@@ -1126,6 +1176,8 @@
         "varying float vRedTint;" +
         "varying float vBlueTint;" +
         "varying float vGrayTint;" +
+        "varying float vWhiteTint;" +
+        "varying float vKeyDim;" +
         "void main() {" +
         "  vec2 uv = gl_PointCoord - vec2(0.5);" +
         "  float d = length(uv);" +
@@ -1151,6 +1203,8 @@
         "  darkCol = mix(darkCol, vec3(0.96, 0.22, 0.24), vRedTint);" +
         "  darkCol = mix(darkCol, vec3(0.24, 0.56, 0.98), vBlueTint);" +
         "  darkCol = mix(darkCol, vec3(0.42, 0.44, 0.48), vGrayTint);" +
+        "  darkCol = mix(darkCol, vec3(0.95, 0.97, 1.0), vWhiteTint);" +
+        "  darkCol *= (1.0 - vKeyDim);" +
         "  vec3 lightInk = mix(vec3(0.16, 0.17, 0.16), uColorA * 0.78, 0.42 + vRole * 0.35);" +
         "  vec3 col = mix(darkCol, lightInk, uLightMode);" +
         "  float a = clamp(vAlpha * disc * sideMask * uiDim, 0.0, 0.98);" +
@@ -1275,9 +1329,11 @@
       if (shape === "fitness-barbell") return 8.0;
       if (shape === "design-mechanics") return 9.0;
       if (shape === "hospital-ha") return 10.0;
+      if (shape === "homelab-core") return 11.0;
+      if (shape === "daw-workspace") return 12.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
-      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "linux-var-1" || shape === "linux-var-2" || shape === "linux-var-3" || shape === "smart-home" || shape === "ha-var-1" || shape === "ha-var-2" || shape === "ha-var-3" || shape === "graphic-design" || shape === "daw-workspace" || shape === "homelab-stack" || shape === "homelab-core") return 1.0;
+      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "linux-var-1" || shape === "linux-var-2" || shape === "linux-var-3" || shape === "smart-home" || shape === "ha-var-1" || shape === "ha-var-2" || shape === "ha-var-3" || shape === "graphic-design" || shape === "homelab-stack") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
     }
@@ -2179,7 +2235,7 @@
           } else if (i < nOrbits) {
             var oIdx = i % 3;
             var uO = ((i - nCore) / Math.max(1, nOrbits - nCore)) * Math.PI * 2.0 * 3.0;
-            var rO = 0.68 + oIdx * 0.13 + (rng() - 0.5) * 0.012;
+            var rO = 0.68 + oIdx * 0.14 + (rng() - 0.5) * 0.004;
             var ox = Math.cos(uO) * rO;
             var oy = Math.sin(uO) * rO;
             var oz = (rng() - 0.5) * 0.012;
@@ -2565,10 +2621,9 @@
         var nIntake = Math.floor(MAIN_COUNT * 0.88);
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nBlock) {
-            // Mootoriplokk ja karteripõhi (raamservad)
             var eB = i % 12;
             var tB = rng();
-            var bw = 0.74, bh1 = -0.44, bh2 = 0.08, bd = 0.24;
+            var bw = 0.86, bh1 = -0.50, bh2 = 0.10, bd = 0.28;
             if (eB === 0) { out[i * 3] = -bw + tB * 2.0 * bw; out[i * 3 + 1] = bh1; out[i * 3 + 2] = bd; }
             else if (eB === 1) { out[i * 3] = -bw + tB * 2.0 * bw; out[i * 3 + 1] = bh1; out[i * 3 + 2] = -bd; }
             else if (eB === 2) { out[i * 3] = -bw + tB * 2.0 * bw; out[i * 3 + 1] = bh2; out[i * 3 + 2] = bd; }
