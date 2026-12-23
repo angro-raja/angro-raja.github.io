@@ -1793,94 +1793,126 @@
       }
 
       if (shape === "linux-penguin") {
-        // Istuv Linux Tux pingviin sülearvutiga (pildi põhjal: ümar pea, suured silmad, nokk, sülearvuti sülle, laiali jalalestad)
-        var tuxMainEnd = Math.floor(MAIN_COUNT * 0.62);
-        var tuxLaptopEnd = Math.floor(MAIN_COUNT * 0.84);
+        // Klassikaline Tux logo (pic1): sile pea, suured silmad, lai sõbralik nokk, suur kõht, sissepoole tiivad, suured 3-varbalised lestad (suurem skaala!)
+        var tuxMainEnd = Math.floor(MAIN_COUNT * 0.68);
 
         var tuxSil = sampleExtruded3D(function (octx, ow, oh) {
           var cx = ow * 0.5, cy = oh * 0.5;
           octx.fillStyle = "#fff";
-          // Pea (kõrgem, ümar Tuxi kuju)
-          octx.beginPath(); octx.ellipse(cx, cy - 88, 52, 54, 0, 0, Math.PI * 2); octx.fill();
-          // Kere (istuv, lai õlgadest alla)
+          // Pea (veidi ümar, klassikaline Tuxi kuppel)
           octx.beginPath();
-          octx.moveTo(cx - 48, cy - 58);
-          octx.bezierCurveTo(cx - 94, cy - 10, cx - 106, cy + 72, cx - 80, cy + 114);
-          octx.bezierCurveTo(cx - 50, cy + 138, cx + 50, cy + 138, cx + 80, cy + 114);
-          octx.bezierCurveTo(cx + 106, cy + 72, cx + 94, cy - 10, cx + 48, cy - 58);
-          octx.closePath(); octx.fill();
-          // Laiali istuvad jalalestad sülearvuti alt
-          octx.beginPath();
-          octx.ellipse(cx - 54, cy + 126, 44, 22, 0.22, 0, Math.PI * 2);
-          octx.ellipse(cx + 54, cy + 126, 44, 22, -0.22, 0, Math.PI * 2);
+          octx.ellipse(cx - 2, cy - 108, 56, 58, -0.05, 0, Math.PI * 2);
           octx.fill();
-          // Kõhuala väljalõige (ülaosa nähtav sülearvuti kohal) + suured silmakoopad
+          // Kere + õlad (laienev pirnikuju)
+          octx.beginPath();
+          octx.moveTo(cx - 50, cy - 72);
+          octx.bezierCurveTo(cx - 88, cy - 14, cx - 126, cy + 56, cx - 110, cy + 106);
+          octx.bezierCurveTo(cx - 84, cy + 148, cx + 84, cy + 148, cx + 110, cy + 106);
+          octx.bezierCurveTo(cx + 126, cy + 56, cx + 88, cy - 14, cx + 50, cy - 72);
+          octx.closePath();
+          octx.fill();
+          // Suur vasak lest (3-lobeline ujulest)
+          octx.beginPath();
+          octx.moveTo(cx - 42, cy + 144);
+          octx.quadraticCurveTo(cx - 106, cy + 158, cx - 156, cy + 128);
+          octx.quadraticCurveTo(cx - 152, cy + 88, cx - 134, cy + 68);
+          octx.quadraticCurveTo(cx - 98, cy + 44, cx - 72, cy + 62);
+          octx.quadraticCurveTo(cx - 42, cy + 100, cx - 42, cy + 144);
+          octx.closePath();
+          octx.fill();
+          // Suur parem lest (3-lobeline ujulest)
+          octx.beginPath();
+          octx.moveTo(cx + 42, cy + 144);
+          octx.quadraticCurveTo(cx + 106, cy + 158, cx + 156, cy + 128);
+          octx.quadraticCurveTo(cx + 152, cy + 88, cx + 134, cy + 68);
+          octx.quadraticCurveTo(cx + 98, cy + 44, cx + 72, cy + 62);
+          octx.quadraticCurveTo(cx + 42, cy + 100, cx + 42, cy + 144);
+          octx.closePath();
+          octx.fill();
+          // Väljalõige: suur valge kõhuala + silmakoopad
           octx.globalCompositeOperation = "destination-out";
           octx.beginPath();
-          octx.ellipse(cx, cy + 8, 54, 52, 0, 0, Math.PI * 2);
+          octx.moveTo(cx - 2, cy - 50);
+          octx.bezierCurveTo(cx + 68, cy - 36, cx + 88, cy + 52, cx + 52, cy + 114);
+          octx.bezierCurveTo(cx + 24, cy + 132, cx - 28, cy + 132, cx - 56, cy + 114);
+          octx.bezierCurveTo(cx - 92, cy + 52, cx - 72, cy - 36, cx - 2, cy - 50);
+          octx.closePath();
           octx.fill();
+          // Suured ovaalsed silmad
           octx.beginPath();
-          octx.ellipse(cx - 19, cy - 94, 15, 20, -0.06, 0, Math.PI * 2);
-          octx.ellipse(cx + 19, cy - 94, 15, 20, 0.06, 0, Math.PI * 2);
+          octx.ellipse(cx - 24, cy - 102, 17, 24, -0.06, 0, Math.PI * 2);
+          octx.ellipse(cx + 18, cy - 102, 18, 25, 0.06, 0, Math.PI * 2);
           octx.fill();
           octx.globalCompositeOperation = "source-over";
-        }, tuxMainEnd, 0.72, 0.80, 0.22, 440, 440, 0.0, 0.48);
+        }, tuxMainEnd, 0.86, 0.94, 0.24, 440, 440, 0.0, 0.50);
         for (i = 0; i < tuxMainEnd * 3; i++) out[i] = tuxSil[i];
 
-        // 3D sülearvuti sülle (lai kaas + servad + alumine äär)
-        for (i = tuxMainEnd; i < tuxLaptopEnd; i++) {
-          var lp = rng();
-          if (lp < 0.45) {
-            // Sülearvuti kaane terav raam
-            var sideL = Math.floor(rng() * 4);
-            var tL = (rng() - 0.5);
-            var lw = 0.66, lh = 0.42, ly0 = -0.14, lz0 = 0.22;
-            var lx = 0, ly = ly0;
-            if (sideL === 0) { lx = tL * lw; ly = ly0 + lh * 0.5; }
-            else if (sideL === 1) { lx = lw * 0.5; ly = ly0 + tL * lh; }
-            else if (sideL === 2) { lx = tL * lw; ly = ly0 - lh * 0.5; }
-            else { lx = -lw * 0.5; ly = ly0 + tL * lh; }
-            out[i * 3] = lx + (rng() - 0.5) * 0.008;
-            out[i * 3 + 1] = ly + (rng() - 0.5) * 0.008;
-            out[i * 3 + 2] = lz0 + (rng() - 0.5) * 0.015;
-          } else if (lp < 0.85) {
-            // Kaane täispind (pisut sügavamalt ees)
-            out[i * 3] = (rng() - 0.5) * 0.64;
-            out[i * 3 + 1] = -0.14 + (rng() - 0.5) * 0.40;
-            out[i * 3 + 2] = 0.21 + (rng() - 0.5) * 0.012;
-          } else {
-            // Sülearvuti hing / põhjajoon
-            out[i * 3] = (rng() - 0.5) * 0.64;
-            out[i * 3 + 1] = -0.35 + (rng() - 0.5) * 0.018;
-            out[i * 3 + 2] = 0.14 + (rng() - 0.5) * 0.10;
-          }
-        }
-
-        // Teravad näodetailid (silmapupillid, nokk) ja laiali jalalestad sülearvuti alt
-        for (i = tuxLaptopEnd; i < MAIN_COUNT; i++) {
+        // Detailikiht: kõhu pehme kaar, silmapupillid, lai nokk ja suurte lestade esikontuur
+        for (i = tuxMainEnd; i < MAIN_COUNT; i++) {
           var dr = rng();
-          var dx = 0, dy = 0, dz = 0.15;
-          if (dr < 0.34) {
-            var uBk = rng(), vBk = rng();
-            if (uBk + vBk > 1) { uBk = 1 - uBk; vBk = 1 - vBk; }
-            dx = (uBk - 0.5) * 0.16 * (1 - vBk * 0.30);
-            dy = 0.25 - vBk * 0.09;
-            dz = 0.19 + (1 - vBk) * 0.06;
+          var dx = 0, dy = 0, dz = 0.14;
+          if (dr < 0.38) {
+            ang = rng() * Math.PI * 2;
+            var rrB = rng() < 0.54 ? 1.0 : Math.sqrt(rng()) * 0.90;
+            var yN = Math.sin(ang);
+            dx = Math.cos(ang) * 0.23 * (yN < 0 ? 1.18 : 0.84) * rrB;
+            dy = -0.14 + yN * 0.30 * rrB;
+            dz = 0.14 + (1 - rrB) * 0.06;
           } else if (dr < 0.58) {
+            // Lai sõbralik Tuxi nokk
+            ang = rng() * Math.PI * 2;
+            var bkR = rng() < 0.55 ? 1.0 : Math.sqrt(rng());
+            dx = -0.015 + Math.cos(ang) * 0.155 * bkR;
+            dy = 0.28 + Math.sin(ang) * 0.075 * bkR;
+            dz = 0.19 + (1 - bkR) * 0.07;
+          } else if (dr < 0.72) {
             var eyeS = (i % 2 === 0) ? -1 : 1;
             ang = rng() * Math.PI * 2;
             var eR = Math.sqrt(rng()) * 0.028;
-            dx = eyeS * 0.068 + Math.cos(ang) * eR;
-            dy = 0.35 + Math.sin(ang) * eR;
+            dx = (eyeS < 0 ? -0.095 : 0.068) + Math.cos(ang) * eR;
+            dy = 0.43 + Math.sin(ang) * eR;
             dz = 0.17;
           } else {
             var fS = (i % 2 === 0) ? -1 : 1;
             ang = rng() * Math.PI * 2;
-            dx = fS * 0.20 + Math.cos(ang) * 0.155;
-            dy = -0.45 + Math.sin(ang) * 0.072;
+            var fR = rng() < 0.62 ? 1.0 : Math.sqrt(rng());
+            dx = fS * 0.36 + Math.cos(ang) * 0.24 * fR;
+            dy = -0.52 + Math.sin(ang) * 0.15 * fR;
             dz = 0.16 + (rng() - 0.5) * 0.03;
           }
           out[i * 3] = dx; out[i * 3 + 1] = dy; out[i * 3 + 2] = dz;
+        }
+        return out;
+      }
+
+      if (shape === "learning-growth") {
+        // Kuidas ma õpin ja töötan?: tõusev 3D spiraal (pidev areng) + 4 teravat sõlm-platvormi + peen kesktelg
+        var axisEnd = Math.floor(MAIN_COUNT * 0.14);
+        var helixEnd = Math.floor(MAIN_COUNT * 0.72);
+        for (i = 0; i < MAIN_COUNT; i++) {
+          if (i < axisEnd) {
+            ang = rng() * Math.PI * 2;
+            out[i * 3] = Math.cos(ang) * 0.022;
+            out[i * 3 + 1] = (rng() - 0.5) * 1.18;
+            out[i * 3 + 2] = Math.sin(ang) * 0.022;
+          } else if (i < helixEnd) {
+            var tH = (i - axisEnd) / Math.max(1, helixEnd - axisEnd);
+            var strand = (i % 2 === 0) ? 0.0 : Math.PI;
+            ang = tH * Math.PI * 4.2 + strand;
+            var rH = 0.26 + tH * 0.52 + (rng() - 0.5) * 0.022;
+            out[i * 3] = Math.cos(ang) * rH;
+            out[i * 3 + 1] = -0.52 + tH * 1.04 + (rng() - 0.5) * 0.015;
+            out[i * 3 + 2] = Math.sin(ang) * rH;
+          } else {
+            // 4 kasvavat rõngast (hands-on -> kiire õppimine -> kohusetunne -> areng)
+            var ringI = i % 4;
+            var rY = -0.38 + ringI * 0.26;
+            var rRad = 0.34 + ringI * 0.12;
+            ang = rng() * Math.PI * 2;
+            out[i * 3] = Math.cos(ang) * rRad;
+            out[i * 3 + 1] = rY + (rng() - 0.5) * 0.014;
+            out[i * 3 + 2] = Math.sin(ang) * rRad;
+          }
         }
         return out;
       }
@@ -2248,7 +2280,7 @@
     }
 
     setTimeout(function () {
-      ["systems-backbone", "about-field", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "tree", "topology", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
+      ["systems-backbone", "learning-growth", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "tree", "topology", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);
