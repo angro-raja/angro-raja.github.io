@@ -6770,3 +6770,42 @@ a:focus-visible,
   border-top: 0 !important;
   border-bottom: 0 !important;
 }
+
+/* pic2: kui "Mida olen VOCO's õppinud?" on lahti, hägusta ülejäänud peapeatükid sidebaris */
+.stage-rail.is-voco-focus #rail-work-btn,
+.stage-rail.is-voco-focus #rail-skills-btn,
+.stage-rail.is-voco-focus #rail-contact-btn {
+  filter: blur(4px);
+  opacity: 0.22;
+  transition: filter 0.35s var(--ease-hx), opacity 0.35s var(--ease-hx);
+}
+
+.stage-rail.is-voco-focus #rail-work-btn:hover,
+.stage-rail.is-voco-focus #rail-skills-btn:hover,
+.stage-rail.is-voco-focus #rail-contact-btn:hover {
+  filter: blur(0);
+  opacity: 0.85;
+}
+
+/* Pikemalt keritav "Kes ma olen?" vaade enne järgmisele lehele liikumist */
+.stage-center.is-scrollable-intro {
+  top: 72px !important;
+  bottom: 44px !important;
+  transform: translate(-50%, 0) !important;
+  height: auto !important;
+  max-height: calc(100dvh - 116px) !important;
+  overflow-y: auto !important;
+  padding: 20px 10px 28px !important;
+  justify-content: flex-start !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.stage-center.is-scrollable-intro::-webkit-scrollbar {
+  width: 5px;
+}
+
+.stage-center.is-scrollable-intro::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}

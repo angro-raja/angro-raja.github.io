@@ -1231,36 +1231,86 @@
       }
 
       if (shape === "systems-backbone") {
-        // Lai, õhuline ja skulpturaalne 3D lainehorisont (Kes ma olen?): 3 laia kaarriba + peened ristiühendused + keskne tuumarõngas
-        var nBands = Math.floor(MAIN_COUNT * 0.62);
-        var nLinks = Math.floor(MAIN_COUNT * 0.84);
+        // Taastatud & täiustatud lai 3D hüperkuup-maatriks (Wide Tesseract): välimine lai prisma + sisemine prisma + 8 perspektiivtuge + 3 struktuuriribi + pöörlev tuumakuup + helendavad nurgasõlmed
+        var nOuter = Math.floor(MAIN_COUNT * 0.35);
+        var nRibs = Math.floor(MAIN_COUNT * 0.16);
+        var nStruts = Math.floor(MAIN_COUNT * 0.14);
+        var nInner = Math.floor(MAIN_COUNT * 0.18);
+        var nCore = Math.floor(MAIN_COUNT * 0.10);
+        var OX = 1.36, OY = 0.35, OZ = 0.44;
+        var IX = 0.74, IY = 0.19, IZ = 0.24;
+        var CX = 0.135;
+        var cubeEdges = [
+          [[-1, -1, -1], [ 1, -1, -1]], [[ 1, -1, -1], [ 1, -1,  1]],
+          [[ 1, -1,  1], [-1, -1,  1]], [[-1, -1,  1], [-1, -1, -1]],
+          [[-1,  1, -1], [ 1,  1, -1]], [[ 1,  1, -1], [ 1,  1,  1]],
+          [[ 1,  1,  1], [-1,  1,  1]], [[-1,  1,  1], [-1,  1, -1]],
+          [[-1, -1, -1], [-1,  1, -1]], [[ 1, -1, -1], [ 1,  1, -1]],
+          [[ 1, -1,  1], [ 1,  1,  1]], [[-1, -1,  1], [-1,  1,  1]]
+        ];
+        var cubeCorners = [
+          [-1, -1, -1], [ 1, -1, -1], [ 1, -1,  1], [-1, -1,  1],
+          [-1,  1, -1], [ 1,  1, -1], [ 1,  1,  1], [-1,  1,  1]
+        ];
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < nBands) {
-            var band = i % 3;
-            u = rng();
-            var bx = (u - 0.5) * 3.25;
-            var arch = Math.cos((u - 0.5) * Math.PI * 1.15);
-            var by = (band - 1) * 0.24 + arch * (0.20 - band * 0.04) + Math.sin(u * Math.PI * 2.0 + band) * 0.06;
-            var bz = (band - 1) * 0.22 + Math.sin((u - 0.5) * Math.PI * 2.0) * 0.14;
-            out[i * 3] = bx;
-            out[i * 3 + 1] = by + (rng() - 0.5) * 0.012;
-            out[i * 3 + 2] = bz + (rng() - 0.5) * 0.012;
-          } else if (i < nLinks) {
-            var col = Math.floor(rng() * 11);
-            var uC = col / 10;
-            var lx = (uC - 0.5) * 3.05;
-            var tL = rng();
-            var archC = Math.cos((uC - 0.5) * Math.PI * 1.15);
-            out[i * 3] = lx + (rng() - 0.5) * 0.008;
-            out[i * 3 + 1] = (-0.24 + archC * 0.20) + tL * (0.48 - archC * 0.08);
-            out[i * 3 + 2] = (tL - 0.5) * 0.44 + Math.sin((uC - 0.5) * Math.PI * 2.0) * 0.14;
+          if (i < nOuter) {
+            var eo = cubeEdges[i % 12];
+            var to = rng();
+            x = (eo[0][0] + (eo[1][0] - eo[0][0]) * to) * OX + (rng() - 0.5) * 0.004;
+            y = (eo[0][1] + (eo[1][1] - eo[0][1]) * to) * OY + (rng() - 0.5) * 0.004;
+            z = (eo[0][2] + (eo[1][2] - eo[0][2]) * to) * OZ + (rng() - 0.5) * 0.004;
+          } else if (i < nOuter + nRibs) {
+            var ri = i - nOuter;
+            var ribType = ri % 5;
+            if (ribType < 3) {
+              var rxPos = (ribType - 1) * IX;
+              var edgeSub = ((ri / 5) | 0) % 4;
+              var tr = rng();
+              if (edgeSub === 0) { x = rxPos; y = OY; z = (tr * 2 - 1) * OZ; }
+              else if (edgeSub === 1) { x = rxPos; y = -OY; z = (tr * 2 - 1) * OZ; }
+              else if (edgeSub === 2) { x = rxPos; y = (tr * 2 - 1) * OY; z = OZ; }
+              else { x = rxPos; y = (tr * 2 - 1) * OY; z = -OZ; }
+            } else {
+              var tr2 = rng();
+              x = (tr2 * 2 - 1) * OX;
+              y = 0.0;
+              z = (ribType === 3 ? OZ : -OZ);
+            }
+            x += (rng() - 0.5) * 0.003;
+            y += (rng() - 0.5) * 0.003;
+            z += (rng() - 0.5) * 0.003;
+          } else if (i < nOuter + nRibs + nStruts) {
+            var si2 = i - nOuter - nRibs;
+            var cn = cubeCorners[si2 % 8];
+            var ts = rng();
+            x = cn[0] * (IX + (OX - IX) * ts) + (rng() - 0.5) * 0.0035;
+            y = cn[1] * (IY + (OY - IY) * ts) + (rng() - 0.5) * 0.0035;
+            z = cn[2] * (IZ + (OZ - IZ) * ts) + (rng() - 0.5) * 0.0035;
+          } else if (i < nOuter + nRibs + nStruts + nInner) {
+            var ei = cubeEdges[(i - nOuter - nRibs - nStruts) % 12];
+            var ti = rng();
+            x = (ei[0][0] + (ei[1][0] - ei[0][0]) * ti) * IX + (rng() - 0.5) * 0.0035;
+            y = (ei[0][1] + (ei[1][1] - ei[0][1]) * ti) * IY + (rng() - 0.5) * 0.0035;
+            z = (ei[0][2] + (ei[1][2] - ei[0][2]) * ti) * IZ + (rng() - 0.5) * 0.0035;
+          } else if (i < nOuter + nRibs + nStruts + nInner + nCore) {
+            var ec = cubeEdges[i % 12];
+            var tc2 = rng();
+            x = (ec[0][0] + (ec[1][0] - ec[0][0]) * tc2) * CX + (rng() - 0.5) * 0.0025;
+            y = (ec[0][1] + (ec[1][1] - ec[0][1]) * tc2) * CX + (rng() - 0.5) * 0.0025;
+            z = (ec[0][2] + (ec[1][2] - ec[0][2]) * tc2) * CX + (rng() - 0.5) * 0.0025;
           } else {
-            ang = rng() * Math.PI * 2;
-            var cr = (i % 2 === 0) ? 0.36 : 0.20;
-            out[i * 3] = Math.cos(ang) * cr * 1.15;
-            out[i * 3 + 1] = Math.sin(ang) * cr * 0.58 + 0.08;
-            out[i * 3 + 2] = (i % 2 === 0 ? 0.12 : -0.12) + (rng() - 0.5) * 0.015;
+            // Helendavad 3D nurgasõlmed välimise tesserakti 8 nurgas
+            var ndC = cubeCorners[i % 8];
+            var phiN = Math.acos(1 - 2 * rng());
+            var thN = rng() * Math.PI * 2;
+            var rN = 0.048 + (rng() - 0.5) * 0.010;
+            x = ndC[0] * OX + rN * Math.sin(phiN) * Math.cos(thN);
+            y = ndC[1] * OY + rN * Math.cos(phiN);
+            z = ndC[2] * OZ + rN * Math.sin(phiN) * Math.sin(thN);
           }
+          out[i * 3] = x;
+          out[i * 3 + 1] = y;
+          out[i * 3 + 2] = z;
         }
         return out;
       }
@@ -1797,32 +1847,32 @@
       }
 
       if (shape === "learning-growth") {
-        // Kuidas ma õpin ja töötan?: tõusev 3D spiraal (pidev areng) + 4 teravat sõlm-platvormi + peen kesktelg
-        var axisEnd = Math.floor(MAIN_COUNT * 0.14);
-        var helixEnd = Math.floor(MAIN_COUNT * 0.72);
+        // Kuidas ma õpin ja töötan?: puhas 3D güroskoop-kompass (3 ristuvat orbiidirõngast + terav sisemine oktaeeder)
+        var ringsEnd = Math.floor(MAIN_COUNT * 0.66);
+        var diamVerts = [[0, 0.34, 0], [0, -0.34, 0], [0.34, 0, 0], [-0.34, 0, 0], [0, 0, 0.34], [0, 0, -0.34]];
+        var diamEdges = [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < axisEnd) {
+          if (i < ringsEnd) {
+            var rIdx = i % 3;
             ang = rng() * Math.PI * 2;
-            out[i * 3] = Math.cos(ang) * 0.022;
-            out[i * 3 + 1] = (rng() - 0.5) * 1.18;
-            out[i * 3 + 2] = Math.sin(ang) * 0.022;
-          } else if (i < helixEnd) {
-            var tH = (i - axisEnd) / Math.max(1, helixEnd - axisEnd);
-            var strand = (i % 2 === 0) ? 0.0 : Math.PI;
-            ang = tH * Math.PI * 4.2 + strand;
-            var rH = 0.26 + tH * 0.52 + (rng() - 0.5) * 0.022;
-            out[i * 3] = Math.cos(ang) * rH;
-            out[i * 3 + 1] = -0.52 + tH * 1.04 + (rng() - 0.5) * 0.015;
-            out[i * 3 + 2] = Math.sin(ang) * rH;
+            var radR = rIdx === 0 ? 0.72 : (rIdx === 1 ? 0.58 : 0.46);
+            var rx = Math.cos(ang) * radR;
+            var ry = Math.sin(ang) * radR;
+            var rz = 0;
+            if (rIdx === 0) {
+              out[i * 3] = rx; out[i * 3 + 1] = ry * 0.42; out[i * 3 + 2] = ry * 0.90;
+            } else if (rIdx === 1) {
+              out[i * 3] = rx * 0.55; out[i * 3 + 1] = ry; out[i * 3 + 2] = rx * 0.84;
+            } else {
+              out[i * 3] = rx; out[i * 3 + 1] = ry; out[i * 3 + 2] = rz + (rng() - 0.5) * 0.015;
+            }
           } else {
-            // 4 kasvavat rõngast (hands-on -> kiire õppimine -> kohusetunne -> areng)
-            var ringI = i % 4;
-            var rY = -0.38 + ringI * 0.26;
-            var rRad = 0.34 + ringI * 0.12;
-            ang = rng() * Math.PI * 2;
-            out[i * 3] = Math.cos(ang) * rRad;
-            out[i * 3 + 1] = rY + (rng() - 0.5) * 0.014;
-            out[i * 3 + 2] = Math.sin(ang) * rRad;
+            var de = diamEdges[i % diamEdges.length];
+            var dt = rng();
+            var va = diamVerts[de[0]], vb = diamVerts[de[1]];
+            out[i * 3] = va[0] + (vb[0] - va[0]) * dt + (rng() - 0.5) * 0.008;
+            out[i * 3 + 1] = va[1] + (vb[1] - va[1]) * dt + (rng() - 0.5) * 0.008;
+            out[i * 3 + 2] = va[2] + (vb[2] - va[2]) * dt + (rng() - 0.5) * 0.008;
           }
         }
         return out;
@@ -2322,6 +2372,8 @@
           centerWrap.classList.toggle("is-layout-split", isSplitLayout);
           centerWrap.classList.toggle("is-layout-center", isCenterLayout);
           centerWrap.classList.toggle("is-layout-overview", isOverviewLayout);
+          centerWrap.classList.toggle("is-scrollable-intro", Boolean(slide.scrollableIntro));
+          if (slide.scrollableIntro) centerWrap.scrollTop = 0;
           centerWrap.classList.toggle("is-intro-bottom", isIntroBottom);
           centerWrap.classList.toggle("is-about-wide", Boolean(slide.about));
         }
@@ -2545,7 +2597,7 @@
               if (act.scrollPrompt) {
                 btn.innerHTML = '<span>' + escHtml(act.label || "") + '</span><svg class="scroll-chev" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 7L9 11.5L13.5 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
               } else {
-                var suffix = act.primary && (act.label || "").indexOf("→") === -1 && (act.label || "").indexOf("↑") === -1 ? " →" : "";
+                var suffix = act.primary && (act.label || "").indexOf("→") === -1 && (act.label || "").indexOf("↑") === -1 && (act.label || "").indexOf("↓") === -1 ? " →" : "";
                 btn.textContent = (act.label || "") + suffix;
               }
               centerActions.appendChild(btn);
@@ -2624,6 +2676,8 @@
       var inVocoGroup = currentIndex >= 3 && currentIndex <= 7;
       if (railVocoBtn) railVocoBtn.classList.toggle("is-active", inVocoGroup);
       if (railVocoSublist) railVocoSublist.classList.toggle("is-open", inVocoGroup);
+      var railEl = document.querySelector(".stage-rail");
+      if (railEl) railEl.classList.toggle("is-voco-focus", inVocoGroup);
       if (railWorkBtn) railWorkBtn.classList.toggle("is-active", isWork);
       if (railSkillsBtn) railSkillsBtn.classList.toggle("is-active", isSkills);
       if (railContactBtn) railContactBtn.classList.toggle("is-active", isContact);
@@ -2730,6 +2784,15 @@
         }
         // Inerts- ja kiirkerimise kaitse: vahetult pärast akna sisu kerimist ei lase ülejäägil teemat vahetada
         if (Date.now() - lastSideScrollTime < 850) {
+          wheelAccum = 0;
+          return;
+        }
+      }
+      if (centerWrap && centerWrap.classList.contains("is-scrollable-intro")) {
+        var scDown = centerWrap.scrollTop + centerWrap.clientHeight < centerWrap.scrollHeight - 4;
+        var scUp = centerWrap.scrollTop > 4;
+        if ((e.deltaY > 0 && scDown) || (e.deltaY < 0 && scUp)) {
+          if (!centerWrap.contains(e.target)) centerWrap.scrollTop += e.deltaY;
           wheelAccum = 0;
           return;
         }
