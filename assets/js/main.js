@@ -1022,22 +1022,13 @@
         "  float persp = 2.05 / max(0.45, camDist - pos.z);" +
         "  vec2 proj = vec2(pos.x / uAspect, pos.y) * persp;" +
         "  float heroWeight = (1.0 - step(0.5, uFromMode)) * (1.0 - e) + (1.0 - step(0.5, uToMode)) * e;" +
-        "  float bhCoreDim = 1.0;" +
         "  if (uMouseActive > 0.01 && heroWeight > 0.02) {" +
         "    vec2 md = proj - uMouse;" +
         "    float mlen = length(md);" +
-        "    float mRad = 0.19;" +
-        "    if (mlen < mRad && mlen > 0.0005) {" +
-        "      float falloff = 1.0 - (mlen / mRad);" +
-        "      float well = falloff * falloff;" +
-        "      float swirlAng = well * (2.25 + uTime * 2.40) * uMouseActive * heroWeight;" +
-        "      float cbh = cos(swirlAng), sbh = sin(swirlAng);" +
-        "      vec2 spun = mat2(cbh, -sbh, sbh, cbh) * md;" +
-        "      float pullFactor = 1.0 - well * 0.42 * uMouseActive * heroWeight;" +
-        "      proj = uMouse + spun * pullFactor;" +
-        "      float horizon = smoothstep(0.025, 0.062, mlen) * smoothstep(0.125, 0.058, mlen);" +
-        "      glint += horizon * 0.90 * uMouseActive * heroWeight;" +
-        "      bhCoreDim = mix(1.0, smoothstep(0.018, 0.056, mlen), uMouseActive * heroWeight);" +
+        "    float mRad = 0.44;" +
+        "    if (mlen < mRad && mlen > 0.001) {" +
+        "      float push = (mRad - mlen) / mRad;" +
+        "      proj += (md / mlen) * push * push * 0.022 * uMouseActive * heroWeight;" +
         "    }" +
         "  }" +
         "  float isBgF = step(0.8799, aMeta.x);" +
@@ -1045,7 +1036,7 @@
         "  float ptSize = mix(aMeta.z * persp * (3.6 + glint * 1.8 + arc * 1.1) * uDpr, (1.55 + aMeta.z * 1.05 + arc * 0.65) * uDpr, isBgF);" +
         "  gl_PointSize = clamp(ptSize, 1.5, 12.0);" +
         "  float depthFade = clamp((persp - 0.35) * 1.35, 0.38, 1.0);" +
-        "  float mainAlpha = depthFade * (0.76 + aMeta.w * 0.24 + glint * 0.38) * (1.0 - unlit) * bhCoreDim;" +
+        "  float mainAlpha = depthFade * (0.76 + aMeta.w * 0.24 + glint * 0.38) * (1.0 - unlit);" +
         "  float bgAlpha = (0.19 + fract(pHash * 13.7) * 0.20 + arc * 0.10) * (1.0 - unlit * 0.6);" +
         "  vAlpha = mix(mainAlpha, bgAlpha, isBgF);" +
         "  vRole = mix(aMeta.w, 0.35, isBgF);" +
