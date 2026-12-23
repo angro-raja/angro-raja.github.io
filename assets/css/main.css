@@ -6676,3 +6676,45 @@ a:focus-visible,
   opacity: 1;
   transform: translateX(3px);
 }
+
+/* pic2 minimalistlikud avatud veerud (ilma raske kasti ja üle-/allääreta) + õhuline Glass UI lisainfo aken */
+.stage-cards {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  gap: 0;
+}
+
+.hx-ledger-cell {
+  border-left: 1px solid rgba(255, 255, 255, 0.14) !important;
+  padding: 6px 20px 8px !important;
+}
+
+.hx-ledger-cell:first-child {
+  border-left: 0 !important;
+  padding-left: 0 !important;
+}
+
+.hx-ledger-cell:last-child {
+  padding-right: 0 !important;
+}
+
+.stage-side-panel {
+  background: rgba(12, 13, 17, 0.58) !important;
+  backdrop-filter: blur(22px) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(130%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42) !important;
+}
+
+.side-spec-item,
+.side-note-box,
+.side-widget-box,
+.side-copy-card,
+.ha-plan-node,
+.ha-plan-chart-card {
+  background: rgba(255, 255, 255, 0.025) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}

@@ -461,7 +461,6 @@
                 ? 'Ava lõputöö dokumentatsioon'
                 : 'Ava dokumentatsioon') +
               '</button>' +
-              '<a class="hx-stage-link mono" href="' + escHtml(c.demoUrl.replace(/\/preview$/, "/view")) + '" target="_blank" rel="noopener noreferrer">Ava uuel vahelehel ↗</a>' +
             '</div>'
           : (Array.isArray(c.repoLinks) && c.repoLinks.length
               ? '<div class="side-doc-actions">' +
@@ -475,8 +474,9 @@
                     '</div>'
                   : '')));
 
+      var haSimHtml = "";
       if (c.widget === "ha-sim") {
-        html +=
+        haSimHtml =
           '<div class="side-widget-box side-ha-pro" id="side-ha-sim">' +
             '<div class="side-widget-head">' +
               '<span class="mono">PROXMOX VE 9.1 HA FAILOVER SIMULAATOR // TARTUDIAG-CL</span>' +
@@ -489,20 +489,20 @@
             '</div>' +
             '<div class="side-ha-nodes">' +
               '<div class="side-ha-node is-online" data-ha-node="1">' +
-                '<div class="side-ha-node-top"><strong class="mono">pve01 (Node1) · 10.94.1.11</strong><span class="side-ha-badge mono" data-ha-state="1">ONLINE · MASTER</span></div>' +
-                '<div class="side-ha-meter"><span data-ha-bar="1" style="width:50%"></span></div>' +
-                '<div class="side-ha-meta mono" data-ha-vdi="1">14 / 28 Win11 VDI · AD/DNS · HIS · PACS</div>' +
-                '<p data-ha-vms="1">Dell iDRAC monitooring · local-zfs 5-min automaatne replikatsioon → pve02 (Node2)</p>' +
+                '<div class="side-ha-node-top"><strong class="mono">pve01 (Node1) · 10.94.1.11</strong><span class="side-ha-badge mono" data-ha-state="1">ONLINE · PRIMAARNE</span></div>' +
+                '<div class="side-ha-meter"><span data-ha-bar="1" style="width:100%"></span></div>' +
+                '<div class="side-ha-meta mono" data-ha-vdi="1">28 / 28 Win11 VDI · AD/DNS · HIS · PACS</div>' +
+                '<p data-ha-vms="1">Kõik töökoormused jooksevad vaikimisi Node1 peal · local-zfs 5-min replikatsioon → pve02 (Node2)</p>' +
               '</div>' +
               '<div class="side-ha-node is-online" data-ha-node="2">' +
-                '<div class="side-ha-node-top"><strong class="mono">pve02 (Node2) · 10.94.1.12</strong><span class="side-ha-badge mono" data-ha-state="2">ONLINE · ZFS REPLIKA</span></div>' +
-                '<div class="side-ha-meter"><span data-ha-bar="2" style="width:50%"></span></div>' +
-                '<div class="side-ha-meta mono" data-ha-vdi="2">14 / 28 Win11 VDI · Sekundaarsed teenused</div>' +
-                '<p data-ha-vms="2">Dell iDRAC monitooring · Valmis ~60s automaatseks HA ülevõtuks ilma SAN-ita</p>' +
+                '<div class="side-ha-node-top"><strong class="mono">pve02 (Node2) · 10.94.1.12</strong><span class="side-ha-badge mono" data-ha-state="2">ONLINE · VARUSÕLM</span></div>' +
+                '<div class="side-ha-meter"><span data-ha-bar="2" style="width:0%"></span></div>' +
+                '<div class="side-ha-meta mono" data-ha-vdi="2">0 / 28 Win11 VDI · ZFS replika / standby</div>' +
+                '<p data-ha-vms="2">Kuum varusõlm — valmis võtma kõik 28 VM-i üle ~60 sekundiga pve01 (Node1) rikke korral</p>' +
               '</div>' +
             '</div>' +
             '<div class="side-ha-progress" data-ha-prog-wrap hidden><div class="side-ha-progress-bar" data-ha-prog-bar></div></div>' +
-            '<div class="side-ha-log mono" data-ha-log>[OK] tartudiag-cl terve · pve01 (Node1) &lt;=&gt; pve02 (Node2) ZFS sync RPO &lt; 15 min · QDevice 3/3</div>' +
+            '<div class="side-ha-log mono" data-ha-log>[OK] tartudiag-cl terve · Kõik 28/28 VM-i töötavad pve01 (Node1) peal · ZFS sync → pve02 (Node2) · Quorum 3/3</div>' +
           '</div>';
       }
 
@@ -624,19 +624,8 @@
         });
       }
 
-      if (c.slug === "proxmox-ha-katastroofitaaste" && Array.isArray(c.labs) && c.labs.length > 0) {
-        html += '<div class="side-labs-wrap"><div class="side-labs-title mono">SEOTUD DOKUMENTATSIOON</div><div class="side-labs-list">';
-        c.labs.forEach(function (lb) {
-          var docLink = lb.doc || lb.doc_url || lb.url || "";
-          html +=
-            '<div class="side-lab-row">' +
-              '<span class="side-lab-code mono">' + escHtml(lb.code || "LÕPUTÖÖ") + '</span>' +
-              '<div class="side-lab-main"><strong>' + escHtml(lb.title || "") + '</strong>' +
-              (lb.summary ? '<span>' + escHtml(lb.summary) + '</span>' : '') + '</div>' +
-              (docLink ? '<button type="button" class="hx-doc-btn mono" data-doc-preview="' + escHtml(docLink) + '" data-doc-title="' + escHtml(lb.title || "Dokument") + '">EELVAADE ⊞</button>' : '') +
-            '</div>';
-        });
-        html += '</div></div>';
+      if (haSimHtml) {
+        html += haSimHtml;
       }
 
       sideBody.innerHTML = html;
@@ -674,36 +663,47 @@
         function runLiveFailback(downName) {
           if (n1) { n1.classList.remove("is-down"); n1.classList.add("is-online"); }
           if (n2) { n2.classList.remove("is-down"); n2.classList.add("is-online"); }
-          if (s1) s1.textContent = "ONLINE · MASTER";
-          if (s2) s2.textContent = "ONLINE · ZFS REPLIKA";
-          if (b1) b1.style.width = "50%";
-          if (b2) b2.style.width = "50%";
-          if (d1) d1.textContent = "14 / 28 Win11 VDI · AD/DNS · HIS · PACS";
-          if (d2) d2.textContent = "14 / 28 Win11 VDI · Sekundaarsed teenused";
-          if (v1) v1.textContent = "Dell iDRAC monitooring · local-zfs 5-min automaatne replikatsioon → pve02 (Node2)";
-          if (v2) v2.textContent = "Dell iDRAC monitooring · Valmis ~60s automaatseks HA ülevõtuks ilma SAN-ita";
+          if (s1) s1.textContent = "ONLINE · PRIMAARNE";
+          if (s2) s2.textContent = "ONLINE · VARUSÕLM";
+          if (b1) b1.style.width = "100%";
+          if (b2) b2.style.width = "0%";
+          if (d1) d1.textContent = "28 / 28 Win11 VDI · AD/DNS · HIS · PACS";
+          if (d2) d2.textContent = "0 / 28 Win11 VDI · ZFS replika / standby";
+          if (v1) v1.textContent = "Kõik töökoormused jooksevad vaikimisi Node1 peal · local-zfs 5-min replikatsioon → pve02 (Node2)";
+          if (v2) v2.textContent = "Kuum varusõlm — valmis võtma kõik 28 VM-i üle ~60 sekundiga pve01 (Node1) rikke korral";
           if (qEl) qEl.textContent = "QUORUM 3/3 · QDEVICE OK · ZFS 5m";
           if (pWrap) pWrap.hidden = true;
           if (pBar) pBar.style.width = "0%";
-          if (lg) lg.textContent = "[AUTO FAILBACK] " + (downName ? downName + " taastus -> " : "") + "0s katkestusega Live Failback valmis · pve01 & pve02 tasakaalus · Quorum 3/3";
+          if (lg) lg.textContent = "[AUTO FAILBACK] " + (downName ? downName + " taastus -> " : "") + "0s katkestusega Live Failback valmis · kõik 28/28 VM-i tagasi pve01 (Node1) peal · Quorum 3/3";
           if (restoreBtn) restoreBtn.hidden = true;
         }
 
         function triggerNodeFail(downId) {
           clearHaTimers();
-          var upId = downId === "1" ? "2" : "1";
-          var downName = downId === "1" ? "pve01 (Node1)" : "pve02 (Node2)";
-          var upName = upId === "1" ? "pve01 (Node1)" : "pve02 (Node2)";
-          var nDown = downId === "1" ? n1 : n2;
-          var nUp = downId === "1" ? n2 : n1;
-          var sDown = downId === "1" ? s1 : s2;
-          var sUp = downId === "1" ? s2 : s1;
-          var bDown = downId === "1" ? b1 : b2;
-          var bUp = downId === "1" ? b2 : b1;
-          var dDown = downId === "1" ? d1 : d2;
-          var dUp = downId === "1" ? d2 : d1;
-          var vDown = downId === "1" ? v1 : v2;
-          var vUp = downId === "1" ? v2 : v1;
+          if (downId === "2") {
+            if (n1) { n1.classList.remove("is-down"); n1.classList.add("is-online"); }
+            if (n2) { n2.classList.remove("is-online"); n2.classList.add("is-down"); }
+            if (s2) s2.textContent = "OFFLINE · VARUSÕLM";
+            if (s1) s1.textContent = "ONLINE · 28/28 VDI (KATKESTUSETA)";
+            if (b1) b1.style.width = "100%";
+            if (b2) b2.style.width = "0%";
+            if (d1) d1.textContent = "28 / 28 Win11 VDI · Töötavad katkematu koormusega pve01 (Node1) peal";
+            if (d2) d2.textContent = "0 / 28 Win11 VDI · Kättesaamatu (replikatsioon peatatud)";
+            if (v2) v2.textContent = "Varusõlme rike ei mõjuta tootmisklastrit — kõik VM-id elavad Node1 peal.";
+            if (qEl) qEl.textContent = "QUORUM 2/3 (PVE01 + QDEVICE) · OK";
+            if (lg) lg.textContent = "[OK] pve02 (Node2) offline -> kõik 28/28 VM-i jätkavad katkestuseta pve01 (Node1) peal · Quorum 2/3.";
+            if (restoreBtn) restoreBtn.hidden = false;
+            haTimers.push(setTimeout(function () { runLiveFailback("pve02 (Node2)"); }, 3200));
+            return;
+          }
+          var upId = "2";
+          var downName = "pve01 (Node1)";
+          var upName = "pve02 (Node2)";
+          var nDown = n1, nUp = n2;
+          var sDown = s1, sUp = s2;
+          var bDown = b1, bUp = b2;
+          var dDown = d1, dUp = d2;
+          var vDown = v1, vUp = v2;
 
           if (nDown) { nDown.classList.remove("is-online"); nDown.classList.add("is-down"); }
           if (nUp) { nUp.classList.remove("is-down"); nUp.classList.add("is-online"); }
