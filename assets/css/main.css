@@ -6343,3 +6343,79 @@ body.is-stage-light-slide .menu-toggle span {
     animation: none !important;
   }
 }
+
+/* GitHub projektid: 1 esiletõstetud repo (kogu ülemine rida) + 2x2 all */
+.stage-cards.is-featured-5 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stage-cards.is-featured-5 .hx-ledger-cell:first-child {
+  grid-column: 1 / -1;
+  border-left: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 13px 16px 14px;
+  background: color-mix(in srgb, var(--slide-accent, var(--hx-accent)) 6%, transparent);
+}
+
+.stage-cards.is-featured-5 .hx-ledger-cell:nth-child(2),
+.stage-cards.is-featured-5 .hx-ledger-cell:nth-child(4) {
+  border-left: 0;
+  padding-left: 15px;
+}
+
+.stage-cards.is-featured-5 .hx-ledger-cell:nth-child(4),
+.stage-cards.is-featured-5 .hx-ledger-cell:nth-child(5) {
+  border-top: 1px solid var(--line);
+}
+
+/* Mobiilivaate täiendav optimeerimine */
+@media (max-width: 768px) {
+  .stage-cards.is-featured-5 {
+    grid-template-columns: 1fr;
+  }
+
+  .stage-cards.is-featured-5 .hx-ledger-cell:first-child {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stage-cards.is-featured-5 .hx-ledger-cell:nth-child(2),
+  .stage-cards.is-featured-5 .hx-ledger-cell:nth-child(4) {
+    padding-left: 10px;
+  }
+
+  .stage-cards.is-featured-5 .hx-ledger-cell:nth-child(n+2) {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .stage-center.is-layout-split {
+    top: auto;
+    height: auto;
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+    justify-content: flex-end;
+  }
+
+  .stage-center.is-layout-overview {
+    top: calc(58px + env(safe-area-inset-top, 0px));
+    bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .stage-cards {
+    max-height: 31dvh;
+  }
+
+  .stage-side-panel {
+    width: auto;
+    max-height: calc(100dvh - 68px);
+  }
+
+  .hx-stage-link,
+  .rail-sub-btn {
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+  }
+}

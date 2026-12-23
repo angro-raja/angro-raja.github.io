@@ -761,6 +761,14 @@
 
     if (sideBackBtn) sideBackBtn.addEventListener("click", closeSidePanel);
 
+    // Sulge külgpaneel ka siis, kui vajutatakse väljapoole akent
+    document.addEventListener("pointerdown", function (ev) {
+      if (!isSideOpen || !sidePanel) return;
+      if (sidePanel.contains(ev.target)) return;
+      if (ev.target && ev.target.closest && ev.target.closest("[data-ov-open-side], [data-ov-all-modules], .hx-stage-link, .stage-title-link, [data-doc-preview], .hx-doc-panel, .hx-cmd-panel, .stage-side-panel")) return;
+      closeSidePanel();
+    });
+
     /* ======================================================================
        3A. WEBGL GPU 3D VOLUMETRIC PARTICLE SHADER ENGINE (6500 osakest)
        ====================================================================== */
@@ -1673,68 +1681,67 @@
       }
 
       if (shape === "tree") {
-        // Windows 3D perspektiiv-logo: 4 terava raamiga klaaspaneeli + sügavusribid + maitsekad taustaosakesed
+        // Windows 3D logo: täpselt sümmeetriline 2x2 klaaspaneelide maatriks + teravad servad, sügavustalad ja maitsekad taustaosakesed
         var winCount = Math.floor(PARTICLE_COUNT * 0.86);
-        var winMain = sampleExtruded3D(function (octx, ow, oh) {
-          var cx0 = ow / 2, cy0 = oh / 2, g = 18;
-          // Ülemine vasak
-          octx.beginPath();
-          octx.moveTo(cx0 - 148, cy0 - 92); octx.lineTo(cx0 - g * 0.52, cy0 - 116);
-          octx.lineTo(cx0 - g * 0.52, cy0 - g * 0.52); octx.lineTo(cx0 - 148, cy0 - g * 0.52);
-          octx.closePath(); octx.fill();
-          // Ülemine parem
-          octx.beginPath();
-          octx.moveTo(cx0 + g * 0.52, cy0 - 119); octx.lineTo(cx0 + 162, cy0 - 146);
-          octx.lineTo(cx0 + 162, cy0 - g * 0.52); octx.lineTo(cx0 + g * 0.52, cy0 - g * 0.52);
-          octx.closePath(); octx.fill();
-          // Alumine vasak
-          octx.beginPath();
-          octx.moveTo(cx0 - 148, cy0 + g * 0.52); octx.lineTo(cx0 - g * 0.52, cy0 + g * 0.52);
-          octx.lineTo(cx0 - g * 0.52, cy0 + 116); octx.lineTo(cx0 - 148, cy0 + 92);
-          octx.closePath(); octx.fill();
-          // Alumine parem
-          octx.beginPath();
-          octx.moveTo(cx0 + g * 0.52, cy0 + g * 0.52); octx.lineTo(cx0 + 162, cy0 + g * 0.52);
-          octx.lineTo(cx0 + 162, cy0 + 146); octx.lineTo(cx0 + g * 0.52, cy0 + 119);
-          octx.closePath(); octx.fill();
-        }, Math.floor(winCount * 0.78), 0.84, 0.68, 0.22, 440, 360, 0.0);
-
-        for (i = 0; i < winMain.length; i++) out[i] = winMain[i];
-
-        // Teravad servakontuurid ja nurgaliidesed kõigile 4 paneelile (3D sügavuse rõhutamine)
-        var winEdgeStart = Math.floor(winCount * 0.78);
-        var winPanes = [
-          [[-148, -92], [-9.4, -116], [-9.4, -9.4], [-148, -9.4]],
-          [[9.4, -119], [162, -146], [162, -9.4], [9.4, -9.4]],
-          [[-148, 9.4], [-9.4, 9.4], [-9.4, 116], [-148, 92]],
-          [[9.4, 9.4], [162, 9.4], [162, 146], [9.4, 119]]
+        var winFaceEnd = Math.floor(winCount * 0.56);
+        var winEdgeEnd = Math.floor(winCount * 0.90);
+        var winGap = 0.055;
+        var winSize = 0.42;
+        var winHalfZ = 0.095;
+        var winOffsets = [
+          [-winGap - winSize * 0.5,  winGap + winSize * 0.5],
+          [ winGap + winSize * 0.5,  winGap + winSize * 0.5],
+          [-winGap - winSize * 0.5, -winGap - winSize * 0.5],
+          [ winGap + winSize * 0.5, -winGap - winSize * 0.5]
         ];
-        for (i = winEdgeStart; i < winCount; i++) {
-          var wp = winPanes[i % 4];
-          var we = Math.floor(rng() * 4);
-          var wt = rng();
-          var wa = wp[we], wb = wp[(we + 1) % 4];
-          var px = (wa[0] + (wb[0] - wa[0]) * wt) / 220 * 0.84;
-          var py = -((wa[1] + (wb[1] - wa[1]) * wt) / 180 * 0.68);
-          // Kerge taga- ja esikihi rõhk + nurgatalad
-          var pz = (i % 6 === 0) ? (rng() - 0.5) * 0.24 : ((i % 2 === 0 ? 0.115 : -0.115) + (rng() - 0.5) * 0.012);
-          out[i * 3] = px + (rng() - 0.5) * 0.008;
-          out[i * 3 + 1] = py + (rng() - 0.5) * 0.008;
-          out[i * 3 + 2] = pz;
+        var hs = winSize * 0.5;
+        // Esikülg & tagakülg: puhas sümmeetriline jaotus
+        for (i = 0; i < winFaceEnd; i++) {
+          var fp = winOffsets[i % 4];
+          var fx = (rng() - 0.5) * winSize;
+          var fy = (rng() - 0.5) * winSize;
+          var fz = (i % 2 === 0 ? winHalfZ : -winHalfZ) + (rng() - 0.5) * 0.012;
+          out[i * 3] = fp[0] + fx;
+          out[i * 3 + 1] = fp[1] + fy;
+          out[i * 3 + 2] = fz;
         }
-        // Maitsekad taustaosakesed logo ümber ja sügavuses
+        // Teravad servakontuurid (kõik 4 külge esi- ja tagaküljel)
+        for (i = winFaceEnd; i < winEdgeEnd; i++) {
+          var ep = winOffsets[i % 4];
+          var side = Math.floor(rng() * 4);
+          var tEdge = (rng() - 0.5) * winSize;
+          var ez = (i % 8 < 4) ? winHalfZ : -winHalfZ;
+          var ex = ep[0], ey = ep[1];
+          if (side === 0) { ex += tEdge; ey += hs; }
+          else if (side === 1) { ex += hs; ey += tEdge; }
+          else if (side === 2) { ex += tEdge; ey -= hs; }
+          else { ex -= hs; ey += tEdge; }
+          out[i * 3] = ex + (rng() - 0.5) * 0.006;
+          out[i * 3 + 1] = ey + (rng() - 0.5) * 0.006;
+          out[i * 3 + 2] = ez + (rng() - 0.5) * 0.008;
+        }
+        // Nurgatalad (esikülje ja tagakülje ühendamine puhtaks 3D sügavuseks)
+        var winCorners = [[-hs, hs], [hs, hs], [hs, -hs], [-hs, -hs]];
+        for (i = winEdgeEnd; i < winCount; i++) {
+          var cp = winOffsets[i % 4];
+          var cr = winCorners[Math.floor(rng() * 4)];
+          out[i * 3] = cp[0] + cr[0] + (rng() - 0.5) * 0.006;
+          out[i * 3 + 1] = cp[1] + cr[1] + (rng() - 0.5) * 0.006;
+          out[i * 3 + 2] = (rng() - 0.5) * (winHalfZ * 2.0);
+        }
+        // Maitsekad taustaosakesed
         for (i = winCount; i < PARTICLE_COUNT; i++) {
-          var bRad = 0.78 + rng() * 1.15;
-          var bAng = rng() * Math.PI * 2;
-          var bEl = (rng() - 0.5) * 1.55;
-          if (rng() < 0.38) {
+          var wbRad = 0.80 + rng() * 1.15;
+          var wbAng = rng() * Math.PI * 2;
+          var wbEl = (rng() - 0.5) * 1.55;
+          if (rng() < 0.40) {
             out[i * 3] = (rng() - 0.5) * 3.1;
             out[i * 3 + 1] = (rng() - 0.5) * 1.85;
-            out[i * 3 + 2] = -0.35 - rng() * 0.95;
+            out[i * 3 + 2] = -0.34 - rng() * 0.95;
           } else {
-            out[i * 3] = Math.cos(bAng) * bRad * 1.28;
-            out[i * 3 + 1] = bEl * 0.78;
-            out[i * 3 + 2] = Math.sin(bAng) * bRad * 0.55 - 0.28;
+            out[i * 3] = Math.cos(wbAng) * wbRad * 1.25;
+            out[i * 3 + 1] = wbEl * 0.78;
+            out[i * 3 + 2] = Math.sin(wbAng) * wbRad * 0.52 - 0.28;
           }
         }
         shapeCache[shape] = out;
@@ -1742,112 +1749,119 @@
       }
 
       if (shape === "linux-penguin") {
-        // Linux Tux pingviini 3D logo: äratuntav siluett + kõhukaar, silmad, nokk, lestad + maitsekad taustaosakesed
+        // Istuva Linux Tux pingviini 3D logo: pirnikujuline istuv kere, laiali lestad, kõhukaar, silmad, nokk + maitsekad taustaosakesed
         var tuxCount = Math.floor(PARTICLE_COUNT * 0.86);
-        var tuxBodyEnd = Math.floor(tuxCount * 0.72);
+        var tuxBodyEnd = Math.floor(tuxCount * 0.68);
         var tuxDetailEnd = tuxCount;
 
         var tuxSilhouette = sampleExtruded3D(function (octx, ow, oh) {
           var cx = ow * 0.5, cy = oh * 0.5;
           octx.fillStyle = "#fff";
-          // Pea
+          // Pea (kompaktne ja ümar istuva keha peal)
           octx.beginPath();
-          octx.ellipse(cx, cy - 86, 56, 52, 0, 0, Math.PI * 2);
+          octx.ellipse(cx, cy - 92, 50, 48, 0, 0, Math.PI * 2);
           octx.fill();
-          // Kere
+          // Kael & ümarad õlad -> istuv lai pirnikujuline keha
           octx.beginPath();
-          octx.ellipse(cx, cy + 28, 76, 98, 0, 0, Math.PI * 2);
+          octx.moveTo(cx - 46, cy - 66);
+          octx.bezierCurveTo(cx - 88, cy - 18, cx - 102, cy + 72, cx - 80, cy + 116);
+          octx.bezierCurveTo(cx - 56, cy + 144, cx + 56, cy + 144, cx + 80, cy + 116);
+          octx.bezierCurveTo(cx + 102, cy + 72, cx + 88, cy - 18, cx + 46, cy - 66);
+          octx.closePath();
           octx.fill();
-          // Vasak tiib / uim
+          // Istuva pingviini kõverdunud tiivad / lestad (kehast veidi eemale)
           octx.save();
-          octx.translate(cx - 82, cy + 22);
-          octx.rotate(0.42);
+          octx.translate(cx - 94, cy + 28);
+          octx.rotate(0.36);
           octx.beginPath();
-          octx.ellipse(0, 0, 26, 66, 0, 0, Math.PI * 2);
+          octx.ellipse(0, 0, 22, 62, 0, 0, Math.PI * 2);
           octx.fill();
           octx.restore();
-          // Parem tiib / uim
           octx.save();
-          octx.translate(cx + 82, cy + 22);
-          octx.rotate(-0.42);
+          octx.translate(cx + 94, cy + 28);
+          octx.rotate(-0.36);
           octx.beginPath();
-          octx.ellipse(0, 0, 26, 66, 0, 0, Math.PI * 2);
+          octx.ellipse(0, 0, 22, 62, 0, 0, Math.PI * 2);
           octx.fill();
           octx.restore();
-          // Jalalestad (lai, äratuntav alus)
+          // Laiali istuvad jalalestad (selge horisontaalne alus)
           octx.beginPath();
-          octx.ellipse(cx - 52, cy + 126, 40, 19, -0.18, 0, Math.PI * 2);
-          octx.ellipse(cx + 52, cy + 126, 40, 19, 0.18, 0, Math.PI * 2);
+          octx.ellipse(cx - 58, cy + 138, 46, 18, -0.14, 0, Math.PI * 2);
+          octx.ellipse(cx + 58, cy + 138, 46, 18, 0.14, 0, Math.PI * 2);
           octx.fill();
-          // Sisekontuuri väljalõige (kõhuala loetavuseks)
+          // Väljalõige: suur klassikaline kõhuala + silmakoopad
           octx.globalCompositeOperation = "destination-out";
           octx.beginPath();
-          octx.ellipse(cx, cy + 36, 48, 66, 0, 0, Math.PI * 2);
+          octx.moveTo(cx, cy - 36);
+          octx.bezierCurveTo(cx + 54, cy - 26, cx + 68, cy + 56, cx + 46, cy + 108);
+          octx.bezierCurveTo(cx + 26, cy + 124, cx - 26, cy + 124, cx - 46, cy + 108);
+          octx.bezierCurveTo(cx - 68, cy + 56, cx - 54, cy - 26, cx, cy - 36);
+          octx.closePath();
           octx.fill();
-          // Silmakoopad
+          // Silmad
           octx.beginPath();
-          octx.ellipse(cx - 19, cy - 90, 13, 16, -0.1, 0, Math.PI * 2);
-          octx.ellipse(cx + 19, cy - 90, 13, 16, 0.1, 0, Math.PI * 2);
+          octx.ellipse(cx - 17, cy - 94, 12, 16, -0.08, 0, Math.PI * 2);
+          octx.ellipse(cx + 17, cy - 94, 12, 16, 0.08, 0, Math.PI * 2);
           octx.fill();
           octx.globalCompositeOperation = "source-over";
-        }, tuxBodyEnd, 0.68, 0.80, 0.22, 420, 420, -0.02);
+        }, tuxBodyEnd, 0.72, 0.80, 0.22, 440, 440, -0.02);
 
         for (i = 0; i < tuxBodyEnd * 3; i++) out[i] = tuxSilhouette[i];
 
-        // Eesmine detailikiht: kõhukaar, silmapupillid, nokk ja lestade jooned (kergelt eespool Z=0.14..0.18)
+        // Eesmine detailikiht: pirnikujuline kõhukaar, silmapupillid, nokk ja istuvad jalalestad
         for (i = tuxBodyEnd; i < tuxDetailEnd; i++) {
           var dr = rng();
           var dx = 0, dy = 0, dz = 0.14;
           if (dr < 0.44) {
-            // Kõhukaare pehme piirjoon + õrn täide
+            // Istuva kõhu ümar piirjoon ja pehme täide
             ang = rng() * Math.PI * 2;
-            var rrB = (rng() < 0.62) ? 1.0 : Math.sqrt(rng()) * 0.92;
-            dx = Math.cos(ang) * 0.155 * rrB;
-            dy = -0.155 + Math.sin(ang) * 0.252 * rrB;
+            var rrB = (rng() < 0.58) ? 1.0 : Math.sqrt(rng()) * 0.90;
+            var yNorm = Math.sin(ang);
+            var wFactor = yNorm < 0 ? 1.18 : 0.86;
+            dx = Math.cos(ang) * 0.175 * wFactor * rrB;
+            dy = -0.17 + yNorm * 0.245 * rrB;
             dz = 0.125 + (1 - rrB) * 0.055;
-          } else if (dr < 0.64) {
-            // Nokk (kolmnurkne 3D esiletungiv nokk)
+          } else if (dr < 0.62) {
+            // Esiletungiv nokk
             var uBk = rng(), vBk = rng();
             if (uBk + vBk > 1) { uBk = 1 - uBk; vBk = 1 - vBk; }
-            var bx = (uBk - 0.5) * 0.115 * (1 - vBk * 0.4);
-            var by = 0.225 - vBk * 0.095;
-            dx = bx;
-            dy = by;
-            dz = 0.165 + (1 - vBk) * 0.065;
-          } else if (dr < 0.82) {
-            // Silmapupillid (kaks teravat punkti)
+            dx = (uBk - 0.5) * 0.115 * (1 - vBk * 0.35);
+            dy = 0.215 - vBk * 0.09;
+            dz = 0.17 + (1 - vBk) * 0.068;
+          } else if (dr < 0.78) {
+            // Silmapupillid
             var eyeSide = (i % 2 === 0) ? -1 : 1;
             ang = rng() * Math.PI * 2;
-            var eRad = Math.sqrt(rng()) * 0.024;
-            dx = eyeSide * 0.062 + Math.cos(ang) * eRad;
-            dy = 0.315 + Math.sin(ang) * eRad;
-            dz = 0.155 + (rng() - 0.5) * 0.015;
+            var eRad = Math.sqrt(rng()) * 0.022;
+            dx = eyeSide * 0.056 + Math.cos(ang) * eRad;
+            dy = 0.325 + Math.sin(ang) * eRad;
+            dz = 0.158 + (rng() - 0.5) * 0.014;
           } else {
-            // Lestad (esikontuur)
+            // Laiali istuvad jalalestad (esikontuur)
             var fSide = (i % 2 === 0) ? -1 : 1;
             ang = rng() * Math.PI * 2;
-            dx = fSide * 0.17 + Math.cos(ang) * 0.125;
-            dy = -0.50 + Math.sin(ang) * 0.058;
-            dz = 0.12 + (rng() - 0.5) * 0.03;
+            dx = fSide * 0.19 + Math.cos(ang) * 0.14;
+            dy = -0.525 + Math.sin(ang) * 0.052;
+            dz = 0.13 + (rng() - 0.5) * 0.028;
           }
           out[i * 3] = dx;
           out[i * 3 + 1] = dy;
           out[i * 3 + 2] = dz;
         }
 
-        // Maitsekad taustaosakesed pingviini ümber (Windowsi 3D kujutisega samas keeles)
+        // Maitsekad taustaosakesed istuva pingviini ümber
         for (i = tuxDetailEnd; i < PARTICLE_COUNT; i++) {
-          var pRad = 0.78 + rng() * 1.15;
+          var pRad = 0.80 + rng() * 1.15;
           var pAng = rng() * Math.PI * 2;
           var pEl = (rng() - 0.5) * 1.55;
-          if (rng() < 0.38) {
+          if (rng() < 0.40) {
             out[i * 3] = (rng() - 0.5) * 3.1;
             out[i * 3 + 1] = (rng() - 0.5) * 1.85;
-            out[i * 3 + 2] = -0.35 - rng() * 0.95;
+            out[i * 3 + 2] = -0.34 - rng() * 0.95;
           } else {
-            out[i * 3] = Math.cos(pAng) * pRad * 1.28;
+            out[i * 3] = Math.cos(pAng) * pRad * 1.25;
             out[i * 3 + 1] = pEl * 0.78;
-            out[i * 3 + 2] = Math.sin(pAng) * pRad * 0.55 - 0.28;
+            out[i * 3 + 2] = Math.sin(pAng) * pRad * 0.52 - 0.28;
           }
         }
         shapeCache[shape] = out;
@@ -2301,6 +2315,7 @@
         if (centerCards) {
           if (hasCards) {
             centerCards.hidden = false;
+            centerCards.classList.toggle("is-featured-5", slide.cards.length === 5);
             centerCards.classList.toggle("is-cols-4", slide.cards.length === 4);
             centerCards.classList.toggle("is-cols-2", slide.cards.length === 2);
             centerCards.innerHTML = "";
