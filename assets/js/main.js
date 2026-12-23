@@ -1026,19 +1026,19 @@
         "  if (uMouseActive > 0.01 && heroWeight > 0.02) {" +
         "    vec2 md = proj - uMouse;" +
         "    float mlen = length(md);" +
-        "    float mRad = 0.58;" +
+        "    float mRad = 0.24;" +
         "    if (mlen < mRad && mlen > 0.0005) {" +
         "      float falloff = 1.0 - (mlen / mRad);" +
         "      float well = falloff * falloff;" +
         "      vec2 dir = md / mlen;" +
         "      vec2 tang = vec2(-dir.y, dir.x);" +
-        "      float pullAmt = well * 0.26 * uMouseActive * heroWeight;" +
-        "      float swirlAmt = well * 0.34 * uMouseActive * heroWeight;" +
-        "      float horizon = smoothstep(0.06, 0.16, mlen) * smoothstep(0.32, 0.14, mlen);" +
-        "      proj -= dir * min(pullAmt, mlen * 0.72);" +
+        "      float pullAmt = well * 0.13 * uMouseActive * heroWeight;" +
+        "      float swirlAmt = well * 0.18 * uMouseActive * heroWeight;" +
+        "      float horizon = smoothstep(0.03, 0.08, mlen) * smoothstep(0.15, 0.07, mlen);" +
+        "      proj -= dir * min(pullAmt, mlen * 0.65);" +
         "      proj += tang * swirlAmt * (0.45 + 0.55 * horizon);" +
-        "      glint += horizon * 0.92 * uMouseActive * heroWeight;" +
-        "      bhCoreDim = mix(1.0, smoothstep(0.045, 0.13, mlen), uMouseActive * heroWeight);" +
+        "      glint += horizon * 0.72 * uMouseActive * heroWeight;" +
+        "      bhCoreDim = mix(1.0, smoothstep(0.02, 0.072, mlen), uMouseActive * heroWeight);" +
         "    }" +
         "  }" +
         "  float isBgF = step(0.8799, aMeta.x);" +
@@ -2176,42 +2176,45 @@
       }
 
       if (shape === "design-mechanics") {
-        // Tehnika & Mehhaanika: 3 omavahel haakuvat 3D hammasratast (suur peahammasratas + 2 väiksemat hammasratast, kodarad ja võllid)
-        var gears = [
-          { cx: -0.22, cy: -0.02, cz: 0.0, rOut: 0.52, rIn: 0.42, rHub: 0.13, teeth: 14, spokes: 6, thick: 0.15, share: 0.50 },
-          { cx:  0.54, cy:  0.26, cz: 0.03, rOut: 0.34, rIn: 0.26, rHub: 0.09, teeth: 10, spokes: 5, thick: 0.13, share: 0.28 },
-          { cx:  0.46, cy: -0.36, cz: -0.03, rOut: 0.28, rIn: 0.21, rHub: 0.08, teeth: 8,  spokes: 4, thick: 0.12, share: 0.22 }
-        ];
-        var gCut1 = Math.floor(MAIN_COUNT * gears[0].share);
-        var gCut2 = gCut1 + Math.floor(MAIN_COUNT * gears[1].share);
-        for (i = 0; i < MAIN_COUNT; i++) {
-          var g = i < gCut1 ? gears[0] : (i < gCut2 ? gears[1] : gears[2]);
-          var gp = rng();
-          ang = rng() * Math.PI * 2;
-          var toothWave = Math.sin(ang * g.teeth);
-          var isTooth = toothWave > 0.15;
-          var gr, gz;
-          if (gp < 0.62) {
-            gr = isTooth ? g.rOut : g.rIn;
-            gz = (rng() - 0.5) * g.thick;
-          } else if (gp < 0.78) {
-            gr = g.rIn * 0.80 + (rng() - 0.5) * 0.02;
-            gz = (i % 2 === 0 ? 0.5 : -0.5) * g.thick;
-          } else if (gp < 0.90) {
-            var spIdx = Math.floor(rng() * g.spokes);
-            var spAng = (spIdx / g.spokes) * Math.PI * 2;
-            var tSp = rng();
-            gr = g.rHub + tSp * (g.rIn * 0.80 - g.rHub);
-            ang = spAng + (rng() - 0.5) * 0.06;
-            gz = (rng() - 0.5) * (g.thick * 0.7);
-          } else {
-            gr = g.rHub;
-            gz = (rng() - 0.5) * (g.thick * 1.45);
+        // Klassikaline, terav 3D hammasratas (12 lameda tipuga hammast, paks välisrõngas, 5 väljalõigatud ava, keskava)
+        var gearTmp = sampleExtruded3D(function (octx, ow, oh) {
+          var cx = ow * 0.5, cy = oh * 0.5;
+          var teeth = 12, rOut = 152, rRoot = 120, rInner = 90, rHub = 48;
+          octx.fillStyle = "#fff";
+          octx.beginPath();
+          for (var t = 0; t < teeth; t++) {
+            var a0 = (t / teeth) * Math.PI * 2;
+            var step = (Math.PI * 2) / teeth;
+            var a1 = a0 + step * 0.16;
+            var a2 = a0 + step * 0.28;
+            var a3 = a0 + step * 0.54;
+            var a4 = a0 + step * 0.66;
+            if (t === 0) octx.moveTo(cx + Math.cos(a1) * rRoot, cy + Math.sin(a1) * rRoot);
+            else octx.lineTo(cx + Math.cos(a1) * rRoot, cy + Math.sin(a1) * rRoot);
+            octx.lineTo(cx + Math.cos(a2) * rOut, cy + Math.sin(a2) * rOut);
+            octx.lineTo(cx + Math.cos(a3) * rOut, cy + Math.sin(a3) * rOut);
+            octx.lineTo(cx + Math.cos(a4) * rRoot, cy + Math.sin(a4) * rRoot);
           }
-          out[i * 3] = g.cx + Math.cos(ang) * gr;
-          out[i * 3 + 1] = g.cy + Math.sin(ang) * gr;
-          out[i * 3 + 2] = g.cz + gz;
-        }
+          octx.closePath();
+          octx.fill();
+          octx.globalCompositeOperation = "destination-out";
+          // Keskne võlliava
+          octx.beginPath();
+          octx.arc(cx, cy, 24, 0, Math.PI * 2);
+          octx.fill();
+          // 5 klassikalist kodara-ava
+          for (var s = 0; s < 5; s++) {
+            var sa0 = (s / 5) * Math.PI * 2 + 0.18;
+            var sa1 = ((s + 1) / 5) * Math.PI * 2 - 0.18;
+            octx.beginPath();
+            octx.arc(cx, cy, rInner, sa0, sa1, false);
+            octx.arc(cx, cy, rHub, sa1, sa0, true);
+            octx.closePath();
+            octx.fill();
+          }
+          octx.globalCompositeOperation = "source-over";
+        }, MAIN_COUNT, 0.72, 0.72, 0.20, 420, 420, 0.0, 0.52);
+        for (i = 0; i < MAIN_COUNT * 3; i++) out[i] = gearTmp[i];
         return out;
       }
 
@@ -2408,43 +2411,39 @@
           if (hasOverview) {
             centerOverview.hidden = false;
             var colsHtml = "";
-            slide.overviewGroups.forEach(function (grp) {
-              var linksHtml = "";
-              (grp.items || []).forEach(function (it) {
-                var metaSpan = it.meta ? '<span class="ov-link-meta mono">' + escHtml(it.meta) + '</span>' : '';
-                if (it.extUrl) {
-                  linksHtml +=
-                    '<a class="ov-link" href="' + escHtml(it.extUrl) + '" target="_blank" rel="noopener noreferrer">' +
-                    '<span class="ov-link-title">' + escHtml(it.title) + '</span>' +
-                    '<span class="ov-link-right">' + metaSpan + '<span class="ov-link-arrow mono" aria-hidden="true">↗</span></span>' +
-                    '</a>';
-                } else {
-                  var attr = it.openAllModules
-                    ? 'data-ov-all-modules="1"'
-                    : ('data-ov-jump="' + Number(it.jump || 0) + '"' + (it.openSide ? ' data-ov-open-side="1"' : ''));
-                  linksHtml +=
-                    '<button type="button" class="ov-link" ' + attr + '>' +
-                    '<span class="ov-link-title">' + escHtml(it.title) + '</span>' +
-                    '<span class="ov-link-right">' + metaSpan + '<span class="ov-link-arrow mono" aria-hidden="true">→</span></span>' +
-                    '</button>';
-                }
-              });
+            var mcCards = [
+              { num: "01", code: "TAUST & CV", title: "Minust & CV", desc: "Töökogemus, ajateenistus, motivatsioon ja 2027. aasta kevadpraktika.", jump: 1, color: "#cee49f", openSide: false },
+              { num: "02", code: "LÕPUTÖÖ", title: "Lõputöö & HA", desc: "Proxmox VE 9.1 HA klaster, 28 Windows 11 VDI-d ja ~60s failover.", jump: 3, color: "#e88472", openSide: false },
+              { num: "03", code: "PROJEKTID", title: "Isiklikud projektid", desc: "Docker & WebGL portfoolio, kodulabor lokaalse AI-ga ja 5 GitHubi repot.", jump: 4, color: "#a89cf5", openSide: false },
+              { num: "04", code: "VOCO IS26", title: "VOCO oskused", desc: "Riistvara, Windows, Linux, VLAN/DNS ning Bash & PowerShell skriptimine.", jump: 7, color: "#6ecfb2", openSide: false }
+            ];
+            mcCards.forEach(function (mc) {
               colsHtml +=
-                '<article class="ov-col">' +
-                '<div class="ov-col-head">' +
-                '<div class="ov-col-index mono">' +
-                '<span class="ov-col-num">' + escHtml(grp.num || "") + '</span>' +
-                '<span class="ov-col-sep" aria-hidden="true">/</span>' +
-                '<span class="ov-col-code">' + escHtml(grp.code || "") + '</span>' +
-                '</div>' +
-                '<h3 class="ov-col-title">' + escHtml(grp.label) + '</h3>' +
-                (grp.desc ? '<p class="ov-col-desc">' + escHtml(grp.desc) + '</p>' : '') +
-                '</div>' +
-                '<div class="ov-col-list">' + linksHtml + '</div>' +
-                '</article>';
+                '<button type="button" class="ov-mc-card" data-ov-jump="' + mc.jump + '" data-mc-color="' + mc.color + '">' +
+                '<span class="ov-mc-top mono"><span class="ov-mc-num">' + mc.num + '</span><span class="ov-mc-sep">/</span><span>' + mc.code + '</span></span>' +
+                '<h3 class="ov-mc-title">' + escHtml(mc.title) + '</h3>' +
+                '<p class="ov-mc-desc">' + escHtml(mc.desc) + '</p>' +
+                '<span class="ov-mc-arrow mono" aria-hidden="true">Ava peatükk →</span>' +
+                '</button>';
             });
-            centerOverview.innerHTML = '<div class="ov-triptych">' + colsHtml + '</div>';
+            centerOverview.innerHTML = '<div class="ov-mc-grid">' + colsHtml + '</div>';
             centerOverview.scrollTop = 0;
+            centerOverview.querySelectorAll(".ov-mc-card").forEach(function (cardEl) {
+              cardEl.addEventListener("mouseenter", function () {
+                var cHex = cardEl.getAttribute("data-mc-color") || "#cee49f";
+                var rgbMc = hexToRgb(cHex);
+                targetColorA = [rgbMc[0] / 255, rgbMc[1] / 255, rgbMc[2] / 255];
+                targetColorB = [Math.min(1, rgbMc[0] / 255 + 0.16), Math.min(1, rgbMc[1] / 255 + 0.16), Math.min(1, rgbMc[2] / 255 + 0.16)];
+                if (stageGlow) stageGlow.style.setProperty("--glow-color", cHex);
+                stage.style.setProperty("--slide-accent", cHex);
+              });
+              cardEl.addEventListener("mouseleave", function () {
+                targetColorA = [78 / 255, 86 / 255, 82 / 255];
+                targetColorB = [98 / 255, 112 / 255, 96 / 255];
+                if (stageGlow) stageGlow.style.setProperty("--glow-color", "#cee49f");
+                stage.style.setProperty("--slide-accent", "#cee49f");
+              });
+            });
             centerOverview.querySelectorAll("[data-ov-jump]").forEach(function (el) {
               el.addEventListener("click", function () {
                 var jIdx = parseInt(el.getAttribute("data-ov-jump"), 10);

@@ -6573,3 +6573,76 @@ a:focus-visible,
   box-shadow: none !important;
 }
 
+
+/* Variant C: 4-suunaline Mission Control käivituspaneel */
+.ov-mc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.ov-mc-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 20px 20px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(12, 13, 17, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.28s var(--ease-hx), background-color 0.28s var(--ease-hx), transform 0.28s var(--ease-hx);
+}
+
+.ov-mc-card:hover {
+  border-color: color-mix(in srgb, var(--slide-accent, #cee49f) 60%, transparent);
+  background: rgba(20, 22, 28, 0.72);
+  transform: translateY(-2px);
+}
+
+.ov-mc-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.ov-mc-num {
+  color: var(--slide-accent, #cee49f);
+}
+
+.ov-mc-sep {
+  opacity: 0.45;
+}
+
+.ov-mc-title {
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.ov-mc-desc {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--muted);
+}
+
+.ov-mc-arrow {
+  margin-top: auto;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--slide-accent, #cee49f);
+  opacity: 0.85;
+}
