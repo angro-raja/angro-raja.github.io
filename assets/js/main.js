@@ -1231,90 +1231,37 @@
       }
 
       if (shape === "systems-backbone") {
-        // Slaid 02 ("Ehitan süsteeme, mis kestavad"): lai, sirge ja arhitektuurne 3D hüperkuup-maatriks (Wide Tesseract) — välimine lai prisma + sisemine prisma + 8 perspektiivtuge + 3 struktuuriribi + pöörlev tuumakuup
-        var monoSt = buildShape3D("monogram");
-        var stCut = Math.floor(PARTICLE_COUNT * 0.96);
-        var nOuter = Math.floor(stCut * 0.38);
-        var nRibs = Math.floor(stCut * 0.18);
-        var nStruts = Math.floor(stCut * 0.14);
-        var nInner = Math.floor(stCut * 0.18);
-        var OX = 1.32, OY = 0.33, OZ = 0.42;
-        var IX = 0.72, IY = 0.18, IZ = 0.23;
-        var CX = 0.125;
-        var cubeEdges = [
-          [[-1, -1, -1], [ 1, -1, -1]], [[ 1, -1, -1], [ 1, -1,  1]],
-          [[ 1, -1,  1], [-1, -1,  1]], [[-1, -1,  1], [-1, -1, -1]],
-          [[-1,  1, -1], [ 1,  1, -1]], [[ 1,  1, -1], [ 1,  1,  1]],
-          [[ 1,  1,  1], [-1,  1,  1]], [[-1,  1,  1], [-1,  1, -1]],
-          [[-1, -1, -1], [-1,  1, -1]], [[ 1, -1, -1], [ 1,  1, -1]],
-          [[ 1, -1,  1], [ 1,  1,  1]], [[-1, -1,  1], [-1,  1,  1]]
-        ];
-        var cubeCorners = [
-          [-1, -1, -1], [ 1, -1, -1], [ 1, -1,  1], [-1, -1,  1],
-          [-1,  1, -1], [ 1,  1, -1], [ 1,  1,  1], [-1,  1,  1]
-        ];
-
-        for (i = 0; i < stCut; i++) {
-          if (i < nOuter) {
-            var eo = cubeEdges[i % 12];
-            var to = rng();
-            x = (eo[0][0] + (eo[1][0] - eo[0][0]) * to) * OX + (rng() - 0.5) * 0.004;
-            y = (eo[0][1] + (eo[1][1] - eo[0][1]) * to) * OY + (rng() - 0.5) * 0.004;
-            z = (eo[0][2] + (eo[1][2] - eo[0][2]) * to) * OZ + (rng() - 0.5) * 0.004;
-          } else if (i < nOuter + nRibs) {
-            // 3 vertikaalset ristlõike-raami (x = -0.72, 0, +0.72) + ülemine/alumine pikivõre
-            var ri = i - nOuter;
-            var ribType = ri % 5;
-            if (ribType < 3) {
-              var rxPos = (ribType - 1) * IX;
-              var re = cubeEdges[8 + ((ri / 5) | 0) % 4];
-              var edgeSub = ((ri / 5) | 0) % 4;
-              var tr = rng();
-              if (edgeSub === 0) { x = rxPos; y = OY; z = (tr * 2 - 1) * OZ; }
-              else if (edgeSub === 1) { x = rxPos; y = -OY; z = (tr * 2 - 1) * OZ; }
-              else if (edgeSub === 2) { x = rxPos; y = (tr * 2 - 1) * OY; z = OZ; }
-              else { x = rxPos; y = (tr * 2 - 1) * OY; z = -OZ; }
-            } else {
-              // Keskmised horisontaalsed pikijooned ees ja taga
-              var tr2 = rng();
-              x = (tr2 * 2 - 1) * OX;
-              y = 0.0;
-              z = (ribType === 3 ? OZ : -OZ);
-            }
-            x += (rng() - 0.5) * 0.003;
-            y += (rng() - 0.5) * 0.003;
-            z += (rng() - 0.5) * 0.003;
-          } else if (i < nOuter + nRibs + nStruts) {
-            var si2 = i - nOuter - nRibs;
-            var cn = cubeCorners[si2 % 8];
-            var ts = rng();
-            x = cn[0] * (IX + (OX - IX) * ts) + (rng() - 0.5) * 0.0035;
-            y = cn[1] * (IY + (OY - IY) * ts) + (rng() - 0.5) * 0.0035;
-            z = cn[2] * (IZ + (OZ - IZ) * ts) + (rng() - 0.5) * 0.0035;
-          } else if (i < nOuter + nRibs + nStruts + nInner) {
-            var ei = cubeEdges[(i - nOuter - nRibs - nStruts) % 12];
-            var ti = rng();
-            x = (ei[0][0] + (ei[1][0] - ei[0][0]) * ti) * IX + (rng() - 0.5) * 0.0035;
-            y = (ei[0][1] + (ei[1][1] - ei[0][1]) * ti) * IY + (rng() - 0.5) * 0.0035;
-            z = (ei[0][2] + (ei[1][2] - ei[0][2]) * ti) * IZ + (rng() - 0.5) * 0.0035;
+        // Lai, õhuline ja skulpturaalne 3D lainehorisont (Kes ma olen?): 3 laia kaarriba + peened ristiühendused + keskne tuumarõngas
+        var nBands = Math.floor(MAIN_COUNT * 0.62);
+        var nLinks = Math.floor(MAIN_COUNT * 0.84);
+        for (i = 0; i < MAIN_COUNT; i++) {
+          if (i < nBands) {
+            var band = i % 3;
+            u = rng();
+            var bx = (u - 0.5) * 3.25;
+            var arch = Math.cos((u - 0.5) * Math.PI * 1.15);
+            var by = (band - 1) * 0.24 + arch * (0.20 - band * 0.04) + Math.sin(u * Math.PI * 2.0 + band) * 0.06;
+            var bz = (band - 1) * 0.22 + Math.sin((u - 0.5) * Math.PI * 2.0) * 0.14;
+            out[i * 3] = bx;
+            out[i * 3 + 1] = by + (rng() - 0.5) * 0.012;
+            out[i * 3 + 2] = bz + (rng() - 0.5) * 0.012;
+          } else if (i < nLinks) {
+            var col = Math.floor(rng() * 11);
+            var uC = col / 10;
+            var lx = (uC - 0.5) * 3.05;
+            var tL = rng();
+            var archC = Math.cos((uC - 0.5) * Math.PI * 1.15);
+            out[i * 3] = lx + (rng() - 0.5) * 0.008;
+            out[i * 3 + 1] = (-0.24 + archC * 0.20) + tL * (0.48 - archC * 0.08);
+            out[i * 3 + 2] = (tL - 0.5) * 0.44 + Math.sin((uC - 0.5) * Math.PI * 2.0) * 0.14;
           } else {
-            var ec = cubeEdges[i % 12];
-            var tc2 = rng();
-            x = (ec[0][0] + (ec[1][0] - ec[0][0]) * tc2) * CX + (rng() - 0.5) * 0.0025;
-            y = (ec[0][1] + (ec[1][1] - ec[0][1]) * tc2) * CX + (rng() - 0.5) * 0.0025;
-            z = (ec[0][2] + (ec[1][2] - ec[0][2]) * tc2) * CX + (rng() - 0.5) * 0.0025;
+            ang = rng() * Math.PI * 2;
+            var cr = (i % 2 === 0) ? 0.36 : 0.20;
+            out[i * 3] = Math.cos(ang) * cr * 1.15;
+            out[i * 3 + 1] = Math.sin(ang) * cr * 0.58 + 0.08;
+            out[i * 3 + 2] = (i % 2 === 0 ? 0.12 : -0.12) + (rng() - 0.5) * 0.015;
           }
-          out[i * 3] = x;
-          out[i * 3 + 1] = y;
-          out[i * 3 + 2] = z;
         }
-
-        for (i = stCut; i < PARTICLE_COUNT; i++) {
-          out[i * 3] = monoSt[i * 3];
-          out[i * 3 + 1] = monoSt[i * 3 + 1];
-          out[i * 3 + 2] = monoSt[i * 3 + 2];
-        }
-        shapeCache[shape] = out;
         return out;
       }
 
