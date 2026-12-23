@@ -879,6 +879,7 @@
         "varying float vGrayTint;" +
         "varying float vWhiteTint;" +
         "varying float vKeyDim;" +
+        "varying float vOrangeTint;" +
         "vec3 evalShapeWorld(vec3 raw, float m, float lift, out float gOut) {" +
         "  vec3 p = raw;" +
         "  gOut = 0.0;" +
@@ -991,12 +992,21 @@
         "    p *= 1.0 + sin(uTime * 1.1 + aMeta.y * 0.5) * 0.02;" +
         "    gOut = isSpiral * smoothstep(0.5, 1.0, sin(raw.y * 3.0 - uTime * 1.6)) * 0.28;" +
         "  } else if (m < 8.5) {" +
+        "    float beatPh = mod(uTime * 0.85, 1.0);" +
+        "    float lub = exp(-pow((beatPh - 0.12) * 18.0, 2.0));" +
+        "    float dub = exp(-pow((beatPh - 0.28) * 20.0, 2.0)) * 0.65;" +
+        "    float hb = lub + dub;" +
+        "    float isHeartOnly = step(0.22, raw.y) * (1.0 - step(0.15, abs(raw.x)));" +
+        "    if (isHeartOnly > 0.5) {" +
+        "      vec2 hCenter = vec2(0.0, 0.34);" +
+        "      p.xy = hCenter + (p.xy - hCenter) * (1.0 + hb * 0.10);" +
+        "      gOut += hb * 0.45;" +
+        "    }" +
         "    float isEcg = step(0.22, raw.y) * step(0.14, abs(raw.x)) * (1.0 - step(0.45, abs(raw.x)));" +
         "    if (isEcg > 0.5) {" +
-        "      float hScan = 0.14 + mod(uTime * 0.34, 0.28);" +
-        "      float hPulse = smoothstep(0.0, 0.045, 0.075 - abs(abs(raw.x) - hScan));" +
-        "      p.y += hPulse * 0.055;" +
-        "      gOut += hPulse * 0.85;" +
+        "      float hPos = (abs(raw.x) - 0.14) / 0.28;" +
+        "      float glowW = exp(-pow((hPos - beatPh) * 7.5, 2.0));" +
+        "      gOut += glowW * 0.72;" +
         "    }" +
         "    float rY8 = sin(uTime * 0.44) * 0.34 + uRotY * 0.82;" +
         "    float rX8 = cos(uTime * 0.34) * 0.14 + uRotX * 0.58;" +
@@ -1004,22 +1014,22 @@
         "    p.xz = mat2(cy8, -sy8, sy8, cy8) * p.xz;" +
         "    float cx8 = cos(rX8), sx8 = sin(rX8);" +
         "    p.yz = mat2(cx8, -sx8, sx8, cx8) * p.yz;" +
-        "    p += vec3(sin(uTime * 0.9 + aMeta.y), cos(uTime * 0.8 + aMeta.y), 0.0) * 0.006;" +
-        "    gOut += smoothstep(0.18, -0.18, abs(p.z)) * 0.24;" +
+        "    p += vec3(sin(uTime * 0.9 + aMeta.y), cos(uTime * 0.8 + aMeta.y), 0.0) * 0.005;" +
+        "    gOut += smoothstep(0.18, -0.18, abs(p.z)) * 0.22;" +
         "  } else if (m < 9.5) {" +
-        "    float isCyl = step(-0.46, raw.y) * (1.0 - step(0.12, raw.y)) * (1.0 - step(0.22, abs(raw.z))) * (1.0 - step(0.82, abs(raw.x)));" +
-        "    if (isCyl > 0.5) {" +
-        "      float pPhase = step(0.42, abs(raw.x)) * 2.0 - 1.0;" +
-        "      p.y += sin(uTime * 5.2) * 0.092 * pPhase;" +
-        "      gOut += abs(sin(uTime * 5.2)) * 0.22;" +
+        "    float isPiston = step(-0.44, raw.y) * (1.0 - step(0.08, raw.y)) * (1.0 - step(0.145, abs(raw.z))) * (1.0 - step(0.74, abs(raw.x)));" +
+        "    if (isPiston > 0.5) {" +
+        "      float pPhase = step(0.36, abs(raw.x)) * 2.0 - 1.0;" +
+        "      p.y += sin(uTime * 4.8) * 0.115 * pPhase;" +
+        "      gOut += abs(sin(uTime * 4.8)) * 0.20;" +
         "    }" +
-        "    float rY9 = sin(uTime * 0.40) * 0.38 + uRotY * 0.82;" +
-        "    float rX9 = 0.14 + cos(uTime * 0.30) * 0.10 + uRotX * 0.56;" +
+        "    float rY9 = sin(uTime * 0.36) * 0.36 + uRotY * 0.80;" +
+        "    float rX9 = 0.16 + cos(uTime * 0.28) * 0.08 + uRotX * 0.54;" +
         "    float cy9 = cos(rY9), sy9 = sin(rY9);" +
         "    p.xz = mat2(cy9, -sy9, sy9, cy9) * p.xz;" +
         "    float cx9 = cos(rX9), sx9 = sin(rX9);" +
         "    p.yz = mat2(cx9, -sx9, sx9, cx9) * p.yz;" +
-        "    gOut += smoothstep(0.20, -0.20, abs(p.z)) * 0.24;" +
+        "    gOut += smoothstep(0.20, -0.20, abs(p.z)) * 0.22;" +
         "  } else if (m < 10.5) {" +
         "    float isMid = step(abs(raw.y), 0.055) * step(abs(raw.x), 0.46);" +
         "    if (isMid > 0.5) {" +
@@ -1171,8 +1181,9 @@
         "  float isHaToCross = step(9.5, uToMode) * (1.0 - step(10.5, uToMode)) * (1.0 - isBgF) * step(0.32, aTo.y) * (1.0 - step(0.22, abs(aTo.x)));" +
         "  vRedTint = max(isBarbellTo * isHeartPt, isHaToCross) * smoothstep(0.35, 0.92, e);" +
         "  float isM43To = step(8.5, uToMode) * (1.0 - step(9.5, uToMode)) * (1.0 - isBgF);" +
-        "  float isM43Blue = max(step(0.24, aTo.z) * step(0.20, aTo.y), step(aTo.x, -0.76));" +
-        "  vBlueTint = isM43To * isM43Blue * smoothstep(0.35, 0.92, e);" +
+        "  float isM43Piston = step(-0.44, aTo.y) * (1.0 - step(0.08, aTo.y)) * (1.0 - step(0.145, abs(aTo.z))) * (1.0 - step(0.74, abs(aTo.x)));" +
+        "  vOrangeTint = isM43To * isM43Piston * smoothstep(0.35, 0.92, e);" +
+        "  vBlueTint = isM43To * (1.0 - isM43Piston) * smoothstep(0.35, 0.92, e);" +
         "  float isHaTo = step(9.5, uToMode) * (1.0 - step(10.5, uToMode)) * (1.0 - isBgF);" +
         "  float haCycle = mod(uTime, 14.0);" +
         "  float node1Down = smoothstep(5.5, 6.2, haCycle) * (1.0 - smoothstep(9.8, 10.6, haCycle));" +
@@ -1208,6 +1219,7 @@
         "varying float vGrayTint;" +
         "varying float vWhiteTint;" +
         "varying float vKeyDim;" +
+        "varying float vOrangeTint;" +
         "void main() {" +
         "  vec2 uv = gl_PointCoord - vec2(0.5);" +
         "  float d = length(uv);" +
@@ -1231,7 +1243,8 @@
         "  }" +
         "  vec3 darkCol = mix(uColorA, uColorB, clamp(vRole * 0.55 + vGlint, 0.0, 1.0));" +
         "  darkCol = mix(darkCol, vec3(0.96, 0.22, 0.24), vRedTint);" +
-        "  darkCol = mix(darkCol, vec3(0.24, 0.56, 0.98), vBlueTint);" +
+        "  darkCol = mix(darkCol, vec3(0.24, 0.58, 0.98), vBlueTint);" +
+        "  darkCol = mix(darkCol, vec3(0.98, 0.56, 0.16), vOrangeTint);" +
         "  darkCol = mix(darkCol, vec3(0.42, 0.44, 0.48), vGrayTint);" +
         "  darkCol = mix(darkCol, vec3(0.95, 0.97, 1.0), vWhiteTint);" +
         "  darkCol *= (1.0 - vKeyDim);" +
@@ -2633,16 +2646,17 @@
       }
 
       if (shape === "design-mechanics") {
-        // 3D BMW M43 rida-4 mootoriplokk: plokk & karter + 4 silindrit/kolbi + SOHC klapikambrikaas + 4 kaarduvat sisselasketoru + rihmaratas
+        // Suurem, detailsem 3D BMW M43 rida-4 mootor: sinine plokk/kaas/kollektor/rihmaratas + 4 liikuvat ORANŽI kolbi
         var nBlock = Math.floor(MAIN_COUNT * 0.28);
         var nCyl = Math.floor(MAIN_COUNT * 0.54);
-        var nValve = Math.floor(MAIN_COUNT * 0.70);
+        var nValve = Math.floor(MAIN_COUNT * 0.68);
         var nIntake = Math.floor(MAIN_COUNT * 0.88);
+        var nPulley = Math.floor(MAIN_COUNT * 0.95);
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nBlock) {
             var eB = i % 12;
             var tB = rng();
-            var bw = 0.86, bh1 = -0.50, bh2 = 0.10, bd = 0.28;
+            var bw = 0.96, bh1 = -0.52, bh2 = 0.14, bd = 0.30;
             if (eB === 0) { out[i * 3] = -bw + tB * 2.0 * bw; out[i * 3 + 1] = bh1; out[i * 3 + 2] = bd; }
             else if (eB === 1) { out[i * 3] = -bw + tB * 2.0 * bw; out[i * 3 + 1] = bh1; out[i * 3 + 2] = -bd; }
             else if (eB === 2) { out[i * 3] = -bw + tB * 2.0 * bw; out[i * 3 + 1] = bh2; out[i * 3 + 2] = bd; }
@@ -2655,40 +2669,54 @@
             else if (eB === 9) { out[i * 3] = bw; out[i * 3 + 1] = bh1; out[i * 3 + 2] = -bd + tB * 2.0 * bd; }
             else if (eB === 10) { out[i * 3] = -bw; out[i * 3 + 1] = bh2; out[i * 3 + 2] = -bd + tB * 2.0 * bd; }
             else { out[i * 3] = bw; out[i * 3 + 1] = bh2; out[i * 3 + 2] = -bd + tB * 2.0 * bd; }
-            out[i * 3] += (rng() - 0.5) * 0.01;
-            out[i * 3 + 1] += (rng() - 0.5) * 0.01;
+            out[i * 3] += (rng() - 0.5) * 0.008;
+            out[i * 3 + 1] += (rng() - 0.5) * 0.008;
           } else if (i < nCyl) {
-            // 4 rida-silindrit / kolbi (BMW M43 I4)
+            // 4 kompaktset oranži kolbi rangelt silindri sees (|z| <= 0.115)
             var cIdx = i % 4;
-            var cxM = -0.48 + cIdx * 0.32;
+            var cxM = -0.57 + cIdx * 0.38;
             var pistonOff = (cIdx === 0 || cIdx === 3) ? 0.06 : -0.06;
             ang = rng() * Math.PI * 2.0;
-            var rc = 0.115;
+            var rc = 0.112;
             out[i * 3] = cxM + Math.cos(ang) * rc;
-            out[i * 3 + 1] = -0.18 + pistonOff + (rng() - 0.5) * 0.30;
+            out[i * 3 + 1] = -0.18 + pistonOff + (rng() - 0.5) * 0.22;
             out[i * 3 + 2] = Math.sin(ang) * rc;
           } else if (i < nValve) {
-            // SOHC klapikambrikaas üleval
+            // Ribidega SOHC klapikambrikaas üleval
             var vRib = i % 5;
-            out[i * 3] = -0.68 + rng() * 1.36;
-            out[i * 3 + 1] = 0.12 + (vRib % 2 === 0 ? 0.16 : 0.04) + (rng() - 0.5) * 0.015;
-            out[i * 3 + 2] = -0.18 + (vRib / 4.0) * 0.36;
+            out[i * 3] = -0.82 + rng() * 1.64;
+            out[i * 3 + 1] = 0.18 + (vRib % 2 === 0 ? 0.16 : 0.04) + (rng() - 0.5) * 0.012;
+            out[i * 3 + 2] = -0.22 + (vRib / 4.0) * 0.44;
           } else if (i < nIntake) {
-            // 4 kaarduvat M43 sisselaskekollektori toru
-            var inIdx = i % 4;
-            var ix = -0.48 + inIdx * 0.32;
-            var tIn = rng();
-            var aIn = tIn * Math.PI * 0.85;
-            out[i * 3] = ix + (rng() - 0.5) * 0.035;
-            out[i * 3 + 1] = 0.28 + Math.sin(aIn) * 0.22;
-            out[i * 3 + 2] = 0.16 + Math.cos(aIn) * 0.20 + (rng() - 0.5) * 0.025;
-          } else {
+            // Klassikaline BMW M43 4 kaarduvat sisselaskekollektori toru + horisontaalne plenum-toru
+            if (i % 5 === 0) {
+              var aPl = rng() * Math.PI * 2.0;
+              out[i * 3] = -0.74 + rng() * 1.48;
+              out[i * 3 + 1] = 0.34 + Math.sin(aPl) * 0.095;
+              out[i * 3 + 2] = 0.44 + Math.cos(aPl) * 0.095;
+            } else {
+              var inIdx = i % 4;
+              var ix = -0.57 + inIdx * 0.38;
+              var tIn = rng();
+              var aIn = tIn * Math.PI * 0.90;
+              out[i * 3] = ix + (rng() - 0.5) * 0.032;
+              out[i * 3 + 1] = 0.30 + Math.sin(aIn) * 0.28;
+              out[i * 3 + 2] = 0.20 + Math.cos(aIn) * 0.24 + (rng() - 0.5) * 0.022;
+            }
+          } else if (i < nPulley) {
             // Väntvõlli rihmaratas esiküljel
             var aP = rng() * Math.PI * 2.0;
-            var rP = (i % 2 === 0) ? 0.20 : 0.11;
-            out[i * 3] = -0.82 + (rng() - 0.5) * 0.04;
-            out[i * 3 + 1] = -0.22 + Math.sin(aP) * rP;
+            var rP = (i % 2 === 0) ? 0.23 : 0.12;
+            out[i * 3] = -1.04 + (rng() - 0.5) * 0.04;
+            out[i * 3 + 1] = -0.24 + Math.sin(aP) * rP;
             out[i * 3 + 2] = Math.cos(aP) * rP;
+          } else {
+            // 4 süüteküünla / väljalaske stubi tagaküljel
+            var exIdx = i % 4;
+            var exX = -0.57 + exIdx * 0.38;
+            out[i * 3] = exX + (rng() - 0.5) * 0.04;
+            out[i * 3 + 1] = 0.06 - rng() * 0.18;
+            out[i * 3 + 2] = -0.32 - rng() * 0.16;
           }
         }
         return out;
