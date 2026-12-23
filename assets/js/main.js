@@ -936,7 +936,7 @@
         "    p.xz = mat2(cy4, -sy4, sy4, cy4) * p.xz;" +
         "    float cx4 = cos(rX4), sx4 = sin(rX4);" +
         "    p.yz = mat2(cx4, -sx4, sx4, cx4) * p.yz;" +
-        "  } else if (m < 5.5) {" +
+        "  } else {" +
         "    float isCore = 1.0 - step(0.145, max(abs(raw.x), max(abs(raw.y), abs(raw.z))));" +
         "    if (isCore > 0.5) {" +
         "      float cr = -uTime * 0.55;" +
@@ -950,17 +950,6 @@
         "    float cx5 = cos(rX5), sx5 = sin(rX5);" +
         "    p.yz = mat2(cx5, -sx5, sx5, cx5) * p.yz;" +
         "    gOut = smoothstep(0.55, 1.0, sin(raw.x * 2.4 - uTime * 1.65)) * 0.34 + isCore * 0.28;" +
-        "  } else {" +
-        "    float rHor = length(raw.xz);" +
-        "    float isHalo = step(0.60, rHor) * (1.0 - step(0.80, rHor)) * (1.0 - step(0.24, abs(raw.y - 0.06)));" +
-        "    p.y += isHalo * sin(uTime * 1.45) * 0.24;" +
-        "    float rY6 = sin(uTime * 0.42) * 0.34 + uRotY * 0.85;" +
-        "    float rX6 = cos(uTime * 0.32) * 0.14 + uRotX * 0.60;" +
-        "    float cy6 = cos(rY6), sy6 = sin(rY6);" +
-        "    p.xz = mat2(cy6, -sy6, sy6, cy6) * p.xz;" +
-        "    float cx6 = cos(rX6), sx6 = sin(rX6);" +
-        "    p.yz = mat2(cx6, -sx6, sx6, cx6) * p.yz;" +
-        "    gOut = isHalo * (0.28 + 0.18 * sin(uTime * 2.2 + raw.x * 3.0));" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -1029,6 +1018,19 @@
         "      float push = (mRad - mlen) / mRad;" +
         "      proj += (md / mlen) * push * push * 0.022 * uMouseActive * heroWeight;" +
         "    }" +
+        "  }" +
+        "  float bgStar = step(0.89, aMeta.x) * step(0.5, uFromMode) * step(0.5, uToMode);" +
+        "  if (bgStar > 0.5) {" +
+        "    float sxB = (fract(pHash * 31.7 + aMeta.y * 0.13) - 0.5) * 2.04;" +
+        "    float syB = (fract(aMeta.y * 19.3 + pHash * 17.1) - 0.5) * 1.96;" +
+        "    sxB += sin(uTime * 0.22 + aMeta.y * 3.1) * 0.018;" +
+        "    syB += cos(uTime * 0.18 + pHash * 6.28) * 0.018;" +
+        "    gl_Position = vec4(sxB, syB, 0.86, 1.0);" +
+        "    gl_PointSize = clamp((1.55 + aMeta.z * 1.25) * uDpr, 1.5, 3.6);" +
+        "    vAlpha = 0.18 + fract(pHash * 13.7) * 0.18;" +
+        "    vRole = 0.35;" +
+        "    vGlint = 0.0;" +
+        "    return;" +
         "  }" +
         "  gl_Position = vec4(proj, clamp(-pos.z * 0.25, -0.99, 0.99), 1.0);" +
         "  float ptSize = aMeta.z * persp * (3.6 + glint * 1.8 + arc * 1.1) * uDpr;" +
@@ -1193,8 +1195,7 @@
       if (shape === "systems-backbone") return 5.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
-      if (shape === "linux-penguin") return 6.0;
-      if (shape === "tree" || shape === "linux-terminal" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace") return 1.0;
+      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
     }
@@ -1656,48 +1657,80 @@
       }
 
       if (shape === "server-room" || shape === "raid") {
-        // Uus teemakohane 3D serveririistvara kujutis: kompaktne 3D serverikapp (6 moodulit + LED-id) + kõrval RAID/ZFS kettapoolid
-        function srBox(idx, cx, cy, cz, wx, wy, wz) {
-          var e = Math.floor(rng() * 12);
-          var t = rng() - 0.5;
-          var x0 = cx, y0 = cy, z0 = cz;
-          if (e < 4) { x0 += t * wx; y0 += (e & 1 ? 0.5 : -0.5) * wy; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
-          else if (e < 8) { y0 += t * wy; x0 += (e & 1 ? 0.5 : -0.5) * wx; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
-          else { z0 += t * wz; x0 += (e & 1 ? 0.5 : -0.5) * wx; y0 += (e & 2 ? 0.5 : -0.5) * wy; }
-          out[idx * 3] = x0 + (rng() - 0.5) * 0.006;
-          out[idx * 3 + 1] = y0 + (rng() - 0.5) * 0.006;
-          out[idx * 3 + 2] = z0 + (rng() - 0.5) * 0.006;
-        }
-        var frameEnd = Math.floor(PARTICLE_COUNT * 0.22);
-        var bladesEnd = Math.floor(PARTICLE_COUNT * 0.66);
-        var raidEnd = Math.floor(PARTICLE_COUNT * 0.88);
-        var rX = -0.18;
+        // Täiustatud 3D serveriruumi koridor: 2 sümmeetrilist rida kappe, tihedad 12U riiulid, LED-ribad, diagonaaltoed, põrandaruudustik ja laeredel
+        var racks = 4;
+        var aisleHalf = 0.56;
+        var rackW = 0.42;
+        var rackH = 1.06;
+        var rackD = 0.34;
+        var rackSpacing = 0.46;
+        var zStart = -((racks - 1) * rackSpacing) * 0.5;
         for (i = 0; i < PARTICLE_COUNT; i++) {
-          if (i < frameEnd) {
-            srBox(i, rX, 0.0, 0.0, 0.82, 1.06, 0.44);
-          } else if (i < bladesEnd) {
-            var bIdx = Math.floor(rng() * 6);
-            var bY = -0.40 + bIdx * 0.16;
-            if (rng() < 0.72) {
-              srBox(i, rX, bY, 0.0, 0.74, 0.115, 0.39);
+          var sr = rng();
+          if (sr < 0.72) {
+            var side = i % 2 === 0 ? -1 : 1;
+            var ri = Math.floor(rng() * racks);
+            var cz = zStart + ri * rackSpacing;
+            var cx = side * (aisleHalf + rackW * 0.5);
+            var part = rng();
+            if (part < 0.42) {
+              var uRow = Math.floor(rng() * 12) / 11;
+              var faceX = side * aisleHalf;
+              out[i * 3] = faceX + (rng() - 0.5) * 0.010;
+              out[i * 3 + 1] = -rackH * 0.46 + uRow * (rackH * 0.92) + (rng() - 0.5) * 0.008;
+              out[i * 3 + 2] = cz + (rng() - 0.5) * (rackD * 0.92);
+            } else if (part < 0.50) {
+              var uLed = Math.floor(rng() * 12) / 11;
+              var ledZ = cz + (rng() < 0.5 ? -rackD * 0.38 : rackD * 0.38);
+              out[i * 3] = side * (aisleHalf - 0.012);
+              out[i * 3 + 1] = -rackH * 0.46 + uLed * (rackH * 0.92);
+              out[i * 3 + 2] = ledZ + (rng() - 0.5) * 0.015;
+            } else if (part < 0.78) {
+              var corner = Math.floor(rng() * 4);
+              var sx = (corner & 1) ? 0.5 : -0.5;
+              var sz = (corner & 2) ? 0.5 : -0.5;
+              out[i * 3] = cx + sx * rackW + (rng() - 0.5) * 0.009;
+              out[i * 3 + 1] = (rng() - 0.5) * rackH;
+              out[i * 3 + 2] = cz + sz * rackD + (rng() - 0.5) * 0.009;
             } else {
-              var ledSlot = Math.floor(rng() * 8);
-              out[i * 3] = rX - 0.30 + ledSlot * 0.085 + (rng() - 0.5) * 0.014;
-              out[i * 3 + 1] = bY + (rng() - 0.5) * 0.022;
-              out[i * 3 + 2] = 0.205 + (rng() - 0.5) * 0.012;
+              var ySide = rng() < 0.5 ? -rackH * 0.5 : rackH * 0.5;
+              var isEdge = rng() < 0.55;
+              if (isEdge) {
+                if (rng() < 0.5) out[i * 3] = cx + (rng() < 0.5 ? -0.5 : 0.5) * rackW;
+                else out[i * 3 + 2] = cz + (rng() < 0.5 ? -0.5 : 0.5) * rackD;
+                if (out[i * 3] === 0 && rng() < 1) out[i * 3] = cx + (rng() - 0.5) * rackW;
+              } else {
+                out[i * 3] = cx + (rng() - 0.5) * rackW;
+                out[i * 3 + 2] = cz + (rng() - 0.5) * rackD;
+              }
+              out[i * 3 + 1] = ySide + (rng() - 0.5) * 0.009;
             }
-          } else if (i < raidEnd) {
-            var stack = (i % 4);
-            var diskY = -0.24 + stack * 0.16;
-            ang = rng() * Math.PI * 2;
-            var dR = (rng() < 0.55) ? 0.25 : Math.sqrt(rng()) * 0.24;
-            out[i * 3] = 0.62 + Math.cos(ang) * dR;
-            out[i * 3 + 1] = diskY + (rng() - 0.5) * 0.022;
-            out[i * 3 + 2] = Math.sin(ang) * dR;
+          } else if (sr < 0.88) {
+            var fy = -rackH * 0.5 - 0.02;
+            if (rng() < 0.5) {
+              var gx = Math.floor(rng() * 5) / 4;
+              out[i * 3] = (gx - 0.5) * (aisleHalf * 2.0);
+              out[i * 3 + 1] = fy + (rng() - 0.5) * 0.008;
+              out[i * 3 + 2] = (rng() - 0.5) * (racks * rackSpacing + 0.28);
+            } else {
+              var gz = Math.floor(rng() * 7) / 6;
+              out[i * 3] = (rng() - 0.5) * (aisleHalf * 2.0);
+              out[i * 3 + 1] = fy + (rng() - 0.5) * 0.008;
+              out[i * 3 + 2] = (gz - 0.5) * (racks * rackSpacing + 0.28);
+            }
           } else {
-            out[i * 3] = (rng() - 0.5) * 2.6;
-            out[i * 3 + 1] = (rng() - 0.5) * 1.45;
-            out[i * 3 + 2] = -0.35 - rng() * 0.70;
+            var cy = rackH * 0.54;
+            if (rng() < 0.55) {
+              var traySide = i % 2 === 0 ? -aisleHalf * 0.56 : aisleHalf * 0.56;
+              out[i * 3] = traySide + (rng() - 0.5) * 0.11;
+              out[i * 3 + 1] = cy + (rng() - 0.5) * 0.012;
+              out[i * 3 + 2] = (rng() - 0.5) * (racks * rackSpacing + 0.26);
+            } else {
+              var bridgeZ = zStart + Math.floor(rng() * racks) * rackSpacing;
+              out[i * 3] = (rng() - 0.5) * (aisleHalf * 2.15);
+              out[i * 3 + 1] = cy + (rng() - 0.5) * 0.012;
+              out[i * 3 + 2] = bridgeZ + (rng() - 0.5) * 0.025;
+            }
           }
         }
         shapeCache[shape] = out;
@@ -1765,89 +1798,79 @@
       }
 
       if (shape === "linux-penguin") {
-        // Puhas istuv Linux Tux pingviin + üles-alla liikuv halo rõngas + maitsekad taustaosakesed
-        var tuxMainEnd = Math.floor(PARTICLE_COUNT * 0.56);
-        var tuxDetailEnd = Math.floor(PARTICLE_COUNT * 0.74);
-        var tuxHaloEnd = Math.floor(PARTICLE_COUNT * 0.88);
+        // Puhas, terav ja äratuntav istuv Linux Tux pingviini logo (ilma halota ja liigse mürata — taustaosakesed tulevad ühtlaselt shaderist!)
+        var tuxMainEnd = Math.floor(PARTICLE_COUNT * 0.72);
 
         var tuxSil = sampleExtruded3D(function (octx, ow, oh) {
           var cx = ow * 0.5, cy = oh * 0.5;
           octx.fillStyle = "#fff";
-          octx.beginPath(); octx.ellipse(cx, cy - 92, 48, 46, 0, 0, Math.PI * 2); octx.fill();
+          // Pea
+          octx.beginPath(); octx.ellipse(cx, cy - 102, 50, 48, 0, 0, Math.PI * 2); octx.fill();
+          // Istuv pirnikujuline kere (laiem alumine osa)
           octx.beginPath();
-          octx.moveTo(cx - 44, cy - 66);
-          octx.bezierCurveTo(cx - 88, cy - 18, cx - 102, cy + 72, cx - 78, cy + 114);
-          octx.bezierCurveTo(cx - 52, cy + 140, cx + 52, cy + 140, cx + 78, cy + 114);
-          octx.bezierCurveTo(cx + 102, cy + 72, cx + 88, cy - 18, cx + 44, cy - 66);
+          octx.moveTo(cx - 46, cy - 72);
+          octx.bezierCurveTo(cx - 96, cy - 18, cx - 114, cy + 78, cx - 84, cy + 124);
+          octx.bezierCurveTo(cx - 56, cy + 150, cx + 56, cy + 150, cx + 84, cy + 124);
+          octx.bezierCurveTo(cx + 114, cy + 78, cx + 96, cy - 18, cx + 46, cy - 72);
           octx.closePath(); octx.fill();
-          octx.save(); octx.translate(cx - 94, cy + 28); octx.rotate(0.36);
-          octx.beginPath(); octx.ellipse(0, 0, 21, 60, 0, 0, Math.PI * 2); octx.fill(); octx.restore();
-          octx.save(); octx.translate(cx + 94, cy + 28); octx.rotate(-0.36);
-          octx.beginPath(); octx.ellipse(0, 0, 21, 60, 0, 0, Math.PI * 2); octx.fill(); octx.restore();
+          // Kõverdunud lestad
+          octx.save(); octx.translate(cx - 102, cy + 28); octx.rotate(0.42);
+          octx.beginPath(); octx.ellipse(0, 0, 23, 66, 0, 0, Math.PI * 2); octx.fill(); octx.restore();
+          octx.save(); octx.translate(cx + 102, cy + 28); octx.rotate(-0.42);
+          octx.beginPath(); octx.ellipse(0, 0, 23, 66, 0, 0, Math.PI * 2); octx.fill(); octx.restore();
+          // Laiali istuvad jalalestad
           octx.beginPath();
-          octx.ellipse(cx - 56, cy + 134, 44, 17, -0.14, 0, Math.PI * 2);
-          octx.ellipse(cx + 56, cy + 134, 44, 17, 0.14, 0, Math.PI * 2);
+          octx.ellipse(cx - 60, cy + 142, 48, 19, -0.14, 0, Math.PI * 2);
+          octx.ellipse(cx + 60, cy + 142, 48, 19, 0.14, 0, Math.PI * 2);
           octx.fill();
+          // Suur puhas kõhuala + silmakoopad
           octx.globalCompositeOperation = "destination-out";
           octx.beginPath();
-          octx.moveTo(cx, cy - 36);
-          octx.bezierCurveTo(cx + 52, cy - 26, cx + 66, cy + 54, cx + 44, cy + 104);
-          octx.bezierCurveTo(cx + 24, cy + 120, cx - 24, cy + 120, cx - 44, cy + 104);
-          octx.bezierCurveTo(cx - 66, cy + 54, cx - 52, cy - 26, cx, cy - 36);
+          octx.moveTo(cx, cy - 42);
+          octx.bezierCurveTo(cx + 58, cy - 30, cx + 74, cy + 56, cx + 48, cy + 112);
+          octx.bezierCurveTo(cx + 26, cy + 130, cx - 26, cy + 130, cx - 48, cy + 112);
+          octx.bezierCurveTo(cx - 74, cy + 56, cx - 58, cy - 30, cx, cy - 42);
           octx.closePath(); octx.fill();
           octx.beginPath();
-          octx.ellipse(cx - 16, cy - 94, 11, 15, -0.08, 0, Math.PI * 2);
-          octx.ellipse(cx + 16, cy - 94, 11, 15, 0.08, 0, Math.PI * 2);
+          octx.ellipse(cx - 17, cy - 104, 12, 16, -0.08, 0, Math.PI * 2);
+          octx.ellipse(cx + 17, cy - 104, 12, 16, 0.08, 0, Math.PI * 2);
           octx.fill();
           octx.globalCompositeOperation = "source-over";
-        }, tuxMainEnd, 0.68, 0.76, 0.20, 440, 440, 0.0);
+        }, tuxMainEnd, 0.74, 0.84, 0.24, 440, 440, 0.0);
         for (i = 0; i < tuxMainEnd * 3; i++) out[i] = tuxSil[i];
 
-        for (i = tuxMainEnd; i < tuxDetailEnd; i++) {
+        // Terav detailikiht: kõhukaar, pupillid, nokk ja istuvad jalalestad
+        for (i = tuxMainEnd; i < PARTICLE_COUNT; i++) {
           var dr = rng();
-          var dx = 0, dy = 0, dz = 0.12;
+          var dx = 0, dy = 0, dz = 0.14;
           if (dr < 0.44) {
             ang = rng() * Math.PI * 2;
-            var rrB = rng() < 0.55 ? 1.0 : Math.sqrt(rng()) * 0.9;
+            var rrB = rng() < 0.56 ? 1.0 : Math.sqrt(rng()) * 0.90;
             var yN = Math.sin(ang);
-            dx = Math.cos(ang) * 0.17 * (yN < 0 ? 1.18 : 0.85) * rrB;
-            dy = -0.14 + yN * 0.23 * rrB;
-            dz = 0.11 + (1 - rrB) * 0.05;
+            dx = Math.cos(ang) * 0.19 * (yN < 0 ? 1.18 : 0.84) * rrB;
+            dy = -0.16 + yN * 0.26 * rrB;
+            dz = 0.13 + (1 - rrB) * 0.055;
           } else if (dr < 0.62) {
             var uBk = rng(), vBk = rng();
             if (uBk + vBk > 1) { uBk = 1 - uBk; vBk = 1 - vBk; }
-            dx = (uBk - 0.5) * 0.115 * (1 - vBk * 0.35);
-            dy = 0.22 - vBk * 0.085;
-            dz = 0.15 + (1 - vBk) * 0.06;
+            dx = (uBk - 0.5) * 0.13 * (1 - vBk * 0.35);
+            dy = 0.27 - vBk * 0.095;
+            dz = 0.18 + (1 - vBk) * 0.068;
           } else if (dr < 0.78) {
             var eyeS = (i % 2 === 0) ? -1 : 1;
             ang = rng() * Math.PI * 2;
-            var eR = Math.sqrt(rng()) * 0.022;
-            dx = eyeS * 0.054 + Math.cos(ang) * eR;
-            dy = 0.325 + Math.sin(ang) * eR;
-            dz = 0.14;
+            var eR = Math.sqrt(rng()) * 0.025;
+            dx = eyeS * 0.062 + Math.cos(ang) * eR;
+            dy = 0.39 + Math.sin(ang) * eR;
+            dz = 0.16;
           } else {
             var fS = (i % 2 === 0) ? -1 : 1;
             ang = rng() * Math.PI * 2;
-            dx = fS * 0.18 + Math.cos(ang) * 0.132;
-            dy = -0.49 + Math.sin(ang) * 0.05;
-            dz = 0.12 + (rng() - 0.5) * 0.025;
+            dx = fS * 0.20 + Math.cos(ang) * 0.15;
+            dy = -0.56 + Math.sin(ang) * 0.058;
+            dz = 0.14 + (rng() - 0.5) * 0.028;
           }
           out[i * 3] = dx; out[i * 3 + 1] = dy; out[i * 3 + 2] = dz;
-        }
-
-        for (i = tuxDetailEnd; i < tuxHaloEnd; i++) {
-          ang = rng() * Math.PI * 2;
-          var hRad = 0.70 + (rng() - 0.5) * 0.04;
-          out[i * 3] = Math.cos(ang) * hRad;
-          out[i * 3 + 1] = 0.06 + (rng() - 0.5) * 0.025;
-          out[i * 3 + 2] = Math.sin(ang) * hRad;
-        }
-
-        for (i = tuxHaloEnd; i < PARTICLE_COUNT; i++) {
-          out[i * 3] = (rng() - 0.5) * 2.7;
-          out[i * 3 + 1] = (rng() - 0.5) * 1.55;
-          out[i * 3 + 2] = -0.42 - rng() * 0.72;
         }
         shapeCache[shape] = out;
         return out;
@@ -2310,7 +2333,7 @@
       var isIntroBottom = Boolean(slide.introBottom);
       targetObjLift = (isSplitLayout ? 0.08 : (isTopLayout ? -0.68 : (isIntroBottom ? 0.72 : 0.70))) + (Number(slide.objLiftOffset) || 0);
       var shapeLiftForSlide = activeShape === "monogram" ? 0.0 : targetObjLift;
-      setWebGLTargets(activeShape, shapeLiftForSlide, instant, categoryChanged || (prevIndex === 1 && currentIndex === 2) || (prevIndex === 2 && currentIndex === 1), goingDown);
+      setWebGLTargets(activeShape, shapeLiftForSlide, instant, categoryChanged, goingDown);
       targetHasUI = (slide.title || slide.subtitle || isOverviewLayout) ? 1.0 : 0.0;
       targetFullBackdrop = slide.fullBackdrop ? 1.0 : 0.0;
       targetSlideLight = 0.0;
@@ -2384,28 +2407,14 @@
             centerOverview.hidden = false;
             var colsHtml = "";
             slide.overviewGroups.forEach(function (grp) {
-              var linksHtml = "";
-              (grp.items || []).forEach(function (it) {
-                var metaSpan = it.meta ? '<span class="ov-link-meta mono">' + escHtml(it.meta) + '</span>' : '';
-                if (it.extUrl) {
-                  linksHtml +=
-                    '<a class="ov-link" href="' + escHtml(it.extUrl) + '" target="_blank" rel="noopener noreferrer">' +
-                    '<span class="ov-link-title">' + escHtml(it.title) + '</span>' +
-                    '<span class="ov-link-right">' + metaSpan + '<span class="ov-link-arrow mono" aria-hidden="true">↗</span></span>' +
-                    '</a>';
-                } else {
-                  var attr = it.openAllModules
-                    ? 'data-ov-all-modules="1"'
-                    : ('data-ov-jump="' + Number(it.jump || 0) + '"' + (it.openSide ? ' data-ov-open-side="1"' : ''));
-                  linksHtml +=
-                    '<button type="button" class="ov-link" ' + attr + '>' +
-                    '<span class="ov-link-title">' + escHtml(it.title) + '</span>' +
-                    '<span class="ov-link-right">' + metaSpan + '<span class="ov-link-arrow mono" aria-hidden="true">→</span></span>' +
-                    '</button>';
-                }
+              var firstJump = 3;
+              if (grp.items && grp.items[0] && typeof grp.items[0].jump === "number") firstJump = grp.items[0].jump;
+              var tagsHtml = "";
+              (grp.items || []).slice(0, 4).forEach(function (it) {
+                tagsHtml += '<span class="ov-focus-tag mono">' + escHtml(it.title) + '</span>';
               });
               colsHtml +=
-                '<article class="ov-col">' +
+                '<button type="button" class="ov-col ov-focus-card" data-ov-jump="' + firstJump + '">' +
                 '<div class="ov-col-head">' +
                 '<div class="ov-col-index mono">' +
                 '<span class="ov-col-num">' + escHtml(grp.num || "") + '</span>' +
@@ -2413,10 +2422,13 @@
                 '<span class="ov-col-code">' + escHtml(grp.code || "") + '</span>' +
                 '</div>' +
                 '<h3 class="ov-col-title">' + escHtml(grp.label) + '</h3>' +
-                (grp.desc ? '<p class="ov-col-desc">' + escHtml(grp.desc) + '</p>' : '') +
                 '</div>' +
-                '<div class="ov-col-list">' + linksHtml + '</div>' +
-                '</article>';
+                '<div class="ov-focus-preview">' +
+                (grp.desc ? '<p class="ov-col-desc">' + escHtml(grp.desc) + '</p>' : '') +
+                '<div class="ov-focus-tags">' + tagsHtml + '</div>' +
+                '<span class="ov-focus-cta mono">Ava peatükk →</span>' +
+                '</div>' +
+                '</button>';
             });
             centerOverview.innerHTML = '<div class="ov-triptych">' + colsHtml + '</div>';
             centerOverview.scrollTop = 0;
