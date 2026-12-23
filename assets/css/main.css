@@ -6718,3 +6718,37 @@ a:focus-visible,
   background: rgba(255, 255, 255, 0.025) !important;
   border-color: rgba(255, 255, 255, 0.09) !important;
 }
+
+/* pic1: vertikaalsed eraldusjooned hääbuvad sujuvalt alt 0% läbipaistvuseni (ilma järsu lõikejooneta) */
+.hx-ledger-cell {
+  border-left: 0 !important;
+  border-bottom: 0 !important;
+  position: relative;
+}
+
+.hx-ledger-cell::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.hx-ledger-cell:first-child::before {
+  display: none;
+}
+
+.stage-cards.is-featured-5 .hx-ledger-cell:nth-child(2)::before,
+.stage-cards.is-featured-5 .hx-ledger-cell:nth-child(4)::before {
+  display: none;
+}
+
+.stage-cards.is-featured-5 .hx-ledger-cell:first-child,
+.stage-cards.is-featured-5 .hx-ledger-cell:nth-child(4),
+.stage-cards.is-featured-5 .hx-ledger-cell:nth-child(5) {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+}

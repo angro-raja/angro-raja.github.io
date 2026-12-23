@@ -474,38 +474,6 @@
                     '</div>'
                   : '')));
 
-      var haSimHtml = "";
-      if (c.widget === "ha-sim") {
-        haSimHtml =
-          '<div class="side-widget-box side-ha-pro" id="side-ha-sim">' +
-            '<div class="side-widget-head">' +
-              '<span class="mono">PROXMOX VE 9.1 HA FAILOVER SIMULAATOR // TARTUDIAG-CL</span>' +
-              '<span class="side-ha-qpill mono" data-ha-quorum>QUORUM 3/3 · QDEVICE OK · ZFS 5m</span>' +
-            '</div>' +
-            '<div class="side-ha-controls">' +
-              '<button type="button" class="side-sim-btn mono" data-side-ha-fail="1">Simuleeri pve01 (Node1) riket ⚡</button>' +
-              '<button type="button" class="side-sim-btn mono" data-side-ha-fail="2">Simuleeri pve02 (Node2) riket ⚡</button>' +
-              '<button type="button" class="side-sim-btn is-restore mono" data-side-ha-restore hidden>Käivita Live Failback (0s) ↺</button>' +
-            '</div>' +
-            '<div class="side-ha-nodes">' +
-              '<div class="side-ha-node is-online" data-ha-node="1">' +
-                '<div class="side-ha-node-top"><strong class="mono">pve01 (Node1) · 10.94.1.11</strong><span class="side-ha-badge mono" data-ha-state="1">ONLINE · PRIMAARNE</span></div>' +
-                '<div class="side-ha-meter"><span data-ha-bar="1" style="width:100%"></span></div>' +
-                '<div class="side-ha-meta mono" data-ha-vdi="1">28 / 28 Win11 VDI · AD/DNS · HIS · PACS</div>' +
-                '<p data-ha-vms="1">Kõik töökoormused jooksevad vaikimisi Node1 peal · local-zfs 5-min replikatsioon → pve02 (Node2)</p>' +
-              '</div>' +
-              '<div class="side-ha-node is-online" data-ha-node="2">' +
-                '<div class="side-ha-node-top"><strong class="mono">pve02 (Node2) · 10.94.1.12</strong><span class="side-ha-badge mono" data-ha-state="2">ONLINE · VARUSÕLM</span></div>' +
-                '<div class="side-ha-meter"><span data-ha-bar="2" style="width:0%"></span></div>' +
-                '<div class="side-ha-meta mono" data-ha-vdi="2">0 / 28 Win11 VDI · ZFS replika / standby</div>' +
-                '<p data-ha-vms="2">Kuum varusõlm — valmis võtma kõik 28 VM-i üle ~60 sekundiga pve01 (Node1) rikke korral</p>' +
-              '</div>' +
-            '</div>' +
-            '<div class="side-ha-progress" data-ha-prog-wrap hidden><div class="side-ha-progress-bar" data-ha-prog-bar></div></div>' +
-            '<div class="side-ha-log mono" data-ha-log>[OK] tartudiag-cl terve · Kõik 28/28 VM-i töötavad pve01 (Node1) peal · ZFS sync → pve02 (Node2) · Quorum 3/3</div>' +
-          '</div>';
-      }
-
       if (c.widget === "home-auto-plan") {
         html +=
           '<div class="side-widget-box side-ha-plan" id="side-home-auto-plan">' +
@@ -622,10 +590,6 @@
           }
           html += '</div>';
         });
-      }
-
-      if (haSimHtml) {
-        html += haSimHtml;
       }
 
       sideBody.innerHTML = html;
@@ -2695,10 +2659,10 @@
       var isSkills = slide.section === "skills";
       var isContact = slide.section === "contact";
       stage.classList.toggle("is-skills-active", isSkills);
-      if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 2);
-      if (railHomeSublist) railHomeSublist.classList.toggle("is-open", currentIndex === 1 || currentIndex === 2);
+      if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 3);
+      if (railHomeSublist) railHomeSublist.classList.toggle("is-open", currentIndex >= 1 && currentIndex <= 3);
       if (railTrackFillHome) {
-        if (currentIndex === 1 || currentIndex === 2) {
+        if (currentIndex >= 1 && currentIndex <= 3) {
           railTrackFillHome.style.opacity = "1";
           railTrackFillHome.style.transform = "translateY(" + ((currentIndex - 1) * 27) + "px)";
         } else {
