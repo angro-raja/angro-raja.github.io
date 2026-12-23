@@ -1847,32 +1847,34 @@
       }
 
       if (shape === "learning-growth") {
-        // Kuidas ma õpin ja töötan?: puhas 3D güroskoop-kompass (3 ristuvat orbiidirõngast + terav sisemine oktaeeder)
-        var ringsEnd = Math.floor(MAIN_COUNT * 0.66);
-        var diamVerts = [[0, 0.34, 0], [0, -0.34, 0], [0.34, 0, 0], [-0.34, 0, 0], [0, 0, 0.34], [0, 0, -0.34]];
-        var diamEdges = [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
+        // Kuidas ma õpin ja töötan?: 3 tõusvat 3D astmelist kuupi (ehitamine samm-sammult, selgus ja järjepidev areng)
+        function lgCube(idx, cx, cy, cz, wx, wy, wz) {
+          var e = Math.floor(rng() * 12);
+          var t = rng() - 0.5;
+          var x0 = cx, y0 = cy, z0 = cz;
+          if (e < 4) { x0 += t * wx; y0 += (e & 1 ? 0.5 : -0.5) * wy; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
+          else if (e < 8) { y0 += t * wy; x0 += (e & 1 ? 0.5 : -0.5) * wx; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
+          else { z0 += t * wz; x0 += (e & 1 ? 0.5 : -0.5) * wx; y0 += (e & 2 ? 0.5 : -0.5) * wy; }
+          out[idx * 3] = x0 + (rng() - 0.5) * 0.006;
+          out[idx * 3 + 1] = y0 + (rng() - 0.5) * 0.006;
+          out[idx * 3 + 2] = z0 + (rng() - 0.5) * 0.006;
+        }
+        var c1End = Math.floor(MAIN_COUNT * 0.24);
+        var c2End = Math.floor(MAIN_COUNT * 0.52);
+        var c3End = Math.floor(MAIN_COUNT * 0.88);
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < ringsEnd) {
-            var rIdx = i % 3;
-            ang = rng() * Math.PI * 2;
-            var radR = rIdx === 0 ? 0.72 : (rIdx === 1 ? 0.58 : 0.46);
-            var rx = Math.cos(ang) * radR;
-            var ry = Math.sin(ang) * radR;
-            var rz = 0;
-            if (rIdx === 0) {
-              out[i * 3] = rx; out[i * 3 + 1] = ry * 0.42; out[i * 3 + 2] = ry * 0.90;
-            } else if (rIdx === 1) {
-              out[i * 3] = rx * 0.55; out[i * 3 + 1] = ry; out[i * 3 + 2] = rx * 0.84;
-            } else {
-              out[i * 3] = rx; out[i * 3 + 1] = ry; out[i * 3 + 2] = rz + (rng() - 0.5) * 0.015;
-            }
+          if (i < c1End) {
+            lgCube(i, -0.78, -0.26, 0.04, 0.44, 0.28, 0.40);
+          } else if (i < c2End) {
+            lgCube(i, -0.02, -0.09, 0.0, 0.46, 0.62, 0.42);
+          } else if (i < c3End) {
+            lgCube(i, 0.74, 0.08, -0.04, 0.48, 0.96, 0.44);
           } else {
-            var de = diamEdges[i % diamEdges.length];
-            var dt = rng();
-            var va = diamVerts[de[0]], vb = diamVerts[de[1]];
-            out[i * 3] = va[0] + (vb[0] - va[0]) * dt + (rng() - 0.5) * 0.008;
-            out[i * 3 + 1] = va[1] + (vb[1] - va[1]) * dt + (rng() - 0.5) * 0.008;
-            out[i * 3 + 2] = va[2] + (vb[2] - va[2]) * dt + (rng() - 0.5) * 0.008;
+            // Peened ühendavad progressioonijooned kuupide kohal
+            var tu = rng();
+            out[i * 3] = -0.78 + tu * 1.52;
+            out[i * 3 + 1] = -0.04 + tu * 0.70 + Math.sin(tu * Math.PI) * 0.06;
+            out[i * 3 + 2] = 0.04 - tu * 0.08;
           }
         }
         return out;
@@ -2658,13 +2660,13 @@
       var isSkills = slide.section === "skills";
       var isContact = slide.section === "contact";
       stage.classList.toggle("is-skills-active", isSkills);
-      if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 7);
-      if (railHomeSublist) railHomeSublist.classList.toggle("is-open", currentIndex >= 1 && currentIndex <= 7);
+      if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 8);
+      if (railHomeSublist) railHomeSublist.classList.toggle("is-open", currentIndex >= 1 && currentIndex <= 8);
       if (railTrackFillHome) {
         if (currentIndex === 1 || currentIndex === 2) {
           railTrackFillHome.style.opacity = "1";
           railTrackFillHome.style.transform = "translateY(" + ((currentIndex - 1) * 27) + "px)";
-        } else if (currentIndex >= 3 && currentIndex <= 7) {
+        } else if (currentIndex === 3) {
           railTrackFillHome.style.opacity = "1";
           railTrackFillHome.style.transform = "translateY(54px)";
         } else {
@@ -2673,8 +2675,8 @@
       }
       var railVocoBtn = document.getElementById("rail-voco-btn");
       var railVocoSublist = document.getElementById("rail-voco-sublist");
-      var inVocoGroup = currentIndex >= 3 && currentIndex <= 7;
-      if (railVocoBtn) railVocoBtn.classList.toggle("is-active", inVocoGroup);
+      var inVocoGroup = currentIndex >= 4 && currentIndex <= 8;
+      if (railVocoBtn) railVocoBtn.classList.toggle("is-active", currentIndex >= 3 && currentIndex <= 8);
       if (railVocoSublist) railVocoSublist.classList.toggle("is-open", inVocoGroup);
       var railEl = document.querySelector(".stage-rail");
       if (railEl) railEl.classList.toggle("is-voco-focus", inVocoGroup);
@@ -2707,8 +2709,8 @@
       if (railTrackFill1 && railTrackFill2) {
         var grp = slide.group || 0;
         var grpIdx = 0;
-        if (grp === 2 && currentIndex >= 3 && currentIndex <= 7) {
-          grpIdx = currentIndex - 3;
+        if (grp === 2 && currentIndex >= 4 && currentIndex <= 8) {
+          grpIdx = currentIndex - 4;
         } else if (grp && isWork) {
           for (var gi = workOffset; gi < currentIndex; gi++) {
             if (slidesData[gi] && slidesData[gi].group === grp) grpIdx++;
@@ -2720,8 +2722,8 @@
           railTrackFillPersonal.style.opacity = (isWork && grp === 3) ? "1" : "0";
           if (isWork && grp === 3) railTrackFillPersonal.style.transform = "translateY(" + (grpIdx * 27) + "px)";
         }
-        railTrackFill2.style.opacity = (currentIndex >= 3 && currentIndex <= 7) ? "1" : "0";
-        if (currentIndex >= 3 && currentIndex <= 7) railTrackFill2.style.transform = "translateY(" + (grpIdx * 27) + "px)";
+        railTrackFill2.style.opacity = (currentIndex >= 4 && currentIndex <= 8) ? "1" : "0";
+        if (currentIndex >= 4 && currentIndex <= 8) railTrackFill2.style.transform = "translateY(" + (grpIdx * 27) + "px)";
       }
       if (railTrackFill3) {
         var skillsOffset = workOffset + workCount;

@@ -6876,3 +6876,39 @@ a:focus-visible,
 .stage-rail:hover .rail-sub-btn.is-active {
   opacity: 1 !important;
 }
+
+/* pic1: sirge 2x2 ruudustik, võrdne padding ja peened jooned AINULT akende vahel (mitte välimistel servadel) */
+.stage-cards.is-cols-4 {
+  border: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+  position: relative;
+}
+
+.stage-cards.is-cols-4 .hx-ledger-cell {
+  padding: 16px 24px !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.stage-cards.is-cols-4 .hx-ledger-cell::before {
+  display: none !important;
+}
+
+.stage-cards.is-cols-4 .hx-ledger-cell:nth-child(2n)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.stage-cards.is-cols-4 .hx-ledger-cell:nth-child(3),
+.stage-cards.is-cols-4 .hx-ledger-cell:nth-child(4) {
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
