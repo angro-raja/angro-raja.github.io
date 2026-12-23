@@ -7257,6 +7257,12 @@ a:focus-visible,
   justify-content: center !important;
   margin-left: auto !important;
   margin-right: auto !important;
+  white-space: normal !important;
+}
+
+.stage-head-group .stage-title .hx-serif,
+.stage-head-group .stage-title-link .hx-serif {
+  margin-left: 0.24em !important;
 }
 
 .stage-head-group .stage-title[hidden],
