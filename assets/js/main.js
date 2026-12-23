@@ -475,6 +475,37 @@
                     '</div>'
                   : '')));
 
+      if (c.widget === "ha-sim") {
+        html +=
+          '<div class="side-widget-box side-ha-sim" id="side-ha-sim">' +
+            '<div class="side-widget-head">' +
+              '<span class="mono">PROXMOX VE 9.1.1 // TARTUDIAG-CL LIVE HA SIMULAATOR</span>' +
+              '<span class="side-ha-qpill mono" data-ha-quorum>QUORUM 3/3 · QDEVICE OK · ZFS 5m</span>' +
+            '</div>' +
+            '<div class="side-ha-nodes">' +
+              '<div class="side-ha-node is-online" data-ha-node="1">' +
+                '<div class="side-ha-node-head"><strong>pve01 (Node1) · 10.94.1.11</strong><span class="mono" data-ha-state="1">ONLINE · PRIMAARNE</span></div>' +
+                '<div class="side-ha-bar"><span data-ha-bar="1" style="width:100%"></span></div>' +
+                '<div class="side-ha-vdi mono" data-ha-vdi="1">28 / 28 Win11 VDI · AD/DNS · HIS · PACS</div>' +
+                '<div class="side-ha-vms" data-ha-vms="1">Kõik töökoormused jooksevad vaikimisi Node1 peal · local-zfs 5-min replikatsioon → pve02 (Node2)</div>' +
+              '</div>' +
+              '<div class="side-ha-node is-online" data-ha-node="2">' +
+                '<div class="side-ha-node-head"><strong>pve02 (Node2) · 10.94.1.12</strong><span class="mono" data-ha-state="2">ONLINE · VARUSÕLM</span></div>' +
+                '<div class="side-ha-bar"><span data-ha-bar="2" style="width:0%"></span></div>' +
+                '<div class="side-ha-vdi mono" data-ha-vdi="2">0 / 28 Win11 VDI · ZFS replika / standby</div>' +
+                '<div class="side-ha-vms" data-ha-vms="2">Kuum varusõlm — valmis võtma kõik 28 VM-i üle ~60 sekundiga pve01 (Node1) rikke korral</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="side-ha-prog" data-ha-prog-wrap hidden><span data-ha-prog-bar style="width:0%"></span></div>' +
+            '<div class="side-ha-actions">' +
+              '<button type="button" class="hx-stage-link mono is-primary" data-side-ha-fail="1">Simuleeri pve01 (Node1) riket</button>' +
+              '<button type="button" class="hx-stage-link mono" data-side-ha-fail="2">Simuleeri pve02 (Node2) riket</button>' +
+              '<button type="button" class="hx-stage-link mono" data-side-ha-restore hidden>Taasta &amp; Live Failback</button>' +
+            '</div>' +
+            '<div class="side-ha-log mono" data-ha-log>[VALMIS] tartudiag-cl töötab normaalselt · 28/28 Win11 VDI &amp; AD/DNS/HIS/PACS sõlmel pve01 (Node1) · QDevice 3/3 OK</div>' +
+          '</div>';
+      }
+
       if (c.widget === "home-auto-plan") {
         html +=
           '<div class="side-widget-box side-ha-plan" id="side-home-auto-plan">' +

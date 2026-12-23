@@ -7176,23 +7176,32 @@ a:focus-visible,
   }
 }
 
-/* Main landing page, GitHub & VOCO alla kerimise kutsed TÄPSELT identsed .hx-stage-link.is-primary (pic 1) stiiliga */
+/* Main landing page, GitHub & VOCO alla kerimise kutsed TÄPSELT identsed .hx-stage-link.is-primary (pic 2) stiiliga — sh sisemine .scroll-label! */
 .stage-bottom-center .stage-scroll-hint,
 .stage-bottom-center.is-hero-scroll .stage-scroll-hint,
 .stage-scroll-hint.is-bottom-cta,
-.voco-duo-link {
+.voco-duo-link,
+.stage-bottom-center .stage-scroll-hint .scroll-label,
+.stage-bottom-center.is-hero-scroll .stage-scroll-hint .scroll-label,
+.stage-scroll-hint.is-bottom-cta .scroll-label {
   font-family: var(--font-mono) !important;
   font-size: 11.5px !important;
   font-weight: 500 !important;
   letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
   color: #cee49f !important;
+  line-height: 1.2 !important;
+  text-shadow: none !important;
+}
+
+.stage-bottom-center .stage-scroll-hint,
+.stage-bottom-center.is-hero-scroll .stage-scroll-hint,
+.stage-scroll-hint.is-bottom-cta,
+.voco-duo-link {
   background: transparent !important;
   border: 0 !important;
   border-bottom: 1px solid #cee49f !important;
   padding: 4px 0 5px !important;
-  line-height: 1.2 !important;
-  text-shadow: none !important;
   transition: opacity 0.22s var(--ease-hx) !important;
 }
 
@@ -7223,18 +7232,118 @@ a:focus-visible,
   border-bottom-color: #cee49f !important;
 }
 
-/* Mida olen VOCO's õppinud?: puhas läbipaistmatu tume põhi (ilma roheliste osakesteta divideri all), divider veidi kõrgemal & tekstid kõrgemal */
+/* Mida olen VOCO's õppinud?: sujuv tume klaasjas gradient (ilma lameda musta plokita!) */
 .voco-duo-foot {
-  height: 30vh !important;
-  min-height: 205px !important;
-  background: #050608 !important;
+  height: 28vh !important;
+  min-height: 192px !important;
+  background: linear-gradient(180deg, rgba(6, 7, 9, 0.72) 0%, rgba(4, 5, 7, 0.88) 45%, rgba(3, 4, 6, 0.94) 100%) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
   align-items: flex-start !important;
-  padding: 38px 36px 24px !important;
+  padding: 34px 36px 24px !important;
   z-index: 18 !important;
 }
 
 .ennisz-stage.is-duo-voco .stage-center {
-  top: 36% !important;
+  top: 37% !important;
+}
+
+/* Uus puhas Proxmox HA simulaatori paigutus kiirvaate aknas */
+.side-ha-nodes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 10px;
+}
+
+.side-ha-node {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.025);
+  transition: border-color 0.28s var(--ease-hx), background-color 0.28s var(--ease-hx);
+}
+
+.side-ha-node.is-down {
+  border-color: rgba(232, 132, 114, 0.55);
+  background: rgba(232, 132, 114, 0.08);
+}
+
+.side-ha-node-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.side-ha-node-head span {
+  font-size: 9.5px;
+  color: #cee49f;
+}
+
+.side-ha-node.is-down .side-ha-node-head span {
+  color: #e88472;
+}
+
+.side-ha-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.side-ha-bar span {
+  display: block;
+  height: 100%;
+  background: #cee49f;
+  transition: width 0.55s var(--ease-hx);
+}
+
+.side-ha-vdi {
+  font-size: 10px;
+  color: rgba(235, 238, 242, 0.9);
+  margin-bottom: 4px;
+}
+
+.side-ha-vms {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: rgba(200, 206, 214, 0.78);
+}
+
+.side-ha-prog {
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.side-ha-prog span {
+  display: block;
+  height: 100%;
+  background: #e88472;
+  transition: width 0.45s var(--ease-hx);
+}
+
+.side-ha-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin: 10px 0 8px;
+}
+
+.side-ha-log {
+  font-size: 10px;
+  line-height: 1.45;
+  color: rgba(206, 228, 159, 0.85);
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 /* VOCO lehe puhas, peen roheline divider (ilma animatsiooni ja osakesteta) */
