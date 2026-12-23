@@ -7363,7 +7363,20 @@ a:focus-visible,
 .stage-cards.is-cols-4:has(.hx-ledger-cell:nth-child(4):last-child) .hx-ledger-cell:nth-child(4) {
   grid-column: 1 / -1 !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
-  text-align: center;
+  text-align: center !important;
+}
+
+.stage-cards.is-cols-4:has(.hx-ledger-cell:nth-child(4):last-child) .hx-ledger-cell:nth-child(4) .hx-cell-top {
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+.stage-cards.is-cols-4:has(.hx-ledger-cell:nth-child(4):last-child) .hx-ledger-cell:nth-child(4) h3,
+.stage-cards.is-cols-4:has(.hx-ledger-cell:nth-child(4):last-child) .hx-ledger-cell:nth-child(4) p {
+  text-align: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  max-width: 72ch !important;
 }
 
 .stage-cards.is-cols-4:has(.hx-ledger-cell:nth-child(4):last-child) .hx-ledger-cell:nth-child(4)::after {
