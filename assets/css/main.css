@@ -7080,3 +7080,70 @@ a:focus-visible,
 .hx-action-sep:has(+ .hx-stage-link.is-scroll-prompt) {
   display: none;
 }
+
+/* pic 1: kiirvaate akendes tekstide kindel raamides püsimine (ilma paremale/alla põgenemiseta) */
+.stage-side-panel,
+.stage-side-panel *,
+.stage-side-panel *::before,
+.stage-side-panel *::after {
+  box-sizing: border-box;
+}
+
+.stage-side-inner {
+  padding: 24px 30px 28px !important;
+  overflow-x: hidden !important;
+}
+
+.stage-side-body,
+.stage-side-body .hx-spec-bar,
+.stage-side-body .side-spec-item,
+.stage-side-body .side-note-box,
+.stage-side-body .side-item,
+.stage-side-body .side-card {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-wrap: break-word !important;
+  word-break: break-word !important;
+}
+
+.stage-side-body .hx-spec-val {
+  white-space: normal !important;
+  line-height: 1.4 !important;
+  padding-right: 4px;
+}
+
+.stage-side-body .side-badge {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* pic 2: minimalistlik allajoonitud kerimiskutse GitHub Projektide all (kujutise all, mitte peal) */
+.stage-scroll-hint.is-bottom-cta {
+  color: #cee49f !important;
+  opacity: 0.92 !important;
+  border-bottom: 1px solid rgba(206, 228, 159, 0.58) !important;
+  padding: 4px 2px 5px !important;
+  font-size: 11px !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+  transition: opacity 0.22s var(--ease-hx), border-color 0.22s var(--ease-hx), transform 0.22s var(--ease-hx);
+}
+
+.stage-scroll-hint.is-bottom-cta:hover {
+  opacity: 1 !important;
+  border-bottom-color: #cee49f !important;
+  transform: translateY(1px);
+}
+
+/* Aeglaselt liikuv helgus piki VOCO rohelist divider-joont */
+.voco-duo-foot::before {
+  overflow: hidden;
+  background: linear-gradient(90deg, transparent 0%, rgba(206, 228, 159, 0.22) 22%, rgba(206, 228, 159, 0.45) 50%, rgba(206, 228, 159, 0.22) 78%, transparent 100%);
+  background-size: 200% 100%;
+  animation: dividerParticleDrift 9s linear infinite;
+}
+
+@keyframes dividerParticleDrift {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

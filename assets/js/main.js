@@ -1287,88 +1287,113 @@
       }
 
       if (shape === "homelab-stack") {
-        // Kuidas ma õpin ja töötan?: endine Kodulabor 4-tasandiline serverivirn + spiraal (5% väiksemana)
-        var nStackOld = Math.floor(MAIN_COUNT * 0.64);
-        var sFactor = 0.95;
+        // Kuidas ma õpin ja töötan?: täiustatud 4-tasandiline kiht-kihilt tõusev virn + arenguspiraal koos ülespoole noolega tipus
+        var nStackOld = Math.floor(MAIN_COUNT * 0.56);
+        var nSpiralOld = Math.floor(MAIN_COUNT * 0.86);
+        var sFactor = 0.94;
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nStackOld) {
             var bladeO = i % 4;
-            var byO = -0.39 + bladeO * 0.26;
-            var bxO = (rng() - 0.5) * 1.18;
-            var bzO = (rng() - 0.5) * 0.76;
-            if (i % 3 !== 0) {
-              if (rng() > 0.5) bxO = (bxO > 0 ? 0.59 : -0.59);
-              else bzO = (bzO > 0 ? 0.38 : -0.38);
+            var layerW = 1.18 - bladeO * 0.12;
+            var layerD = 0.74 - bladeO * 0.08;
+            var byO = -0.44 + bladeO * 0.25;
+            var edgeSel = i % 8;
+            var tEdge = rng() - 0.5;
+            var bxO = 0, bzO = 0;
+            if (edgeSel < 4) {
+              if (edgeSel === 0) { bxO = tEdge * layerW; bzO = -layerD * 0.5; }
+              else if (edgeSel === 1) { bxO = tEdge * layerW; bzO = layerD * 0.5; }
+              else if (edgeSel === 2) { bxO = -layerW * 0.5; bzO = tEdge * layerD; }
+              else { bxO = layerW * 0.5; bzO = tEdge * layerD; }
+            } else {
+              bxO = (rng() - 0.5) * layerW * 0.88;
+              bzO = (rng() - 0.5) * layerD * 0.88;
             }
             out[i * 3] = bxO * sFactor;
-            out[i * 3 + 1] = (byO + (rng() - 0.5) * 0.036) * sFactor;
+            out[i * 3 + 1] = (byO + (rng() - 0.5) * 0.022) * sFactor;
             out[i * 3 + 2] = bzO * sFactor;
+          } else if (i < nSpiralOld) {
+            var hsO = (i - nStackOld) / Math.max(1, nSpiralOld - nStackOld);
+            ang = hsO * Math.PI * 2.0 * 3.0;
+            var rSp = (0.92 - hsO * 0.22);
+            out[i * 3] = Math.cos(ang) * rSp * sFactor;
+            out[i * 3 + 1] = (-0.52 + hsO * 1.12) * sFactor;
+            out[i * 3 + 2] = Math.sin(ang) * rSp * sFactor;
           } else {
-            var hsO = (i - nStackOld) / Math.max(1, MAIN_COUNT - nStackOld);
-            ang = hsO * Math.PI * 2.0 * 3.5;
-            out[i * 3] = Math.cos(ang) * 0.94 * sFactor;
-            out[i * 3 + 1] = (hsO - 0.5) * 1.06 * sFactor;
-            out[i * 3 + 2] = Math.sin(ang) * 0.94 * sFactor;
+            // Selge 3D ülespoole suunatud nool spiraali tipus (sümboliseerib kiht-kihilt arengut)
+            var tArr = (i - nSpiralOld) / Math.max(1, MAIN_COUNT - nSpiralOld);
+            var tipX = Math.cos(Math.PI * 6.0) * 0.70 * sFactor;
+            var tipZ = Math.sin(Math.PI * 6.0) * 0.70 * sFactor;
+            var baseY = 0.62 * sFactor;
+            if (i % 3 === 0) {
+              // Noolevars
+              out[i * 3] = tipX + (rng() - 0.5) * 0.02;
+              out[i * 3 + 1] = baseY - 0.20 + tArr * 0.34;
+              out[i * 3 + 2] = tipZ + (rng() - 0.5) * 0.02;
+            } else {
+              // Noolepea tiivad
+              var wingSide = (i % 2 === 0) ? -1.0 : 1.0;
+              var tW = rng();
+              out[i * 3] = tipX + wingSide * tW * 0.14;
+              out[i * 3 + 1] = (baseY + 0.14) - tW * 0.16;
+              out[i * 3 + 2] = tipZ + (rng() - 0.5) * 0.03;
+            }
           }
         }
         return out;
       }
 
       if (shape === "homelab-core") {
-        // Kodulabor & lokaalne AI-platvorm: avatud 3D mini-rack raam + keskne GPU/AI tuum + ühendatud satelliitsõlmed (HA/Ollama/Tailscale)
-        var nRack = Math.floor(MAIN_COUNT * 0.44);
-        var nCore = Math.floor(MAIN_COUNT * 0.70);
-        var nSat = Math.floor(MAIN_COUNT * 0.90);
-        var rw = 0.42, rh = 0.62, rd = 0.34;
+        // Kodulabor & lokaalne AI-platvorm: täielik redesign — 3D AI-protsessor / NPU kiip + trükkplaadi rajad
+        var nOuter = Math.floor(MAIN_COUNT * 0.34);
+        var nDie = Math.floor(MAIN_COUNT * 0.56);
+        var nTraces = Math.floor(MAIN_COUNT * 0.88);
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < nRack) {
-            var segR = i % 16;
-            var tR = rng();
-            if (segR < 4) {
-              var cx = (segR % 2 === 0 ? -rw : rw);
-              var cz = (segR < 2 ? -rd : rd);
-              out[i * 3] = cx + (rng() - 0.5) * 0.015;
-              out[i * 3 + 1] = (tR - 0.5) * 2.0 * rh;
-              out[i * 3 + 2] = cz + (rng() - 0.5) * 0.015;
-            } else {
-              var shelfIdx = Math.floor((segR - 4) / 4);
-              var sy = -rh + shelfIdx * ((2.0 * rh) / 2.0);
-              var side = (segR - 4) % 4;
-              if (side === 0) { out[i * 3] = (tR - 0.5) * 2.0 * rw; out[i * 3 + 1] = sy; out[i * 3 + 2] = -rd; }
-              else if (side === 1) { out[i * 3] = (tR - 0.5) * 2.0 * rw; out[i * 3 + 1] = sy; out[i * 3 + 2] = rd; }
-              else if (side === 2) { out[i * 3] = -rw; out[i * 3 + 1] = sy; out[i * 3 + 2] = (tR - 0.5) * 2.0 * rd; }
-              else { out[i * 3] = rw; out[i * 3 + 1] = sy; out[i * 3 + 2] = (tR - 0.5) * 2.0 * rd; }
-              out[i * 3 + 1] += (rng() - 0.5) * 0.015;
+          if (i < nOuter) {
+            // Kiibi välimine ruutkorpus (kerge 3D kaldega)
+            var eO = i % 4;
+            var uO = (rng() - 0.5) * 0.92;
+            var px = 0, pz = 0;
+            if (eO === 0) { px = uO; pz = -0.46; }
+            else if (eO === 1) { px = uO; pz = 0.46; }
+            else if (eO === 2) { px = -0.46; pz = uO; }
+            else { px = 0.46; pz = uO; }
+            out[i * 3] = px;
+            out[i * 3 + 1] = (rng() - 0.5) * 0.06;
+            out[i * 3 + 2] = pz;
+          } else if (i < nDie) {
+            // Keskne tõstetud AI / NPU ränituum + sisemine võre
+            var dx = (rng() - 0.5) * 0.46;
+            var dz = (rng() - 0.5) * 0.46;
+            var isBorder = (i % 3 !== 0);
+            if (isBorder) {
+              var sD = i % 4;
+              if (sD === 0) dz = -0.23;
+              else if (sD === 1) dz = 0.23;
+              else if (sD === 2) dx = -0.23;
+              else dx = 0.23;
             }
-          } else if (i < nCore) {
-            // Keskne lokaalne AI / GPU tuum
-            var uC = (i - nRack) / Math.max(1, nCore - nRack);
-            var phiC = Math.acos(1.0 - 2.0 * uC);
-            var thC = Math.PI * (1.0 + Math.sqrt(5.0)) * (i - nRack);
-            var coreR = 0.23 + ((i % 2 === 0) ? 0.03 : -0.04);
-            var sxC = Math.sin(phiC) * Math.cos(thC);
-            var syC = Math.cos(phiC);
-            var szC = Math.sin(phiC) * Math.sin(thC);
-            out[i * 3] = sxC * coreR;
-            out[i * 3 + 1] = syC * (coreR * 1.38);
-            out[i * 3 + 2] = szC * coreR;
-          } else if (i < nSat) {
-            // 2 välist satelliitsõlme (Home Assistant & Tailscale/klient)
-            var satSide = (i % 2 === 0) ? -1.0 : 1.0;
-            var angS = rng() * Math.PI * 2.0;
-            var rSat = 0.14;
-            var ox = satSide * 0.86;
-            var oy = satSide * 0.18;
-            out[i * 3] = ox + Math.cos(angS) * rSat;
-            out[i * 3 + 1] = oy + Math.sin(angS) * rSat * 0.85;
-            out[i * 3 + 2] = Math.sin(angS * 2.0) * 0.09;
+            out[i * 3] = dx;
+            out[i * 3 + 1] = 0.075 + (rng() - 0.5) * 0.02;
+            out[i * 3 + 2] = dz;
+          } else if (i < nTraces) {
+            // 4 suunda hargnevad trükkplaadi rajad ja viigud
+            var dirT = i % 4;
+            var pinIdx = (Math.floor(i / 4) % 7) - 3;
+            var tLen = 0.48 + rng() * 0.52;
+            var offsetPin = pinIdx * 0.11;
+            var bend = tLen > 0.72 ? (tLen - 0.72) * (pinIdx >= 0 ? 0.55 : -0.55) : 0.0;
+            if (dirT === 0) { out[i * 3] = offsetPin + bend; out[i * 3 + 1] = -0.02; out[i * 3 + 2] = -tLen; }
+            else if (dirT === 1) { out[i * 3] = offsetPin + bend; out[i * 3 + 1] = -0.02; out[i * 3 + 2] = tLen; }
+            else if (dirT === 2) { out[i * 3] = -tLen; out[i * 3 + 1] = -0.02; out[i * 3 + 2] = offsetPin + bend; }
+            else { out[i * 3] = tLen; out[i * 3 + 1] = -0.02; out[i * 3 + 2] = offsetPin + bend; }
           } else {
-            // Peened andmevoolu sillad racki ja sõlmede vahel
-            var bSide = (i % 2 === 0) ? -1.0 : 1.0;
-            var tB = rng();
-            out[i * 3] = bSide * (0.42 + tB * 0.34);
-            out[i * 3 + 1] = bSide * (tB * 0.18) + Math.sin(tB * Math.PI) * 0.06;
-            out[i * 3 + 2] = (rng() - 0.5) * 0.04;
+            // Peened vertikaalsed närviimpulsid keskmisest tuumast
+            var angP = rng() * Math.PI * 2.0;
+            var rP = 0.05 + rng() * 0.16;
+            out[i * 3] = Math.cos(angP) * rP;
+            out[i * 3 + 1] = 0.12 + rng() * 0.34;
+            out[i * 3 + 2] = Math.sin(angP) * rP;
           }
         }
         return out;
@@ -1388,25 +1413,17 @@
       }
 
       if (shape === "overview-halo") {
-        // Mida olen VOCO's õppinud?: puhas 3D osakeste riba/laine, mis eraldab ülemist 75% ja alumist 25% sektsiooni
-        var nRibbon = Math.floor(MAIN_COUNT * 0.76);
+        // Mida olen VOCO's õppinud?: ilma 3D kujutiseta — ainult minimalistlik horisontaalne osakeste joon täpselt rohelise divideri taga
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < nRibbon) {
-            var uRib = rng();
-            var rx = (uRib - 0.5) * 4.55;
-            var rowRib = (i % 7) - 3;
-            var waveY = Math.sin(rx * 1.45 + rowRib * 0.42) * 0.055 + Math.cos(rx * 0.75) * 0.025;
-            out[i * 3] = rx;
-            out[i * 3 + 1] = -0.39 + rowRib * 0.017 + waveY + (rng() - 0.5) * 0.018;
-            out[i * 3 + 2] = Math.cos(rx * 1.8 + rowRib * 0.35) * 0.22 + (rng() - 0.5) * 0.04;
+          if (i < Math.floor(MAIN_COUNT * 0.45)) {
+            out[i * 3] = (rng() - 0.5) * 4.25;
+            out[i * 3 + 1] = -0.43 + (rng() - 0.5) * 0.022;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.06;
           } else {
-            // Hõre perimeetri tähtedeväli kaugemal tagaplaanil
-            ang = rng() * Math.PI * 2.0;
-            var rxO = 1.95 + rng() * 1.35;
-            var ryO = 1.05 + rng() * 0.85;
-            out[i * 3] = Math.cos(ang) * rxO;
-            out[i * 3 + 1] = Math.sin(ang) * ryO + 0.12;
-            out[i * 3 + 2] = -1.65 - rng() * 1.25;
+            // Ülejäänud osakesed hajuvad vaikselt kaugele taustatähtedeks
+            out[i * 3] = (rng() - 0.5) * 4.6;
+            out[i * 3 + 1] = (rng() - 0.5) * 2.5;
+            out[i * 3 + 2] = -2.2 - rng() * 1.4;
           }
         }
         return out;
@@ -2671,16 +2688,18 @@
       stage.classList.toggle("is-landing", isFirstSlide);
       stage.classList.toggle("is-work-active", isWork);
       stage.classList.toggle("is-work-overview", false);
+      var hasBottomCta = Boolean(slide.bottomLinkLabel);
       if (scrollHint) {
-        scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isLastSlide);
+        scrollHint.classList.toggle("is-hidden", !isFirstSlide && !isLastSlide && !hasBottomCta);
         scrollHint.classList.toggle("is-back-top", isLastSlide);
-        scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : "Keri alla jätkamiseks");
+        scrollHint.classList.toggle("is-bottom-cta", hasBottomCta);
+        scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : (hasBottomCta ? slide.bottomLinkLabel : "Keri alla jätkamiseks"));
         if (scrollHint.parentElement) {
           scrollHint.parentElement.classList.toggle("is-hero-scroll", isFirstSlide);
         }
       }
       if (scrollLabel) {
-        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : "Keri alla jätkamiseks";
+        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : (hasBottomCta ? slide.bottomLinkLabel : "Keri alla jätkamiseks");
       }
       if (stageCounter) {
         var curStr = (currentIndex + 1 < 10 ? "0" : "") + (currentIndex + 1);
@@ -2988,7 +3007,9 @@
     });
     if (scrollHint) {
       scrollHint.addEventListener("click", function () {
+        var curSlide = slidesData[currentIndex];
         if (currentIndex === slidesData.length - 1) applySlide(0, false);
+        else if (curSlide && typeof curSlide.bottomLinkJump === "number") applySlide(curSlide.bottomLinkJump, false);
         else if (currentIndex <= 3 && currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
       });
     }
