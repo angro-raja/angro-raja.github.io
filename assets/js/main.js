@@ -936,7 +936,7 @@
         "    p.xz = mat2(cy4, -sy4, sy4, cy4) * p.xz;" +
         "    float cx4 = cos(rX4), sx4 = sin(rX4);" +
         "    p.yz = mat2(cx4, -sx4, sx4, cx4) * p.yz;" +
-        "  } else {" +
+        "  } else if (m < 5.5) {" +
         "    float isCore = 1.0 - step(0.145, max(abs(raw.x), max(abs(raw.y), abs(raw.z))));" +
         "    if (isCore > 0.5) {" +
         "      float cr = -uTime * 0.55;" +
@@ -950,6 +950,17 @@
         "    float cx5 = cos(rX5), sx5 = sin(rX5);" +
         "    p.yz = mat2(cx5, -sx5, sx5, cx5) * p.yz;" +
         "    gOut = smoothstep(0.55, 1.0, sin(raw.x * 2.4 - uTime * 1.65)) * 0.34 + isCore * 0.28;" +
+        "  } else {" +
+        "    float rHor = length(raw.xz);" +
+        "    float isHalo = step(0.60, rHor) * (1.0 - step(0.80, rHor)) * (1.0 - step(0.24, abs(raw.y - 0.06)));" +
+        "    p.y += isHalo * sin(uTime * 1.45) * 0.24;" +
+        "    float rY6 = sin(uTime * 0.42) * 0.34 + uRotY * 0.85;" +
+        "    float rX6 = cos(uTime * 0.32) * 0.14 + uRotX * 0.60;" +
+        "    float cy6 = cos(rY6), sy6 = sin(rY6);" +
+        "    p.xz = mat2(cy6, -sy6, sy6, cy6) * p.xz;" +
+        "    float cx6 = cos(rX6), sx6 = sin(rX6);" +
+        "    p.yz = mat2(cx6, -sx6, sx6, cx6) * p.yz;" +
+        "    gOut = isHalo * (0.28 + 0.18 * sin(uTime * 2.2 + raw.x * 3.0));" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.76) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -1182,7 +1193,8 @@
       if (shape === "systems-backbone") return 5.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
-      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace") return 1.0;
+      if (shape === "linux-penguin") return 6.0;
+      if (shape === "tree" || shape === "linux-terminal" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
     }
@@ -1646,11 +1658,11 @@
       if (shape === "server-room" || shape === "raid") {
         // Täidlasem ja avaram 3D serveriruum: 2 rida jõulisi serverikappe, 12U riiulid, tõstetud põrandaruudustik ja laekaablisillad
         var racks = 4;
-        var aisleHalf = 0.60;
-        var rackW = 0.46;
-        var rackH = 1.12;
-        var rackD = 0.38;
-        var rackSpacing = 0.48;
+        var aisleHalf = 0.49;
+        var rackW = 0.39;
+        var rackH = 0.96;
+        var rackD = 0.32;
+        var rackSpacing = 0.41;
         var zStart = -((racks - 1) * rackSpacing) * 0.5;
         for (i = 0; i < PARTICLE_COUNT; i++) {
           var sr = rng();
@@ -1712,32 +1724,30 @@
       }
 
       if (shape === "tree") {
-        // Sümmeetriline Windows 3D klaas-logo + isomeetriline platvorm, 2 väikest domeeni-/tööjaama torni ja orbiidirõngas (Linuxi stseeniga samas keeles)
-        function winBox(idx, cx, cy, cz, wx, wy, wz) {
+        // Eristuv Windows 3D kujutis: sümmeetrilised topeltraamiga Fluent klaaspaneelid + nurkades ujuvad väikesed ruut-elemendid (ilma Linuxi platvormi ja serveritornideta)
+        function winTile(idx, cx, cy, cz, sz, hz) {
           var e = Math.floor(rng() * 12);
           var t = rng() - 0.5;
           var x0 = cx, y0 = cy, z0 = cz;
-          if (e < 4) { x0 += t * wx; y0 += (e & 1 ? 0.5 : -0.5) * wy; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
-          else if (e < 8) { y0 += t * wy; x0 += (e & 1 ? 0.5 : -0.5) * wx; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
-          else { z0 += t * wz; x0 += (e & 1 ? 0.5 : -0.5) * wx; y0 += (e & 2 ? 0.5 : -0.5) * wy; }
-          out[idx * 3] = x0 + (rng() - 0.5) * 0.006;
-          out[idx * 3 + 1] = y0 + (rng() - 0.5) * 0.006;
-          out[idx * 3 + 2] = z0 + (rng() - 0.5) * 0.006;
+          if (e < 4) { x0 += t * sz; y0 += (e & 1 ? 0.5 : -0.5) * sz; z0 += (e & 2 ? 0.5 : -0.5) * (hz * 2); }
+          else if (e < 8) { y0 += t * sz; x0 += (e & 1 ? 0.5 : -0.5) * sz; z0 += (e & 2 ? 0.5 : -0.5) * (hz * 2); }
+          else { z0 += t * (hz * 2); x0 += (e & 1 ? 0.5 : -0.5) * sz; y0 += (e & 2 ? 0.5 : -0.5) * sz; }
+          out[idx * 3] = x0 + (rng() - 0.5) * 0.005;
+          out[idx * 3 + 1] = y0 + (rng() - 0.5) * 0.005;
+          out[idx * 3 + 2] = z0 + (rng() - 0.5) * 0.005;
         }
-        var winCount = Math.floor(PARTICLE_COUNT * 0.62);
-        var winFaceEnd = Math.floor(winCount * 0.56);
-        var winEdgeEnd = Math.floor(winCount * 0.90);
-        var winPlatEnd = Math.floor(PARTICLE_COUNT * 0.78);
-        var winRackEnd = Math.floor(PARTICLE_COUNT * 0.90);
-        var winGap = 0.045;
-        var winSize = 0.34;
-        var winHalfZ = 0.08;
-        var winYOff = 0.14;
+        var winCount = Math.floor(PARTICLE_COUNT * 0.72);
+        var winFaceEnd = Math.floor(winCount * 0.50);
+        var winEdgeEnd = Math.floor(winCount * 0.86);
+        var winFloatEnd = Math.floor(PARTICLE_COUNT * 0.88);
+        var winGap = 0.052;
+        var winSize = 0.41;
+        var winHalfZ = 0.09;
         var winOffsets = [
-          [-winGap - winSize * 0.5,  winGap + winSize * 0.5 + winYOff],
-          [ winGap + winSize * 0.5,  winGap + winSize * 0.5 + winYOff],
-          [-winGap - winSize * 0.5, -winGap - winSize * 0.5 + winYOff],
-          [ winGap + winSize * 0.5, -winGap - winSize * 0.5 + winYOff]
+          [-winGap - winSize * 0.5,  winGap + winSize * 0.5],
+          [ winGap + winSize * 0.5,  winGap + winSize * 0.5],
+          [-winGap - winSize * 0.5, -winGap - winSize * 0.5],
+          [ winGap + winSize * 0.5, -winGap - winSize * 0.5]
         ];
         var hs = winSize * 0.5;
         for (i = 0; i < winFaceEnd; i++) {
@@ -1748,50 +1758,33 @@
         }
         for (i = winFaceEnd; i < winEdgeEnd; i++) {
           var ep = winOffsets[i % 4];
-          var side = Math.floor(rng() * 4);
-          var tEdge = (rng() - 0.5) * winSize;
-          var ez = (i % 8 < 4) ? winHalfZ : -winHalfZ;
-          var ex = ep[0], ey = ep[1];
-          if (side === 0) { ex += tEdge; ey += hs; }
-          else if (side === 1) { ex += hs; ey += tEdge; }
-          else if (side === 2) { ex += tEdge; ey -= hs; }
-          else { ex -= hs; ey += tEdge; }
-          out[i * 3] = ex + (rng() - 0.5) * 0.005;
-          out[i * 3 + 1] = ey + (rng() - 0.5) * 0.005;
-          out[i * 3 + 2] = ez + (rng() - 0.5) * 0.007;
+          winTile(i, ep[0], ep[1], 0.0, winSize, winHalfZ);
         }
-        var winCorners = [[-hs, hs], [hs, hs], [hs, -hs], [-hs, -hs]];
+        // Sisemine topeltraam kõigis 4 paneelis
         for (i = winEdgeEnd; i < winCount; i++) {
-          var cp = winOffsets[i % 4];
-          var cr = winCorners[Math.floor(rng() * 4)];
-          out[i * 3] = cp[0] + cr[0] + (rng() - 0.5) * 0.005;
-          out[i * 3 + 1] = cp[1] + cr[1] + (rng() - 0.5) * 0.005;
-          out[i * 3 + 2] = (rng() - 0.5) * (winHalfZ * 2.0);
+          var ip = winOffsets[i % 4];
+          winTile(i, ip[0], ip[1], 0.0, winSize * 0.64, winHalfZ * 0.45);
         }
-        // Platvorm + õrn orbiidirõngas
-        for (i = winCount; i < winPlatEnd; i++) {
-          if (i % 2 === 0) {
-            var pxP = (rng() - 0.5) * 0.90;
-            var pzP = (rng() - 0.5) * 0.56;
-            if (rng() < 0.45) { if (rng() < 0.5) pxP = (rng() < 0.5 ? -0.45 : 0.45); else pzP = (rng() < 0.5 ? -0.28 : 0.28); }
-            out[i * 3] = pxP; out[i * 3 + 1] = -0.34 + (rng() - 0.5) * 0.012; out[i * 3 + 2] = pzP;
-          } else {
-            ang = rng() * Math.PI * 2;
-            out[i * 3] = Math.cos(ang) * 0.72;
-            out[i * 3 + 1] = 0.14 + Math.sin(ang) * 0.14;
-            out[i * 3 + 2] = Math.sin(ang) * 0.52 - 0.05;
-          }
+        // 8 väikest ujuvat Windowsi ruut-piksli elementi logo ümber (Fluent Design stiilis)
+        var floatTiles = [
+          [-0.92,  0.48, -0.14, 0.14],
+          [-0.76,  0.66,  0.10, 0.09],
+          [ 0.90,  0.50, -0.10, 0.13],
+          [ 0.74,  0.70,  0.14, 0.08],
+          [-0.90, -0.44,  0.12, 0.12],
+          [-0.72, -0.64, -0.12, 0.09],
+          [ 0.88, -0.46,  0.10, 0.14],
+          [ 0.74, -0.66, -0.16, 0.09]
+        ];
+        for (i = winCount; i < winFloatEnd; i++) {
+          var ft = floatTiles[i % floatTiles.length];
+          winTile(i, ft[0], ft[1], ft[2], ft[3], ft[3] * 0.35);
         }
-        // 2 minimalistlikku AD / serveri torni külgedel
-        for (i = winPlatEnd; i < winRackEnd; i++) {
-          var rS = (i % 2 === 0) ? -1 : 1;
-          winBox(i, rS * 0.88, -0.04, -0.14, 0.24, 0.54, 0.20);
-        }
-        // Maitsekad taustaosakesed
-        for (i = winRackEnd; i < PARTICLE_COUNT; i++) {
-          out[i * 3] = (rng() - 0.5) * 2.8;
-          out[i * 3 + 1] = (rng() - 0.5) * 1.55;
-          out[i * 3 + 2] = -0.38 - rng() * 0.75;
+        // Õrnad taustaosakesed
+        for (i = winFloatEnd; i < PARTICLE_COUNT; i++) {
+          out[i * 3] = (rng() - 0.5) * 2.9;
+          out[i * 3 + 1] = (rng() - 0.5) * 1.6;
+          out[i * 3 + 2] = -0.35 - rng() * 0.80;
         }
         shapeCache[shape] = out;
         return out;

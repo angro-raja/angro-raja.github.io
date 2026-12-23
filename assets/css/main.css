@@ -6354,7 +6354,6 @@ body.is-stage-light-slide .menu-toggle span {
   border-left: 0;
   border-bottom: 1px solid var(--line);
   padding: 13px 16px 14px;
-  background: color-mix(in srgb, var(--slide-accent, var(--hx-accent)) 6%, transparent);
 }
 
 .stage-cards.is-featured-5 .hx-ledger-cell:nth-child(2),
