@@ -6719,27 +6719,9 @@ a:focus-visible,
   border-color: rgba(255, 255, 255, 0.09) !important;
 }
 
-/* pic1: kui "Mida olen VOCO's õppinud?" on aktiivne, peida eelmised alalehed ja näita ainult VOCO gruppi puhta joonega */
-.stage-rail.is-voco-focus #rail-home-sublist > .rail-group:first-child {
-  display: none !important;
-}
-
-.stage-rail.is-voco-focus #rail-voco-sublist {
-  margin-left: 0 !important;
-}
-
-.stage-rail.is-voco-focus #rail-voco-sublist::before {
-  content: "Mida olen VOCO's õppinud?";
-  display: block;
-  font-size: 11px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.72);
-  margin: 2px 0 8px 0;
-  letter-spacing: 0.02em;
-}
-
+/* Loomulik sidebar vaade VOCO grupi avamisel (eelnevad Avalehe read jäävad nähtavale) */
 #rail-voco-sublist {
-  margin-left: 0;
+  margin-left: 12px;
   padding-left: 0;
 }
 

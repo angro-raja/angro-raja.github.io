@@ -1161,7 +1161,7 @@
       if (shape === "systems-backbone") return 5.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
-      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace" || shape === "design-mechanics") return 1.0;
+      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace" || shape === "design-mechanics" || shape === "learning-growth") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
     }
@@ -1231,86 +1231,31 @@
       }
 
       if (shape === "systems-backbone") {
-        // Taastatud & täiustatud lai 3D hüperkuup-maatriks (Wide Tesseract): välimine lai prisma + sisemine prisma + 8 perspektiivtuge + 3 struktuuriribi + pöörlev tuumakuup + helendavad nurgasõlmed
-        var nOuter = Math.floor(MAIN_COUNT * 0.35);
-        var nRibs = Math.floor(MAIN_COUNT * 0.16);
-        var nStruts = Math.floor(MAIN_COUNT * 0.14);
-        var nInner = Math.floor(MAIN_COUNT * 0.18);
-        var nCore = Math.floor(MAIN_COUNT * 0.10);
-        var OX = 1.36, OY = 0.35, OZ = 0.44;
-        var IX = 0.74, IY = 0.19, IZ = 0.24;
-        var CX = 0.135;
-        var cubeEdges = [
-          [[-1, -1, -1], [ 1, -1, -1]], [[ 1, -1, -1], [ 1, -1,  1]],
-          [[ 1, -1,  1], [-1, -1,  1]], [[-1, -1,  1], [-1, -1, -1]],
-          [[-1,  1, -1], [ 1,  1, -1]], [[ 1,  1, -1], [ 1,  1,  1]],
-          [[ 1,  1,  1], [-1,  1,  1]], [[-1,  1,  1], [-1,  1, -1]],
-          [[-1, -1, -1], [-1,  1, -1]], [[ 1, -1, -1], [ 1,  1, -1]],
-          [[ 1, -1,  1], [ 1,  1,  1]], [[-1, -1,  1], [-1,  1,  1]]
-        ];
-        var cubeCorners = [
-          [-1, -1, -1], [ 1, -1, -1], [ 1, -1,  1], [-1, -1,  1],
-          [-1,  1, -1], [ 1,  1, -1], [ 1,  1,  1], [-1,  1,  1]
-        ];
+        // Minimalistlik ja õhuline 3D Möbiuse / lõpmatuse lint + 1 peen kesktelg (Kes ma olen?)
+        var nMobius = Math.floor(MAIN_COUNT * 0.78);
+        var nHaloM = Math.floor(MAIN_COUNT * 0.94);
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < nOuter) {
-            var eo = cubeEdges[i % 12];
-            var to = rng();
-            x = (eo[0][0] + (eo[1][0] - eo[0][0]) * to) * OX + (rng() - 0.5) * 0.004;
-            y = (eo[0][1] + (eo[1][1] - eo[0][1]) * to) * OY + (rng() - 0.5) * 0.004;
-            z = (eo[0][2] + (eo[1][2] - eo[0][2]) * to) * OZ + (rng() - 0.5) * 0.004;
-          } else if (i < nOuter + nRibs) {
-            var ri = i - nOuter;
-            var ribType = ri % 5;
-            if (ribType < 3) {
-              var rxPos = (ribType - 1) * IX;
-              var edgeSub = ((ri / 5) | 0) % 4;
-              var tr = rng();
-              if (edgeSub === 0) { x = rxPos; y = OY; z = (tr * 2 - 1) * OZ; }
-              else if (edgeSub === 1) { x = rxPos; y = -OY; z = (tr * 2 - 1) * OZ; }
-              else if (edgeSub === 2) { x = rxPos; y = (tr * 2 - 1) * OY; z = OZ; }
-              else { x = rxPos; y = (tr * 2 - 1) * OY; z = -OZ; }
-            } else {
-              var tr2 = rng();
-              x = (tr2 * 2 - 1) * OX;
-              y = 0.0;
-              z = (ribType === 3 ? OZ : -OZ);
-            }
-            x += (rng() - 0.5) * 0.003;
-            y += (rng() - 0.5) * 0.003;
-            z += (rng() - 0.5) * 0.003;
-          } else if (i < nOuter + nRibs + nStruts) {
-            var si2 = i - nOuter - nRibs;
-            var cn = cubeCorners[si2 % 8];
-            var ts = rng();
-            x = cn[0] * (IX + (OX - IX) * ts) + (rng() - 0.5) * 0.0035;
-            y = cn[1] * (IY + (OY - IY) * ts) + (rng() - 0.5) * 0.0035;
-            z = cn[2] * (IZ + (OZ - IZ) * ts) + (rng() - 0.5) * 0.0035;
-          } else if (i < nOuter + nRibs + nStruts + nInner) {
-            var ei = cubeEdges[(i - nOuter - nRibs - nStruts) % 12];
-            var ti = rng();
-            x = (ei[0][0] + (ei[1][0] - ei[0][0]) * ti) * IX + (rng() - 0.5) * 0.0035;
-            y = (ei[0][1] + (ei[1][1] - ei[0][1]) * ti) * IY + (rng() - 0.5) * 0.0035;
-            z = (ei[0][2] + (ei[1][2] - ei[0][2]) * ti) * IZ + (rng() - 0.5) * 0.0035;
-          } else if (i < nOuter + nRibs + nStruts + nInner + nCore) {
-            var ec = cubeEdges[i % 12];
-            var tc2 = rng();
-            x = (ec[0][0] + (ec[1][0] - ec[0][0]) * tc2) * CX + (rng() - 0.5) * 0.0025;
-            y = (ec[0][1] + (ec[1][1] - ec[0][1]) * tc2) * CX + (rng() - 0.5) * 0.0025;
-            z = (ec[0][2] + (ec[1][2] - ec[0][2]) * tc2) * CX + (rng() - 0.5) * 0.0025;
+          if (i < nMobius) {
+            var tm = (i / nMobius) * Math.PI * 2.0;
+            var vm = (rng() - 0.5) * 0.34;
+            var Rm = 0.92;
+            var halfT = tm * 0.5;
+            out[i * 3] = (Rm + vm * Math.cos(halfT)) * Math.cos(tm) * 1.18;
+            out[i * 3 + 1] = vm * Math.sin(halfT) * 1.12;
+            out[i * 3 + 2] = (Rm + vm * Math.cos(halfT)) * Math.sin(tm) * 0.72;
+          } else if (i < nHaloM) {
+            var tr = rng() * Math.PI * 2.0;
+            out[i * 3] = Math.cos(tr) * 1.38;
+            out[i * 3 + 1] = Math.sin(tr) * 0.22;
+            out[i * 3 + 2] = Math.sin(tr) * 0.65;
           } else {
-            // Helendavad 3D nurgasõlmed välimise tesserakti 8 nurgas
-            var ndC = cubeCorners[i % 8];
-            var phiN = Math.acos(1 - 2 * rng());
-            var thN = rng() * Math.PI * 2;
-            var rN = 0.048 + (rng() - 0.5) * 0.010;
-            x = ndC[0] * OX + rN * Math.sin(phiN) * Math.cos(thN);
-            y = ndC[1] * OY + rN * Math.cos(phiN);
-            z = ndC[2] * OZ + rN * Math.sin(phiN) * Math.sin(thN);
+            var phiM = Math.acos(1 - 2 * rng());
+            var thM = rng() * Math.PI * 2;
+            var rM = 0.14 + (rng() - 0.5) * 0.015;
+            out[i * 3] = rM * Math.sin(phiM) * Math.cos(thM);
+            out[i * 3 + 1] = rM * Math.cos(phiM);
+            out[i * 3 + 2] = rM * Math.sin(phiM) * Math.sin(thM);
           }
-          out[i * 3] = x;
-          out[i * 3 + 1] = y;
-          out[i * 3 + 2] = z;
         }
         return out;
       }
@@ -2838,8 +2783,13 @@
       }
 
       lastWheelTime = now;
-      if (dir > 0 && currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
-      else if (dir < 0 && currentIndex > 0) applySlide(currentIndex - 1, false);
+      if (dir > 0) {
+        if (currentIndex === 3) applySlide(9, false);
+        else if (currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
+      } else if (dir < 0) {
+        if (currentIndex === 9) applySlide(3, false);
+        else if (currentIndex > 0) applySlide(currentIndex - 1, false);
+      }
     }, { passive: true });
 
     document.addEventListener("keydown", function (e) {
