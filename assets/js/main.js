@@ -875,6 +875,8 @@
         "varying float vRole;" +
         "varying float vGlint;" +
         "varying float vRedTint;" +
+        "varying float vBlueTint;" +
+        "varying float vGrayTint;" +
         "vec3 evalShapeWorld(vec3 raw, float m, float lift, out float gOut) {" +
         "  vec3 p = raw;" +
         "  gOut = 0.0;" +
@@ -986,7 +988,7 @@
         "    p.yz = mat2(cx7, -sx7, sx7, cx7) * p.yz;" +
         "    p *= 1.0 + sin(uTime * 1.1 + aMeta.y * 0.5) * 0.02;" +
         "    gOut = isSpiral * smoothstep(0.5, 1.0, sin(raw.y * 3.0 - uTime * 1.6)) * 0.28;" +
-        "  } else {" +
+        "  } else if (m < 8.5) {" +
         "    float rY8 = sin(uTime * 0.44) * 0.34 + uRotY * 0.82;" +
         "    float rX8 = cos(uTime * 0.34) * 0.14 + uRotX * 0.58;" +
         "    float cy8 = cos(rY8), sy8 = sin(rY8);" +
@@ -995,6 +997,29 @@
         "    p.yz = mat2(cx8, -sx8, sx8, cx8) * p.yz;" +
         "    p += vec3(sin(uTime * 0.9 + aMeta.y), cos(uTime * 0.8 + aMeta.y), 0.0) * 0.006;" +
         "    gOut = smoothstep(0.18, -0.18, abs(p.z)) * 0.28;" +
+        "  } else if (m < 9.5) {" +
+        "    float rY9 = sin(uTime * 0.40) * 0.38 + uRotY * 0.82;" +
+        "    float rX9 = 0.14 + cos(uTime * 0.30) * 0.10 + uRotX * 0.56;" +
+        "    float cy9 = cos(rY9), sy9 = sin(rY9);" +
+        "    p.xz = mat2(cy9, -sy9, sy9, cy9) * p.xz;" +
+        "    float cx9 = cos(rX9), sx9 = sin(rX9);" +
+        "    p.yz = mat2(cx9, -sx9, sx9, cx9) * p.yz;" +
+        "    gOut = smoothstep(0.20, -0.20, abs(p.z)) * 0.24;" +
+        "  } else {" +
+        "    float isMid = step(abs(raw.y), 0.055) * step(abs(raw.x), 0.46);" +
+        "    if (isMid > 0.5) {" +
+        "      float scan = fract((raw.x + 0.46) / 0.92 - uTime * 0.58);" +
+        "      float beat = smoothstep(0.0, 0.06, scan) * (1.0 - smoothstep(0.06, 0.14, scan)) * 0.19;" +
+        "      float dip = smoothstep(0.12, 0.16, scan) * (1.0 - smoothstep(0.16, 0.22, scan)) * -0.09;" +
+        "      p.y += beat + dip;" +
+        "      gOut = (beat * 2.4) + 0.18;" +
+        "    }" +
+        "    float rY10 = sin(uTime * 0.28) * 0.24 + uRotY * 0.65;" +
+        "    float rX10 = cos(uTime * 0.24) * 0.08 + uRotX * 0.45;" +
+        "    float cy10 = cos(rY10), sy10 = sin(rY10);" +
+        "    p.xz = mat2(cy10, -sy10, sy10, cy10) * p.xz;" +
+        "    float cx10 = cos(rX10), sx10 = sin(rX10);" +
+        "    p.yz = mat2(cx10, -sx10, sx10, cx10) * p.yz;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -1074,9 +1099,17 @@
         "  vAlpha = mix(mainAlpha, bgAlpha, isBgF);" +
         "  vRole = mix(aMeta.w, 0.35, isBgF);" +
         "  vGlint = mix(glint, arc * 0.16, isBgF);" +
-        "  float isBarbellTo = step(7.5, uToMode) * (1.0 - isBgF);" +
-        "  float isHeartPt = step(0.18, aTo.y) * (1.0 - step(0.58, abs(aTo.x)));" +
+        "  float isBarbellTo = step(7.5, uToMode) * (1.0 - step(8.5, uToMode)) * (1.0 - isBgF);" +
+        "  float isHeartPt = step(0.18, aTo.y) * (1.0 - step(0.46, abs(aTo.x)));" +
         "  vRedTint = isBarbellTo * isHeartPt * smoothstep(0.35, 0.92, e);" +
+        "  float isM43To = step(8.5, uToMode) * (1.0 - step(9.5, uToMode)) * (1.0 - isBgF);" +
+        "  float isM43Blue = max(step(0.24, aTo.z) * step(0.20, aTo.y), step(aTo.x, -0.76));" +
+        "  vBlueTint = isM43To * isM43Blue * smoothstep(0.35, 0.92, e);" +
+        "  float isHaTo = step(9.5, uToMode) * (1.0 - isBgF);" +
+        "  float haCycle = mod(uTime, 14.0);" +
+        "  float node1Down = smoothstep(5.5, 6.2, haCycle) * (1.0 - smoothstep(9.8, 10.6, haCycle));" +
+        "  float isNode1Pt = step(aTo.x, -0.45);" +
+        "  vGrayTint = isHaTo * isNode1Pt * node1Down * smoothstep(0.35, 0.92, e);" +
         "}";
 
       var fragSrc =
@@ -1091,6 +1124,8 @@
         "varying float vRole;" +
         "varying float vGlint;" +
         "varying float vRedTint;" +
+        "varying float vBlueTint;" +
+        "varying float vGrayTint;" +
         "void main() {" +
         "  vec2 uv = gl_PointCoord - vec2(0.5);" +
         "  float d = length(uv);" +
@@ -1114,6 +1149,8 @@
         "  }" +
         "  vec3 darkCol = mix(uColorA, uColorB, clamp(vRole * 0.55 + vGlint, 0.0, 1.0));" +
         "  darkCol = mix(darkCol, vec3(0.96, 0.22, 0.24), vRedTint);" +
+        "  darkCol = mix(darkCol, vec3(0.24, 0.56, 0.98), vBlueTint);" +
+        "  darkCol = mix(darkCol, vec3(0.42, 0.44, 0.48), vGrayTint);" +
         "  vec3 lightInk = mix(vec3(0.16, 0.17, 0.16), uColorA * 0.78, 0.42 + vRole * 0.35);" +
         "  vec3 col = mix(darkCol, lightInk, uLightMode);" +
         "  float a = clamp(vAlpha * disc * sideMask * uiDim, 0.0, 0.98);" +
@@ -1236,9 +1273,11 @@
       if (shape === "learning-growth") return 6.0;
       if (shape === "ai-agents") return 7.0;
       if (shape === "fitness-barbell") return 8.0;
+      if (shape === "design-mechanics") return 9.0;
+      if (shape === "hospital-ha") return 10.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
-      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "linux-var-1" || shape === "linux-var-2" || shape === "linux-var-3" || shape === "smart-home" || shape === "graphic-design" || shape === "daw-workspace" || shape === "design-mechanics" || shape === "homelab-stack" || shape === "homelab-core") return 1.0;
+      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "linux-var-1" || shape === "linux-var-2" || shape === "linux-var-3" || shape === "smart-home" || shape === "ha-var-1" || shape === "ha-var-2" || shape === "ha-var-3" || shape === "graphic-design" || shape === "daw-workspace" || shape === "homelab-stack" || shape === "homelab-core") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
     }
@@ -2327,27 +2366,128 @@
             out[i * 3 + 1] = Math.cos(ang) * radF;
             out[i * 3 + 2] = Math.sin(ang) * radF;
           } else if (i < heartEnd) {
-            // Väike punane 3D süda kangi keskel kohal (y ~ 0.39)
+            // Väike punane 3D süda kangi keskel kohal (y ~ 0.34, pisut väiksem)
             var tHrt = rng() * Math.PI * 2.0;
-            var hScale = 0.0115;
+            var hScale = 0.0082;
             var hx = 16.0 * Math.pow(Math.sin(tHrt), 3) * hScale;
             var hy = (13.0 * Math.cos(tHrt) - 5.0 * Math.cos(2.0 * tHrt) - 2.0 * Math.cos(3.0 * tHrt) - Math.cos(4.0 * tHrt)) * hScale;
-            out[i * 3] = hx + (rng() - 0.5) * 0.012;
-            out[i * 3 + 1] = 0.39 + hy + (rng() - 0.5) * 0.012;
-            out[i * 3 + 2] = (rng() - 0.5) * 0.045;
+            out[i * 3] = hx + (rng() - 0.5) * 0.009;
+            out[i * 3 + 1] = 0.34 + hy + (rng() - 0.5) * 0.009;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.036;
           } else {
             // Väike punane pulsi / EKG joon mõlemalt poolt südant
             var sideP = (i % 2 === 0) ? -1.0 : 1.0;
             var uP = rng();
-            var px = sideP * (0.20 + uP * 0.34);
-            var py = 0.37;
-            if (uP > 0.25 && uP < 0.36) py += ((uP - 0.25) / 0.11) * -0.05;
-            else if (uP >= 0.36 && uP < 0.48) py += -0.05 + ((uP - 0.36) / 0.12) * 0.21;
-            else if (uP >= 0.48 && uP < 0.60) py += 0.16 - ((uP - 0.48) / 0.12) * 0.24;
-            else if (uP >= 0.60 && uP < 0.72) py += -0.08 + ((uP - 0.60) / 0.12) * 0.08;
+            var px = sideP * (0.15 + uP * 0.25);
+            var py = 0.33;
+            if (uP > 0.25 && uP < 0.36) py += ((uP - 0.25) / 0.11) * -0.035;
+            else if (uP >= 0.36 && uP < 0.48) py += -0.035 + ((uP - 0.36) / 0.12) * 0.15;
+            else if (uP >= 0.48 && uP < 0.60) py += 0.115 - ((uP - 0.48) / 0.12) * 0.175;
+            else if (uP >= 0.60 && uP < 0.72) py += -0.06 + ((uP - 0.60) / 0.12) * 0.06;
             out[i * 3] = px;
-            out[i * 3 + 1] = py + (rng() - 0.5) * 0.008;
-            out[i * 3 + 2] = (rng() - 0.5) * 0.015;
+            out[i * 3 + 1] = py + (rng() - 0.5) * 0.007;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.012;
+          }
+        }
+        return out;
+      }
+
+      if (shape === "ha-var-1") {
+        // Koduautomaatika Variant 1: 3D isomeetriline nutikodu kuupmaja + katuseantenn + 2 signaalikaart
+        var nCube = Math.floor(MAIN_COUNT * 0.64);
+        var nAnt = Math.floor(MAIN_COUNT * 0.74);
+        for (i = 0; i < MAIN_COUNT; i++) {
+          if (i < nCube) {
+            var eH = i % 12;
+            var tH1 = rng();
+            var hw1 = 0.38, hh1 = 0.28, hd1 = 0.34;
+            if (eH < 4) {
+              out[i * 3] = -hw1 + tH1 * 2 * hw1;
+              out[i * 3 + 1] = (eH < 2 ? hh1 : -hh1);
+              out[i * 3 + 2] = (eH % 2 === 0 ? hd1 : -hd1);
+            } else if (eH < 8) {
+              out[i * 3] = (eH % 2 === 0 ? -hw1 : hw1);
+              out[i * 3 + 1] = -hh1 + tH1 * 2 * hh1;
+              out[i * 3 + 2] = (eH < 6 ? hd1 : -hd1);
+            } else {
+              out[i * 3] = (eH % 2 === 0 ? -hw1 : hw1);
+              out[i * 3 + 1] = (eH < 10 ? hh1 : -hh1);
+              out[i * 3 + 2] = -hd1 + tH1 * 2 * hd1;
+            }
+            out[i * 3 + 1] -= 0.14;
+          } else if (i < nAnt) {
+            out[i * 3] = (rng() - 0.5) * 0.016;
+            out[i * 3 + 1] = 0.14 + rng() * 0.28;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.016;
+          } else {
+            var rRing = (i % 2 === 0) ? 0.26 : 0.44;
+            var aRing = rng() * Math.PI * 2.0;
+            out[i * 3] = Math.cos(aRing) * rRing;
+            out[i * 3 + 1] = 0.44 + (rng() - 0.5) * 0.02;
+            out[i * 3 + 2] = Math.sin(aRing) * rRing;
+          }
+        }
+        return out;
+      }
+
+      if (shape === "ha-var-2") {
+        // Koduautomaatika Variant 2: keskne nutisõlm (Hub) + 6 ühendatud andurisõlme (temp, uks, liikumine, energia, valgus, relee)
+        var nHub = Math.floor(MAIN_COUNT * 0.28);
+        var nSpoke = Math.floor(MAIN_COUNT * 0.62);
+        for (i = 0; i < MAIN_COUNT; i++) {
+          if (i < nHub) {
+            phi = Math.acos(1 - 2 * rng());
+            theta = rng() * Math.PI * 2;
+            var rh = 0.18 + (rng() - 0.5) * 0.02;
+            out[i * 3] = Math.sin(phi) * Math.cos(theta) * rh;
+            out[i * 3 + 1] = Math.cos(phi) * rh;
+            out[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * rh;
+          } else if (i < nSpoke) {
+            var spIdx = i % 6;
+            var spAng = (spIdx / 6.0) * Math.PI * 2.0;
+            var spT = 0.20 + rng() * 0.54;
+            out[i * 3] = Math.cos(spAng) * spT;
+            out[i * 3 + 1] = Math.sin(spAng) * spT * 0.78;
+            out[i * 3 + 2] = Math.sin(spAng * 2.0) * 0.16;
+          } else {
+            var ndIdx = i % 6;
+            var ndAng = (ndIdx / 6.0) * Math.PI * 2.0;
+            var nx = Math.cos(ndAng) * 0.76;
+            var ny = Math.sin(ndAng) * 0.76 * 0.78;
+            var nz = Math.sin(ndAng * 2.0) * 0.16;
+            var rN = rng() * 0.085;
+            var pP = Math.acos(1 - 2 * rng()), tP = rng() * Math.PI * 2;
+            out[i * 3] = nx + Math.sin(pP) * Math.cos(tP) * rN;
+            out[i * 3 + 1] = ny + Math.cos(pP) * rN;
+            out[i * 3 + 2] = nz + Math.sin(pP) * Math.sin(tP) * rN;
+          }
+        }
+        return out;
+      }
+
+      if (shape === "ha-var-3") {
+        // Koduautomaatika Variant 3: minimalistlik 3D targa kodu põhiplaan koos anduripunktidega
+        var nWalls = Math.floor(MAIN_COUNT * 0.78);
+        for (i = 0; i < MAIN_COUNT; i++) {
+          if (i < nWalls) {
+            var wIdx = i % 7;
+            var tWl = rng();
+            if (wIdx === 0) { out[i * 3] = -0.82 + tWl * 1.64; out[i * 3 + 1] = 0.42; }
+            else if (wIdx === 1) { out[i * 3] = -0.82 + tWl * 1.64; out[i * 3 + 1] = -0.42; }
+            else if (wIdx === 2) { out[i * 3] = -0.82; out[i * 3 + 1] = -0.42 + tWl * 0.84; }
+            else if (wIdx === 3) { out[i * 3] = 0.82; out[i * 3 + 1] = -0.42 + tWl * 0.84; }
+            else if (wIdx === 4) { out[i * 3] = -0.18; out[i * 3 + 1] = -0.42 + tWl * 0.84; }
+            else if (wIdx === 5) { out[i * 3] = -0.18 + tWl * 1.00; out[i * 3 + 1] = 0.04; }
+            else { out[i * 3] = 0.34; out[i * 3 + 1] = -0.42 + tWl * 0.46; }
+            out[i * 3 + 2] = (rng() - 0.5) * 0.14;
+          } else {
+            var rPts = [[-0.50, 0.0], [0.32, 0.24], [0.08, -0.20], [0.58, -0.20]];
+            var rp = rPts[i % 4];
+            var ra = rng() * Math.PI * 2.0;
+            var rr = rng() * 0.075;
+            out[i * 3] = rp[0] + Math.cos(ra) * rr;
+            out[i * 3 + 1] = rp[1] + Math.sin(ra) * rr;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.04;
           }
         }
         return out;
@@ -2926,16 +3066,12 @@
         }
       }
 
-      // Peida alumine duo-riba KOHE slaidilt lahkudes, et see ei jääks ülemineku ajaks õhku rippuma
+      // Peida alumine duo-riba KOHE slaidilt lahkudes, et nupud ei vilguks üleminekul õhus
       var vocoDuoImmediate = document.getElementById("stage-voco-duo-foot");
       if (!slide.duoSplit && vocoDuoImmediate) {
         if (vocoDuoHideTimer) clearTimeout(vocoDuoHideTimer);
         vocoDuoImmediate.classList.remove("is-visible");
-        vocoDuoHideTimer = setTimeout(function () {
-          if (!slidesData[currentIndex] || !slidesData[currentIndex].duoSplit) {
-            vocoDuoImmediate.hidden = true;
-          }
-        }, 380);
+        vocoDuoImmediate.hidden = true;
       }
 
       if (textSwapTimer) clearTimeout(textSwapTimer);

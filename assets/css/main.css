@@ -7072,9 +7072,9 @@ a:focus-visible,
   display: none !important;
 }
 
-/* Smooth üleminekud + PÕHISTACK / TEHNOLOOGIAD ülemisel ribal enne kaarte */
+/* Smooth üleminekud ilma top-asendi hüppamiseta/nuppude vilkumiseta */
 .stage-center {
-  transition: opacity 0.34s var(--ease-hx), transform 0.34s var(--ease-hx), top 0.48s var(--ease-hx);
+  transition: opacity 0.30s var(--ease-hx), transform 0.30s var(--ease-hx);
 }
 
 .stage-extra-strip {
@@ -7282,15 +7282,20 @@ a:focus-visible,
 .stage-head-group .stage-title-link::after {
   content: "" !important;
   position: absolute !important;
-  left: 0 !important;
-  right: 0 !important;
+  left: 5% !important;
+  right: 5% !important;
   bottom: -10px !important;
-  width: 100% !important;
+  width: 90% !important;
   height: 1px !important;
   margin: 0 !important;
   background: linear-gradient(90deg, transparent 0%, var(--slide-accent, #cee49f) 18%, var(--slide-accent, #cee49f) 82%, transparent 100%) !important;
   opacity: 0.72 !important;
   pointer-events: none !important;
+}
+
+/* pic 2: peida nool tiitli lõpust */
+.stage-link-arrow {
+  display: none !important;
 }
 
 .stage-head-group .stage-subtitle {
