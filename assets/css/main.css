@@ -7039,3 +7039,44 @@ a:focus-visible,
 .stage-cards .hx-ledger-cell::before {
   display: none !important;
 }
+
+/* Smooth üleminekud + PÕHISTACK / TEHNOLOOGIAD ülemisel ribal enne kaarte */
+.stage-center {
+  transition: opacity 0.34s var(--ease-hx), transform 0.34s var(--ease-hx), top 0.48s var(--ease-hx);
+}
+
+.stage-extra-strip {
+  margin: 0 0 8px 0 !important;
+  padding: 0 4px 2px !important;
+}
+
+.voco-duo-foot {
+  transition: opacity 0.36s var(--ease-hx), transform 0.36s var(--ease-hx) !important;
+}
+
+.voco-duo-foot::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(206, 228, 159, 0.24) 24%, rgba(206, 228, 159, 0.24) 76%, transparent 100%);
+  pointer-events: none;
+}
+
+/* GitHub Projektid allservas olev kerimiskutse Oskused / Huvid juurde */
+.stage-actions {
+  flex-wrap: wrap;
+}
+
+.hx-stage-link.is-scroll-prompt {
+  flex-basis: 100%;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.hx-stage-link.is-scroll-prompt + .hx-action-sep,
+.hx-action-sep:has(+ .hx-stage-link.is-scroll-prompt) {
+  display: none;
+}

@@ -337,6 +337,7 @@
     var targetColorB = [206 / 255, 228 / 255, 159 / 255];
     var textSwapTimer = null;
     var catCurtainTimer = null;
+    var vocoDuoHideTimer = null;
     var camRotX = 0;
     var camRotY = 0;
     var morphProgress = 1.0;
@@ -1161,7 +1162,7 @@
       if (shape === "systems-backbone") return 5.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
-      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace" || shape === "design-mechanics" || shape === "learning-growth") return 1.0;
+      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace" || shape === "design-mechanics" || shape === "learning-growth" || shape === "homelab-stack") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
     }
@@ -1285,31 +1286,91 @@
         return out;
       }
 
-      if (shape === "homelab-core") {
-        // Isiklik projekt 02: 3D 4-tasandiline koduserveri virn + ümbritsev AI-impulsside spiraal
-        var nStack = Math.floor(PARTICLE_COUNT * 0.64);
-        for (i = 0; i < PARTICLE_COUNT; i++) {
-          if (i < nStack) {
-            var blade = i % 4;
-            var by = -0.39 + blade * 0.26;
-            var bx = (rng() - 0.5) * 1.18;
-            var bz = (rng() - 0.5) * 0.76;
+      if (shape === "homelab-stack") {
+        // Kuidas ma õpin ja töötan?: endine Kodulabor 4-tasandiline serverivirn + spiraal (5% väiksemana)
+        var nStackOld = Math.floor(MAIN_COUNT * 0.64);
+        var sFactor = 0.95;
+        for (i = 0; i < MAIN_COUNT; i++) {
+          if (i < nStackOld) {
+            var bladeO = i % 4;
+            var byO = -0.39 + bladeO * 0.26;
+            var bxO = (rng() - 0.5) * 1.18;
+            var bzO = (rng() - 0.5) * 0.76;
             if (i % 3 !== 0) {
-              if (rng() > 0.5) bx = (bx > 0 ? 0.59 : -0.59);
-              else bz = (bz > 0 ? 0.38 : -0.38);
+              if (rng() > 0.5) bxO = (bxO > 0 ? 0.59 : -0.59);
+              else bzO = (bzO > 0 ? 0.38 : -0.38);
             }
-            out[i * 3] = bx;
-            out[i * 3 + 1] = by + (rng() - 0.5) * 0.036;
-            out[i * 3 + 2] = bz;
+            out[i * 3] = bxO * sFactor;
+            out[i * 3 + 1] = (byO + (rng() - 0.5) * 0.036) * sFactor;
+            out[i * 3 + 2] = bzO * sFactor;
           } else {
-            var hs = (i - nStack) / Math.max(1, PARTICLE_COUNT - nStack);
-            ang = hs * Math.PI * 2.0 * 3.5;
-            out[i * 3] = Math.cos(ang) * 0.94;
-            out[i * 3 + 1] = (hs - 0.5) * 1.06;
-            out[i * 3 + 2] = Math.sin(ang) * 0.94;
+            var hsO = (i - nStackOld) / Math.max(1, MAIN_COUNT - nStackOld);
+            ang = hsO * Math.PI * 2.0 * 3.5;
+            out[i * 3] = Math.cos(ang) * 0.94 * sFactor;
+            out[i * 3 + 1] = (hsO - 0.5) * 1.06 * sFactor;
+            out[i * 3 + 2] = Math.sin(ang) * 0.94 * sFactor;
           }
         }
-        shapeCache[shape] = out;
+        return out;
+      }
+
+      if (shape === "homelab-core") {
+        // Kodulabor & lokaalne AI-platvorm: avatud 3D mini-rack raam + keskne GPU/AI tuum + ühendatud satelliitsõlmed (HA/Ollama/Tailscale)
+        var nRack = Math.floor(MAIN_COUNT * 0.44);
+        var nCore = Math.floor(MAIN_COUNT * 0.70);
+        var nSat = Math.floor(MAIN_COUNT * 0.90);
+        var rw = 0.42, rh = 0.62, rd = 0.34;
+        for (i = 0; i < MAIN_COUNT; i++) {
+          if (i < nRack) {
+            var segR = i % 16;
+            var tR = rng();
+            if (segR < 4) {
+              var cx = (segR % 2 === 0 ? -rw : rw);
+              var cz = (segR < 2 ? -rd : rd);
+              out[i * 3] = cx + (rng() - 0.5) * 0.015;
+              out[i * 3 + 1] = (tR - 0.5) * 2.0 * rh;
+              out[i * 3 + 2] = cz + (rng() - 0.5) * 0.015;
+            } else {
+              var shelfIdx = Math.floor((segR - 4) / 4);
+              var sy = -rh + shelfIdx * ((2.0 * rh) / 2.0);
+              var side = (segR - 4) % 4;
+              if (side === 0) { out[i * 3] = (tR - 0.5) * 2.0 * rw; out[i * 3 + 1] = sy; out[i * 3 + 2] = -rd; }
+              else if (side === 1) { out[i * 3] = (tR - 0.5) * 2.0 * rw; out[i * 3 + 1] = sy; out[i * 3 + 2] = rd; }
+              else if (side === 2) { out[i * 3] = -rw; out[i * 3 + 1] = sy; out[i * 3 + 2] = (tR - 0.5) * 2.0 * rd; }
+              else { out[i * 3] = rw; out[i * 3 + 1] = sy; out[i * 3 + 2] = (tR - 0.5) * 2.0 * rd; }
+              out[i * 3 + 1] += (rng() - 0.5) * 0.015;
+            }
+          } else if (i < nCore) {
+            // Keskne lokaalne AI / GPU tuum
+            var uC = (i - nRack) / Math.max(1, nCore - nRack);
+            var phiC = Math.acos(1.0 - 2.0 * uC);
+            var thC = Math.PI * (1.0 + Math.sqrt(5.0)) * (i - nRack);
+            var coreR = 0.23 + ((i % 2 === 0) ? 0.03 : -0.04);
+            var sxC = Math.sin(phiC) * Math.cos(thC);
+            var syC = Math.cos(phiC);
+            var szC = Math.sin(phiC) * Math.sin(thC);
+            out[i * 3] = sxC * coreR;
+            out[i * 3 + 1] = syC * (coreR * 1.38);
+            out[i * 3 + 2] = szC * coreR;
+          } else if (i < nSat) {
+            // 2 välist satelliitsõlme (Home Assistant & Tailscale/klient)
+            var satSide = (i % 2 === 0) ? -1.0 : 1.0;
+            var angS = rng() * Math.PI * 2.0;
+            var rSat = 0.14;
+            var ox = satSide * 0.86;
+            var oy = satSide * 0.18;
+            out[i * 3] = ox + Math.cos(angS) * rSat;
+            out[i * 3 + 1] = oy + Math.sin(angS) * rSat * 0.85;
+            out[i * 3 + 2] = Math.sin(angS * 2.0) * 0.09;
+          } else {
+            // Peened andmevoolu sillad racki ja sõlmede vahel
+            var bSide = (i % 2 === 0) ? -1.0 : 1.0;
+            var tB = rng();
+            out[i * 3] = bSide * (0.42 + tB * 0.34);
+            out[i * 3 + 1] = bSide * (tB * 0.18) + Math.sin(tB * Math.PI) * 0.06;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.04;
+          }
+        }
         return out;
       }
 
@@ -1327,24 +1388,27 @@
       }
 
       if (shape === "overview-halo") {
-        // E-portfoolio ülevaate rahulik taust: keskne lugemisala on 100% puhas must, osakesed taanduvad kaugele perimeetri tähistaevasse
-        var monoOv = buildShape3D("monogram");
-        var ovCut = Math.floor(PARTICLE_COUNT * 0.96);
-        for (i = 0; i < PARTICLE_COUNT; i++) {
-          if (i < ovCut) {
-            ang = (i / ovCut) * Math.PI * 2.0 + (rng() - 0.5) * 0.08;
-            var rxO = 2.55 + rng() * 1.15;
-            var ryO = 1.55 + rng() * 0.75;
-            out[i * 3] = Math.cos(ang) * rxO;
-            out[i * 3 + 1] = Math.sin(ang) * ryO;
-            out[i * 3 + 2] = -2.3 - rng() * 1.5;
+        // Mida olen VOCO's õppinud?: puhas 3D osakeste riba/laine, mis eraldab ülemist 75% ja alumist 25% sektsiooni
+        var nRibbon = Math.floor(MAIN_COUNT * 0.76);
+        for (i = 0; i < MAIN_COUNT; i++) {
+          if (i < nRibbon) {
+            var uRib = rng();
+            var rx = (uRib - 0.5) * 4.55;
+            var rowRib = (i % 7) - 3;
+            var waveY = Math.sin(rx * 1.45 + rowRib * 0.42) * 0.055 + Math.cos(rx * 0.75) * 0.025;
+            out[i * 3] = rx;
+            out[i * 3 + 1] = -0.39 + rowRib * 0.017 + waveY + (rng() - 0.5) * 0.018;
+            out[i * 3 + 2] = Math.cos(rx * 1.8 + rowRib * 0.35) * 0.22 + (rng() - 0.5) * 0.04;
           } else {
-            out[i * 3] = monoOv[i * 3] * 1.15;
-            out[i * 3 + 1] = monoOv[i * 3 + 1] * 1.15;
-            out[i * 3 + 2] = -1.6 - rng() * 0.9;
+            // Hõre perimeetri tähtedeväli kaugemal tagaplaanil
+            ang = rng() * Math.PI * 2.0;
+            var rxO = 1.95 + rng() * 1.35;
+            var ryO = 1.05 + rng() * 0.85;
+            out[i * 3] = Math.cos(ang) * rxO;
+            out[i * 3 + 1] = Math.sin(ang) * ryO + 0.12;
+            out[i * 3 + 2] = -1.65 - rng() * 1.25;
           }
         }
-        shapeCache[shape] = out;
         return out;
       }
 
@@ -2177,7 +2241,7 @@
     }
 
     setTimeout(function () {
-      ["systems-backbone", "learning-growth", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "tree", "topology", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
+      ["systems-backbone", "learning-growth", "homelab-stack", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "tree", "topology", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);
@@ -2206,7 +2270,7 @@
         toMode = nextMode;
         toObjLift = newLift;
         morphProgress = 0.0;
-        morphDuration = isCategorySwitch ? 1.55 : 1.25;
+        morphDuration = isCategorySwitch ? 1.38 : 1.12;
         morphDir = goingDown ? 1.0 : -1.0;
         morphCategoryWarp = isCategorySwitch ? 1.0 : 0.0;
       }
@@ -2285,11 +2349,11 @@
       }
 
       var rgb = activeShape === "overview-halo"
-        ? (currentTheme() === "light" ? [140, 145, 138] : [78, 86, 82])
+        ? (currentTheme() === "light" ? [140, 145, 138] : [132, 146, 134])
         : (slide.color ? hexToRgb(slide.color) : (currentTheme() === "light" ? [28, 26, 23] : [234, 237, 242]));
       targetColorA = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
       var rgbB = activeShape === "overview-halo"
-        ? (currentTheme() === "light" ? [120, 132, 118] : [98, 112, 96])
+        ? (currentTheme() === "light" ? [120, 132, 118] : [188, 214, 152])
         : ((activeShape === "monogram" || activeShape === "systems-backbone")
           ? (currentTheme() === "light" ? [56, 102, 46] : [206, 228, 159])
           : [Math.min(255, rgb[0] + 45), Math.min(255, rgb[1] + 45), Math.min(255, rgb[2] + 45)]);
@@ -2483,6 +2547,7 @@
         }
         var vocoDuoEl = document.getElementById("stage-voco-duo-foot");
         if (slide.duoSplit && slide.duoFoot) {
+          if (vocoDuoHideTimer) clearTimeout(vocoDuoHideTimer);
           if (!vocoDuoEl) {
             vocoDuoEl = document.createElement("div");
             vocoDuoEl.id = "stage-voco-duo-foot";
@@ -2500,10 +2565,13 @@
           var duoBtn = document.getElementById("voco-duo-enter");
           if (duoBtn) duoBtn.addEventListener("click", function () { applySlide(9, false); });
           void vocoDuoEl.offsetWidth;
-          vocoDuoEl.classList.add("is-visible");
+          requestAnimationFrame(function () {
+            if (slidesData[currentIndex] && slidesData[currentIndex].duoSplit) {
+              vocoDuoEl.classList.add("is-visible");
+            }
+          });
         } else if (vocoDuoEl) {
           vocoDuoEl.classList.remove("is-visible");
-          vocoDuoEl.hidden = true;
         }
         if (centerActions) {
           if (hasActions) {
@@ -2577,13 +2645,25 @@
         }
       }
 
+      // Peida alumine duo-riba KOHE slaidilt lahkudes, et see ei jääks ülemineku ajaks õhku rippuma
+      var vocoDuoImmediate = document.getElementById("stage-voco-duo-foot");
+      if (!slide.duoSplit && vocoDuoImmediate) {
+        if (vocoDuoHideTimer) clearTimeout(vocoDuoHideTimer);
+        vocoDuoImmediate.classList.remove("is-visible");
+        vocoDuoHideTimer = setTimeout(function () {
+          if (!slidesData[currentIndex] || !slidesData[currentIndex].duoSplit) {
+            vocoDuoImmediate.hidden = true;
+          }
+        }, 380);
+      }
+
       if (textSwapTimer) clearTimeout(textSwapTimer);
       if (instant || prefersReduced || !centerWrap) {
         updateCenterDom();
       } else {
         centerWrap.classList.remove("is-particle-emerge");
         centerWrap.classList.add("is-transitioning");
-        textSwapTimer = setTimeout(updateCenterDom, categoryChanged ? 320 : 250);
+        textSwapTimer = setTimeout(updateCenterDom, categoryChanged ? 280 : 210);
       }
 
       var isFirstSlide = currentIndex === 0;
