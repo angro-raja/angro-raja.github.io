@@ -6961,6 +6961,10 @@ a:focus-visible,
   transform: translateY(1px);
 }
 
+.stage-rail.is-voco-focus #rail-track-fill-home {
+  opacity: 0 !important;
+}
+
 .stage-rail.is-voco-focus #rail-voco-btn {
   color: #ffffff !important;
   opacity: 1 !important;
@@ -6985,6 +6989,10 @@ a:focus-visible,
 .stage-rail.is-voco-focus #rail-home-sublist > .rail-group:first-child .rail-sub-btn:not(#rail-voco-btn):hover {
   filter: blur(0) !important;
   opacity: 0.92 !important;
+}
+
+.stage-rail.is-voco-focus #rail-track-fill-home {
+  opacity: 0 !important;
 }
 
 .stage-rail.is-voco-focus #rail-voco-btn {
@@ -7262,7 +7270,7 @@ a:focus-visible,
 
 .stage-head-group .stage-title .hx-serif,
 .stage-head-group .stage-title-link .hx-serif {
-  margin-left: 0.24em !important;
+  margin-left: 0.14em !important;
 }
 
 .stage-head-group .stage-title[hidden],
@@ -7322,6 +7330,36 @@ a:focus-visible,
     width: 52px;
     margin: 9px auto 0;
   }
+}
+
+/* Ajutine Linux 3D kujutise valija (preview) */
+.shape-choice-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.shape-choice-btn {
+  padding: 5px 11px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 99px;
+  border: 1px solid rgba(110, 207, 178, 0.32);
+  background: rgba(10, 14, 14, 0.55);
+  color: rgba(235, 238, 242, 0.78);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.shape-choice-btn:hover,
+.shape-choice-btn.is-active {
+  border-color: #6ecfb2;
+  background: rgba(110, 207, 178, 0.16);
+  color: #6ecfb2;
 }
 
 /* Peida kategooria ülemineku floating-riba täielikult (põhjustas kerimisel õhku jäämise glitchi) */

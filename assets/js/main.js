@@ -966,6 +966,8 @@
         "    p.yz = mat2(cx6, -sx6, sx6, cx6) * p.yz;" +
         "    float cy6 = cos(rY6), sy6 = sin(rY6);" +
         "    p.xz = mat2(cy6, -sy6, sy6, cy6) * p.xz;" +
+        "    p.y += sin(uTime * 0.62) * 0.032 + sin(raw.x * 2.4 - uTime * 1.35) * 0.024;" +
+        "    p *= 1.0 + sin(uTime * 1.15 + raw.x * 2.1) * 0.028;" +
         "    p.x += uRotY * 0.22;" +
         "    gOut = smoothstep(0.45, 1.0, sin(raw.x * 2.2 - uTime * 1.4)) * 0.26;" +
         "  } else if (m < 7.5) {" +
@@ -1236,7 +1238,7 @@
       if (shape === "fitness-barbell") return 8.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
-      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "daw-workspace" || shape === "design-mechanics" || shape === "homelab-stack" || shape === "homelab-core") return 1.0;
+      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "linux-var-1" || shape === "linux-var-2" || shape === "linux-var-3" || shape === "smart-home" || shape === "graphic-design" || shape === "daw-workspace" || shape === "design-mechanics" || shape === "homelab-stack" || shape === "homelab-core") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
     }
@@ -1859,6 +1861,94 @@
           out[i * 3 + 2] = (rng() - 0.5) * (winHalfZ * 2.0);
         }
         shapeCache[shape] = out;
+        return out;
+      }
+
+      if (shape === "linux-var-1") {
+        // Linux Variant 1: 3D Debian Swirl spiraal (minimalistlik, koheselt äratuntav)
+        for (i = 0; i < MAIN_COUNT; i++) {
+          var uSw = i / MAIN_COUNT;
+          var angSw = uSw * Math.PI * 4.2 - 0.6;
+          var rSw = 0.08 + Math.pow(uSw, 0.92) * 0.64;
+          var thick = (0.018 + (1.0 - uSw) * 0.055) * (rng() - 0.5) * 2.0;
+          out[i * 3] = Math.cos(angSw) * (rSw + thick);
+          out[i * 3 + 1] = Math.sin(angSw) * (rSw + thick) * 1.06 + (uSw > 0.72 ? (uSw - 0.72) * -0.45 : 0.0);
+          out[i * 3 + 2] = Math.sin(angSw * 1.5) * 0.14 + (rng() - 0.5) * 0.04;
+        }
+        return out;
+      }
+
+      if (shape === "linux-var-2") {
+        // Linux Variant 2: 3D käsurea terminaliaken päisenuppude ja ">_" promptiga
+        var nWin = Math.floor(MAIN_COUNT * 0.66);
+        var nHead = Math.floor(MAIN_COUNT * 0.78);
+        for (i = 0; i < MAIN_COUNT; i++) {
+          if (i < nWin) {
+            var eW = i % 4;
+            var tW = (rng() - 0.5) * 2.0;
+            var ww = 0.76, wh = 0.48;
+            if (eW === 0) { out[i * 3] = tW * ww; out[i * 3 + 1] = wh; }
+            else if (eW === 1) { out[i * 3] = tW * ww; out[i * 3 + 1] = -wh; }
+            else if (eW === 2) { out[i * 3] = -ww; out[i * 3 + 1] = tW * wh; }
+            else { out[i * 3] = ww; out[i * 3 + 1] = tW * wh; }
+            out[i * 3 + 2] = (rng() - 0.5) * 0.08;
+          } else if (i < nHead) {
+            if (i % 4 === 0) {
+              var dIdx = i % 3;
+              var da = rng() * Math.PI * 2.0;
+              var dr = rng() * 0.032;
+              out[i * 3] = -0.60 + dIdx * 0.11 + Math.cos(da) * dr;
+              out[i * 3 + 1] = 0.36 + Math.sin(da) * dr;
+            } else {
+              out[i * 3] = (rng() - 0.5) * 1.50;
+              out[i * 3 + 1] = 0.25 + (rng() - 0.5) * 0.012;
+            }
+            out[i * 3 + 2] = 0.04;
+          } else {
+            var tPr = rng();
+            var segP = i % 3;
+            if (segP === 0) { out[i * 3] = -0.44 + tPr * 0.22; out[i * 3 + 1] = 0.06 - tPr * 0.16; }
+            else if (segP === 1) { out[i * 3] = -0.44 + tPr * 0.22; out[i * 3 + 1] = -0.26 + tPr * 0.16; }
+            else { out[i * 3] = -0.10 + tPr * 0.34; out[i * 3 + 1] = -0.26; }
+            out[i * 3] += (rng() - 0.5) * 0.014;
+            out[i * 3 + 1] += (rng() - 0.5) * 0.014;
+            out[i * 3 + 2] = 0.05;
+          }
+        }
+        return out;
+      }
+
+      if (shape === "linux-var-3") {
+        // Linux Variant 3: 3D Docker/konteinerite kuubikukobar (3x2 konteinerit ühel alusplaadil)
+        var nPl = Math.floor(MAIN_COUNT * 0.18);
+        for (i = 0; i < MAIN_COUNT; i++) {
+          if (i < nPl) {
+            out[i * 3] = (rng() - 0.5) * 1.48;
+            out[i * 3 + 1] = -0.28 + (rng() - 0.5) * 0.015;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.56;
+          } else {
+            var boxIdx = i % 5;
+            var col = boxIdx < 3 ? boxIdx : (boxIdx - 3 + 0.5);
+            var row = boxIdx < 3 ? 0 : 1;
+            var cxB = -0.44 + col * 0.44;
+            var cyB = -0.06 + row * 0.38;
+            var hwB = 0.17, hhB = 0.14, hdB = 0.18;
+            var eC = Math.floor(rng() * 12);
+            var tC = rng();
+            if (eC === 0) { out[i * 3] = cxB - hwB + tC * 2 * hwB; out[i * 3 + 1] = cyB + hhB; out[i * 3 + 2] = hdB; }
+            else if (eC === 1) { out[i * 3] = cxB - hwB + tC * 2 * hwB; out[i * 3 + 1] = cyB + hhB; out[i * 3 + 2] = -hdB; }
+            else if (eC === 2) { out[i * 3] = cxB - hwB + tC * 2 * hwB; out[i * 3 + 1] = cyB - hhB; out[i * 3 + 2] = hdB; }
+            else if (eC === 3) { out[i * 3] = cxB - hwB + tC * 2 * hwB; out[i * 3 + 1] = cyB - hhB; out[i * 3 + 2] = -hdB; }
+            else if (eC === 4) { out[i * 3] = cxB - hwB; out[i * 3 + 1] = cyB - hhB + tC * 2 * hhB; out[i * 3 + 2] = hdB; }
+            else if (eC === 5) { out[i * 3] = cxB + hwB; out[i * 3 + 1] = cyB - hhB + tC * 2 * hhB; out[i * 3 + 2] = hdB; }
+            else if (eC === 6) { out[i * 3] = cxB - hwB; out[i * 3 + 1] = cyB - hhB + tC * 2 * hhB; out[i * 3 + 2] = -hdB; }
+            else if (eC === 7) { out[i * 3] = cxB + hwB; out[i * 3 + 1] = cyB - hhB + tC * 2 * hhB; out[i * 3 + 2] = -hdB; }
+            else if (eC === 8) { out[i * 3] = cxB - hwB; out[i * 3 + 1] = cyB + hhB; out[i * 3 + 2] = -hdB + tC * 2 * hdB; }
+            else if (eC === 9) { out[i * 3] = cxB + hwB; out[i * 3 + 1] = cyB + hhB; out[i * 3 + 2] = -hdB + tC * 2 * hdB; }
+            else if (eC === 10) { out[i * 3] = cxB - hwB; out[i * 3 + 1] = cyB - hhB; out[i * 3 + 2] = -hdB + tC * 2 * hdB; }
+            else { out[i * 3] = cxB + hwB; out[i * 3 + 1] = cyB - hhB; out[i * 3 + 2] = -hdB + tC * 2 * hdB; }
+          }
+        }
         return out;
       }
 
@@ -2745,9 +2835,29 @@
           vocoDuoEl.classList.remove("is-visible");
         }
         if (centerActions) {
-          if (hasActions) {
+          var hasChoices = Array.isArray(slide.shapeChoices) && slide.shapeChoices.length > 0;
+          if (hasActions || hasChoices) {
             centerActions.hidden = false;
             centerActions.innerHTML = "";
+            if (hasChoices) {
+              var chWrap = document.createElement("div");
+              chWrap.className = "shape-choice-bar";
+              slide.shapeChoices.forEach(function (ch) {
+                var cb = document.createElement("button");
+                cb.type = "button";
+                cb.className = "shape-choice-btn mono" + (activeShape === ch.shape ? " is-active" : "");
+                cb.textContent = ch.label;
+                cb.addEventListener("click", function () {
+                  slide.shape = ch.shape;
+                  activeShape = ch.shape;
+                  setWebGLTargets(ch.shape, shapeLiftForSlide, false, false, true);
+                  chWrap.querySelectorAll(".shape-choice-btn").forEach(function (b) { b.classList.remove("is-active"); });
+                  cb.classList.add("is-active");
+                });
+                chWrap.appendChild(cb);
+              });
+              centerActions.appendChild(chWrap);
+            }
             slide.actions.forEach(function (act, aIdx) {
               if (aIdx > 0) {
                 var sep = document.createElement("span");
