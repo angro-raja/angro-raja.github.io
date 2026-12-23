@@ -951,7 +951,6 @@
         "    p.yz = mat2(cx5, -sx5, sx5, cx5) * p.yz;" +
         "    gOut = smoothstep(0.55, 1.0, sin(raw.x * 2.4 - uTime * 1.65)) * 0.34 + isCore * 0.28;" +
         "  } else {" +
-        "    // AI-agendid: sujuv võrguvoog (LLM tuum <-> API mudelid <-> lokaalsed serverid)" +
         "    float rY6 = sin(uTime * 0.20) * 0.28 + uRotY * 0.72;" +
         "    float rX6 = 0.16 + sin(uTime * 0.24) * 0.06 + uRotX * 0.42;" +
         "    float cy6 = cos(rY6), sy6 = sin(rY6);" +
