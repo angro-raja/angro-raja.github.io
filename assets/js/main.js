@@ -1940,34 +1940,24 @@
       }
 
       if (shape === "learning-growth") {
-        // Kes ma olen?: pehmem, kohevam ("fluffy") osakestest 3D DNA topeltheeliks
-        var nStrands = Math.floor(MAIN_COUNT * 0.64);
-        var nRungs = Math.floor(MAIN_COUNT * 0.88);
+        // Kes ma olen?: paksud, selged, ilma üleliigse taustapilveta DNA topeltheeliksi jooned
+        var nStrands = Math.floor(MAIN_COUNT * 0.74);
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nStrands) {
             var uD = (i / nStrands);
             var strand = (i % 2 === 0) ? 0.0 : Math.PI;
             var angD = uD * Math.PI * 3.8 + strand;
-            var fuzz = (rng() - 0.5) * 0.078;
-            out[i * 3] = (uD - 0.5) * 2.34 + (rng() - 0.5) * 0.025;
-            out[i * 3 + 1] = Math.sin(angD) * 0.34 + fuzz;
-            out[i * 3 + 2] = Math.cos(angD) * 0.34 + (rng() - 0.5) * 0.078;
-          } else if (i < nRungs) {
+            out[i * 3] = (uD - 0.5) * 2.34 + (rng() - 0.5) * 0.022;
+            out[i * 3 + 1] = Math.sin(angD) * 0.34 + (rng() - 0.5) * 0.056;
+            out[i * 3 + 2] = Math.cos(angD) * 0.34 + (rng() - 0.5) * 0.056;
+          } else {
             var rung = Math.floor(rng() * 14);
             var uR = (rung + 0.5) / 14;
             var angR = uR * Math.PI * 3.8;
             var tR = (rng() - 0.5) * 2.0;
-            out[i * 3] = (uR - 0.5) * 2.34 + (rng() - 0.5) * 0.028;
-            out[i * 3 + 1] = Math.sin(angR) * 0.34 * tR + (rng() - 0.5) * 0.042;
-            out[i * 3 + 2] = Math.cos(angR) * 0.34 * tR + (rng() - 0.5) * 0.042;
-          } else {
-            // Õrn kohev osakestepilv DNA ümber
-            var uAura = rng();
-            var angA = rng() * Math.PI * 2.0;
-            var rA = 0.36 + rng() * 0.24;
-            out[i * 3] = (uAura - 0.5) * 2.5;
-            out[i * 3 + 1] = Math.sin(angA) * rA;
-            out[i * 3 + 2] = Math.cos(angA) * rA;
+            out[i * 3] = (uR - 0.5) * 2.34 + (rng() - 0.5) * 0.02;
+            out[i * 3 + 1] = Math.sin(angR) * 0.34 * tR + (rng() - 0.5) * 0.03;
+            out[i * 3 + 2] = Math.cos(angR) * 0.34 * tR + (rng() - 0.5) * 0.03;
           }
         }
         return out;
@@ -2037,14 +2027,14 @@
           if (i < nCore) {
             phi = Math.acos(1 - (2 * (i + 0.5)) / nCore);
             theta = Math.PI * (1 + Math.sqrt(5)) * i;
-            r = 0.35 + (rng() - 0.5) * 0.03;
+            r = 0.33 + (rng() - 0.5) * 0.028;
             out[i * 3] = r * Math.sin(phi) * Math.cos(theta);
             out[i * 3 + 1] = r * Math.cos(phi);
             out[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
           } else if (i < nOrbits) {
             var oIdx = i % 3;
             var uO = ((i - nCore) / Math.max(1, nOrbits - nCore)) * Math.PI * 2.0 * 3.0;
-            var rO = 0.56 + oIdx * 0.11 + (rng() - 0.5) * 0.012;
+            var rO = 0.68 + oIdx * 0.13 + (rng() - 0.5) * 0.012;
             var ox = Math.cos(uO) * rO;
             var oy = Math.sin(uO) * rO;
             var oz = (rng() - 0.5) * 0.012;
@@ -2060,7 +2050,7 @@
             var sIdx = i % 6;
             var oS = sIdx % 3;
             var angS = (sIdx < 3 ? 0.0 : Math.PI) + 0.55 * oS;
-            var rS = 0.56 + oS * 0.11;
+            var rS = 0.68 + oS * 0.13;
             var sx0 = Math.cos(angS) * rS;
             var sy0 = Math.sin(angS) * rS;
             var sz0 = 0.0;
@@ -2239,36 +2229,52 @@
       }
 
       if (shape === "smart-home") {
-        out = sampleExtruded3D(function (octx, ow, oh) {
-          octx.lineWidth = 20;
-          octx.lineCap = "round";
-          octx.lineJoin = "round";
-          octx.beginPath();
-          octx.moveTo(ow * 0.14, oh * 0.50);
-          octx.lineTo(ow * 0.50, oh * 0.14);
-          octx.lineTo(ow * 0.86, oh * 0.50);
-          octx.lineTo(ow * 0.77, oh * 0.50);
-          octx.lineTo(ow * 0.77, oh * 0.86);
-          octx.lineTo(ow * 0.23, oh * 0.86);
-          octx.lineTo(ow * 0.23, oh * 0.50);
-          octx.closePath();
-          octx.stroke();
-          octx.lineWidth = 14;
-          octx.beginPath();
-          octx.moveTo(ow * 0.50, oh * 0.84);
-          octx.lineTo(ow * 0.50, oh * 0.42);
-          octx.moveTo(ow * 0.50, oh * 0.68);
-          octx.lineTo(ow * 0.36, oh * 0.54);
-          octx.moveTo(ow * 0.50, oh * 0.62);
-          octx.lineTo(ow * 0.64, oh * 0.48);
-          octx.stroke();
-          [[0.50, 0.38], [0.34, 0.52], [0.66, 0.46]].forEach(function (nd) {
-            octx.beginPath();
-            octx.arc(ow * nd[0], oh * nd[1], 16, 0, Math.PI * 2);
-            octx.fill();
-          });
-        }, PARTICLE_COUNT, 0.76, 0.66, 0.22, 400, 360, 0.0);
-        shapeCache[shape] = out;
+        // Koduautomaatika: puhas 3D nutikodu ikoon (viilkatusega maja + 3 kiirgavat Wi-Fi/Zigbee kaare lainet katuse kohal)
+        var nHouse = Math.floor(MAIN_COUNT * 0.62);
+        var nWifi = Math.floor(MAIN_COUNT * 0.90);
+        for (i = 0; i < MAIN_COUNT; i++) {
+          if (i < nHouse) {
+            var part = i % 10;
+            var tH = rng();
+            if (part < 2) {
+              out[i * 3] = -0.66 + tH * 0.66;
+              out[i * 3 + 1] = 0.04 + tH * 0.44;
+            } else if (part < 4) {
+              out[i * 3] = tH * 0.66;
+              out[i * 3 + 1] = 0.48 - tH * 0.44;
+            } else if (part === 4) {
+              out[i * 3] = -0.48;
+              out[i * 3 + 1] = -0.46 + tH * 0.62;
+            } else if (part === 5) {
+              out[i * 3] = 0.48;
+              out[i * 3 + 1] = -0.46 + tH * 0.62;
+            } else if (part < 8) {
+              out[i * 3] = -0.48 + tH * 0.96;
+              out[i * 3 + 1] = -0.46;
+            } else {
+              var dPart = Math.floor(rng() * 3);
+              if (dPart === 0) { out[i * 3] = -0.14; out[i * 3 + 1] = -0.46 + tH * 0.36; }
+              else if (dPart === 1) { out[i * 3] = 0.14; out[i * 3 + 1] = -0.46 + tH * 0.36; }
+              else { out[i * 3] = -0.14 + tH * 0.28; out[i * 3 + 1] = -0.10; }
+            }
+            out[i * 3] += (rng() - 0.5) * 0.015;
+            out[i * 3 + 1] += (rng() - 0.5) * 0.015;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.10;
+          } else if (i < nWifi) {
+            var arc = i % 3;
+            var rW = 0.22 + arc * 0.16;
+            var aW = Math.PI * 0.22 + rng() * Math.PI * 0.56;
+            out[i * 3] = Math.cos(aW) * rW;
+            out[i * 3 + 1] = 0.42 + Math.sin(aW) * rW;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.05;
+          } else {
+            var angN = rng() * Math.PI * 2.0;
+            var rN = rng() * 0.07;
+            out[i * 3] = Math.cos(angN) * rN;
+            out[i * 3 + 1] = 0.10 + Math.sin(angN) * rN;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.04;
+          }
+        }
         return out;
       }
 

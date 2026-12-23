@@ -7259,6 +7259,11 @@ a:focus-visible,
   margin-right: auto !important;
 }
 
+.stage-head-group .stage-title[hidden],
+.stage-head-group .stage-title-link[hidden] {
+  display: none !important;
+}
+
 .stage-head-group .stage-title::after,
 .stage-head-group .stage-title-link::after {
   content: "" !important;
