@@ -971,7 +971,7 @@
         "    float radA = length(raw.xz);" +
         "    float isSpiral = smoothstep(0.44, 0.56, radA);" +
         "    if (isSpiral > 0.01) {" +
-        "      float rollA = uTime * 0.68 * isSpiral;" +
+        "      float rollA = -uTime * 0.68 * isSpiral;" +
         "      float crA = cos(rollA), srA = sin(rollA);" +
         "      p.yz = mat2(crA, -srA, srA, crA) * p.yz;" +
         "    }" +
@@ -2030,33 +2030,52 @@
       }
 
       if (shape === "ai-agents") {
-        var nCore = Math.floor(PARTICLE_COUNT * 0.42);
-        var nHelix = Math.floor(PARTICLE_COUNT * 0.36);
-        for (i = 0; i < PARTICLE_COUNT; i++) {
+        // Keskne Fibonacci orb + 3 kaldus güroskoopset orbiidirõngast & 6 väikest agendisõlme
+        var nCore = Math.floor(MAIN_COUNT * 0.42);
+        var nOrbits = Math.floor(MAIN_COUNT * 0.88);
+        for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nCore) {
             phi = Math.acos(1 - (2 * (i + 0.5)) / nCore);
             theta = Math.PI * (1 + Math.sqrt(5)) * i;
-            r = 0.38 + (rng() - 0.5) * 0.04;
+            r = 0.35 + (rng() - 0.5) * 0.03;
             out[i * 3] = r * Math.sin(phi) * Math.cos(theta);
             out[i * 3 + 1] = r * Math.cos(phi);
             out[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-          } else if (i < nCore + nHelix) {
-            var strand = i % 2 === 0 ? 0 : Math.PI;
-            u = ((i - nCore) / nHelix) * Math.PI * 6.0;
-            r = 0.66 + (rng() - 0.5) * 0.045;
-            out[i * 3] = Math.cos(u + strand) * r;
-            out[i * 3 + 1] = (((i - nCore) / nHelix) - 0.5) * 1.08;
-            out[i * 3 + 2] = Math.sin(u + strand) * r;
+          } else if (i < nOrbits) {
+            var oIdx = i % 3;
+            var uO = ((i - nCore) / Math.max(1, nOrbits - nCore)) * Math.PI * 2.0 * 3.0;
+            var rO = 0.56 + oIdx * 0.11 + (rng() - 0.5) * 0.012;
+            var ox = Math.cos(uO) * rO;
+            var oy = Math.sin(uO) * rO;
+            var oz = (rng() - 0.5) * 0.012;
+            var tX = (oIdx === 0 ? 0.58 : (oIdx === 1 ? -0.68 : 1.18));
+            var tZ = oIdx * 1.05;
+            var y1 = oy * Math.cos(tX) - oz * Math.sin(tX);
+            var z1 = oy * Math.sin(tX) + oz * Math.cos(tX);
+            out[i * 3] = ox * Math.cos(tZ) - y1 * Math.sin(tZ);
+            out[i * 3 + 1] = ox * Math.sin(tZ) + y1 * Math.cos(tZ);
+            out[i * 3 + 2] = z1;
           } else {
-            phi = Math.acos(1 - 2 * rng());
-            theta = rng() * Math.PI * 2;
-            r = 0.78 + (rng() - 0.5) * 0.035;
-            out[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-            out[i * 3 + 1] = r * Math.cos(phi);
-            out[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+            // 6 väikest agendi-satelliitsõlme orbiitidel
+            var sIdx = i % 6;
+            var oS = sIdx % 3;
+            var angS = (sIdx < 3 ? 0.0 : Math.PI) + 0.55 * oS;
+            var rS = 0.56 + oS * 0.11;
+            var sx0 = Math.cos(angS) * rS;
+            var sy0 = Math.sin(angS) * rS;
+            var sz0 = 0.0;
+            var tXs = (oS === 0 ? 0.58 : (oS === 1 ? -0.68 : 1.18));
+            var tZs = oS * 1.05;
+            var sy1 = sy0 * Math.cos(tXs) - sz0 * Math.sin(tXs);
+            var sz1 = sy0 * Math.sin(tXs) + sz0 * Math.cos(tXs);
+            var pPhi = Math.acos(1 - 2 * rng());
+            var pTh = rng() * Math.PI * 2;
+            var pr = rng() * 0.045;
+            out[i * 3] = sx0 * Math.cos(tZs) - sy1 * Math.sin(tZs) + pr * Math.sin(pPhi) * Math.cos(pTh);
+            out[i * 3 + 1] = sx0 * Math.sin(tZs) + sy1 * Math.cos(tZs) + pr * Math.cos(pPhi);
+            out[i * 3 + 2] = sz1 + pr * Math.sin(pPhi) * Math.sin(pTh);
           }
         }
-        shapeCache[shape] = out;
         return out;
       }
 
