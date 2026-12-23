@@ -6419,3 +6419,136 @@ body.is-stage-light-slide .menu-toggle span {
     align-items: center;
   }
 }
+
+/* Koduautomaatika: arhitektuuriskeem, ressursigraafikud ja 2027 planeerimisdokument */
+.ha-plan-flow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  gap: 8px;
+  align-items: stretch;
+  margin: 12px 0 14px;
+}
+
+.ha-plan-node {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.ha-plan-node.is-core {
+  border-color: color-mix(in srgb, var(--slide-accent, #5ec2b7) 58%, transparent);
+  background: color-mix(in srgb, var(--slide-accent, #5ec2b7) 8%, transparent);
+}
+
+.ha-plan-node .mono {
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  opacity: 0.72;
+}
+
+.ha-plan-node strong {
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.ha-plan-node span:last-child {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.ha-plan-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--slide-accent, #5ec2b7);
+  opacity: 0.85;
+}
+
+.ha-plan-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ha-plan-chart-card {
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.ha-plan-chart-title {
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.ha-bar-row {
+  display: grid;
+  grid-template-columns: 118px 1fr 56px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 10px;
+}
+
+.ha-bar-row:last-child {
+  margin-bottom: 0;
+}
+
+.ha-bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.ha-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(94, 194, 183, 0.65), #cee49f);
+}
+
+.ha-bar-fill.is-accent {
+  background: linear-gradient(90deg, #5ec2b7, #7eb3f0);
+}
+
+.ha-plan-table {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ha-plan-tr {
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 11.5px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ha-plan-tr:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.ha-plan-tr .mono {
+  font-size: 9px;
+  opacity: 0.72;
+}
+
+.ha-status {
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, #5ec2b7 45%, transparent);
+  border-radius: 4px;
+  color: #5ec2b7;
+}
