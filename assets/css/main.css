@@ -7391,6 +7391,30 @@ a:focus-visible,
   display: none !important;
 }
 
+/* Kontakt (pic 3): hall, ilma alakriipsuta CV-link eraldatult TAGASI ÜLES osast + alumine plokk kõrgemal */
+.hx-stage-link.is-subtle-gray {
+  color: rgba(185, 192, 200, 0.72) !important;
+  border: 0 !important;
+  margin-bottom: 18px !important;
+}
+
+.hx-stage-link.is-subtle-gray::after {
+  display: none !important;
+}
+
+.hx-stage-link.is-subtle-gray:hover {
+  color: #e6eaee !important;
+}
+
+.ennisz-stage.is-contact-active .stage-center {
+  top: 42% !important;
+}
+
+.stage-actions.is-between-sub-strip {
+  margin: 12px 0 14px !important;
+  justify-content: center !important;
+}
+
 /* Keela horisontaalne sidescroll kogu saidil */
 html, body, .stage-side-inner, .stage-side-body {
   overflow-x: hidden !important;

@@ -1035,11 +1035,12 @@
         "  } else if (m < 10.5) {" +
         "    float isMid = step(abs(raw.y), 0.055) * step(abs(raw.x), 0.36);" +
         "    if (isMid > 0.5) {" +
-        "      float scan = fract((raw.x + 0.36) / 0.72 - uTime * 0.58);" +
-        "      float beat = smoothstep(0.0, 0.06, scan) * (1.0 - smoothstep(0.06, 0.14, scan)) * 0.19;" +
-        "      float dip = smoothstep(0.12, 0.16, scan) * (1.0 - smoothstep(0.16, 0.22, scan)) * -0.09;" +
+        "      float rndGate = smoothstep(0.35, 0.92, sin(uTime * 1.9 + 0.7) * sin(uTime * 0.73 + 2.1));" +
+        "      float scan = fract((raw.x + 0.36) / 0.72 - uTime * (0.48 + 0.14 * sin(uTime * 0.43)));" +
+        "      float beat = rndGate * smoothstep(0.0, 0.055, scan) * (1.0 - smoothstep(0.055, 0.13, scan)) * 0.22;" +
+        "      float dip = rndGate * smoothstep(0.11, 0.15, scan) * (1.0 - smoothstep(0.15, 0.21, scan)) * -0.10;" +
         "      p.y += beat + dip;" +
-        "      gOut = (beat * 2.4) + 0.18;" +
+        "      gOut = (beat * 2.5) + 0.18;" +
         "    }" +
         "    float rY10 = sin(uTime * 0.28) * 0.24 + uRotY * 0.65;" +
         "    float rX10 = cos(uTime * 0.24) * 0.08 + uRotX * 0.45;" +
@@ -1048,14 +1049,15 @@
         "    float cx10 = cos(rX10), sx10 = sin(rX10);" +
         "    p.yz = mat2(cx10, -sx10, sx10, cx10) * p.yz;" +
         "  } else if (m < 11.5) {" +
-        "    float distC = length(raw.xy);" +
+        "    float isChipWaveRing = step(0.75, aMeta.x) * (1.0 - step(0.8799, aMeta.x));" +
         "    float cyc = mod(uSlideAge, 5.0);" +
-        "    float ringR = (cyc / 1.55) * 0.92;" +
-        "    float pulseMask = step(cyc, 1.55) * (1.0 - smoothstep(0.95, 1.55, cyc));" +
-        "    float chipWave = pulseMask * smoothstep(0.0, 0.08, 0.13 - abs(distC - ringR));" +
-        "    p.xy *= 1.0 + chipWave * 0.055;" +
-        "    p.z += chipWave * 0.08;" +
-        "    gOut += chipWave * 1.4;" +
+        "    float activeW = step(cyc, 1.9);" +
+        "    float progW = clamp(cyc / 1.9, 0.0, 1.0);" +
+        "    if (isChipWaveRing > 0.5) {" +
+        "      p.xy = raw.xy * mix(0.32, 1.72, progW);" +
+        "      p.z = raw.z + sin(progW * 3.14159) * 0.12;" +
+        "      gOut += activeW * (1.0 - progW) * 1.45;" +
+        "    }" +
         "    float rY11 = sin(uTime * 0.34) * 0.26 + uRotY * 0.72;" +
         "    float rX11 = cos(uTime * 0.28) * 0.12 + uRotX * 0.50;" +
         "    float cy11 = cos(rY11), sy11 = sin(rY11);" +
@@ -1175,30 +1177,29 @@
         "  float depthFade = clamp((persp - 0.35) * 1.35, 0.38, 1.0);" +
         "  float mainAlpha = depthFade * (0.76 + aMeta.w * 0.24 + glint * 0.38) * (1.0 - unlit);" +
         "  float bgAlpha = (0.19 + fract(pHash * 13.7) * 0.20 + arc * 0.10) * (1.0 - unlit * 0.6);" +
-        "  vAlpha = mix(mainAlpha, bgAlpha, isBgF);" +
+        "  float chipFade = 1.0;" +
+        "  if (isChipTo > 0.5 && chipWavePt > 0.5) { float ccF = mod(uSlideAge, 5.0); chipFade = step(ccF, 1.9) * (1.0 - smoothstep(0.75, 1.9, ccF)); }" +
+        "  vAlpha = mix(mainAlpha * chipFade, bgAlpha, isBgF);" +
         "  vRole = mix(aMeta.w, 0.35, isBgF);" +
         "  vGlint = mix(glint, arc * 0.16, isBgF);" +
         "  float isBarbellTo = step(7.5, uToMode) * (1.0 - step(8.5, uToMode)) * (1.0 - isBgF);" +
         "  float isHeartPt = step(0.18, aTo.y) * (1.0 - step(0.46, abs(aTo.x)));" +
-        "  vRedTint = isBarbellTo * isHeartPt * smoothstep(0.35, 0.92, e);" +
-        "  float isHaToCross = step(9.5, uToMode) * (1.0 - step(10.5, uToMode)) * (1.0 - isBgF) * step(0.32, aTo.y) * (1.0 - step(0.22, abs(aTo.x)));" +
-        "  float isM43To = step(8.5, uToMode) * (1.0 - step(9.5, uToMode)) * (1.0 - isBgF);" +
-        "  float isM43Piston = step(-0.44, aTo.y) * (1.0 - step(0.08, aTo.y)) * (1.0 - step(0.145, abs(aTo.z))) * (1.0 - step(0.74, abs(aTo.x)));" +
-        "  vOrangeTint = max(isM43To * isM43Piston, isHaToCross) * smoothstep(0.35, 0.92, e);" +
-        "  vBlueTint = isM43To * (1.0 - isM43Piston) * smoothstep(0.35, 0.92, e);" +
         "  float isHaTo = step(9.5, uToMode) * (1.0 - step(10.5, uToMode)) * (1.0 - isBgF);" +
+        "  float isHaRed = isHaTo * max(step(0.32, aTo.y) * (1.0 - step(0.24, abs(aTo.x))), step(abs(aTo.y), 0.06) * step(abs(aTo.x), 0.38));" +
+        "  vRedTint = max(isBarbellTo * isHeartPt, isHaRed) * smoothstep(0.35, 0.92, e);" +
+        "  float isM43To = step(8.5, uToMode) * (1.0 - step(9.5, uToMode)) * (1.0 - isBgF);" +
+        "  float isM43Piston = step(-0.38, aTo.y) * (1.0 - step(0.14, aTo.y)) * (1.0 - step(0.145, abs(aTo.z))) * (1.0 - step(0.76, abs(aTo.x)));" +
+        "  vOrangeTint = isM43To * isM43Piston * smoothstep(0.35, 0.92, e);" +
+        "  vBlueTint = 0.0;" +
         "  float haCycle = mod(uTime, 14.0);" +
         "  float node1Down = smoothstep(5.5, 6.2, haCycle) * (1.0 - smoothstep(9.8, 10.6, haCycle));" +
-        "  float isNode1Pt = step(aTo.x, -0.32);" +
+        "  float isNode1Pt = step(aTo.x, -0.34);" +
         "  vGrayTint = isHaTo * isNode1Pt * node1Down * smoothstep(0.35, 0.92, e);" +
         "  float isAiTo = step(6.5, uToMode) * (1.0 - step(7.5, uToMode)) * (1.0 - isBgF);" +
-        "  float isAiRing = smoothstep(0.38, 0.48, length(aTo));" +
+        "  float isAiRing = smoothstep(0.45, 0.56, length(aTo.xz));" +
         "  float isChipTo = step(10.5, uToMode) * (1.0 - step(11.5, uToMode)) * (1.0 - isBgF);" +
-        "  float chipCyc = mod(uSlideAge, 5.0);" +
-        "  float chipPulseW = step(chipCyc, 1.55) * (1.0 - smoothstep(0.95, 1.55, chipCyc)) * smoothstep(0.0, 0.08, 0.13 - abs(length(aTo.xy) - (chipCyc / 1.55) * 0.92));" +
-        "  float isDawToWave = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF) * step(0.05, aTo.y) * step(abs(aTo.x), 0.46) * step(-0.06, aTo.z);" +
-        "  float isTopoRingW = step(12.5, uToMode) * (1.0 - isBgF) * step(0.62, length(aTo));" +
-        "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, isTopoRingW)) * smoothstep(0.35, 0.92, e);" +
+        "  float chipWavePt = step(0.75, aMeta.x);" +
+        "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipWavePt), max(isDawToWave, isTopoRingW)) * smoothstep(0.35, 0.92, e);" +
         "  float isDawTo = step(11.5, uToMode) * (1.0 - isBgF);" +
         "  float isDawKey = step(aTo.y, -0.14) * step(abs(aTo.x), 0.72);" +
         "  float dawPress = smoothstep(0.62, 1.0, sin(uTime * 2.8 + floor((aTo.x + 0.72) * 7.5) * 1.45));" +
@@ -1559,13 +1560,13 @@
       }
 
       if (shape === "homelab-core") {
-        // Kodulabor & lokaalne AI-platvorm: otsevaates (x, y) puhas CPU / AI kiibistik TÜHJA keskosaga (ilma Windowsi risti/võreta)
-        var nFrame = Math.floor(MAIN_COUNT * 0.34);
-        var nInner = Math.floor(MAIN_COUNT * 0.60);
-        var nPins = Math.floor(MAIN_COUNT * 0.90);
+        // Kodulabor & lokaalne AI-platvorm: otsevaates CPU/AI kiibistik ERINEVATE viigupikkustega + väljapoole laienev valge pulsilaine-rõngas!
+        var nFrame = Math.floor(MAIN_COUNT * 0.28);
+        var nInner = Math.floor(MAIN_COUNT * 0.50);
+        var nPins = Math.floor(MAIN_COUNT * 0.85);
+        var pinLens = [0.64, 0.78, 0.70, 0.88, 0.66, 0.82, 0.72];
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nFrame) {
-            // Topelt väline ruutraam otse vaataja poole
             var ringF = (i % 2 === 0) ? 0.48 : 0.43;
             var sideF = Math.floor(i / 2) % 4;
             var uF = (rng() - 0.5) * 2.0 * ringF;
@@ -1575,7 +1576,6 @@
             else { out[i * 3] = ringF; out[i * 3 + 1] = uF; }
             out[i * 3 + 2] = (rng() - 0.5) * 0.04;
           } else if (i < nInner) {
-            // Tasapinnaline sisemine kiibi raam (keskosa täiesti tühi) + 4 diagonaalset nurgarada
             var rIn = 0.24;
             var sI = i % 8;
             if (sI < 4) {
@@ -1594,29 +1594,33 @@
             }
             out[i * 3 + 2] = (rng() - 0.5) * 0.025;
           } else if (i < nPins) {
-            // Sümmeetrilised sirged IC viigud kõigil 4 küljel (7 viiku külje kohta)
+            // Erineva pikkusega IC viigud & täpselt nende otstes olevad jootepunktid
             var pSide = i % 4;
-            var pIdx = (Math.floor(i / 4) % 7) - 3;
-            var pOff = pIdx * 0.11;
-            var pLen = 0.49 + rng() * 0.25;
-            if (pSide === 0) { out[i * 3] = pOff; out[i * 3 + 1] = pLen; }
-            else if (pSide === 1) { out[i * 3] = pOff; out[i * 3 + 1] = -pLen; }
-            else if (pSide === 2) { out[i * 3] = -pLen; out[i * 3 + 1] = pOff; }
-            else { out[i * 3] = pLen; out[i * 3 + 1] = pOff; }
+            var pSlot = Math.floor(i / 4) % 7;
+            var pOff = (pSlot - 3) * 0.11;
+            var pMax = pinLens[(pSlot + pSide * 2) % 7];
+            if (rng() < 0.18) {
+              var angD = rng() * Math.PI * 2.0;
+              var dr = 0.022;
+              if (pSide === 0) { out[i * 3] = pOff + Math.cos(angD) * dr; out[i * 3 + 1] = pMax + Math.sin(angD) * dr; }
+              else if (pSide === 1) { out[i * 3] = pOff + Math.cos(angD) * dr; out[i * 3 + 1] = -pMax + Math.sin(angD) * dr; }
+              else if (pSide === 2) { out[i * 3] = -pMax + Math.cos(angD) * dr; out[i * 3 + 1] = pOff + Math.sin(angD) * dr; }
+              else { out[i * 3] = pMax + Math.cos(angD) * dr; out[i * 3 + 1] = pOff + Math.sin(angD) * dr; }
+            } else {
+              var pLen = 0.49 + rng() * (pMax - 0.51);
+              if (pSide === 0) { out[i * 3] = pOff; out[i * 3 + 1] = pLen; }
+              else if (pSide === 1) { out[i * 3] = pOff; out[i * 3 + 1] = -pLen; }
+              else if (pSide === 2) { out[i * 3] = -pLen; out[i * 3 + 1] = pOff; }
+              else { out[i * 3] = pLen; out[i * 3 + 1] = pOff; }
+            }
             out[i * 3 + 2] = (rng() - 0.5) * 0.02;
           } else {
-            // Väikesed ühenduspunktid (jootepadid) viikude otstes
-            var dotSide = i % 4;
-            var dotIdx = (Math.floor(i / 4) % 7) - 3;
-            var dOff = dotIdx * 0.11;
-            var angD = rng() * Math.PI * 2.0;
-            var dr = 0.022;
-            var dEnd = 0.77;
-            if (dotSide === 0) { out[i * 3] = dOff + Math.cos(angD) * dr; out[i * 3 + 1] = dEnd + Math.sin(angD) * dr; }
-            else if (dotSide === 1) { out[i * 3] = dOff + Math.cos(angD) * dr; out[i * 3 + 1] = -dEnd + Math.sin(angD) * dr; }
-            else if (dotSide === 2) { out[i * 3] = -dEnd + Math.cos(angD) * dr; out[i * 3 + 1] = dOff + Math.sin(angD) * dr; }
-            else { out[i * 3] = dEnd + Math.cos(angD) * dr; out[i * 3 + 1] = dOff + Math.sin(angD) * dr; }
-            out[i * 3 + 2] = (rng() - 0.5) * 0.02;
+            // Spetsiaalne väljapoole laienev valge pulsilaine-rõngas (GLSL aMeta.x >= 0.75)
+            var aW = rng() * Math.PI * 2.0;
+            var rW = 0.96 + (rng() - 0.5) * 0.06;
+            out[i * 3] = Math.cos(aW) * rW;
+            out[i * 3 + 1] = Math.sin(aW) * rW;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.03;
           }
         }
         return out;
@@ -1709,8 +1713,8 @@
       }
 
       if (shape === "hospital-ha") {
-        // Majutuskeskkonna lõputöö: lähemal paiknevad 2 Proxmox sõlme, ainult keskmine animeeritud EKG joon ja oranžikas meditsiinirist (ilma üla-/alajooneta ja põrandapuru-ta!)
-        var nRacks = Math.floor(MAIN_COUNT * 0.56);
+        // Suuremad Proxmox HA serverid lähestikku, punane ebaühtlane südamelöök & punane meditsiinirist (ilma üla-/alajooneta ja põrandapuru-ta)
+        var nRacks = Math.floor(MAIN_COUNT * 0.58);
         var nBridge = Math.floor(MAIN_COUNT * 0.80);
         var rackEdges = [
           [[-1, -1, -1], [ 1, -1, -1]], [[ 1, -1, -1], [ 1, -1,  1]],
@@ -1722,9 +1726,9 @@
         ];
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nRacks) {
-            var rSide = i % 2 === 0 ? -0.58 : 0.58;
+            var rSide = i % 2 === 0 ? -0.64 : 0.64;
             var ri2 = (i / 2) | 0;
-            var hxR = 0.20, hyR = 0.38, hzR = 0.20;
+            var hxR = 0.28, hyR = 0.48, hzR = 0.25;
             if (ri2 % 5 < 3) {
               var re2 = rackEdges[ri2 % 12];
               var tr2 = rng();
@@ -1735,7 +1739,7 @@
               var bladeIdx = ri2 % 7;
               var byR = ((bladeIdx / 6) - 0.5) * 1.62 * hyR;
               x = rSide + (rng() - 0.5) * 1.88 * hxR;
-              y = byR + (rng() - 0.5) * 0.007;
+              y = byR + (rng() - 0.5) * 0.008;
               z = (ri2 % 2 === 0 ? 1 : -1) * hzR;
             }
             out[i * 3] = x + (rng() - 0.5) * 0.004;
@@ -1749,11 +1753,11 @@
           } else {
             var horiz = i % 2 === 0;
             if (horiz) {
-              out[i * 3] = (rng() - 0.5) * 0.34;
-              out[i * 3 + 1] = 0.50 + (rng() - 0.5) * 0.10;
+              out[i * 3] = (rng() - 0.5) * 0.36;
+              out[i * 3 + 1] = 0.58 + (rng() - 0.5) * 0.10;
             } else {
               out[i * 3] = (rng() - 0.5) * 0.10;
-              out[i * 3 + 1] = 0.50 + (rng() - 0.5) * 0.34;
+              out[i * 3 + 1] = 0.58 + (rng() - 0.5) * 0.36;
             }
             out[i * 3 + 2] = (rng() - 0.5) * 0.055;
           }
@@ -2222,15 +2226,14 @@
       }
 
       if (shape === "ai-agents") {
-        // Keskne Fibonacci orb + 3 valget orbiidirõngast + 3 väikest ühendatud kuud (moons) peenikeste valgete joontega
-        var nCore = Math.floor(MAIN_COUNT * 0.36);
-        var nOrbits = Math.floor(MAIN_COUNT * 0.72);
-        var nMoons = Math.floor(MAIN_COUNT * 0.90);
+        // LLM'id & Agendid: puhas keskne Fibonacci orb + 3 sujuvat valget orbiidirõngast & 6 agendisõlme
+        var nCore = Math.floor(MAIN_COUNT * 0.42);
+        var nOrbits = Math.floor(MAIN_COUNT * 0.88);
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nCore) {
             phi = Math.acos(1 - (2 * (i + 0.5)) / nCore);
             theta = Math.PI * (1 + Math.sqrt(5)) * i;
-            r = 0.32 + (rng() - 0.5) * 0.025;
+            r = 0.33 + (rng() - 0.5) * 0.025;
             out[i * 3] = r * Math.sin(phi) * Math.cos(theta);
             out[i * 3 + 1] = r * Math.cos(phi);
             out[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
@@ -2248,24 +2251,22 @@
             out[i * 3] = ox * Math.cos(tZ) - y1 * Math.sin(tZ);
             out[i * 3 + 1] = ox * Math.sin(tZ) + y1 * Math.cos(tZ);
             out[i * 3 + 2] = z1;
-          } else if (i < nMoons) {
-            var mIdx = i % 3;
-            var mAng = (mIdx / 3.0) * Math.PI * 2.0 + 0.4;
-            var mx = Math.cos(mAng) * 0.72;
-            var my = Math.sin(mAng) * 0.34;
-            var mz = Math.sin(mAng) * 0.62;
-            var pPhi = Math.acos(1 - 2 * rng()), pTh = rng() * Math.PI * 2.0;
-            var pr = 0.085 * Math.cbrt(rng());
-            out[i * 3] = mx + Math.sin(pPhi) * Math.cos(pTh) * pr;
-            out[i * 3 + 1] = my + Math.cos(pPhi) * pr;
-            out[i * 3 + 2] = mz + Math.sin(pPhi) * Math.sin(pTh) * pr;
           } else {
-            var lIdx = i % 3;
-            var lAng = (lIdx / 3.0) * Math.PI * 2.0 + 0.4;
-            var tL = 0.34 + rng() * 0.36;
-            out[i * 3] = Math.cos(lAng) * 0.72 * (tL / 0.72);
-            out[i * 3 + 1] = Math.sin(lAng) * 0.34 * (tL / 0.72);
-            out[i * 3 + 2] = Math.sin(lAng) * 0.62 * (tL / 0.72);
+            var sIdx = i % 6;
+            var oS = sIdx % 3;
+            var angS = (sIdx < 3 ? 0.0 : Math.PI) + 0.55 * oS;
+            var rS = 0.68 + oS * 0.14;
+            var sx0 = Math.cos(angS) * rS;
+            var sy0 = Math.sin(angS) * rS;
+            var tXs = (oS === 0 ? 0.58 : (oS === 1 ? -0.68 : 1.18));
+            var tZs = oS * 1.05;
+            var sy1 = sy0 * Math.cos(tXs);
+            var sz1 = sy0 * Math.sin(tXs);
+            var pPhi = Math.acos(1 - 2 * rng()), pTh = rng() * Math.PI * 2;
+            var pr = rng() * 0.048;
+            out[i * 3] = sx0 * Math.cos(tZs) - sy1 * Math.sin(tZs) + pr * Math.sin(pPhi) * Math.cos(pTh);
+            out[i * 3 + 1] = sx0 * Math.sin(tZs) + sy1 * Math.cos(tZs) + pr * Math.cos(pPhi);
+            out[i * 3 + 2] = sz1 + pr * Math.sin(pPhi) * Math.sin(pTh);
           }
         }
         return out;
@@ -2369,22 +2370,39 @@
           out[i * 3 + 2] = -0.06 + (rng() - 0.5) * 0.015;
         }
 
-        // Ankurpunktid (4 teravat 3D sõlme + tangensjooned)
+        // Ankurpunktid (4 teravat sõlme + tangensjooned + artboard nurgamärgid ja kuldlõike ring)
         var anchors = [[-0.92, -0.30], [0.92, -0.30], [-0.42, 0.42], [0.42, 0.42]];
         for (i = curveEnd; i < MAIN_COUNT; i++) {
-          if (i % 3 === 0) {
+          var subG = i % 10;
+          if (subG < 3) {
             var an = anchors[i % 4];
             ang = rng() * Math.PI * 2;
             var ar = 0.042 + (rng() - 0.5) * 0.008;
             out[i * 3] = an[0] + Math.cos(ang) * ar;
             out[i * 3 + 1] = an[1] + Math.sin(ang) * ar;
             out[i * 3 + 2] = -0.04 + (rng() - 0.5) * 0.02;
-          } else {
+          } else if (subG < 5) {
             var tH = rng();
             var sideH = (i % 2 === 0) ? -1 : 1;
             out[i * 3] = sideH * (0.42 + tH * 0.50);
             out[i * 3 + 1] = 0.42 - tH * 0.72;
             out[i * 3 + 2] = -0.06;
+          } else if (subG < 8) {
+            // Kuldlõike / disaini proportsioonirõngas tagaplaanil
+            var gAng = rng() * Math.PI * 2.0;
+            out[i * 3] = Math.cos(gAng) * 0.62;
+            out[i * 3 + 1] = Math.sin(gAng) * 0.54;
+            out[i * 3 + 2] = -0.14;
+          } else {
+            // 4 täpset graafikadisaini crop-mark nurgaraami
+            var cIdx = i % 4;
+            var sxC = (cIdx % 2 === 0 ? -1.0 : 1.0);
+            var syC = (cIdx < 2 ? 1.0 : -1.0);
+            var tCr = rng() * 0.18;
+            var isHor = (Math.floor(i / 4) % 2 === 0);
+            out[i * 3] = sxC * (isHor ? (1.06 - tCr) : 1.06);
+            out[i * 3 + 1] = syC * (isHor ? 0.64 : (0.64 - tCr));
+            out[i * 3 + 2] = -0.08;
           }
         }
         return out;
@@ -2615,62 +2633,48 @@
       }
 
       if (shape === "design-mechanics") {
-        // Uus puhas BMW M43 rida-4 külgvaate lõige: väntvõll + hammasrihm/kett + nukaratas + 4 oranži kolbi + kaarduv sisselaskekollektor
-        var nCrank = Math.floor(MAIN_COUNT * 0.14);
-        var nBelt = Math.floor(MAIN_COUNT * 0.34);
-        var nPistons = Math.floor(MAIN_COUNT * 0.62);
-        var nHead = Math.floor(MAIN_COUNT * 0.78);
+        // Puhas, terav 3D BMW M43 inline-4 mootor: soliidne plokikaar + 4 liikuvat ORANŽI kolbi + ümar klapikambrikaas + rihmaratas
+        var nBlock = Math.floor(MAIN_COUNT * 0.34);
+        var nPist = Math.floor(MAIN_COUNT * 0.64);
+        var nCover = Math.floor(MAIN_COUNT * 0.84);
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < nCrank) {
-            if (i % 3 === 0) {
-              var aC = rng() * Math.PI * 2.0;
-              out[i * 3] = -0.82 + (rng() - 0.5) * 0.04;
-              out[i * 3 + 1] = -0.32 + Math.sin(aC) * 0.19;
-              out[i * 3 + 2] = Math.cos(aC) * 0.19;
+          if (i < nBlock) {
+            var eM = i % 12;
+            var tM = rng();
+            var mw = 0.86, mh1 = -0.44, mh2 = 0.14, md = 0.24;
+            if (eM < 4) {
+              out[i * 3] = -mw + tM * 2 * mw;
+              out[i * 3 + 1] = (eM < 2 ? mh1 : mh2);
+              out[i * 3 + 2] = (eM % 2 === 0 ? md : -md);
+            } else if (eM < 8) {
+              out[i * 3] = (eM % 2 === 0 ? -mw : mw);
+              out[i * 3 + 1] = mh1 + tM * (mh2 - mh1);
+              out[i * 3 + 2] = (eM < 6 ? md : -md);
             } else {
-              out[i * 3] = -0.82 + rng() * 1.62;
-              out[i * 3 + 1] = -0.32 + (rng() - 0.5) * 0.05;
-              out[i * 3 + 2] = (rng() - 0.5) * 0.05;
+              out[i * 3] = (eM % 2 === 0 ? -mw : mw);
+              out[i * 3 + 1] = (eM < 10 ? mh1 : mh2);
+              out[i * 3 + 2] = -md + tM * 2 * md;
             }
-          } else if (i < nBelt) {
-            var tBl = rng();
-            if (i % 3 === 0) {
-              var aCam = rng() * Math.PI * 2.0;
-              out[i * 3] = -0.82 + (rng() - 0.5) * 0.04;
-              out[i * 3 + 1] = 0.32 + Math.sin(aCam) * 0.15;
-              out[i * 3 + 2] = Math.cos(aCam) * 0.15;
-            } else {
-              var bSide = (i % 2 === 0 ? 1.0 : -1.0);
-              out[i * 3] = -0.82 + (rng() - 0.5) * 0.03;
-              out[i * 3 + 1] = -0.32 + tBl * 0.64;
-              out[i * 3 + 2] = bSide * (0.19 - tBl * 0.04);
-            }
-          } else if (i < nPistons) {
+          } else if (i < nPist) {
             var cIdx = i % 4;
-            var cxM = -0.46 + cIdx * 0.36;
-            var pistonOff = (cIdx === 0 || cIdx === 3) ? 0.08 : -0.08;
-            if (i % 3 === 0) {
-              out[i * 3] = cxM + (rng() - 0.5) * 0.035;
-              out[i * 3 + 1] = -0.30 + rng() * (0.24 + pistonOff);
-              out[i * 3 + 2] = (rng() - 0.5) * 0.035;
-            } else {
-              var angP = rng() * Math.PI * 2.0;
-              out[i * 3] = cxM + Math.cos(angP) * 0.11;
-              out[i * 3 + 1] = -0.06 + pistonOff + (rng() - 0.5) * 0.13;
-              out[i * 3 + 2] = Math.sin(angP) * 0.11;
-            }
-          } else if (i < nHead) {
-            var tH = rng();
-            out[i * 3] = -0.68 + tH * 1.48;
-            out[i * 3 + 1] = 0.30 + Math.sin(tH * Math.PI) * 0.11 + (rng() - 0.5) * 0.015;
-            out[i * 3 + 2] = (i % 2 === 0 ? 0.16 : -0.16) + (rng() - 0.5) * 0.02;
+            var cxM = -0.54 + cIdx * 0.36;
+            var pistonOff = (cIdx === 0 || cIdx === 3) ? 0.06 : -0.06;
+            var angP = rng() * Math.PI * 2.0;
+            out[i * 3] = cxM + Math.cos(angP) * 0.115;
+            out[i * 3 + 1] = -0.15 + pistonOff + (rng() - 0.5) * 0.22;
+            out[i * 3 + 2] = Math.sin(angP) * 0.115;
+          } else if (i < nCover) {
+            var tCv = rng();
+            var zRow = ((i % 4) / 3.0 - 0.5) * 0.36;
+            out[i * 3] = -0.82 + tCv * 1.64;
+            out[i * 3 + 1] = 0.22 + Math.cos(zRow * 4.5) * 0.16;
+            out[i * 3 + 2] = zRow;
           } else {
-            var inIdx = i % 4;
-            var ix = -0.46 + inIdx * 0.36;
-            var aIn = rng() * Math.PI * 0.85;
-            out[i * 3] = ix + (rng() - 0.5) * 0.028;
-            out[i * 3 + 1] = 0.34 + Math.sin(aIn) * 0.24;
-            out[i * 3 + 2] = 0.14 + Math.cos(aIn) * 0.28 + (rng() - 0.5) * 0.02;
+            var aPul = rng() * Math.PI * 2.0;
+            var rPul = (i % 2 === 0) ? 0.21 : 0.10;
+            out[i * 3] = -0.96 + (rng() - 0.5) * 0.04;
+            out[i * 3 + 1] = -0.16 + Math.sin(aPul) * rPul;
+            out[i * 3 + 2] = Math.cos(aPul) * rPul;
           }
         }
         return out;
@@ -3032,6 +3036,15 @@
           vocoDuoEl.classList.remove("is-visible");
         }
         if (centerActions) {
+          var headGrpEl = document.querySelector(".stage-head-group");
+          var footGrpEl = document.querySelector(".stage-foot-group");
+          if (slide.actionBetweenSubAndStrip && headGrpEl) {
+            if (centerActions.parentElement !== headGrpEl) headGrpEl.appendChild(centerActions);
+            centerActions.classList.add("is-between-sub-strip");
+          } else if (footGrpEl) {
+            if (centerActions.parentElement !== footGrpEl) footGrpEl.appendChild(centerActions);
+            centerActions.classList.remove("is-between-sub-strip");
+          }
           var hasChoices = Array.isArray(slide.shapeChoices) && slide.shapeChoices.length > 0;
           if (hasActions || hasChoices) {
             centerActions.hidden = false;
@@ -3099,7 +3112,7 @@
                 btn = document.createElement("a");
                 btn.setAttribute("href", act.url || "#");
               }
-              btn.className = "hx-stage-link mono" + (act.primary ? " is-primary" : "") + (act.large ? " is-hero-cta" : "") + (act.scrollPrompt ? " is-scroll-prompt" : "");
+              btn.className = "hx-stage-link mono" + (act.primary ? " is-primary" : "") + (act.large ? " is-hero-cta" : "") + (act.scrollPrompt ? " is-scroll-prompt" : "") + (act.subtleGray ? " is-subtle-gray" : "");
               if (act.scrollPrompt) {
                 btn.innerHTML = '<span>' + escHtml(act.label || "") + '</span><svg class="scroll-chev" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 7L9 11.5L13.5 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
               } else {
@@ -3178,6 +3191,7 @@
       var isSkills = slide.section === "skills";
       var isContact = slide.section === "contact";
       stage.classList.toggle("is-skills-active", isSkills);
+      stage.classList.toggle("is-contact-active", isContact);
       stage.classList.toggle("is-duo-voco", Boolean(slide.duoSplit));
       if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 8);
       if (railHomeSublist) railHomeSublist.classList.toggle("is-open", currentIndex >= 1 && currentIndex <= 8);
