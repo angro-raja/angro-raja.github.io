@@ -7337,6 +7337,29 @@ a:focus-visible,
   }
 }
 
+/* pic 1: kiirvaate spec-ribal selge sisemine margin/padding, et tekstid ei puudutaks raami ääri */
+.stage-side-body .side-spec-grid {
+  padding: 14px 20px !important;
+  gap: 14px 20px !important;
+  box-sizing: border-box !important;
+}
+
+.stage-side-body .side-spec-item {
+  padding: 2px 4px !important;
+  min-width: 0 !important;
+  overflow-wrap: break-word !important;
+}
+
+.stage-side-body .side-spec-item strong {
+  display: block;
+  padding-right: 4px;
+}
+
+/* Keela horisontaalne sidescroll kogu saidil */
+html, body, .stage-side-inner, .stage-side-body {
+  overflow-x: hidden !important;
+}
+
 /* Ajutine Linux 3D kujutise valija (preview) */
 .shape-choice-bar {
   display: flex;

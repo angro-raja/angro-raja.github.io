@@ -1904,88 +1904,88 @@
       }
 
       if (shape === "linux-var-1") {
-        // Linux Variant 1: 3D Debian Swirl spiraal (minimalistlik, koheselt äratuntav)
+        // Linux Variant 1: 3D Kernel / failisüsteemi harupuu (/ -> etc, var, home, usr, boot, opt)
+        var nBranches = Math.floor(MAIN_COUNT * 0.66);
+        var nodes = [
+          [0.0, 0.44, 0.0],
+          [-0.78, 0.06, 0.14], [-0.46, -0.34, -0.10], [-0.14, 0.02, -0.18],
+          [0.18, -0.36, 0.14], [0.50, 0.02, -0.12], [0.78, -0.32, 0.10]
+        ];
         for (i = 0; i < MAIN_COUNT; i++) {
-          var uSw = i / MAIN_COUNT;
-          var angSw = uSw * Math.PI * 4.2 - 0.6;
-          var rSw = 0.08 + Math.pow(uSw, 0.92) * 0.64;
-          var thick = (0.018 + (1.0 - uSw) * 0.055) * (rng() - 0.5) * 2.0;
-          out[i * 3] = Math.cos(angSw) * (rSw + thick);
-          out[i * 3 + 1] = Math.sin(angSw) * (rSw + thick) * 1.06 + (uSw > 0.72 ? (uSw - 0.72) * -0.45 : 0.0);
-          out[i * 3 + 2] = Math.sin(angSw * 1.5) * 0.14 + (rng() - 0.5) * 0.04;
+          if (i < nBranches) {
+            var bIdx = 1 + (i % 6);
+            var tBr = rng();
+            var root = nodes[0], leaf = nodes[bIdx];
+            out[i * 3] = root[0] + (leaf[0] - root[0]) * tBr + (rng() - 0.5) * 0.015;
+            out[i * 3 + 1] = root[1] + (leaf[1] - root[1]) * tBr + (rng() - 0.5) * 0.015;
+            out[i * 3 + 2] = root[2] + (leaf[2] - root[2]) * tBr + (rng() - 0.5) * 0.015;
+          } else {
+            var nd = nodes[i % nodes.length];
+            var pP = Math.acos(1 - 2 * rng()), tP = rng() * Math.PI * 2.0;
+            var rNd = (i % nodes.length === 0 ? 0.12 : 0.085) * Math.cbrt(rng());
+            out[i * 3] = nd[0] + Math.sin(pP) * Math.cos(tP) * rNd;
+            out[i * 3 + 1] = nd[1] + Math.cos(pP) * rNd;
+            out[i * 3 + 2] = nd[2] + Math.sin(pP) * Math.sin(tP) * rNd;
+          }
         }
         return out;
       }
 
       if (shape === "linux-var-2") {
-        // Linux Variant 2: 3D käsurea terminaliaken päisenuppude ja ">_" promptiga
-        var nWin = Math.floor(MAIN_COUNT * 0.66);
-        var nHead = Math.floor(MAIN_COUNT * 0.78);
+        // Linux Variant 2: minimalistlik 3D SSH krüptovõti (rõngas, vars & hambad)
+        var nBow = Math.floor(MAIN_COUNT * 0.44);
+        var nShaft = Math.floor(MAIN_COUNT * 0.78);
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < nWin) {
-            var eW = i % 4;
-            var tW = (rng() - 0.5) * 2.0;
-            var ww = 0.76, wh = 0.48;
-            if (eW === 0) { out[i * 3] = tW * ww; out[i * 3 + 1] = wh; }
-            else if (eW === 1) { out[i * 3] = tW * ww; out[i * 3 + 1] = -wh; }
-            else if (eW === 2) { out[i * 3] = -ww; out[i * 3 + 1] = tW * wh; }
-            else { out[i * 3] = ww; out[i * 3 + 1] = tW * wh; }
-            out[i * 3 + 2] = (rng() - 0.5) * 0.08;
-          } else if (i < nHead) {
-            if (i % 4 === 0) {
-              var dIdx = i % 3;
-              var da = rng() * Math.PI * 2.0;
-              var dr = rng() * 0.032;
-              out[i * 3] = -0.60 + dIdx * 0.11 + Math.cos(da) * dr;
-              out[i * 3 + 1] = 0.36 + Math.sin(da) * dr;
-            } else {
-              out[i * 3] = (rng() - 0.5) * 1.50;
-              out[i * 3 + 1] = 0.25 + (rng() - 0.5) * 0.012;
-            }
-            out[i * 3 + 2] = 0.04;
+          if (i < nBow) {
+            var aK = rng() * Math.PI * 2.0;
+            var rK = 0.25 + (rng() - 0.5) * 0.055;
+            out[i * 3] = -0.44 + Math.cos(aK) * rK;
+            out[i * 3 + 1] = Math.sin(aK) * rK;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.06;
+          } else if (i < nShaft) {
+            out[i * 3] = -0.19 + rng() * 0.94;
+            out[i * 3 + 1] = (rng() - 0.5) * 0.055;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.055;
           } else {
-            var tPr = rng();
-            var segP = i % 3;
-            if (segP === 0) { out[i * 3] = -0.44 + tPr * 0.22; out[i * 3 + 1] = 0.06 - tPr * 0.16; }
-            else if (segP === 1) { out[i * 3] = -0.44 + tPr * 0.22; out[i * 3 + 1] = -0.26 + tPr * 0.16; }
-            else { out[i * 3] = -0.10 + tPr * 0.34; out[i * 3 + 1] = -0.26; }
-            out[i * 3] += (rng() - 0.5) * 0.014;
-            out[i * 3 + 1] += (rng() - 0.5) * 0.014;
-            out[i * 3 + 2] = 0.05;
+            var tooth = i % 3;
+            var tx = 0.44 + tooth * 0.14;
+            var tH = (tooth === 1 ? 0.16 : 0.24);
+            out[i * 3] = tx + (rng() - 0.5) * 0.045;
+            out[i * 3 + 1] = -rng() * tH;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.05;
           }
         }
         return out;
       }
 
       if (shape === "linux-var-3") {
-        // Linux Variant 3: 3D Docker/konteinerite kuubikukobar (3x2 konteinerit ühel alusplaadil)
-        var nPl = Math.floor(MAIN_COUNT * 0.18);
+        // Linux Variant 3: 3D Systemd teenustetsükkel (ring + 4 aktiivset teenusesõlme + keskpunkt)
+        var nRingS = Math.floor(MAIN_COUNT * 0.56);
+        var nNodesS = Math.floor(MAIN_COUNT * 0.86);
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < nPl) {
-            out[i * 3] = (rng() - 0.5) * 1.48;
-            out[i * 3 + 1] = -0.28 + (rng() - 0.5) * 0.015;
-            out[i * 3 + 2] = (rng() - 0.5) * 0.56;
+          if (i < nRingS) {
+            var aS = (i / nRingS) * Math.PI * 2.0;
+            var rS = 0.50 + (rng() - 0.5) * 0.03;
+            out[i * 3] = Math.cos(aS) * rS;
+            out[i * 3 + 1] = Math.sin(aS) * rS;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.06;
+          } else if (i < nNodesS) {
+            var sIdx = i % 4;
+            var sAng = (sIdx / 4.0) * Math.PI * 2.0 + Math.PI * 0.25;
+            var sx = Math.cos(sAng) * 0.50;
+            var sy = Math.sin(sAng) * 0.50;
+            var pS = Math.acos(1 - 2 * rng()), tS = rng() * Math.PI * 2.0;
+            var rs = 0.09 * Math.cbrt(rng());
+            out[i * 3] = sx + Math.sin(pS) * Math.cos(tS) * rs;
+            out[i * 3 + 1] = sy + Math.cos(pS) * rs;
+            out[i * 3 + 2] = Math.sin(pS) * Math.sin(tS) * rs;
           } else {
-            var boxIdx = i % 5;
-            var col = boxIdx < 3 ? boxIdx : (boxIdx - 3 + 0.5);
-            var row = boxIdx < 3 ? 0 : 1;
-            var cxB = -0.44 + col * 0.44;
-            var cyB = -0.06 + row * 0.38;
-            var hwB = 0.17, hhB = 0.14, hdB = 0.18;
-            var eC = Math.floor(rng() * 12);
-            var tC = rng();
-            if (eC === 0) { out[i * 3] = cxB - hwB + tC * 2 * hwB; out[i * 3 + 1] = cyB + hhB; out[i * 3 + 2] = hdB; }
-            else if (eC === 1) { out[i * 3] = cxB - hwB + tC * 2 * hwB; out[i * 3 + 1] = cyB + hhB; out[i * 3 + 2] = -hdB; }
-            else if (eC === 2) { out[i * 3] = cxB - hwB + tC * 2 * hwB; out[i * 3 + 1] = cyB - hhB; out[i * 3 + 2] = hdB; }
-            else if (eC === 3) { out[i * 3] = cxB - hwB + tC * 2 * hwB; out[i * 3 + 1] = cyB - hhB; out[i * 3 + 2] = -hdB; }
-            else if (eC === 4) { out[i * 3] = cxB - hwB; out[i * 3 + 1] = cyB - hhB + tC * 2 * hhB; out[i * 3 + 2] = hdB; }
-            else if (eC === 5) { out[i * 3] = cxB + hwB; out[i * 3 + 1] = cyB - hhB + tC * 2 * hhB; out[i * 3 + 2] = hdB; }
-            else if (eC === 6) { out[i * 3] = cxB - hwB; out[i * 3 + 1] = cyB - hhB + tC * 2 * hhB; out[i * 3 + 2] = -hdB; }
-            else if (eC === 7) { out[i * 3] = cxB + hwB; out[i * 3 + 1] = cyB - hhB + tC * 2 * hhB; out[i * 3 + 2] = -hdB; }
-            else if (eC === 8) { out[i * 3] = cxB - hwB; out[i * 3 + 1] = cyB + hhB; out[i * 3 + 2] = -hdB + tC * 2 * hdB; }
-            else if (eC === 9) { out[i * 3] = cxB + hwB; out[i * 3 + 1] = cyB + hhB; out[i * 3 + 2] = -hdB + tC * 2 * hdB; }
-            else if (eC === 10) { out[i * 3] = cxB - hwB; out[i * 3 + 1] = cyB - hhB; out[i * 3 + 2] = -hdB + tC * 2 * hdB; }
-            else { out[i * 3] = cxB + hwB; out[i * 3 + 1] = cyB - hhB; out[i * 3 + 2] = -hdB + tC * 2 * hdB; }
+            // Sisemine diagonaalne rist / orkestraator
+            var ax = (i % 2 === 0 ? 1.0 : -1.0);
+            var tX = (rng() - 0.5) * 0.68;
+            out[i * 3] = tX;
+            out[i * 3 + 1] = tX * ax;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.04;
           }
         }
         return out;
@@ -3280,22 +3280,7 @@
       wheelAccum = 0;
 
       if (isSideOpen) {
-        // Double-scroll failsafe: esimene kerimine piiril lukustab märguande, alles teine eraldi kerimine vahetab teemat
-        var canMoveSlide = (dir > 0 && currentIndex < slidesData.length - 1) || (dir < 0 && currentIndex > 0);
-        if (!canMoveSlide) return;
-        if (sideEdgeArmedDir === dir && (now - sideEdgeArmedAt) >= 380 && (now - sideEdgeArmedAt) <= 2800) {
-          lastWheelTime = now;
-          resetSideEdgeLatch();
-          if (dir > 0) applySlide(currentIndex + 1, false);
-          else applySlide(currentIndex - 1, false);
-          return;
-        }
-        if (sideEdgeArmedDir !== dir || (now - sideEdgeArmedAt) > 2800) {
-          sideEdgeArmedDir = dir;
-          sideEdgeArmedAt = now;
-          if (sideHintResetTimer) clearTimeout(sideHintResetTimer);
-          sideHintResetTimer = setTimeout(resetSideEdgeLatch, 2800);
-        }
+        // Sidescroll väljalülitatud: paneel kerib normaalselt ja ei hüppa kogemata järgmisele slaidile
         return;
       }
 
@@ -3372,27 +3357,6 @@
       if (Math.abs(dy) < 48 || Math.abs(dy) < Math.abs(dx)) return;
       var nowT = Date.now();
       if (isSideOpen) {
-        if (nowT - lastSideScrollTime < 650) return;
-        var tDir = dy > 0 ? 1 : -1;
-        var canTouchMove = (tDir > 0 && currentIndex < slidesData.length - 1) || (tDir < 0 && currentIndex > 0);
-        if (!canTouchMove) return;
-        if (sideEdgeArmedDir === tDir && (nowT - sideEdgeArmedAt) >= 300 && (nowT - sideEdgeArmedAt) <= 2800) {
-          lastTouchNavTime = nowT;
-          resetSideEdgeLatch();
-          if (tDir > 0) applySlide(currentIndex + 1, false);
-          else applySlide(currentIndex - 1, false);
-          return;
-        }
-        sideEdgeArmedDir = tDir;
-        sideEdgeArmedAt = nowT;
-        if (sideHintEl) {
-          sideHintEl.textContent = tDir > 0
-            ? "Jõudsid lõppu — pühi veel kord ↑ järgmisele teemale"
-            : "Oled alguses — pühi veel kord ↓ eelmisele teemale";
-          sideHintEl.classList.add("is-armed");
-        }
-        if (sideHintResetTimer) clearTimeout(sideHintResetTimer);
-        sideHintResetTimer = setTimeout(resetSideEdgeLatch, 2800);
         return;
       }
       if (nowT - lastTouchNavTime < 650) return;
