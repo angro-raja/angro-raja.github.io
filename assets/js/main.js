@@ -2502,7 +2502,8 @@
       var isIntroBottom = Boolean(slide.introBottom);
       targetObjLift = (isSplitLayout ? 0.08 : (isTopLayout ? -0.68 : (isIntroBottom ? 0.72 : 0.70))) + (Number(slide.objLiftOffset) || 0);
       var shapeLiftForSlide = activeShape === "monogram" ? 0.0 : targetObjLift;
-      setWebGLTargets(activeShape, shapeLiftForSlide, instant, categoryChanged, goingDown);
+      var heroCleanSwirl = currentIndex === 0 && !instant;
+      setWebGLTargets(activeShape, shapeLiftForSlide, instant, heroCleanSwirl ? false : categoryChanged, heroCleanSwirl ? true : goingDown);
       targetHasUI = (slide.title || slide.subtitle || isOverviewLayout) ? 1.0 : 0.0;
       targetFullBackdrop = slide.fullBackdrop ? 1.0 : 0.0;
       targetSlideLight = 0.0;
@@ -3346,8 +3347,13 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, bufTo);
       gl.bufferData(gl.ARRAY_BUFFER, arrTo, gl.DYNAMIC_DRAW);
       loaderOn = 1.0;
-    } else if (window.vocoRevealChrome) {
-      window.vocoRevealChrome();
+    } else {
+      if (window.vocoRevealChrome) window.vocoRevealChrome();
+      setTimeout(function () {
+        if (currentIndex === 0 && gl && glProgram && !prefersReduced) {
+          setWebGLTargets("monogram", 0.0, false, false, true);
+        }
+      }, 60);
     }
     window.requestAnimationFrame(render);
   }
