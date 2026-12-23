@@ -6572,3 +6572,17 @@ a:focus-visible,
   outline: none !important;
   box-shadow: none !important;
 }
+
+/* Suum-sisse üleminek Enesetutvustus -> Sissejuhatus E-portfooliosse (lahendus #3) */
+@keyframes overviewZoomIn {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.92); filter: blur(4px); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); }
+}
+
+.stage-center.is-layout-overview:not(.is-transitioning):not(.is-empty) {
+  animation: overviewZoomIn 0.62s var(--ease-hx) both;
+}
+
+.stage-center.is-layout-overview .ov-col {
+  transition: opacity 0.48s var(--ease-hx), transform 0.52s var(--ease-hx);
+}
