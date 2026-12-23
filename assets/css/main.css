@@ -6965,3 +6965,77 @@ a:focus-visible,
   color: #ffffff !important;
   opacity: 1 !important;
 }
+
+/* pic1: kui VOCO moodulid (4..8) on lahti, jääb nähtavale ainult "Mida olen VOCO's õppinud?" peataseme stiilis + 5 moodulit */
+.stage-rail.is-voco-focus #rail-home-btn,
+.stage-rail.is-voco-focus #rail-work-btn,
+.stage-rail.is-voco-focus #rail-skills-btn,
+.stage-rail.is-voco-focus #rail-contact-btn,
+.stage-rail.is-voco-focus #rail-home-sublist > .rail-group:first-child {
+  display: none !important;
+}
+
+.stage-rail.is-voco-focus #rail-voco-sublist {
+  margin-left: 0 !important;
+}
+
+.stage-rail.is-voco-focus #rail-voco-sublist::before {
+  content: "●  Mida olen VOCO's õppinud?";
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0 0 12px 0;
+  letter-spacing: 0.01em;
+}
+
+/* pic2 + pic3: ühtne sujuv klaasjas taust (ääred fadevad vasakul, paremal ja all 0% läbipaistvuseni) + vertikaalsed/horisontaalsed sisemised vahejooned */
+.stage-cards,
+.stage-cards.is-cols-4 {
+  position: relative !important;
+  border-top: 1px solid color-mix(in srgb, var(--slide-accent, var(--hx-accent)) 28%, transparent) !important;
+  border-bottom: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding-top: 6px !important;
+  isolation: isolate;
+}
+
+.stage-cards::before,
+.stage-cards.is-cols-4::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 12, 16, 0.34) 0%, rgba(10, 12, 16, 0.14) 68%, rgba(10, 12, 16, 0) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.stage-cards .hx-ledger-cell::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.10) 70%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.stage-cards .hx-ledger-cell:first-child::after,
+.stage-cards.is-cols-4 .hx-ledger-cell:nth-child(odd)::after,
+.stage-cards.is-featured-5 .hx-ledger-cell:nth-child(2)::after,
+.stage-cards.is-featured-5 .hx-ledger-cell:nth-child(4)::after {
+  display: none !important;
+}
+
+.stage-cards .hx-ledger-cell::before {
+  display: none !important;
+}
