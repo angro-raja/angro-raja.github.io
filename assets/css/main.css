@@ -7135,15 +7135,29 @@ a:focus-visible,
   transform: translateY(1px);
 }
 
-/* Aeglaselt liikuv helgus piki VOCO rohelist divider-joont */
-.voco-duo-foot::before {
-  overflow: hidden;
-  background: linear-gradient(90deg, transparent 0%, rgba(206, 228, 159, 0.22) 22%, rgba(206, 228, 159, 0.45) 50%, rgba(206, 228, 159, 0.22) 78%, transparent 100%);
-  background-size: 200% 100%;
-  animation: dividerParticleDrift 9s linear infinite;
+/* Joonda allserva kerimiskutse lehekülje/sisu keskele (pic 1) */
+@media (min-width: 981px) {
+  .stage-bottom-center:not(.is-hero-scroll) {
+    left: calc(50% + 84px) !important;
+  }
 }
 
-@keyframes dividerParticleDrift {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+/* Main landing page roheline minimalistlik kerimiskutse */
+.stage-bottom-center.is-hero-scroll .stage-scroll-hint {
+  color: #cee49f !important;
+  opacity: 0.92 !important;
+  border-bottom: 1px solid rgba(206, 228, 159, 0.58) !important;
+  padding: 4px 2px 5px !important;
+}
+
+.stage-bottom-center.is-hero-scroll .stage-scroll-hint:hover {
+  opacity: 1 !important;
+  border-bottom-color: #cee49f !important;
+}
+
+/* VOCO lehe puhas, peen roheline divider (ilma animatsiooni ja osakesteta) */
+.voco-duo-foot::before {
+  background: linear-gradient(90deg, transparent 0%, rgba(206, 228, 159, 0.28) 24%, rgba(206, 228, 159, 0.28) 76%, transparent 100%) !important;
+  background-size: 100% 100% !important;
+  animation: none !important;
 }

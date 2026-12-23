@@ -1162,7 +1162,7 @@
       if (shape === "systems-backbone") return 5.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
-      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace" || shape === "design-mechanics" || shape === "learning-growth" || shape === "homelab-stack") return 1.0;
+      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace" || shape === "design-mechanics" || shape === "homelab-stack" || shape === "homelab-core") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
     }
@@ -1287,113 +1287,135 @@
       }
 
       if (shape === "homelab-stack") {
-        // Kuidas ma õpin ja töötan?: täiustatud 4-tasandiline kiht-kihilt tõusev virn + arenguspiraal koos ülespoole noolega tipus
-        var nStackOld = Math.floor(MAIN_COUNT * 0.56);
-        var nSpiralOld = Math.floor(MAIN_COUNT * 0.86);
-        var sFactor = 0.94;
+        // Kuidas ma õpin ja töötan?: uus enesearengu 3D kujutis — tõusvad astmed + sujuv kasvukõver noolega tipus
+        var nSteps = Math.floor(MAIN_COUNT * 0.56);
+        var nCurve = Math.floor(MAIN_COUNT * 0.84);
+        var nArrow = Math.floor(MAIN_COUNT * 0.94);
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < nStackOld) {
-            var bladeO = i % 4;
-            var layerW = 1.18 - bladeO * 0.12;
-            var layerD = 0.74 - bladeO * 0.08;
-            var byO = -0.44 + bladeO * 0.25;
-            var edgeSel = i % 8;
-            var tEdge = rng() - 0.5;
-            var bxO = 0, bzO = 0;
-            if (edgeSel < 4) {
-              if (edgeSel === 0) { bxO = tEdge * layerW; bzO = -layerD * 0.5; }
-              else if (edgeSel === 1) { bxO = tEdge * layerW; bzO = layerD * 0.5; }
-              else if (edgeSel === 2) { bxO = -layerW * 0.5; bzO = tEdge * layerD; }
-              else { bxO = layerW * 0.5; bzO = tEdge * layerD; }
+          if (i < nSteps) {
+            // 5 tõusvat geomeetrilist astet vasakult paremale (kerge 3D sügavusega)
+            var stepIdx = i % 5;
+            var stepX = -0.82 + stepIdx * 0.41;
+            var stepTop = -0.40 + stepIdx * 0.21;
+            var stepBot = -0.58;
+            var wS = 0.26;
+            var dS = 0.22;
+            var edgeType = i % 6;
+            var tE = rng();
+            if (edgeType < 2) {
+              // Ülemine pind
+              out[i * 3] = stepX + (rng() - 0.5) * wS;
+              out[i * 3 + 1] = stepTop + (rng() - 0.5) * 0.015;
+              out[i * 3 + 2] = (rng() - 0.5) * dS;
+            } else if (edgeType < 4) {
+              // Eesmine/tagumine vertikaalne serv
+              var sx = (edgeType === 2 ? -1 : 1) * (wS * 0.5);
+              out[i * 3] = stepX + sx;
+              out[i * 3 + 1] = stepBot + tE * (stepTop - stepBot);
+              out[i * 3 + 2] = (rng() > 0.5 ? 1 : -1) * (dS * 0.5);
             } else {
-              bxO = (rng() - 0.5) * layerW * 0.88;
-              bzO = (rng() - 0.5) * layerD * 0.88;
+              // Puhas esipind
+              out[i * 3] = stepX + (rng() - 0.5) * wS;
+              out[i * 3 + 1] = stepBot + tE * (stepTop - stepBot);
+              out[i * 3 + 2] = dS * 0.5;
             }
-            out[i * 3] = bxO * sFactor;
-            out[i * 3 + 1] = (byO + (rng() - 0.5) * 0.022) * sFactor;
-            out[i * 3 + 2] = bzO * sFactor;
-          } else if (i < nSpiralOld) {
-            var hsO = (i - nStackOld) / Math.max(1, nSpiralOld - nStackOld);
-            ang = hsO * Math.PI * 2.0 * 3.0;
-            var rSp = (0.92 - hsO * 0.22);
-            out[i * 3] = Math.cos(ang) * rSp * sFactor;
-            out[i * 3 + 1] = (-0.52 + hsO * 1.12) * sFactor;
-            out[i * 3 + 2] = Math.sin(ang) * rSp * sFactor;
+          } else if (i < nCurve) {
+            // Sujuv eksponentsiaalne arengukõver üle astmete
+            var uG = (i - nSteps) / Math.max(1, nCurve - nSteps);
+            out[i * 3] = -0.96 + uG * 1.98;
+            out[i * 3 + 1] = -0.42 + Math.pow(uG, 1.35) * 1.08 + (rng() - 0.5) * 0.018;
+            out[i * 3 + 2] = 0.14 + Math.sin(uG * Math.PI) * 0.12;
+          } else if (i < nArrow) {
+            // Selge üles-paremale suunatud noolepea kõvera tipus
+            var wSide = (i % 2 === 0) ? 0.0 : 1.0;
+            var tA = rng();
+            var tipX = 1.04, tipY = 0.68;
+            if (wSide === 0.0) {
+              out[i * 3] = tipX - tA * 0.24;
+              out[i * 3 + 1] = tipY - tA * 0.04;
+            } else {
+              out[i * 3] = tipX - tA * 0.06;
+              out[i * 3 + 1] = tipY - tA * 0.24;
+            }
+            out[i * 3 + 2] = 0.14 + (rng() - 0.5) * 0.03;
           } else {
-            // Selge 3D ülespoole suunatud nool spiraali tipus (sümboliseerib kiht-kihilt arengut)
-            var tArr = (i - nSpiralOld) / Math.max(1, MAIN_COUNT - nSpiralOld);
-            var tipX = Math.cos(Math.PI * 6.0) * 0.70 * sFactor;
-            var tipZ = Math.sin(Math.PI * 6.0) * 0.70 * sFactor;
-            var baseY = 0.62 * sFactor;
-            if (i % 3 === 0) {
-              // Noolevars
-              out[i * 3] = tipX + (rng() - 0.5) * 0.02;
-              out[i * 3 + 1] = baseY - 0.20 + tArr * 0.34;
-              out[i * 3 + 2] = tipZ + (rng() - 0.5) * 0.02;
-            } else {
-              // Noolepea tiivad
-              var wingSide = (i % 2 === 0) ? -1.0 : 1.0;
-              var tW = rng();
-              out[i * 3] = tipX + wingSide * tW * 0.14;
-              out[i * 3 + 1] = (baseY + 0.14) - tW * 0.16;
-              out[i * 3 + 2] = tipZ + (rng() - 0.5) * 0.03;
-            }
+            // Õrn alushorisont astmete all
+            out[i * 3] = (rng() - 0.5) * 2.15;
+            out[i * 3 + 1] = -0.59 + (rng() - 0.5) * 0.012;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.28;
           }
         }
         return out;
       }
 
       if (shape === "homelab-core") {
-        // Kodulabor & lokaalne AI-platvorm: täielik redesign — 3D AI-protsessor / NPU kiip + trükkplaadi rajad
-        var nOuter = Math.floor(MAIN_COUNT * 0.34);
-        var nDie = Math.floor(MAIN_COUNT * 0.56);
-        var nTraces = Math.floor(MAIN_COUNT * 0.88);
+        // Kodulabor & lokaalne AI-platvorm: otsevaates (x, y) puhas CPU / AI kiibistik ILMA väljaulatuva kuubikuta
+        var nFrame = Math.floor(MAIN_COUNT * 0.30);
+        var nInner = Math.floor(MAIN_COUNT * 0.50);
+        var nGrid = Math.floor(MAIN_COUNT * 0.66);
+        var nPins = Math.floor(MAIN_COUNT * 0.92);
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < nOuter) {
-            // Kiibi välimine ruutkorpus (kerge 3D kaldega)
-            var eO = i % 4;
-            var uO = (rng() - 0.5) * 0.92;
-            var px = 0, pz = 0;
-            if (eO === 0) { px = uO; pz = -0.46; }
-            else if (eO === 1) { px = uO; pz = 0.46; }
-            else if (eO === 2) { px = -0.46; pz = uO; }
-            else { px = 0.46; pz = uO; }
-            out[i * 3] = px;
-            out[i * 3 + 1] = (rng() - 0.5) * 0.06;
-            out[i * 3 + 2] = pz;
-          } else if (i < nDie) {
-            // Keskne tõstetud AI / NPU ränituum + sisemine võre
-            var dx = (rng() - 0.5) * 0.46;
-            var dz = (rng() - 0.5) * 0.46;
-            var isBorder = (i % 3 !== 0);
-            if (isBorder) {
-              var sD = i % 4;
-              if (sD === 0) dz = -0.23;
-              else if (sD === 1) dz = 0.23;
-              else if (sD === 2) dx = -0.23;
-              else dx = 0.23;
+          if (i < nFrame) {
+            // Topelt väline ruutraam otse vaataja poole
+            var ringF = (i % 2 === 0) ? 0.48 : 0.43;
+            var sideF = Math.floor(i / 2) % 4;
+            var uF = (rng() - 0.5) * 2.0 * ringF;
+            if (sideF === 0) { out[i * 3] = uF; out[i * 3 + 1] = ringF; }
+            else if (sideF === 1) { out[i * 3] = uF; out[i * 3 + 1] = -ringF; }
+            else if (sideF === 2) { out[i * 3] = -ringF; out[i * 3 + 1] = uF; }
+            else { out[i * 3] = ringF; out[i * 3 + 1] = uF; }
+            out[i * 3 + 2] = (rng() - 0.5) * 0.04;
+          } else if (i < nInner) {
+            // Tasapinnaline sisemine kiibi piirjoon + 4 diagonaalset nurgarada
+            var rIn = 0.24;
+            var sI = i % 8;
+            if (sI < 4) {
+              var uI = (rng() - 0.5) * 2.0 * rIn;
+              if (sI === 0) { out[i * 3] = uI; out[i * 3 + 1] = rIn; }
+              else if (sI === 1) { out[i * 3] = uI; out[i * 3 + 1] = -rIn; }
+              else if (sI === 2) { out[i * 3] = -rIn; out[i * 3 + 1] = uI; }
+              else { out[i * 3] = rIn; out[i * 3 + 1] = uI; }
+            } else {
+              var sxD = (sI % 2 === 0 ? -1.0 : 1.0);
+              var syD = (sI < 6 ? -1.0 : 1.0);
+              var tD = rng();
+              var dPos = rIn + tD * (0.43 - rIn);
+              out[i * 3] = sxD * dPos;
+              out[i * 3 + 1] = syD * dPos;
             }
-            out[i * 3] = dx;
-            out[i * 3 + 1] = 0.075 + (rng() - 0.5) * 0.02;
-            out[i * 3 + 2] = dz;
-          } else if (i < nTraces) {
-            // 4 suunda hargnevad trükkplaadi rajad ja viigud
-            var dirT = i % 4;
-            var pinIdx = (Math.floor(i / 4) % 7) - 3;
-            var tLen = 0.48 + rng() * 0.52;
-            var offsetPin = pinIdx * 0.11;
-            var bend = tLen > 0.72 ? (tLen - 0.72) * (pinIdx >= 0 ? 0.55 : -0.55) : 0.0;
-            if (dirT === 0) { out[i * 3] = offsetPin + bend; out[i * 3 + 1] = -0.02; out[i * 3 + 2] = -tLen; }
-            else if (dirT === 1) { out[i * 3] = offsetPin + bend; out[i * 3 + 1] = -0.02; out[i * 3 + 2] = tLen; }
-            else if (dirT === 2) { out[i * 3] = -tLen; out[i * 3 + 1] = -0.02; out[i * 3 + 2] = offsetPin + bend; }
-            else { out[i * 3] = tLen; out[i * 3 + 1] = -0.02; out[i * 3 + 2] = offsetPin + bend; }
+            out[i * 3 + 2] = (rng() - 0.5) * 0.025;
+          } else if (i < nGrid) {
+            // Puhas tasapinnaline trükkplaadi / südamike mikro-võrgustik (ilma kuubikuta)
+            var gIdx = i % 6;
+            var gPos = -0.15 + (gIdx % 3) * 0.15;
+            var tG = (rng() - 0.5) * 0.34;
+            if (gIdx < 3) { out[i * 3] = tG; out[i * 3 + 1] = gPos; }
+            else { out[i * 3] = gPos; out[i * 3 + 1] = tG; }
+            out[i * 3 + 2] = (rng() - 0.5) * 0.018;
+          } else if (i < nPins) {
+            // Sümmeetrilised sirged IC viigud kõigil 4 küljel (7 viiku külje kohta)
+            var pSide = i % 4;
+            var pIdx = (Math.floor(i / 4) % 7) - 3;
+            var pOff = pIdx * 0.11;
+            var pLen = 0.49 + rng() * 0.25;
+            if (pSide === 0) { out[i * 3] = pOff; out[i * 3 + 1] = pLen; }
+            else if (pSide === 1) { out[i * 3] = pOff; out[i * 3 + 1] = -pLen; }
+            else if (pSide === 2) { out[i * 3] = -pLen; out[i * 3 + 1] = pOff; }
+            else { out[i * 3] = pLen; out[i * 3 + 1] = pOff; }
+            out[i * 3 + 2] = (rng() - 0.5) * 0.02;
           } else {
-            // Peened vertikaalsed närviimpulsid keskmisest tuumast
-            var angP = rng() * Math.PI * 2.0;
-            var rP = 0.05 + rng() * 0.16;
-            out[i * 3] = Math.cos(angP) * rP;
-            out[i * 3 + 1] = 0.12 + rng() * 0.34;
-            out[i * 3 + 2] = Math.sin(angP) * rP;
+            // Väikesed ühenduspunktid (jootepadid) viikude otstes
+            var dotSide = i % 4;
+            var dotIdx = (Math.floor(i / 4) % 7) - 3;
+            var dOff = dotIdx * 0.11;
+            var angD = rng() * Math.PI * 2.0;
+            var dr = 0.022;
+            var dEnd = 0.77;
+            if (dotSide === 0) { out[i * 3] = dOff + Math.cos(angD) * dr; out[i * 3 + 1] = dEnd + Math.sin(angD) * dr; }
+            else if (dotSide === 1) { out[i * 3] = dOff + Math.cos(angD) * dr; out[i * 3 + 1] = -dEnd + Math.sin(angD) * dr; }
+            else if (dotSide === 2) { out[i * 3] = -dEnd + Math.cos(angD) * dr; out[i * 3 + 1] = dOff + Math.sin(angD) * dr; }
+            else { out[i * 3] = dEnd + Math.cos(angD) * dr; out[i * 3 + 1] = dOff + Math.sin(angD) * dr; }
+            out[i * 3 + 2] = (rng() - 0.5) * 0.02;
           }
         }
         return out;
@@ -1413,18 +1435,11 @@
       }
 
       if (shape === "overview-halo") {
-        // Mida olen VOCO's õppinud?: ilma 3D kujutiseta — ainult minimalistlik horisontaalne osakeste joon täpselt rohelise divideri taga
+        // Mida olen VOCO's õppinud?: ilma 3D kujutise ja ilma divideri-osakesteta — ainult rahulik kauge taust
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < Math.floor(MAIN_COUNT * 0.45)) {
-            out[i * 3] = (rng() - 0.5) * 4.25;
-            out[i * 3 + 1] = -0.43 + (rng() - 0.5) * 0.022;
-            out[i * 3 + 2] = (rng() - 0.5) * 0.06;
-          } else {
-            // Ülejäänud osakesed hajuvad vaikselt kaugele taustatähtedeks
-            out[i * 3] = (rng() - 0.5) * 4.6;
-            out[i * 3 + 1] = (rng() - 0.5) * 2.5;
-            out[i * 3 + 2] = -2.2 - rng() * 1.4;
-          }
+          out[i * 3] = (rng() - 0.5) * 4.8;
+          out[i * 3 + 1] = (rng() - 0.5) * 2.7;
+          out[i * 3 + 2] = -2.4 - rng() * 1.6;
         }
         return out;
       }
