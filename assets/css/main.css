@@ -7159,18 +7159,25 @@ a:focus-visible,
   transform: translateY(1px);
 }
 
-/* Joonda allserva kerimiskutsed veidi kõrgemale ja sisuveeru keskele */
-.stage-bottom-center {
+/* Joonda allserva kerimiskutsed kindlalt ühele kõrgusele ja ilma hüppamise/glitchita */
+.stage-bottom-center,
+.stage-bottom-center.is-hero-scroll {
+  top: auto !important;
   bottom: 34px !important;
+  transition: opacity 0.24s var(--ease-hx) !important;
 }
 
 @media (min-width: 981px) {
   .stage-bottom-center:not(.is-hero-scroll) {
     left: calc(50% + 84px) !important;
   }
+  .stage-bottom-center.is-hero-scroll {
+    left: 50% !important;
+  }
 }
 
 /* Main landing page, GitHub & VOCO alla kerimise kutsed TÄPSELT identsed .hx-stage-link.is-primary (pic 1) stiiliga */
+.stage-bottom-center .stage-scroll-hint,
 .stage-bottom-center.is-hero-scroll .stage-scroll-hint,
 .stage-scroll-hint.is-bottom-cta,
 .voco-duo-link {
@@ -7180,39 +7187,54 @@ a:focus-visible,
   letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
   color: #cee49f !important;
-  opacity: 1 !important;
   background: transparent !important;
   border: 0 !important;
   border-bottom: 1px solid #cee49f !important;
   padding: 4px 0 5px !important;
   line-height: 1.2 !important;
   text-shadow: none !important;
-  transition: opacity 0.22s var(--ease-hx), transform 0.22s var(--ease-hx) !important;
+  transition: opacity 0.22s var(--ease-hx) !important;
 }
 
+.stage-scroll-hint.is-hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: none !important;
+}
+
+.stage-bottom-center .stage-scroll-hint:not(.is-hidden),
+.stage-bottom-center.is-hero-scroll .stage-scroll-hint:not(.is-hidden),
+.stage-scroll-hint.is-bottom-cta:not(.is-hidden),
+.voco-duo-link {
+  opacity: 1 !important;
+}
+
+.stage-bottom-center .stage-scroll-hint .scroll-chev,
 .stage-bottom-center.is-hero-scroll .stage-scroll-hint .scroll-chev,
 .stage-scroll-hint.is-bottom-cta .scroll-chev {
   display: none !important;
 }
 
+.stage-bottom-center .stage-scroll-hint:hover,
 .stage-bottom-center.is-hero-scroll .stage-scroll-hint:hover,
 .stage-scroll-hint.is-bottom-cta:hover,
 .voco-duo-link:hover {
   opacity: 0.85 !important;
   border-bottom-color: #cee49f !important;
-  transform: translateY(1px);
 }
 
-/* Mida olen VOCO's õppinud? alumine osa 5% suurem + divider veidi ülespoole + tekstid keskele */
+/* Mida olen VOCO's õppinud?: puhas läbipaistmatu tume põhi (ilma roheliste osakesteta divideri all), divider veidi kõrgemal & tekstid kõrgemal */
 .voco-duo-foot {
-  height: 27vh !important;
-  min-height: 184px !important;
-  align-items: center !important;
-  padding: 20px 36px 26px !important;
+  height: 30vh !important;
+  min-height: 205px !important;
+  background: #050608 !important;
+  align-items: flex-start !important;
+  padding: 38px 36px 24px !important;
+  z-index: 18 !important;
 }
 
 .ennisz-stage.is-duo-voco .stage-center {
-  top: 37% !important;
+  top: 36% !important;
 }
 
 /* VOCO lehe puhas, peen roheline divider (ilma animatsiooni ja osakesteta) */

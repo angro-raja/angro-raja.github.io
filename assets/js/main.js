@@ -927,7 +927,7 @@
         "    float cx5 = cos(rX5), sx5 = sin(rX5);" +
         "    p.yz = mat2(cx5, -sx5, sx5, cx5) * p.yz;" +
         "    gOut = smoothstep(0.55, 1.0, sin(raw.x * 2.4 - uTime * 1.65)) * 0.34 + isCore * 0.28;" +
-        "  } else {" +
+        "  } else if (m < 6.5) {" +
         "    float rX6 = uTime * 0.72 + uRotX * 0.75;" +
         "    float rY6 = sin(uTime * 0.28) * 0.14 + uRotY * 1.15;" +
         "    float cx6 = cos(rX6), sx6 = sin(rX6);" +
@@ -936,6 +936,22 @@
         "    p.xz = mat2(cy6, -sy6, sy6, cy6) * p.xz;" +
         "    p.x += uRotY * 0.22;" +
         "    gOut = smoothstep(0.45, 1.0, sin(raw.x * 2.2 - uTime * 1.4)) * 0.26;" +
+        "  } else {" +
+        "    float radA = length(raw.xz);" +
+        "    float isSpiral = smoothstep(0.44, 0.56, radA);" +
+        "    if (isSpiral > 0.01) {" +
+        "      float rollA = uTime * 0.68 * isSpiral;" +
+        "      float crA = cos(rollA), srA = sin(rollA);" +
+        "      p.yz = mat2(crA, -srA, srA, crA) * p.yz;" +
+        "    }" +
+        "    float rY7 = sin(uTime * 0.28) * 0.36 + uRotY * 0.82;" +
+        "    float rX7 = 0.18 + cos(uTime * 0.24) * 0.10 + uRotX * 0.60;" +
+        "    float cy7 = cos(rY7), sy7 = sin(rY7);" +
+        "    p.xz = mat2(cy7, -sy7, sy7, cy7) * p.xz;" +
+        "    float cx7 = cos(rX7), sx7 = sin(rX7);" +
+        "    p.yz = mat2(cx7, -sx7, sx7, cx7) * p.yz;" +
+        "    p *= 1.0 + sin(uTime * 1.1 + aMeta.y * 0.5) * 0.02;" +
+        "    gOut = isSpiral * smoothstep(0.5, 1.0, sin(raw.y * 3.0 - uTime * 1.6)) * 0.28;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -1170,6 +1186,7 @@
       if (shape === "monogram") return 0.0;
       if (shape === "systems-backbone") return 5.0;
       if (shape === "learning-growth") return 6.0;
+      if (shape === "ai-agents") return 7.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
       if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace" || shape === "design-mechanics" || shape === "homelab-stack" || shape === "homelab-core") return 1.0;
@@ -1297,46 +1314,49 @@
       }
 
       if (shape === "homelab-stack") {
-        // Kuidas ma õpin ja töötan?: uus enesearengu 3D kujutis — tõusvad astmed + sujuv kasvukõver noolega tipus
-        var nSteps = Math.floor(MAIN_COUNT * 0.56);
-        var nCurve = Math.floor(MAIN_COUNT * 0.84);
-        var nArrow = Math.floor(MAIN_COUNT * 0.94);
+        // Kuidas ma õpin ja töötan?: enesearengu 3D kujutis — teravate raamjoontega tõusvad riisttahukad + kasvukõver noolega
+        var nSteps = Math.floor(MAIN_COUNT * 0.62);
+        var nCurve = Math.floor(MAIN_COUNT * 0.86);
+        var nArrow = Math.floor(MAIN_COUNT * 0.95);
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nSteps) {
-            // 5 tõusvat geomeetrilist astet vasakult paremale (kerge 3D sügavusega)
+            // 5 tõusvat geomeetrilist riisttahukat — 12 tugevat servajoont igal astmel
             var stepIdx = i % 5;
             var stepX = -0.82 + stepIdx * 0.41;
             var stepTop = -0.40 + stepIdx * 0.21;
             var stepBot = -0.58;
-            var wS = 0.26;
-            var dS = 0.22;
-            var edgeType = i % 6;
+            var hw = 0.13;
+            var hd = 0.11;
+            var edgeIdx = Math.floor(i / 5) % 14;
             var tE = rng();
-            if (edgeType < 2) {
-              // Ülemine pind
-              out[i * 3] = stepX + (rng() - 0.5) * wS;
-              out[i * 3 + 1] = stepTop + (rng() - 0.5) * 0.015;
-              out[i * 3 + 2] = (rng() - 0.5) * dS;
-            } else if (edgeType < 4) {
-              // Eesmine/tagumine vertikaalne serv
-              var sx = (edgeType === 2 ? -1 : 1) * (wS * 0.5);
-              out[i * 3] = stepX + sx;
-              out[i * 3 + 1] = stepBot + tE * (stepTop - stepBot);
-              out[i * 3 + 2] = (rng() > 0.5 ? 1 : -1) * (dS * 0.5);
+            if (edgeIdx < 12) {
+              if (edgeIdx === 0) { out[i * 3] = stepX - hw + tE * hw * 2.0; out[i * 3 + 1] = stepTop; out[i * 3 + 2] = hd; }
+              else if (edgeIdx === 1) { out[i * 3] = stepX - hw + tE * hw * 2.0; out[i * 3 + 1] = stepTop; out[i * 3 + 2] = -hd; }
+              else if (edgeIdx === 2) { out[i * 3] = stepX - hw; out[i * 3 + 1] = stepTop; out[i * 3 + 2] = -hd + tE * hd * 2.0; }
+              else if (edgeIdx === 3) { out[i * 3] = stepX + hw; out[i * 3 + 1] = stepTop; out[i * 3 + 2] = -hd + tE * hd * 2.0; }
+              else if (edgeIdx === 4) { out[i * 3] = stepX - hw + tE * hw * 2.0; out[i * 3 + 1] = stepBot; out[i * 3 + 2] = hd; }
+              else if (edgeIdx === 5) { out[i * 3] = stepX - hw + tE * hw * 2.0; out[i * 3 + 1] = stepBot; out[i * 3 + 2] = -hd; }
+              else if (edgeIdx === 6) { out[i * 3] = stepX - hw; out[i * 3 + 1] = stepBot; out[i * 3 + 2] = -hd + tE * hd * 2.0; }
+              else if (edgeIdx === 7) { out[i * 3] = stepX + hw; out[i * 3 + 1] = stepBot; out[i * 3 + 2] = -hd + tE * hd * 2.0; }
+              else if (edgeIdx === 8) { out[i * 3] = stepX - hw; out[i * 3 + 1] = stepBot + tE * (stepTop - stepBot); out[i * 3 + 2] = hd; }
+              else if (edgeIdx === 9) { out[i * 3] = stepX + hw; out[i * 3 + 1] = stepBot + tE * (stepTop - stepBot); out[i * 3 + 2] = hd; }
+              else if (edgeIdx === 10) { out[i * 3] = stepX - hw; out[i * 3 + 1] = stepBot + tE * (stepTop - stepBot); out[i * 3 + 2] = -hd; }
+              else { out[i * 3] = stepX + hw; out[i * 3 + 1] = stepBot + tE * (stepTop - stepBot); out[i * 3 + 2] = -hd; }
+              out[i * 3] += (rng() - 0.5) * 0.008;
+              out[i * 3 + 1] += (rng() - 0.5) * 0.008;
+              out[i * 3 + 2] += (rng() - 0.5) * 0.008;
             } else {
-              // Puhas esipind
-              out[i * 3] = stepX + (rng() - 0.5) * wS;
+              // Õrn poolläbipaistev esipind sügavuse rõhutamiseks
+              out[i * 3] = stepX + (rng() - 0.5) * hw * 1.85;
               out[i * 3 + 1] = stepBot + tE * (stepTop - stepBot);
-              out[i * 3 + 2] = dS * 0.5;
+              out[i * 3 + 2] = hd;
             }
           } else if (i < nCurve) {
-            // Sujuv eksponentsiaalne arengukõver üle astmete
             var uG = (i - nSteps) / Math.max(1, nCurve - nSteps);
             out[i * 3] = -0.96 + uG * 1.98;
-            out[i * 3 + 1] = -0.42 + Math.pow(uG, 1.35) * 1.08 + (rng() - 0.5) * 0.018;
-            out[i * 3 + 2] = 0.14 + Math.sin(uG * Math.PI) * 0.12;
+            out[i * 3 + 1] = -0.42 + Math.pow(uG, 1.35) * 1.08 + (rng() - 0.5) * 0.014;
+            out[i * 3 + 2] = 0.16 + Math.sin(uG * Math.PI) * 0.10;
           } else if (i < nArrow) {
-            // Selge üles-paremale suunatud noolepea kõvera tipus
             var wSide = (i % 2 === 0) ? 0.0 : 1.0;
             var tA = rng();
             var tipX = 1.04, tipY = 0.68;
@@ -1347,12 +1367,11 @@
               out[i * 3] = tipX - tA * 0.06;
               out[i * 3 + 1] = tipY - tA * 0.24;
             }
-            out[i * 3 + 2] = 0.14 + (rng() - 0.5) * 0.03;
+            out[i * 3 + 2] = 0.16 + (rng() - 0.5) * 0.025;
           } else {
-            // Õrn alushorisont astmete all
             out[i * 3] = (rng() - 0.5) * 2.15;
-            out[i * 3 + 1] = -0.59 + (rng() - 0.5) * 0.012;
-            out[i * 3 + 2] = (rng() - 0.5) * 0.28;
+            out[i * 3 + 1] = -0.59 + (rng() - 0.5) * 0.01;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.26;
           }
         }
         return out;
@@ -2714,7 +2733,11 @@
         scrollHint.classList.toggle("is-bottom-cta", hasBottomCta);
         scrollHint.setAttribute("aria-label", isLastSlide ? "Tagasi algusesse" : (hasBottomCta ? slide.bottomLinkLabel : "Keri alla jätkamiseks"));
         if (scrollHint.parentElement) {
-          scrollHint.parentElement.classList.toggle("is-hero-scroll", isFirstSlide);
+          if (isFirstSlide) {
+            scrollHint.parentElement.classList.add("is-hero-scroll");
+          } else if (hasBottomCta || isLastSlide) {
+            scrollHint.parentElement.classList.remove("is-hero-scroll");
+          }
         }
       }
       if (scrollLabel) {
