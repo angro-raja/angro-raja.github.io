@@ -2378,17 +2378,9 @@
       var categoryChanged = Boolean(prevSlide && (prevSlide.section !== slide.section || prevSlide.group !== slide.group));
       var goingDown = currentIndex >= prevIndex;
 
-      if (!instant && prevIndex !== currentIndex && categoryChanged) {
-        if (catCurtainEl && catLabelEl && slide.catLabel) {
-          catLabelEl.textContent = slide.catLabel;
-          catCurtainEl.classList.remove("is-active");
-          void catCurtainEl.offsetWidth;
-          catCurtainEl.classList.add("is-active");
-          if (catCurtainTimer) clearTimeout(catCurtainTimer);
-          catCurtainTimer = setTimeout(function () {
-            catCurtainEl.classList.remove("is-active");
-          }, 920);
-        }
+      if (catCurtainEl) {
+        catCurtainEl.classList.remove("is-active");
+        if (catCurtainTimer) clearTimeout(catCurtainTimer);
       }
 
       var isSlideToneLight = false;

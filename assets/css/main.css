@@ -7299,6 +7299,14 @@ a:focus-visible,
   }
 }
 
+/* Peida kategooria ülemineku floating-riba täielikult (põhjustas kerimisel õhku jäämise glitchi) */
+.stage-cat-curtain,
+#stage-cat-curtain {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 /* Uus puhas Proxmox HA simulaatori paigutus kiirvaate aknas */
 .side-ha-nodes {
   display: grid;
