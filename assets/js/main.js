@@ -1231,19 +1231,30 @@
       }
 
       if (shape === "systems-backbone") {
-        // Kes ma olen?: skulpturaalne 3D Torus Knot (sujuv põimunud lint — puhas, sümmeetriline ja modernne)
+        // Kes ma olen?: puhas 3D kontsentriline radar / kihtide horisont (lai, rahulik ja arhitektuurne)
+        var nRings = Math.floor(MAIN_COUNT * 0.78);
+        var nCross = Math.floor(MAIN_COUNT * 0.94);
         for (i = 0; i < MAIN_COUNT; i++) {
-          var tk = (i / MAIN_COUNT) * Math.PI * 2.0;
-          var pK = 2.0, qK = 3.0;
-          var rBase = Math.cos(qK * tk) + 2.15;
-          var tx = rBase * Math.cos(pK * tk) * 0.34;
-          var ty = rBase * Math.sin(pK * tk) * 0.34;
-          var tz = -Math.sin(qK * tk) * 0.34;
-          var jitter = (rng() - 0.5) * 0.045;
-          var jAng = rng() * Math.PI * 2.0;
-          out[i * 3] = tx + Math.cos(jAng) * jitter;
-          out[i * 3 + 1] = ty + Math.sin(jAng) * jitter;
-          out[i * 3 + 2] = tz + (rng() - 0.5) * 0.045;
+          if (i < nRings) {
+            var rTier = i % 5;
+            ang = rng() * Math.PI * 2;
+            var rRad = 0.28 + rTier * 0.21;
+            var rY = (rTier - 2) * -0.055;
+            out[i * 3] = Math.cos(ang) * rRad * 1.32;
+            out[i * 3 + 1] = rY + Math.sin(ang * 3.0 + rTier) * 0.025;
+            out[i * 3 + 2] = Math.sin(ang) * rRad * 0.62;
+          } else if (i < nCross) {
+            var cAxis = i % 2 === 0;
+            var tC = (rng() - 0.5) * 2.75;
+            out[i * 3] = cAxis ? tC : 0.0;
+            out[i * 3 + 1] = (rng() - 0.5) * 0.015;
+            out[i * 3 + 2] = cAxis ? 0.0 : tC * 0.52;
+          } else {
+            // Peen keskne vertikaalne majakasõlm
+            out[i * 3] = (rng() - 0.5) * 0.022;
+            out[i * 3 + 1] = rng() * 0.54 - 0.14;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.022;
+          }
         }
         return out;
       }
@@ -1780,29 +1791,24 @@
       }
 
       if (shape === "learning-growth") {
-        // Kuidas ma õpin ja töötan?: puhas, minimalistlik 5-astmeline hõljuv trepp/sild + sile diagonaalne voolujoon
-        var stepsEnd = Math.floor(MAIN_COUNT * 0.78);
+        // Kuidas ma õpin ja töötan?: sümmeetriline horisontaalne 3D DNA topeltheeliks (õppimine ja praktika käsikäes)
+        var nStrands = Math.floor(MAIN_COUNT * 0.72);
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < stepsEnd) {
-            var stIdx = i % 5;
-            var sx = -0.88 + stIdx * 0.44;
-            var sy = -0.34 + stIdx * 0.17;
-            var wS = 0.36, dS = 0.46;
-            var onEdge = rng() < 0.62;
-            var pxS = (rng() - 0.5) * wS;
-            var pzS = (rng() - 0.5) * dS;
-            if (onEdge) {
-              if (rng() < 0.5) pxS = (rng() < 0.5 ? -0.5 : 0.5) * wS;
-              else pzS = (rng() < 0.5 ? -0.5 : 0.5) * dS;
-            }
-            out[i * 3] = sx + pxS + (rng() - 0.5) * 0.006;
-            out[i * 3 + 1] = sy + (rng() - 0.5) * 0.014;
-            out[i * 3 + 2] = pzS + (rng() - 0.5) * 0.006;
+          if (i < nStrands) {
+            var uD = (i / nStrands);
+            var strand = (i % 2 === 0) ? 0.0 : Math.PI;
+            var angD = uD * Math.PI * 3.8 + strand;
+            out[i * 3] = (uD - 0.5) * 2.32;
+            out[i * 3 + 1] = Math.sin(angD) * 0.34 + (rng() - 0.5) * 0.016;
+            out[i * 3 + 2] = Math.cos(angD) * 0.34 + (rng() - 0.5) * 0.016;
           } else {
-            var tArc = rng();
-            out[i * 3] = -1.04 + tArc * 2.08;
-            out[i * 3 + 1] = -0.42 + tArc * 0.84 + Math.sin(tArc * Math.PI) * 0.14;
-            out[i * 3 + 2] = (rng() - 0.5) * 0.025;
+            var rung = Math.floor(rng() * 14);
+            var uR = (rung + 0.5) / 14;
+            var angR = uR * Math.PI * 3.8;
+            var tR = (rng() - 0.5) * 2.0;
+            out[i * 3] = (uR - 0.5) * 2.32;
+            out[i * 3 + 1] = Math.sin(angR) * 0.34 * tR;
+            out[i * 3 + 2] = Math.cos(angR) * 0.34 * tR;
           }
         }
         return out;
@@ -2483,16 +2489,20 @@
             vocoDuoEl.className = "voco-duo-foot";
             stage.appendChild(vocoDuoEl);
           }
+          vocoDuoEl.classList.remove("is-visible");
           vocoDuoEl.hidden = false;
           vocoDuoEl.innerHTML =
             '<div class="voco-duo-inner">' +
               '<span class="voco-duo-kicker mono">' + escHtml(slide.duoFoot.kicker || "E-PORTFOOLIO") + '</span>' +
               '<p class="voco-duo-text">' + escHtml(slide.duoFoot.text || "") + '</p>' +
-              '<button type="button" class="voco-duo-cta mono" id="voco-duo-enter">' + escHtml(slide.duoFoot.cta || "Keri alla, et avada E-portfoolio ↓") + '</button>' +
+              '<button type="button" class="voco-duo-link mono" id="voco-duo-enter">' + escHtml(slide.duoFoot.cta || "Keri alla, et avada E-portfoolio ↓") + '</button>' +
             '</div>';
           var duoBtn = document.getElementById("voco-duo-enter");
           if (duoBtn) duoBtn.addEventListener("click", function () { applySlide(9, false); });
+          void vocoDuoEl.offsetWidth;
+          vocoDuoEl.classList.add("is-visible");
         } else if (vocoDuoEl) {
+          vocoDuoEl.classList.remove("is-visible");
           vocoDuoEl.hidden = true;
         }
         if (centerActions) {
