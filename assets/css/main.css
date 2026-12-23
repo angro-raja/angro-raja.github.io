@@ -6719,6 +6719,24 @@ a:focus-visible,
   border-color: rgba(255, 255, 255, 0.09) !important;
 }
 
+#rail-voco-sublist {
+  margin-left: 14px;
+  padding-left: 0;
+}
+
+#rail-voco-sublist:not(.is-open) {
+  max-height: 0 !important;
+  opacity: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  pointer-events: none;
+}
+
+#rail-voco-sublist.is-open {
+  margin-top: 4px;
+  margin-bottom: 6px;
+}
+
 /* pic1: vertikaalsed eraldusjooned hääbuvad sujuvalt alt 0% läbipaistvuseni (ilma järsu lõikejooneta) */
 .hx-ledger-cell {
   border-left: 0 !important;

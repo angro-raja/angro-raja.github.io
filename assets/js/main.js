@@ -2665,10 +2665,18 @@
         if (currentIndex === 1 || currentIndex === 2) {
           railTrackFillHome.style.opacity = "1";
           railTrackFillHome.style.transform = "translateY(" + ((currentIndex - 1) * 27) + "px)";
+        } else if (currentIndex >= 3 && currentIndex <= 7) {
+          railTrackFillHome.style.opacity = "1";
+          railTrackFillHome.style.transform = "translateY(54px)";
         } else {
           railTrackFillHome.style.opacity = "0";
         }
       }
+      var railVocoBtn = document.getElementById("rail-voco-btn");
+      var railVocoSublist = document.getElementById("rail-voco-sublist");
+      var inVocoGroup = currentIndex >= 3 && currentIndex <= 7;
+      if (railVocoBtn) railVocoBtn.classList.toggle("is-active", inVocoGroup);
+      if (railVocoSublist) railVocoSublist.classList.toggle("is-open", inVocoGroup);
       if (railWorkBtn) railWorkBtn.classList.toggle("is-active", isWork);
       if (railSkillsBtn) railSkillsBtn.classList.toggle("is-active", isSkills);
       if (railContactBtn) railContactBtn.classList.toggle("is-active", isContact);
