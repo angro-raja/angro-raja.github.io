@@ -1026,19 +1026,18 @@
         "  if (uMouseActive > 0.01 && heroWeight > 0.02) {" +
         "    vec2 md = proj - uMouse;" +
         "    float mlen = length(md);" +
-        "    float mRad = 0.24;" +
+        "    float mRad = 0.19;" +
         "    if (mlen < mRad && mlen > 0.0005) {" +
         "      float falloff = 1.0 - (mlen / mRad);" +
         "      float well = falloff * falloff;" +
-        "      vec2 dir = md / mlen;" +
-        "      vec2 tang = vec2(-dir.y, dir.x);" +
-        "      float pullAmt = well * 0.13 * uMouseActive * heroWeight;" +
-        "      float swirlAmt = well * 0.18 * uMouseActive * heroWeight;" +
-        "      float horizon = smoothstep(0.03, 0.08, mlen) * smoothstep(0.15, 0.07, mlen);" +
-        "      proj -= dir * min(pullAmt, mlen * 0.65);" +
-        "      proj += tang * swirlAmt * (0.45 + 0.55 * horizon);" +
-        "      glint += horizon * 0.72 * uMouseActive * heroWeight;" +
-        "      bhCoreDim = mix(1.0, smoothstep(0.02, 0.072, mlen), uMouseActive * heroWeight);" +
+        "      float swirlAng = well * 2.15 * uMouseActive * heroWeight;" +
+        "      float cbh = cos(swirlAng), sbh = sin(swirlAng);" +
+        "      vec2 spun = mat2(cbh, -sbh, sbh, cbh) * md;" +
+        "      float pullFactor = 1.0 - well * 0.42 * uMouseActive * heroWeight;" +
+        "      proj = uMouse + spun * pullFactor;" +
+        "      float horizon = smoothstep(0.025, 0.062, mlen) * smoothstep(0.125, 0.058, mlen);" +
+        "      glint += horizon * 0.90 * uMouseActive * heroWeight;" +
+        "      bhCoreDim = mix(1.0, smoothstep(0.018, 0.056, mlen), uMouseActive * heroWeight);" +
         "    }" +
         "  }" +
         "  float isBgF = step(0.8799, aMeta.x);" +
@@ -2244,7 +2243,7 @@
     }
 
     setTimeout(function () {
-      ["systems-backbone", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "tree", "topology", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
+      ["systems-backbone", "about-field", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "tree", "topology", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);
@@ -2412,10 +2411,10 @@
             centerOverview.hidden = false;
             var colsHtml = "";
             var mcCards = [
-              { num: "01", code: "TAUST & CV", title: "Minust & CV", desc: "Töökogemus, ajateenistus, motivatsioon ja 2027. aasta kevadpraktika.", jump: 1, color: "#cee49f", openSide: false },
-              { num: "02", code: "LÕPUTÖÖ", title: "Lõputöö & HA", desc: "Proxmox VE 9.1 HA klaster, 28 Windows 11 VDI-d ja ~60s failover.", jump: 3, color: "#e88472", openSide: false },
-              { num: "03", code: "PROJEKTID", title: "Isiklikud projektid", desc: "Docker & WebGL portfoolio, kodulabor lokaalse AI-ga ja 5 GitHubi repot.", jump: 4, color: "#a89cf5", openSide: false },
-              { num: "04", code: "VOCO IS26", title: "VOCO oskused", desc: "Riistvara, Windows, Linux, VLAN/DNS ning Bash & PowerShell skriptimine.", jump: 7, color: "#6ecfb2", openSide: false }
+              { num: "01", code: "MINUST", title: "Kes ma olen & CV", desc: "Töökogemus, ajateenistus, motivatsioon ja 2027. aasta kevadpraktika.", jump: 1, color: "#cee49f", openSide: false },
+              { num: "02", code: "LÕPUTÖÖ", title: "Lõputöö & HA", desc: "Proxmox VE 9.1 HA klaster, 28 Windows 11 VDI-d ja ~60s failover.", jump: 4, color: "#e88472", openSide: false },
+              { num: "03", code: "PROJEKTID", title: "Isiklikud projektid", desc: "Docker & WebGL portfoolio, kodulabor lokaalse AI-ga ja 5 GitHubi repot.", jump: 5, color: "#a89cf5", openSide: false },
+              { num: "04", code: "VOCO IS26", title: "VOCO oskused", desc: "Riistvara, Windows, Linux, VLAN/DNS ning Bash & PowerShell skriptimine.", jump: 8, color: "#6ecfb2", openSide: false }
             ];
             mcCards.forEach(function (mc) {
               colsHtml +=
@@ -2654,10 +2653,10 @@
       var isSkills = slide.section === "skills";
       var isContact = slide.section === "contact";
       stage.classList.toggle("is-skills-active", isSkills);
-      if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 2);
-      if (railHomeSublist) railHomeSublist.classList.toggle("is-open", currentIndex === 1 || currentIndex === 2);
+      if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 3);
+      if (railHomeSublist) railHomeSublist.classList.toggle("is-open", currentIndex >= 1 && currentIndex <= 3);
       if (railTrackFillHome) {
-        if (currentIndex === 1 || currentIndex === 2) {
+        if (currentIndex >= 1 && currentIndex <= 3) {
           railTrackFillHome.style.opacity = "1";
           railTrackFillHome.style.transform = "translateY(" + ((currentIndex - 1) * 27) + "px)";
         } else {
@@ -2918,7 +2917,7 @@
     if (scrollHint) {
       scrollHint.addEventListener("click", function () {
         if (currentIndex === slidesData.length - 1) applySlide(0, false);
-        else if (currentIndex <= 2 && currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
+        else if (currentIndex <= 3 && currentIndex < slidesData.length - 1) applySlide(currentIndex + 1, false);
       });
     }
 
