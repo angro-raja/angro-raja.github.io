@@ -7355,6 +7355,29 @@ a:focus-visible,
   padding-right: 4px;
 }
 
+/* Muusika & helidisain 4. kaart täislaiuses 3 ülemise kaardi all */
+.stage-cards.is-cols-4:has(.hx-ledger-cell:nth-child(4):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+.stage-cards.is-cols-4:has(.hx-ledger-cell:nth-child(4):last-child) .hx-ledger-cell:nth-child(4) {
+  grid-column: 1 / -1 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  text-align: center;
+}
+
+.stage-cards.is-cols-4:has(.hx-ledger-cell:nth-child(4):last-child) .hx-ledger-cell:nth-child(4)::after {
+  display: none !important;
+}
+
+.stage-cards.is-cols-4:has(.hx-ledger-cell:nth-child(4):last-child) .hx-ledger-cell:nth-child(odd)::after {
+  display: block !important;
+}
+
+.stage-cards.is-cols-4:has(.hx-ledger-cell:nth-child(4):last-child) .hx-ledger-cell:first-child::after {
+  display: none !important;
+}
+
 /* Keela horisontaalne sidescroll kogu saidil */
 html, body, .stage-side-inner, .stage-side-body {
   overflow-x: hidden !important;

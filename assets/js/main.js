@@ -978,7 +978,7 @@
         "    float radA = length(raw.xz);" +
         "    float isSpiral = smoothstep(0.44, 0.56, radA);" +
         "    if (isSpiral > 0.01) {" +
-        "      float rollA = -uTime * 0.68 * isSpiral;" +
+        "      float rollA = -uTime * 0.34 * isSpiral;" +
         "      float crA = cos(rollA), srA = sin(rollA);" +
         "      p.yz = mat2(crA, -srA, srA, crA) * p.yz;" +
         "    }" +
@@ -1037,17 +1037,20 @@
         "    p.yz = mat2(cx10, -sx10, sx10, cx10) * p.yz;" +
         "  } else if (m < 11.5) {" +
         "    float distC = length(raw.xy);" +
-        "    float ringR = mod(uTime * 0.48, 0.92);" +
-        "    float chipWave = smoothstep(0.0, 0.07, 0.12 - abs(distC - ringR));" +
-        "    p.z += chipWave * 0.07;" +
-        "    gOut += chipWave * 1.15;" +
+        "    float cyc = mod(uTime, 7.0);" +
+        "    float ringR = (cyc / 1.85) * 1.25;" +
+        "    float pulseMask = step(cyc, 1.85) * (1.0 - smoothstep(1.25, 1.85, cyc));" +
+        "    float chipWave = pulseMask * smoothstep(0.0, 0.08, 0.14 - abs(distC - ringR));" +
+        "    p.z += chipWave * 0.09;" +
+        "    p.xy *= 1.0 + chipWave * 0.04;" +
+        "    gOut += chipWave * 1.35;" +
         "    float rY11 = sin(uTime * 0.34) * 0.26 + uRotY * 0.72;" +
         "    float rX11 = cos(uTime * 0.28) * 0.12 + uRotX * 0.50;" +
         "    float cy11 = cos(rY11), sy11 = sin(rY11);" +
         "    p.xz = mat2(cy11, -sy11, sy11, cy11) * p.xz;" +
         "    float cx11 = cos(rX11), sx11 = sin(rX11);" +
         "    p.yz = mat2(cx11, -sx11, sx11, cx11) * p.yz;" +
-        "  } else {" +
+        "  } else if (m < 12.5) {" +
         "    float isKey = step(raw.y, -0.14) * step(abs(raw.x), 0.72);" +
         "    if (isKey > 0.5) {" +
         "      float kIdx = floor((raw.x + 0.72) * 7.5);" +
@@ -1055,12 +1058,35 @@
         "      p.y -= press * 0.055;" +
         "      p.z -= press * 0.022;" +
         "    }" +
+        "    float isWave = step(0.05, raw.y) * step(abs(raw.x), 0.46) * step(-0.06, raw.z);" +
+        "    if (isWave > 0.5) {" +
+        "      p.y = 0.22 + sin(raw.x * 16.0 - uTime * 3.4) * 0.085 * cos(raw.x * 2.4);" +
+        "      gOut += 0.25;" +
+        "    }" +
         "    float rY12 = sin(uTime * 0.32) * 0.30 + uRotY * 0.74;" +
         "    float rX12 = cos(uTime * 0.26) * 0.12 + uRotX * 0.52;" +
         "    float cy12 = cos(rY12), sy12 = sin(rY12);" +
         "    p.xz = mat2(cy12, -sy12, sy12, cy12) * p.xz;" +
         "    float cx12 = cos(rX12), sx12 = sin(rX12);" +
         "    p.yz = mat2(cx12, -sx12, sx12, cx12) * p.yz;" +
+        "  } else {" +
+        "    float isOrbRing = step(0.62, length(raw));" +
+        "    if (isOrbRing > 0.5) {" +
+        "      float rFast = uTime * 0.85;" +
+        "      float crF = cos(rFast), srF = sin(rFast);" +
+        "      p.xz = mat2(crF, -srF, srF, crF) * p.xz;" +
+        "      p.yz = mat2(crF, -srF, srF, crF) * p.yz;" +
+        "    } else {" +
+        "      float rSlow = uTime * 0.22;" +
+        "      float crS = cos(rSlow), srS = sin(rSlow);" +
+        "      p.xz = mat2(crS, -srS, srS, crS) * p.xz;" +
+        "    }" +
+        "    float rY13 = uRotY * 0.70;" +
+        "    float rX13 = uRotX * 0.50;" +
+        "    float cy13 = cos(rY13), sy13 = sin(rY13);" +
+        "    p.xz = mat2(cy13, -sy13, sy13, cy13) * p.xz;" +
+        "    float cx13 = cos(rX13), sx13 = sin(rX13);" +
+        "    p.yz = mat2(cx13, -sx13, sx13, cx13) * p.yz;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -1142,7 +1168,8 @@
         "  vGlint = mix(glint, arc * 0.16, isBgF);" +
         "  float isBarbellTo = step(7.5, uToMode) * (1.0 - step(8.5, uToMode)) * (1.0 - isBgF);" +
         "  float isHeartPt = step(0.18, aTo.y) * (1.0 - step(0.46, abs(aTo.x)));" +
-        "  vRedTint = isBarbellTo * isHeartPt * smoothstep(0.35, 0.92, e);" +
+        "  float isHaToCross = step(9.5, uToMode) * (1.0 - step(10.5, uToMode)) * (1.0 - isBgF) * step(0.32, aTo.y) * (1.0 - step(0.22, abs(aTo.x)));" +
+        "  vRedTint = max(isBarbellTo * isHeartPt, isHaToCross) * smoothstep(0.35, 0.92, e);" +
         "  float isM43To = step(8.5, uToMode) * (1.0 - step(9.5, uToMode)) * (1.0 - isBgF);" +
         "  float isM43Blue = max(step(0.24, aTo.z) * step(0.20, aTo.y), step(aTo.x, -0.76));" +
         "  vBlueTint = isM43To * isM43Blue * smoothstep(0.35, 0.92, e);" +
@@ -1154,8 +1181,11 @@
         "  float isAiTo = step(6.5, uToMode) * (1.0 - step(7.5, uToMode)) * (1.0 - isBgF);" +
         "  float isAiRing = smoothstep(0.45, 0.56, length(aTo.xz));" +
         "  float isChipTo = step(10.5, uToMode) * (1.0 - step(11.5, uToMode)) * (1.0 - isBgF);" +
-        "  float chipPulseW = smoothstep(0.0, 0.07, 0.12 - abs(length(aTo.xy) - mod(uTime * 0.48, 0.92)));" +
-        "  vWhiteTint = max(isAiTo * isAiRing, isChipTo * chipPulseW) * smoothstep(0.35, 0.92, e);" +
+        "  float chipCyc = mod(uTime, 7.0);" +
+        "  float chipPulseW = step(chipCyc, 1.85) * (1.0 - smoothstep(1.25, 1.85, chipCyc)) * smoothstep(0.0, 0.08, 0.14 - abs(length(aTo.xy) - (chipCyc / 1.85) * 1.25));" +
+        "  float isDawToWave = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF) * step(0.05, aTo.y) * step(abs(aTo.x), 0.46) * step(-0.06, aTo.z);" +
+        "  float isTopoRingW = step(12.5, uToMode) * (1.0 - isBgF) * step(0.62, length(aTo));" +
+        "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, isTopoRingW)) * smoothstep(0.35, 0.92, e);" +
         "  float isDawTo = step(11.5, uToMode) * (1.0 - isBgF);" +
         "  float isDawKey = step(aTo.y, -0.14) * step(abs(aTo.x), 0.72);" +
         "  float dawPress = smoothstep(0.62, 1.0, sin(uTime * 2.8 + floor((aTo.x + 0.72) * 7.5) * 1.45));" +
@@ -1331,6 +1361,7 @@
       if (shape === "hospital-ha") return 10.0;
       if (shape === "homelab-core") return 11.0;
       if (shape === "daw-workspace") return 12.0;
+      if (shape === "topology") return 13.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
       if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "linux-var-1" || shape === "linux-var-2" || shape === "linux-var-3" || shape === "smart-home" || shape === "ha-var-1" || shape === "ha-var-2" || shape === "ha-var-3" || shape === "graphic-design" || shape === "homelab-stack") return 1.0;
@@ -1458,34 +1489,31 @@
       }
 
       if (shape === "homelab-stack") {
-        // Kuidas ma õpin ja töötan?: enesearengu 3D kujutis — teravate raamjoontega tõusvad riisttahukad (tugevad y-servad!) + kasvukõver noolega
-        var nSteps = Math.floor(MAIN_COUNT * 0.68);
-        var nCurve = Math.floor(MAIN_COUNT * 0.89);
-        var nArrow = Math.floor(MAIN_COUNT * 0.96);
+        // Kuidas ma õpin ja töötan?: puhtad, väiksemad tõusvad riisttahukad (ilma alumise bleedita) + kõrgem noolekaar
+        var nSteps = Math.floor(MAIN_COUNT * 0.72);
+        var nCurve = Math.floor(MAIN_COUNT * 0.92);
+        var sG = 0.90;
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nSteps) {
-            // 5 tõusvat geomeetrilist riisttahukat — pikematele Y-servadele antakse tihedamalt osakesi
             var stepIdx = i % 5;
-            var stepX = -0.82 + stepIdx * 0.41;
-            var stepTop = -0.40 + stepIdx * 0.21;
-            var stepBot = -0.58;
+            var stepX = (-0.80 + stepIdx * 0.40) * sG;
+            var stepTop = (-0.42 + stepIdx * 0.20) * sG;
+            var stepBot = -0.56 * sG;
             var stepH = stepTop - stepBot;
-            var hw = 0.13;
-            var hd = 0.11;
+            var hw = 0.125 * sG;
+            var hd = 0.10 * sG;
             var tE = rng();
             var rPick = rng();
             var horizWeight = 8.0 * (hw * 2.0);
             var vertWeight = 4.0 * stepH * 2.35;
             if (rPick < vertWeight / (vertWeight + horizWeight)) {
-              // 4 tugevat vertikaalset Y-serva
               var vIdx = Math.floor(rng() * 4);
               var vx = (vIdx % 2 === 0 ? -hw : hw);
               var vz = (vIdx < 2 ? hd : -hd);
-              out[i * 3] = stepX + vx + (rng() - 0.5) * 0.009;
+              out[i * 3] = stepX + vx;
               out[i * 3 + 1] = stepBot + tE * stepH;
-              out[i * 3 + 2] = vz + (rng() - 0.5) * 0.009;
+              out[i * 3 + 2] = vz;
             } else {
-              // 8 horisontaalset serva (ülemine & alumine raam)
               var hIdx = Math.floor(rng() * 8);
               var hy = (hIdx < 4 ? stepTop : stepBot);
               var eSub = hIdx % 4;
@@ -1493,31 +1521,22 @@
               else if (eSub === 1) { out[i * 3] = stepX - hw + tE * hw * 2.0; out[i * 3 + 1] = hy; out[i * 3 + 2] = -hd; }
               else if (eSub === 2) { out[i * 3] = stepX - hw; out[i * 3 + 1] = hy; out[i * 3 + 2] = -hd + tE * hd * 2.0; }
               else { out[i * 3] = stepX + hw; out[i * 3 + 1] = hy; out[i * 3 + 2] = -hd + tE * hd * 2.0; }
-              out[i * 3] += (rng() - 0.5) * 0.008;
-              out[i * 3 + 1] += (rng() - 0.5) * 0.008;
-              out[i * 3 + 2] += (rng() - 0.5) * 0.008;
             }
+            out[i * 3] += (rng() - 0.5) * 0.004;
+            out[i * 3 + 1] += (rng() - 0.5) * 0.004;
+            out[i * 3 + 2] += (rng() - 0.5) * 0.004;
           } else if (i < nCurve) {
             var uG = (i - nSteps) / Math.max(1, nCurve - nSteps);
-            out[i * 3] = -0.96 + uG * 1.98;
-            out[i * 3 + 1] = -0.42 + Math.pow(uG, 1.35) * 1.08 + (rng() - 0.5) * 0.014;
-            out[i * 3 + 2] = 0.16 + Math.sin(uG * Math.PI) * 0.10;
-          } else if (i < nArrow) {
+            out[i * 3] = (-0.94 + uG * 1.94) * sG;
+            out[i * 3 + 1] = (-0.24 + Math.pow(uG, 1.32) * 1.08) * sG;
+            out[i * 3 + 2] = (0.14 + Math.sin(uG * Math.PI) * 0.08) * sG;
+          } else {
             var wSide = (i % 2 === 0) ? 0.0 : 1.0;
             var tA = rng();
-            var tipX = 1.04, tipY = 0.68;
-            if (wSide === 0.0) {
-              out[i * 3] = tipX - tA * 0.24;
-              out[i * 3 + 1] = tipY - tA * 0.04;
-            } else {
-              out[i * 3] = tipX - tA * 0.06;
-              out[i * 3 + 1] = tipY - tA * 0.24;
-            }
-            out[i * 3 + 2] = 0.16 + (rng() - 0.5) * 0.025;
-          } else {
-            out[i * 3] = (rng() - 0.5) * 2.15;
-            out[i * 3 + 1] = -0.59 + (rng() - 0.5) * 0.01;
-            out[i * 3 + 2] = (rng() - 0.5) * 0.26;
+            var tipX = 1.00 * sG, tipY = 0.84 * sG;
+            if (wSide === 0.0) { out[i * 3] = tipX - tA * 0.22 * sG; out[i * 3 + 1] = tipY - tA * 0.04 * sG; }
+            else { out[i * 3] = tipX - tA * 0.05 * sG; out[i * 3 + 1] = tipY - tA * 0.22 * sG; }
+            out[i * 3 + 2] = 0.14 * sG;
           }
         }
         return out;
@@ -1713,7 +1732,7 @@
             u = rng();
             x = (u - 0.5) * 1.20;
             if (ei2 % 4 < 2) {
-              y = ecgWave(u) * 0.26 - 0.01 + (rng() - 0.5) * 0.008;
+              y = -0.01 + (rng() - 0.5) * 0.008;
               z = (rng() - 0.5) * 0.025;
             } else if (ei2 % 4 === 2) {
               y = -0.24 + (rng() - 0.5) * 0.007;
@@ -1729,11 +1748,11 @@
             // Terav 3D meditsiinirist klastri kohal
             var horiz = i % 2 === 0;
             if (horiz) {
-              x = (rng() - 0.5) * 0.32;
-              y = 0.38 + (rng() - 0.5) * 0.10;
+              x = (rng() - 0.5) * 0.34;
+              y = 0.52 + (rng() - 0.5) * 0.10;
             } else {
               x = (rng() - 0.5) * 0.10;
-              y = 0.38 + (rng() - 0.5) * 0.32;
+              y = 0.52 + (rng() - 0.5) * 0.34;
             }
             z = (rng() - 0.5) * 0.055;
             out[i * 3] = x;
