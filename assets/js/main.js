@@ -874,6 +874,7 @@
         "varying float vAlpha;" +
         "varying float vRole;" +
         "varying float vGlint;" +
+        "varying float vRedTint;" +
         "vec3 evalShapeWorld(vec3 raw, float m, float lift, out float gOut) {" +
         "  vec3 p = raw;" +
         "  gOut = 0.0;" +
@@ -967,7 +968,7 @@
         "    p.xz = mat2(cy6, -sy6, sy6, cy6) * p.xz;" +
         "    p.x += uRotY * 0.22;" +
         "    gOut = smoothstep(0.45, 1.0, sin(raw.x * 2.2 - uTime * 1.4)) * 0.26;" +
-        "  } else {" +
+        "  } else if (m < 7.5) {" +
         "    float radA = length(raw.xz);" +
         "    float isSpiral = smoothstep(0.44, 0.56, radA);" +
         "    if (isSpiral > 0.01) {" +
@@ -983,6 +984,15 @@
         "    p.yz = mat2(cx7, -sx7, sx7, cx7) * p.yz;" +
         "    p *= 1.0 + sin(uTime * 1.1 + aMeta.y * 0.5) * 0.02;" +
         "    gOut = isSpiral * smoothstep(0.5, 1.0, sin(raw.y * 3.0 - uTime * 1.6)) * 0.28;" +
+        "  } else {" +
+        "    float rY8 = sin(uTime * 0.44) * 0.34 + uRotY * 0.82;" +
+        "    float rX8 = cos(uTime * 0.34) * 0.14 + uRotX * 0.58;" +
+        "    float cy8 = cos(rY8), sy8 = sin(rY8);" +
+        "    p.xz = mat2(cy8, -sy8, sy8, cy8) * p.xz;" +
+        "    float cx8 = cos(rX8), sx8 = sin(rX8);" +
+        "    p.yz = mat2(cx8, -sx8, sx8, cx8) * p.yz;" +
+        "    p += vec3(sin(uTime * 0.9 + aMeta.y), cos(uTime * 0.8 + aMeta.y), 0.0) * 0.006;" +
+        "    gOut = smoothstep(0.18, -0.18, abs(p.z)) * 0.28;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -1062,6 +1072,9 @@
         "  vAlpha = mix(mainAlpha, bgAlpha, isBgF);" +
         "  vRole = mix(aMeta.w, 0.35, isBgF);" +
         "  vGlint = mix(glint, arc * 0.16, isBgF);" +
+        "  float isBarbellTo = step(7.5, uToMode) * (1.0 - isBgF);" +
+        "  float isHeartPt = step(0.18, aTo.y) * (1.0 - step(0.58, abs(aTo.x)));" +
+        "  vRedTint = isBarbellTo * isHeartPt * smoothstep(0.35, 0.92, e);" +
         "}";
 
       var fragSrc =
@@ -1075,6 +1088,7 @@
         "varying float vAlpha;" +
         "varying float vRole;" +
         "varying float vGlint;" +
+        "varying float vRedTint;" +
         "void main() {" +
         "  vec2 uv = gl_PointCoord - vec2(0.5);" +
         "  float d = length(uv);" +
@@ -1097,6 +1111,7 @@
         "    uiDim = mix(minDim, maxDim, r2);" +
         "  }" +
         "  vec3 darkCol = mix(uColorA, uColorB, clamp(vRole * 0.55 + vGlint, 0.0, 1.0));" +
+        "  darkCol = mix(darkCol, vec3(0.96, 0.22, 0.24), vRedTint);" +
         "  vec3 lightInk = mix(vec3(0.16, 0.17, 0.16), uColorA * 0.78, 0.42 + vRole * 0.35);" +
         "  vec3 col = mix(darkCol, lightInk, uLightMode);" +
         "  float a = clamp(vAlpha * disc * sideMask * uiDim, 0.0, 0.98);" +
@@ -1218,9 +1233,10 @@
       if (shape === "systems-backbone") return 5.0;
       if (shape === "learning-growth") return 6.0;
       if (shape === "ai-agents") return 7.0;
+      if (shape === "fitness-barbell") return 8.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
-      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace" || shape === "design-mechanics" || shape === "homelab-stack" || shape === "homelab-core") return 1.0;
+      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "daw-workspace" || shape === "design-mechanics" || shape === "homelab-stack" || shape === "homelab-core") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
     }
@@ -2189,8 +2205,10 @@
       }
 
       if (shape === "fitness-barbell") {
-        // Puhas, jõuline 3D olümpiakang: rihveldatud vars, kraed, 3 faasitud raskusketast mõlemal poolel (100% kang, null taustamüra!)
-        var barEnd = Math.floor(MAIN_COUNT * 0.28);
+        // Kuldne 3D olümpiakang + väike punane particle-süda ja pulsi joon kangi keskel kohal
+        var barEnd = Math.floor(MAIN_COUNT * 0.22);
+        var plateEnd = Math.floor(MAIN_COUNT * 0.78);
+        var heartEnd = Math.floor(MAIN_COUNT * 0.90);
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < barEnd) {
             ang = rng() * Math.PI * 2;
@@ -2201,7 +2219,7 @@
             out[i * 3] = bx;
             out[i * 3 + 1] = Math.cos(ang) * barR;
             out[i * 3 + 2] = Math.sin(ang) * barR;
-          } else {
+          } else if (i < plateEnd) {
             var pSide = (i % 2 === 0) ? -1 : 1;
             var pTier = i % 3;
             var pX = pSide * (0.64 + pTier * 0.135);
@@ -2210,19 +2228,36 @@
             ang = rng() * Math.PI * 2;
             var rpPick = rng();
             var radF;
-            if (rpPick < 0.46) {
-              radF = pRad;
-            } else if (rpPick < 0.62) {
-              radF = pRad * 0.76;
-            } else if (rpPick < 0.76) {
-              radF = 0.085;
-            } else {
-              radF = 0.085 + Math.sqrt(rng()) * (pRad - 0.085);
-            }
+            if (rpPick < 0.46) { radF = pRad; }
+            else if (rpPick < 0.62) { radF = pRad * 0.76; }
+            else if (rpPick < 0.76) { radF = 0.085; }
+            else { radF = 0.085 + Math.sqrt(rng()) * (pRad - 0.085); }
             var zEdge = (rpPick < 0.46) ? (rng() - 0.5) * pThick : ((i % 4 < 2 ? 0.5 : -0.5) * pThick);
             out[i * 3] = pX + zEdge + (rng() - 0.5) * 0.005;
             out[i * 3 + 1] = Math.cos(ang) * radF;
             out[i * 3 + 2] = Math.sin(ang) * radF;
+          } else if (i < heartEnd) {
+            // Väike punane 3D süda kangi keskel kohal (y ~ 0.39)
+            var tHrt = rng() * Math.PI * 2.0;
+            var hScale = 0.0115;
+            var hx = 16.0 * Math.pow(Math.sin(tHrt), 3) * hScale;
+            var hy = (13.0 * Math.cos(tHrt) - 5.0 * Math.cos(2.0 * tHrt) - 2.0 * Math.cos(3.0 * tHrt) - Math.cos(4.0 * tHrt)) * hScale;
+            out[i * 3] = hx + (rng() - 0.5) * 0.012;
+            out[i * 3 + 1] = 0.39 + hy + (rng() - 0.5) * 0.012;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.045;
+          } else {
+            // Väike punane pulsi / EKG joon mõlemalt poolt südant
+            var sideP = (i % 2 === 0) ? -1.0 : 1.0;
+            var uP = rng();
+            var px = sideP * (0.20 + uP * 0.34);
+            var py = 0.37;
+            if (uP > 0.25 && uP < 0.36) py += ((uP - 0.25) / 0.11) * -0.05;
+            else if (uP >= 0.36 && uP < 0.48) py += -0.05 + ((uP - 0.36) / 0.12) * 0.21;
+            else if (uP >= 0.48 && uP < 0.60) py += 0.16 - ((uP - 0.48) / 0.12) * 0.24;
+            else if (uP >= 0.60 && uP < 0.72) py += -0.08 + ((uP - 0.60) / 0.12) * 0.08;
+            out[i * 3] = px;
+            out[i * 3 + 1] = py + (rng() - 0.5) * 0.008;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.015;
           }
         }
         return out;
@@ -2293,45 +2328,65 @@
       }
 
       if (shape === "design-mechanics") {
-        // Klassikaline, terav 3D hammasratas (12 lameda tipuga hammast, paks välisrõngas, 5 väljalõigatud ava, keskava)
-        var gearTmp = sampleExtruded3D(function (octx, ow, oh) {
-          var cx = ow * 0.5, cy = oh * 0.5;
-          var teeth = 12, rOut = 152, rRoot = 120, rInner = 90, rHub = 48;
-          octx.fillStyle = "#fff";
-          octx.beginPath();
-          for (var t = 0; t < teeth; t++) {
-            var a0 = (t / teeth) * Math.PI * 2;
-            var step = (Math.PI * 2) / teeth;
-            var a1 = a0 + step * 0.16;
-            var a2 = a0 + step * 0.28;
-            var a3 = a0 + step * 0.54;
-            var a4 = a0 + step * 0.66;
-            if (t === 0) octx.moveTo(cx + Math.cos(a1) * rRoot, cy + Math.sin(a1) * rRoot);
-            else octx.lineTo(cx + Math.cos(a1) * rRoot, cy + Math.sin(a1) * rRoot);
-            octx.lineTo(cx + Math.cos(a2) * rOut, cy + Math.sin(a2) * rOut);
-            octx.lineTo(cx + Math.cos(a3) * rOut, cy + Math.sin(a3) * rOut);
-            octx.lineTo(cx + Math.cos(a4) * rRoot, cy + Math.sin(a4) * rRoot);
+        // 3D BMW M43 rida-4 mootoriplokk: plokk & karter + 4 silindrit/kolbi + SOHC klapikambrikaas + 4 kaarduvat sisselasketoru + rihmaratas
+        var nBlock = Math.floor(MAIN_COUNT * 0.28);
+        var nCyl = Math.floor(MAIN_COUNT * 0.54);
+        var nValve = Math.floor(MAIN_COUNT * 0.70);
+        var nIntake = Math.floor(MAIN_COUNT * 0.88);
+        for (i = 0; i < MAIN_COUNT; i++) {
+          if (i < nBlock) {
+            // Mootoriplokk ja karteripõhi (raamservad)
+            var eB = i % 12;
+            var tB = rng();
+            var bw = 0.74, bh1 = -0.44, bh2 = 0.08, bd = 0.24;
+            if (eB === 0) { out[i * 3] = -bw + tB * 2.0 * bw; out[i * 3 + 1] = bh1; out[i * 3 + 2] = bd; }
+            else if (eB === 1) { out[i * 3] = -bw + tB * 2.0 * bw; out[i * 3 + 1] = bh1; out[i * 3 + 2] = -bd; }
+            else if (eB === 2) { out[i * 3] = -bw + tB * 2.0 * bw; out[i * 3 + 1] = bh2; out[i * 3 + 2] = bd; }
+            else if (eB === 3) { out[i * 3] = -bw + tB * 2.0 * bw; out[i * 3 + 1] = bh2; out[i * 3 + 2] = -bd; }
+            else if (eB === 4) { out[i * 3] = -bw; out[i * 3 + 1] = bh1 + tB * (bh2 - bh1); out[i * 3 + 2] = bd; }
+            else if (eB === 5) { out[i * 3] = bw; out[i * 3 + 1] = bh1 + tB * (bh2 - bh1); out[i * 3 + 2] = bd; }
+            else if (eB === 6) { out[i * 3] = -bw; out[i * 3 + 1] = bh1 + tB * (bh2 - bh1); out[i * 3 + 2] = -bd; }
+            else if (eB === 7) { out[i * 3] = bw; out[i * 3 + 1] = bh1 + tB * (bh2 - bh1); out[i * 3 + 2] = -bd; }
+            else if (eB === 8) { out[i * 3] = -bw; out[i * 3 + 1] = bh1; out[i * 3 + 2] = -bd + tB * 2.0 * bd; }
+            else if (eB === 9) { out[i * 3] = bw; out[i * 3 + 1] = bh1; out[i * 3 + 2] = -bd + tB * 2.0 * bd; }
+            else if (eB === 10) { out[i * 3] = -bw; out[i * 3 + 1] = bh2; out[i * 3 + 2] = -bd + tB * 2.0 * bd; }
+            else { out[i * 3] = bw; out[i * 3 + 1] = bh2; out[i * 3 + 2] = -bd + tB * 2.0 * bd; }
+            out[i * 3] += (rng() - 0.5) * 0.01;
+            out[i * 3 + 1] += (rng() - 0.5) * 0.01;
+          } else if (i < nCyl) {
+            // 4 rida-silindrit / kolbi (BMW M43 I4)
+            var cIdx = i % 4;
+            var cxM = -0.48 + cIdx * 0.32;
+            var pistonOff = (cIdx === 0 || cIdx === 3) ? 0.06 : -0.06;
+            ang = rng() * Math.PI * 2.0;
+            var rc = 0.115;
+            out[i * 3] = cxM + Math.cos(ang) * rc;
+            out[i * 3 + 1] = -0.18 + pistonOff + (rng() - 0.5) * 0.30;
+            out[i * 3 + 2] = Math.sin(ang) * rc;
+          } else if (i < nValve) {
+            // SOHC klapikambrikaas üleval
+            var vRib = i % 5;
+            out[i * 3] = -0.68 + rng() * 1.36;
+            out[i * 3 + 1] = 0.12 + (vRib % 2 === 0 ? 0.16 : 0.04) + (rng() - 0.5) * 0.015;
+            out[i * 3 + 2] = -0.18 + (vRib / 4.0) * 0.36;
+          } else if (i < nIntake) {
+            // 4 kaarduvat M43 sisselaskekollektori toru
+            var inIdx = i % 4;
+            var ix = -0.48 + inIdx * 0.32;
+            var tIn = rng();
+            var aIn = tIn * Math.PI * 0.85;
+            out[i * 3] = ix + (rng() - 0.5) * 0.035;
+            out[i * 3 + 1] = 0.28 + Math.sin(aIn) * 0.22;
+            out[i * 3 + 2] = 0.16 + Math.cos(aIn) * 0.20 + (rng() - 0.5) * 0.025;
+          } else {
+            // Väntvõlli rihmaratas esiküljel
+            var aP = rng() * Math.PI * 2.0;
+            var rP = (i % 2 === 0) ? 0.20 : 0.11;
+            out[i * 3] = -0.82 + (rng() - 0.5) * 0.04;
+            out[i * 3 + 1] = -0.22 + Math.sin(aP) * rP;
+            out[i * 3 + 2] = Math.cos(aP) * rP;
           }
-          octx.closePath();
-          octx.fill();
-          octx.globalCompositeOperation = "destination-out";
-          // Keskne võlliava
-          octx.beginPath();
-          octx.arc(cx, cy, 24, 0, Math.PI * 2);
-          octx.fill();
-          // 5 klassikalist kodara-ava
-          for (var s = 0; s < 5; s++) {
-            var sa0 = (s / 5) * Math.PI * 2 + 0.18;
-            var sa1 = ((s + 1) / 5) * Math.PI * 2 - 0.18;
-            octx.beginPath();
-            octx.arc(cx, cy, rInner, sa0, sa1, false);
-            octx.arc(cx, cy, rHub, sa1, sa0, true);
-            octx.closePath();
-            octx.fill();
-          }
-          octx.globalCompositeOperation = "source-over";
-        }, MAIN_COUNT, 0.72, 0.72, 0.20, 420, 420, 0.0, 0.52);
-        for (i = 0; i < MAIN_COUNT * 3; i++) out[i] = gearTmp[i];
+        }
         return out;
       }
 
