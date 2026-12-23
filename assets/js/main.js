@@ -936,7 +936,7 @@
         "    p.xz = mat2(cy4, -sy4, sy4, cy4) * p.xz;" +
         "    float cx4 = cos(rX4), sx4 = sin(rX4);" +
         "    p.yz = mat2(cx4, -sx4, sx4, cx4) * p.yz;" +
-        "  } else if (m < 5.5) {" +
+        "  } else {" +
         "    float isCore = 1.0 - step(0.145, max(abs(raw.x), max(abs(raw.y), abs(raw.z))));" +
         "    if (isCore > 0.5) {" +
         "      float cr = -uTime * 0.55;" +
@@ -950,18 +950,8 @@
         "    float cx5 = cos(rX5), sx5 = sin(rX5);" +
         "    p.yz = mat2(cx5, -sx5, sx5, cx5) * p.yz;" +
         "    gOut = smoothstep(0.55, 1.0, sin(raw.x * 2.4 - uTime * 1.65)) * 0.34 + isCore * 0.28;" +
-        "  } else {" +
-        "    float rY6 = sin(uTime * 0.20) * 0.28 + uRotY * 0.72;" +
-        "    float rX6 = 0.16 + sin(uTime * 0.24) * 0.06 + uRotX * 0.42;" +
-        "    float cy6 = cos(rY6), sy6 = sin(rY6);" +
-        "    p.xz = mat2(cy6, -sy6, sy6, cy6) * p.xz;" +
-        "    float cx6 = cos(rX6), sx6 = sin(rX6);" +
-        "    p.yz = mat2(cx6, -sx6, sx6, cx6) * p.yz;" +
-        "    float flowWave = sin(length(raw.xy) * 5.2 - uTime * 2.6 + aMeta.y * 0.45);" +
-        "    p += normalize(raw + vec3(0.0001)) * flowWave * 0.012;" +
-        "    gOut = smoothstep(0.45, 1.0, flowWave) * 0.36;" +
         "  }" +
-        "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.65) * uVhScale;" +
+        "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.76) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
         "  float pScale = mix(baseScale, fullScale, uFullBackdrop);" +
         "  float pLift = mix(uAspect < 1.0 ? 0.72 : lift, 0.0, uFullBackdrop);" +
@@ -1192,8 +1182,7 @@
       if (shape === "systems-backbone") return 5.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
-      if (shape === "ai-agents") return 6.0;
-      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell") return 1.0;
+      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
     }
@@ -1655,71 +1644,66 @@
       }
 
       if (shape === "server-room" || shape === "raid") {
-        // Kompaktne ja tihe 3D serveriruum: 2 lähedast rida serverikappe, selged U-riiulid, LED-indikaatorid, põrand & kaablisillad
+        // Täidlasem ja avaram 3D serveriruum: 2 rida jõulisi serverikappe, 12U riiulid, tõstetud põrandaruudustik ja laekaablisillad
         var racks = 4;
-        var aisleHalf = 0.42;
-        var rackW = 0.36;
-        var rackH = 0.96;
-        var rackD = 0.30;
-        var rackSpacing = 0.38;
+        var aisleHalf = 0.60;
+        var rackW = 0.46;
+        var rackH = 1.12;
+        var rackD = 0.38;
+        var rackSpacing = 0.48;
         var zStart = -((racks - 1) * rackSpacing) * 0.5;
         for (i = 0; i < PARTICLE_COUNT; i++) {
           var sr = rng();
-          if (sr < 0.78) {
+          if (sr < 0.76) {
             var side = i % 2 === 0 ? -1 : 1;
             var ri = Math.floor(rng() * racks);
             var cz = zStart + ri * rackSpacing;
             var cx = side * (aisleHalf + rackW * 0.5);
             var part = rng();
             if (part < 0.44) {
-              // Tihedad 1U/2U horisontaalsed serverid ja esipaneelid
               var uRow = Math.floor(rng() * 12) / 11;
               var faceX = side * aisleHalf;
-              out[i * 3] = faceX + (rng() - 0.5) * 0.010;
-              out[i * 3 + 1] = -rackH * 0.47 + uRow * (rackH * 0.94) + (rng() - 0.5) * 0.008;
+              out[i * 3] = faceX + (rng() - 0.5) * 0.014;
+              out[i * 3 + 1] = -rackH * 0.47 + uRow * (rackH * 0.94) + (rng() - 0.5) * 0.011;
               out[i * 3 + 2] = cz + (rng() - 0.5) * (rackD * 0.92);
             } else if (part < 0.74) {
-              // Teravad vertikaalsed postid ja nurgad
               var corner = Math.floor(rng() * 4);
               var sx = (corner & 1) ? 0.5 : -0.5;
               var sz = (corner & 2) ? 0.5 : -0.5;
-              out[i * 3] = cx + sx * rackW + (rng() - 0.5) * 0.009;
+              out[i * 3] = cx + sx * rackW + (rng() - 0.5) * 0.012;
               out[i * 3 + 1] = (rng() - 0.5) * rackH;
-              out[i * 3 + 2] = cz + sz * rackD + (rng() - 0.5) * 0.009;
+              out[i * 3 + 2] = cz + sz * rackD + (rng() - 0.5) * 0.012;
             } else {
-              // Kapi lae-, põhja- ja tagapaneelid
               var ySide = rng() < 0.5 ? -rackH * 0.5 : rackH * 0.5;
               out[i * 3] = cx + (rng() - 0.5) * rackW;
-              out[i * 3 + 1] = ySide + (rng() - 0.5) * 0.009;
+              out[i * 3 + 1] = ySide + (rng() - 0.5) * 0.012;
               out[i * 3 + 2] = cz + (rng() - 0.5) * rackD;
             }
-          } else if (sr < 0.90) {
-            // Kompaktne tõstetud põrandaruudustik
-            var fy = -rackH * 0.5 - 0.015;
+          } else if (sr < 0.89) {
+            var fy = -rackH * 0.5 - 0.02;
             if (rng() < 0.5) {
               var gx = Math.floor(rng() * 5) / 4;
               out[i * 3] = (gx - 0.5) * (aisleHalf * 2.0);
-              out[i * 3 + 1] = fy + (rng() - 0.5) * 0.008;
-              out[i * 3 + 2] = (rng() - 0.5) * (racks * rackSpacing + 0.16);
+              out[i * 3 + 1] = fy + (rng() - 0.5) * 0.010;
+              out[i * 3 + 2] = (rng() - 0.5) * (racks * rackSpacing + 0.24);
             } else {
-              var gz = Math.floor(rng() * 6) / 5;
+              var gz = Math.floor(rng() * 7) / 6;
               out[i * 3] = (rng() - 0.5) * (aisleHalf * 2.0);
-              out[i * 3 + 1] = fy + (rng() - 0.5) * 0.008;
-              out[i * 3 + 2] = (gz - 0.5) * (racks * rackSpacing + 0.16);
+              out[i * 3 + 1] = fy + (rng() - 0.5) * 0.010;
+              out[i * 3 + 2] = (gz - 0.5) * (racks * rackSpacing + 0.24);
             }
           } else {
-            // Laekaablisillad
-            var cy = rackH * 0.54;
+            var cy = rackH * 0.55;
             if (rng() < 0.55) {
-              var traySide = i % 2 === 0 ? -aisleHalf * 0.55 : aisleHalf * 0.55;
-              out[i * 3] = traySide + (rng() - 0.5) * 0.09;
-              out[i * 3 + 1] = cy + (rng() - 0.5) * 0.012;
-              out[i * 3 + 2] = (rng() - 0.5) * (racks * rackSpacing + 0.18);
+              var traySide = i % 2 === 0 ? -aisleHalf * 0.58 : aisleHalf * 0.58;
+              out[i * 3] = traySide + (rng() - 0.5) * 0.12;
+              out[i * 3 + 1] = cy + (rng() - 0.5) * 0.015;
+              out[i * 3 + 2] = (rng() - 0.5) * (racks * rackSpacing + 0.24);
             } else {
               var bridgeZ = zStart + Math.floor(rng() * racks) * rackSpacing;
-              out[i * 3] = (rng() - 0.5) * (aisleHalf * 2.2);
-              out[i * 3 + 1] = cy + (rng() - 0.5) * 0.012;
-              out[i * 3 + 2] = bridgeZ + (rng() - 0.5) * 0.025;
+              out[i * 3] = (rng() - 0.5) * (aisleHalf * 2.1);
+              out[i * 3 + 1] = cy + (rng() - 0.5) * 0.015;
+              out[i * 3 + 2] = bridgeZ + (rng() - 0.5) * 0.035;
             }
           }
         }
@@ -1728,31 +1712,40 @@
       }
 
       if (shape === "tree") {
-        // Windows 3D logo: täpselt sümmeetriline 2x2 klaaspaneelide maatriks + teravad servad, sügavustalad ja maitsekad taustaosakesed
-        var winCount = Math.floor(PARTICLE_COUNT * 0.86);
+        // Sümmeetriline Windows 3D klaas-logo + isomeetriline platvorm, 2 väikest domeeni-/tööjaama torni ja orbiidirõngas (Linuxi stseeniga samas keeles)
+        function winBox(idx, cx, cy, cz, wx, wy, wz) {
+          var e = Math.floor(rng() * 12);
+          var t = rng() - 0.5;
+          var x0 = cx, y0 = cy, z0 = cz;
+          if (e < 4) { x0 += t * wx; y0 += (e & 1 ? 0.5 : -0.5) * wy; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
+          else if (e < 8) { y0 += t * wy; x0 += (e & 1 ? 0.5 : -0.5) * wx; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
+          else { z0 += t * wz; x0 += (e & 1 ? 0.5 : -0.5) * wx; y0 += (e & 2 ? 0.5 : -0.5) * wy; }
+          out[idx * 3] = x0 + (rng() - 0.5) * 0.006;
+          out[idx * 3 + 1] = y0 + (rng() - 0.5) * 0.006;
+          out[idx * 3 + 2] = z0 + (rng() - 0.5) * 0.006;
+        }
+        var winCount = Math.floor(PARTICLE_COUNT * 0.62);
         var winFaceEnd = Math.floor(winCount * 0.56);
         var winEdgeEnd = Math.floor(winCount * 0.90);
-        var winGap = 0.055;
-        var winSize = 0.42;
-        var winHalfZ = 0.095;
+        var winPlatEnd = Math.floor(PARTICLE_COUNT * 0.78);
+        var winRackEnd = Math.floor(PARTICLE_COUNT * 0.90);
+        var winGap = 0.045;
+        var winSize = 0.34;
+        var winHalfZ = 0.08;
+        var winYOff = 0.14;
         var winOffsets = [
-          [-winGap - winSize * 0.5,  winGap + winSize * 0.5],
-          [ winGap + winSize * 0.5,  winGap + winSize * 0.5],
-          [-winGap - winSize * 0.5, -winGap - winSize * 0.5],
-          [ winGap + winSize * 0.5, -winGap - winSize * 0.5]
+          [-winGap - winSize * 0.5,  winGap + winSize * 0.5 + winYOff],
+          [ winGap + winSize * 0.5,  winGap + winSize * 0.5 + winYOff],
+          [-winGap - winSize * 0.5, -winGap - winSize * 0.5 + winYOff],
+          [ winGap + winSize * 0.5, -winGap - winSize * 0.5 + winYOff]
         ];
         var hs = winSize * 0.5;
-        // Esikülg & tagakülg: puhas sümmeetriline jaotus
         for (i = 0; i < winFaceEnd; i++) {
           var fp = winOffsets[i % 4];
-          var fx = (rng() - 0.5) * winSize;
-          var fy = (rng() - 0.5) * winSize;
-          var fz = (i % 2 === 0 ? winHalfZ : -winHalfZ) + (rng() - 0.5) * 0.012;
-          out[i * 3] = fp[0] + fx;
-          out[i * 3 + 1] = fp[1] + fy;
-          out[i * 3 + 2] = fz;
+          out[i * 3] = fp[0] + (rng() - 0.5) * winSize;
+          out[i * 3 + 1] = fp[1] + (rng() - 0.5) * winSize;
+          out[i * 3 + 2] = (i % 2 === 0 ? winHalfZ : -winHalfZ) + (rng() - 0.5) * 0.010;
         }
-        // Teravad servakontuurid (kõik 4 külge esi- ja tagaküljel)
         for (i = winFaceEnd; i < winEdgeEnd; i++) {
           var ep = winOffsets[i % 4];
           var side = Math.floor(rng() * 4);
@@ -1763,40 +1756,49 @@
           else if (side === 1) { ex += hs; ey += tEdge; }
           else if (side === 2) { ex += tEdge; ey -= hs; }
           else { ex -= hs; ey += tEdge; }
-          out[i * 3] = ex + (rng() - 0.5) * 0.006;
-          out[i * 3 + 1] = ey + (rng() - 0.5) * 0.006;
-          out[i * 3 + 2] = ez + (rng() - 0.5) * 0.008;
+          out[i * 3] = ex + (rng() - 0.5) * 0.005;
+          out[i * 3 + 1] = ey + (rng() - 0.5) * 0.005;
+          out[i * 3 + 2] = ez + (rng() - 0.5) * 0.007;
         }
-        // Nurgatalad (esikülje ja tagakülje ühendamine puhtaks 3D sügavuseks)
         var winCorners = [[-hs, hs], [hs, hs], [hs, -hs], [-hs, -hs]];
         for (i = winEdgeEnd; i < winCount; i++) {
           var cp = winOffsets[i % 4];
           var cr = winCorners[Math.floor(rng() * 4)];
-          out[i * 3] = cp[0] + cr[0] + (rng() - 0.5) * 0.006;
-          out[i * 3 + 1] = cp[1] + cr[1] + (rng() - 0.5) * 0.006;
+          out[i * 3] = cp[0] + cr[0] + (rng() - 0.5) * 0.005;
+          out[i * 3 + 1] = cp[1] + cr[1] + (rng() - 0.5) * 0.005;
           out[i * 3 + 2] = (rng() - 0.5) * (winHalfZ * 2.0);
         }
-        // Maitsekad taustaosakesed
-        for (i = winCount; i < PARTICLE_COUNT; i++) {
-          var wbRad = 0.80 + rng() * 1.15;
-          var wbAng = rng() * Math.PI * 2;
-          var wbEl = (rng() - 0.5) * 1.55;
-          if (rng() < 0.40) {
-            out[i * 3] = (rng() - 0.5) * 3.1;
-            out[i * 3 + 1] = (rng() - 0.5) * 1.85;
-            out[i * 3 + 2] = -0.34 - rng() * 0.95;
+        // Platvorm + õrn orbiidirõngas
+        for (i = winCount; i < winPlatEnd; i++) {
+          if (i % 2 === 0) {
+            var pxP = (rng() - 0.5) * 0.90;
+            var pzP = (rng() - 0.5) * 0.56;
+            if (rng() < 0.45) { if (rng() < 0.5) pxP = (rng() < 0.5 ? -0.45 : 0.45); else pzP = (rng() < 0.5 ? -0.28 : 0.28); }
+            out[i * 3] = pxP; out[i * 3 + 1] = -0.34 + (rng() - 0.5) * 0.012; out[i * 3 + 2] = pzP;
           } else {
-            out[i * 3] = Math.cos(wbAng) * wbRad * 1.25;
-            out[i * 3 + 1] = wbEl * 0.78;
-            out[i * 3 + 2] = Math.sin(wbAng) * wbRad * 0.52 - 0.28;
+            ang = rng() * Math.PI * 2;
+            out[i * 3] = Math.cos(ang) * 0.72;
+            out[i * 3 + 1] = 0.14 + Math.sin(ang) * 0.14;
+            out[i * 3 + 2] = Math.sin(ang) * 0.52 - 0.05;
           }
+        }
+        // 2 minimalistlikku AD / serveri torni külgedel
+        for (i = winPlatEnd; i < winRackEnd; i++) {
+          var rS = (i % 2 === 0) ? -1 : 1;
+          winBox(i, rS * 0.88, -0.04, -0.14, 0.24, 0.54, 0.20);
+        }
+        // Maitsekad taustaosakesed
+        for (i = winRackEnd; i < PARTICLE_COUNT; i++) {
+          out[i * 3] = (rng() - 0.5) * 2.8;
+          out[i * 3 + 1] = (rng() - 0.5) * 1.55;
+          out[i * 3 + 2] = -0.38 - rng() * 0.75;
         }
         shapeCache[shape] = out;
         return out;
       }
 
       if (shape === "linux-penguin") {
-        // Detailne istuv Tux pingviin isomeetrilisel platvormil + serverikapid, konteinerid, kilp, orbiidirõngad ja taustavõrgustik
+        // Suurem istuv Tux pingviin isomeetrilisel platvormil + minimalistlikud taustaobjektid (1 rõngas, 2 kompaktset serverikappi)
         function putBoxEdge(idx, cx, cy, cz, wx, wy, wz) {
           var e = Math.floor(rng() * 12);
           var t = rng() - 0.5;
@@ -1804,40 +1806,33 @@
           if (e < 4) { x0 += t * wx; y0 += (e & 1 ? 0.5 : -0.5) * wy; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
           else if (e < 8) { y0 += t * wy; x0 += (e & 1 ? 0.5 : -0.5) * wx; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
           else { z0 += t * wz; x0 += (e & 1 ? 0.5 : -0.5) * wx; y0 += (e & 2 ? 0.5 : -0.5) * wy; }
-          out[idx * 3] = x0 + (rng() - 0.5) * 0.008;
-          out[idx * 3 + 1] = y0 + (rng() - 0.5) * 0.008;
-          out[idx * 3 + 2] = z0 + (rng() - 0.5) * 0.008;
+          out[idx * 3] = x0 + (rng() - 0.5) * 0.007;
+          out[idx * 3 + 1] = y0 + (rng() - 0.5) * 0.007;
+          out[idx * 3 + 2] = z0 + (rng() - 0.5) * 0.007;
         }
-        var tuxMainEnd = Math.floor(PARTICLE_COUNT * 0.38);
-        var tuxDetailEnd = Math.floor(PARTICLE_COUNT * 0.50);
-        var tuxPlatEnd = Math.floor(PARTICLE_COUNT * 0.62);
-        var tuxRackEnd = Math.floor(PARTICLE_COUNT * 0.76);
-        var tuxBoxEnd = Math.floor(PARTICLE_COUNT * 0.87);
-        var tuxShieldEnd = Math.floor(PARTICLE_COUNT * 0.92);
+        var tuxMainEnd = Math.floor(PARTICLE_COUNT * 0.50);
+        var tuxDetailEnd = Math.floor(PARTICLE_COUNT * 0.66);
+        var tuxPlatEnd = Math.floor(PARTICLE_COUNT * 0.78);
+        var tuxRackEnd = Math.floor(PARTICLE_COUNT * 0.90);
 
         var tuxSil = sampleExtruded3D(function (octx, ow, oh) {
           var cx = ow * 0.5, cy = oh * 0.5;
           octx.fillStyle = "#fff";
-          // Pea
           octx.beginPath(); octx.ellipse(cx, cy - 92, 48, 46, 0, 0, Math.PI * 2); octx.fill();
-          // Istuv pirnikujuline kere
           octx.beginPath();
           octx.moveTo(cx - 44, cy - 66);
           octx.bezierCurveTo(cx - 88, cy - 18, cx - 102, cy + 72, cx - 78, cy + 114);
           octx.bezierCurveTo(cx - 52, cy + 140, cx + 52, cy + 140, cx + 78, cy + 114);
           octx.bezierCurveTo(cx + 102, cy + 72, cx + 88, cy - 18, cx + 44, cy - 66);
           octx.closePath(); octx.fill();
-          // Kõverdunud lestad
           octx.save(); octx.translate(cx - 94, cy + 28); octx.rotate(0.36);
           octx.beginPath(); octx.ellipse(0, 0, 21, 60, 0, 0, Math.PI * 2); octx.fill(); octx.restore();
           octx.save(); octx.translate(cx + 94, cy + 28); octx.rotate(-0.36);
           octx.beginPath(); octx.ellipse(0, 0, 21, 60, 0, 0, Math.PI * 2); octx.fill(); octx.restore();
-          // Laiali istuvad jalalestad
           octx.beginPath();
           octx.ellipse(cx - 56, cy + 134, 44, 17, -0.14, 0, Math.PI * 2);
           octx.ellipse(cx + 56, cy + 134, 44, 17, 0.14, 0, Math.PI * 2);
           octx.fill();
-          // Kõhu ja silmade väljalõige
           octx.globalCompositeOperation = "destination-out";
           octx.beginPath();
           octx.moveTo(cx, cy - 36);
@@ -1850,106 +1845,68 @@
           octx.ellipse(cx + 16, cy - 94, 11, 15, 0.08, 0, Math.PI * 2);
           octx.fill();
           octx.globalCompositeOperation = "source-over";
-        }, tuxMainEnd, 0.50, 0.56, 0.16, 440, 440, 0.12);
+        }, tuxMainEnd, 0.68, 0.76, 0.20, 440, 440, 0.06);
         for (i = 0; i < tuxMainEnd * 3; i++) out[i] = tuxSil[i];
 
-        // Detailikiht: kõht, nokk, pupillid, istuvad jalalestad
         for (i = tuxMainEnd; i < tuxDetailEnd; i++) {
           var dr = rng();
-          var dx = 0, dy = 0, dz = 0.09;
+          var dx = 0, dy = 0, dz = 0.12;
           if (dr < 0.44) {
             ang = rng() * Math.PI * 2;
             var rrB = rng() < 0.55 ? 1.0 : Math.sqrt(rng()) * 0.9;
             var yN = Math.sin(ang);
-            dx = Math.cos(ang) * 0.125 * (yN < 0 ? 1.18 : 0.85) * rrB;
-            dy = 0.015 + yN * 0.17 * rrB;
-            dz = 0.09 + (1 - rrB) * 0.04;
+            dx = Math.cos(ang) * 0.17 * (yN < 0 ? 1.18 : 0.85) * rrB;
+            dy = -0.08 + yN * 0.23 * rrB;
+            dz = 0.11 + (1 - rrB) * 0.05;
           } else if (dr < 0.62) {
             var uBk = rng(), vBk = rng();
             if (uBk + vBk > 1) { uBk = 1 - uBk; vBk = 1 - vBk; }
-            dx = (uBk - 0.5) * 0.085 * (1 - vBk * 0.35);
-            dy = 0.285 - vBk * 0.065;
-            dz = 0.12 + (1 - vBk) * 0.05;
+            dx = (uBk - 0.5) * 0.115 * (1 - vBk * 0.35);
+            dy = 0.28 - vBk * 0.085;
+            dz = 0.15 + (1 - vBk) * 0.06;
           } else if (dr < 0.78) {
             var eyeS = (i % 2 === 0) ? -1 : 1;
             ang = rng() * Math.PI * 2;
-            var eR = Math.sqrt(rng()) * 0.016;
-            dx = eyeS * 0.039 + Math.cos(ang) * eR;
-            dy = 0.36 + Math.sin(ang) * eR;
-            dz = 0.115;
+            var eR = Math.sqrt(rng()) * 0.022;
+            dx = eyeS * 0.054 + Math.cos(ang) * eR;
+            dy = 0.385 + Math.sin(ang) * eR;
+            dz = 0.14;
           } else {
             var fS = (i % 2 === 0) ? -1 : 1;
             ang = rng() * Math.PI * 2;
-            dx = fS * 0.135 + Math.cos(ang) * 0.098;
-            dy = -0.245 + Math.sin(ang) * 0.038;
-            dz = 0.10 + (rng() - 0.5) * 0.025;
+            dx = fS * 0.18 + Math.cos(ang) * 0.132;
+            dy = -0.43 + Math.sin(ang) * 0.05;
+            dz = 0.12 + (rng() - 0.5) * 0.025;
           }
           out[i * 3] = dx; out[i * 3 + 1] = dy; out[i * 3 + 2] = dz;
         }
 
-        // Platvorm + 2 orbiidirõngast ümber Tuxi
+        // Minimalistlik isomeetriline platvorm + 1 puhas orbiidirõngas
         for (i = tuxDetailEnd; i < tuxPlatEnd; i++) {
           if (i % 2 === 0) {
-            var pxP = (rng() - 0.5) * 0.64;
-            var pzP = (rng() - 0.5) * 0.54;
-            var isEdge = rng() < 0.45;
-            if (isEdge) { if (rng() < 0.5) pxP = (rng() < 0.5 ? -0.32 : 0.32); else pzP = (rng() < 0.5 ? -0.27 : 0.27); }
-            out[i * 3] = pxP; out[i * 3 + 1] = -0.295 + (rng() - 0.5) * 0.012; out[i * 3 + 2] = pzP;
+            var pxP = (rng() - 0.5) * 0.88;
+            var pzP = (rng() - 0.5) * 0.62;
+            if (rng() < 0.48) { if (rng() < 0.5) pxP = (rng() < 0.5 ? -0.44 : 0.44); else pzP = (rng() < 0.5 ? -0.31 : 0.31); }
+            out[i * 3] = pxP; out[i * 3 + 1] = -0.49 + (rng() - 0.5) * 0.012; out[i * 3 + 2] = pzP;
           } else {
             ang = rng() * Math.PI * 2;
-            var ringR = (i % 4 === 1) ? 0.54 : 0.68;
-            var tiltO = (i % 4 === 1) ? 0.22 : -0.18;
-            out[i * 3] = Math.cos(ang) * ringR;
-            out[i * 3 + 1] = 0.14 + Math.sin(ang) * ringR * tiltO + (rng() - 0.5) * 0.015;
-            out[i * 3 + 2] = Math.sin(ang) * ringR * 0.72 - 0.06;
+            out[i * 3] = Math.cos(ang) * 0.72;
+            out[i * 3 + 1] = 0.06 + Math.sin(ang) * 0.14;
+            out[i * 3 + 2] = Math.sin(ang) * 0.56 - 0.06;
           }
         }
 
-        // 2 serverikappi (taga vasakul ja taga paremal)
+        // 2 minimalistlikku serverikappi tagakülgedel
         for (i = tuxPlatEnd; i < tuxRackEnd; i++) {
           var rSide = (i % 2 === 0) ? -1 : 1;
-          var rCx = rSide * 0.88;
-          var rCz = -0.18;
-          var rCy = -0.02;
-          if (rng() < 0.58) putBoxEdge(i, rCx, rCy, rCz, 0.28, 0.58, 0.24);
-          else {
-            var uLine = Math.floor(rng() * 7) / 6;
-            out[i * 3] = rCx + (rng() - 0.5) * 0.25;
-            out[i * 3 + 1] = rCy - 0.24 + uLine * 0.48 + (rng() - 0.5) * 0.01;
-            out[i * 3 + 2] = rCz + 0.12;
-          }
+          putBoxEdge(i, rSide * 0.88, -0.14, -0.22, 0.24, 0.56, 0.20);
         }
 
-        // Konteinerid (Docker kastid + 3 väikest kuubikut)
-        for (i = tuxRackEnd; i < tuxBoxEnd; i++) {
-          var bPick = i % 5;
-          if (bPick === 0) putBoxEdge(i, -0.58, -0.22, 0.24, 0.34, 0.20, 0.18);
-          else if (bPick === 1) putBoxEdge(i, 0.54, -0.14, -0.34, 0.30, 0.19, 0.17);
-          else if (bPick === 2) putBoxEdge(i, 0.26, -0.28, 0.28, 0.13, 0.13, 0.13);
-          else if (bPick === 3) putBoxEdge(i, 0.44, -0.28, 0.25, 0.13, 0.13, 0.13);
-          else putBoxEdge(i, 0.62, -0.28, 0.22, 0.13, 0.13, 0.13);
-        }
-
-        // Turvakilp (taga paremal)
-        for (i = tuxBoxEnd; i < tuxShieldEnd; i++) {
-          var st = rng() * Math.PI * 2;
-          var shX = 0.46 + Math.sin(st) * 0.12;
-          var shY = 0.44 + (Math.cos(st) > 0 ? Math.cos(st) * 0.08 : Math.cos(st) * 0.16);
-          if (rng() < 0.35) { shX = 0.46 + (Math.sin(st) * 0.12) * rng(); shY = 0.42 + (rng() - 0.5) * 0.16; }
-          out[i * 3] = shX; out[i * 3 + 1] = shY; out[i * 3 + 2] = -0.28 + (rng() - 0.5) * 0.02;
-        }
-
-        // Taustavõrgustik & maitsekad hajusosakesed
-        for (i = tuxShieldEnd; i < PARTICLE_COUNT; i++) {
-          if (rng() < 0.45) {
-            out[i * 3] = (rng() - 0.5) * 2.5;
-            out[i * 3 + 1] = (rng() - 0.5) * 1.45 + 0.08;
-            out[i * 3 + 2] = -0.45 - rng() * 0.65;
-          } else {
-            out[i * 3] = (rng() - 0.5) * 1.9;
-            out[i * 3 + 1] = -0.34 + (rng() - 0.5) * 0.015;
-            out[i * 3 + 2] = (rng() - 0.5) * 0.9;
-          }
+        // Peened taustaosakesed
+        for (i = tuxRackEnd; i < PARTICLE_COUNT; i++) {
+          out[i * 3] = (rng() - 0.5) * 2.5;
+          out[i * 3 + 1] = (rng() - 0.5) * 1.45;
+          out[i * 3 + 2] = -0.45 - rng() * 0.65;
         }
         shapeCache[shape] = out;
         return out;
@@ -2012,54 +1969,98 @@
       }
 
       if (shape === "ai-agents") {
-        // Keskne LLM tuum + väiksemad API-mudelite sfäärid + lokaalsed serverid/tööjaam + voolavad ühendusosakesed
-        var aiNodes = [
-          { x: 0.0, y: 0.04, z: 0.0, r: 0.28 },      // Keskne orchestrator / LLM tuum
-          { x: -0.78, y: 0.36, z: -0.14, r: 0.14 },  // API LLM 1
-          { x: 0.76, y: 0.40, z: -0.10, r: 0.15 },   // API LLM 2
-          { x: 0.02, y: 0.62, z: -0.18, r: 0.11 }    // Suurem pilve/API mudel
-        ];
-        var aiBoxes = [
-          { x: -0.84, y: -0.26, z: 0.16, wx: 0.24, wy: 0.40, wz: 0.20 }, // Lokaalne serverikapp (homelab)
-          { x: 0.84, y: -0.24, z: 0.14, wx: 0.34, wy: 0.22, wz: 0.06 }   // Kohalik tööjaam / ekraan
-        ];
-        var nSpheres = Math.floor(PARTICLE_COUNT * 0.44);
-        var nBoxes = Math.floor(PARTICLE_COUNT * 0.68);
-        var nLinks = Math.floor(PARTICLE_COUNT * 0.90);
+        var nCore = Math.floor(PARTICLE_COUNT * 0.42);
+        var nHelix = Math.floor(PARTICLE_COUNT * 0.36);
         for (i = 0; i < PARTICLE_COUNT; i++) {
-          if (i < nSpheres) {
-            var nIdx = (i % 10 < 5) ? 0 : (1 + (i % 3));
-            var nd = aiNodes[nIdx];
+          if (i < nCore) {
+            phi = Math.acos(1 - (2 * (i + 0.5)) / nCore);
+            theta = Math.PI * (1 + Math.sqrt(5)) * i;
+            r = 0.38 + (rng() - 0.5) * 0.04;
+            out[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+            out[i * 3 + 1] = r * Math.cos(phi);
+            out[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+          } else if (i < nCore + nHelix) {
+            var strand = i % 2 === 0 ? 0 : Math.PI;
+            u = ((i - nCore) / nHelix) * Math.PI * 6.0;
+            r = 0.66 + (rng() - 0.5) * 0.045;
+            out[i * 3] = Math.cos(u + strand) * r;
+            out[i * 3 + 1] = (((i - nCore) / nHelix) - 0.5) * 1.08;
+            out[i * 3 + 2] = Math.sin(u + strand) * r;
+          } else {
             phi = Math.acos(1 - 2 * rng());
             theta = rng() * Math.PI * 2;
-            var rrS = nd.r + (rng() - 0.5) * 0.022;
-            out[i * 3] = nd.x + rrS * Math.sin(phi) * Math.cos(theta);
-            out[i * 3 + 1] = nd.y + rrS * Math.cos(phi);
-            out[i * 3 + 2] = nd.z + rrS * Math.sin(phi) * Math.sin(theta);
-          } else if (i < nBoxes) {
-            var bx = aiBoxes[i % 2];
-            var be = Math.floor(rng() * 12);
-            var bt = rng() - 0.5;
-            var xx = bx.x, yy = bx.y, zz = bx.z;
-            if (be < 4) { xx += bt * bx.wx; yy += (be & 1 ? 0.5 : -0.5) * bx.wy; zz += (be & 2 ? 0.5 : -0.5) * bx.wz; }
-            else if (be < 8) { yy += bt * bx.wy; xx += (be & 1 ? 0.5 : -0.5) * bx.wx; zz += (be & 2 ? 0.5 : -0.5) * bx.wz; }
-            else { zz += bt * bx.wz; xx += (be & 1 ? 0.5 : -0.5) * bx.wx; yy += (be & 2 ? 0.5 : -0.5) * bx.wy; }
-            out[i * 3] = xx + (rng() - 0.5) * 0.008;
-            out[i * 3 + 1] = yy + (rng() - 0.5) * 0.008;
-            out[i * 3 + 2] = zz + (rng() - 0.5) * 0.008;
-          } else if (i < nLinks) {
-            // Andmevoo sillad keskpunktist kõikidesse LLM-idesse ja lokaalsetesse masinatesse
-            var targetPool = [aiNodes[1], aiNodes[2], aiNodes[3], aiBoxes[0], aiBoxes[1]];
-            var tgt = targetPool[i % targetPool.length];
-            var tL = rng();
-            var arcY = Math.sin(tL * Math.PI) * 0.08;
-            out[i * 3] = aiNodes[0].x + (tgt.x - aiNodes[0].x) * tL + (rng() - 0.5) * 0.02;
-            out[i * 3 + 1] = aiNodes[0].y + (tgt.y - aiNodes[0].y) * tL + arcY + (rng() - 0.5) * 0.02;
-            out[i * 3 + 2] = aiNodes[0].z + (tgt.z - aiNodes[0].z) * tL + (rng() - 0.5) * 0.02;
+            r = 0.78 + (rng() - 0.5) * 0.035;
+            out[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+            out[i * 3 + 1] = r * Math.cos(phi);
+            out[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+          }
+        }
+        shapeCache[shape] = out;
+        return out;
+      }
+
+      if (shape === "daw-workspace") {
+        // 3D DAW töökoht: lai monitor ajajoone ja helilainega + 2 stuudiomonitori (vasak/parem) + MIDI klaviatuur/mikserlaud
+        function dawBox(idx, cx, cy, cz, wx, wy, wz) {
+          var e = Math.floor(rng() * 12);
+          var t = rng() - 0.5;
+          var x0 = cx, y0 = cy, z0 = cz;
+          if (e < 4) { x0 += t * wx; y0 += (e & 1 ? 0.5 : -0.5) * wy; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
+          else if (e < 8) { y0 += t * wy; x0 += (e & 1 ? 0.5 : -0.5) * wx; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
+          else { z0 += t * wz; x0 += (e & 1 ? 0.5 : -0.5) * wx; y0 += (e & 2 ? 0.5 : -0.5) * wy; }
+          out[idx * 3] = x0 + (rng() - 0.5) * 0.006;
+          out[idx * 3 + 1] = y0 + (rng() - 0.5) * 0.006;
+          out[idx * 3 + 2] = z0 + (rng() - 0.5) * 0.006;
+        }
+        var dMonEnd = Math.floor(PARTICLE_COUNT * 0.44);
+        var dSpkEnd = Math.floor(PARTICLE_COUNT * 0.68);
+        var dDeskEnd = Math.floor(PARTICLE_COUNT * 0.90);
+        for (i = 0; i < PARTICLE_COUNT; i++) {
+          if (i < dMonEnd) {
+            if (rng() < 0.36) {
+              dawBox(i, 0.0, 0.22, -0.10, 1.06, 0.56, 0.05);
+            } else if (rng() < 0.72) {
+              // 5 DAW ajajoone rada monitori sees
+              var lane = Math.floor(rng() * 5);
+              var ly = 0.02 + lane * 0.095;
+              out[i * 3] = (rng() - 0.5) * 0.92;
+              out[i * 3 + 1] = ly + (rng() - 0.5) * 0.015;
+              out[i * 3 + 2] = -0.07;
+            } else {
+              // Helilaine riba
+              var wxA = (rng() - 0.5) * 0.92;
+              out[i * 3] = wxA;
+              out[i * 3 + 1] = 0.22 + Math.sin(wxA * 18.0) * 0.09 * Math.cos(wxA * 2.1);
+              out[i * 3 + 2] = -0.05;
+            }
+          } else if (i < dSpkEnd) {
+            // 2 stuudiomonitori (vasakul & paremal) + kõlarielemendid
+            var sSide = i % 2 === 0 ? -1 : 1;
+            var sCx = sSide * 0.76;
+            if (rng() < 0.56) {
+              dawBox(i, sCx, 0.18, 0.0, 0.28, 0.42, 0.24);
+            } else {
+              ang = rng() * Math.PI * 2;
+              var wR = (rng() < 0.65) ? 0.088 : 0.042;
+              var wY = (wR > 0.06) ? 0.10 : 0.29;
+              out[i * 3] = sCx + Math.cos(ang) * wR;
+              out[i * 3 + 1] = wY + Math.sin(ang) * wR;
+              out[i * 3 + 2] = 0.125;
+            }
+          } else if (i < dDeskEnd) {
+            // Laud + MIDI klaviatuur ees
+            if (rng() < 0.42) {
+              dawBox(i, 0.0, -0.22, 0.08, 1.82, 0.04, 0.58);
+            } else {
+              var kIdx = Math.floor(rng() * 14);
+              out[i * 3] = -0.52 + kIdx * 0.08 + (rng() - 0.5) * 0.015;
+              out[i * 3 + 1] = -0.17 + (rng() - 0.5) * 0.015;
+              out[i * 3 + 2] = 0.22 + (rng() - 0.5) * 0.16;
+            }
           } else {
-            out[i * 3] = (rng() - 0.5) * 2.7;
-            out[i * 3 + 1] = (rng() - 0.5) * 1.5;
-            out[i * 3 + 2] = -0.35 - rng() * 0.75;
+            out[i * 3] = (rng() - 0.5) * 2.5;
+            out[i * 3 + 1] = (rng() - 0.5) * 1.4;
+            out[i * 3 + 2] = -0.35 - rng() * 0.65;
           }
         }
         shapeCache[shape] = out;
@@ -2067,33 +2068,44 @@
       }
 
       if (shape === "graphic-design") {
-        // Graafika- ja veebidisain: kuldlõike raamistik + Bezier kõver + puhas geomeetriline prisma
+        // 3D UI/veebidisaini kunstilaud: kaldus brauseriraam (päis + veerud) + kuldlõike ring + Bezier vektorikaar + ankurpunktid
+        function gdBox(idx, cx, cy, cz, wx, wy, wz) {
+          var e = Math.floor(rng() * 12);
+          var t = rng() - 0.5;
+          var x0 = cx, y0 = cy, z0 = cz;
+          if (e < 4) { x0 += t * wx; y0 += (e & 1 ? 0.5 : -0.5) * wy; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
+          else if (e < 8) { y0 += t * wy; x0 += (e & 1 ? 0.5 : -0.5) * wx; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
+          else { z0 += t * wz; x0 += (e & 1 ? 0.5 : -0.5) * wx; y0 += (e & 2 ? 0.5 : -0.5) * wy; }
+          out[idx * 3] = x0 + (rng() - 0.5) * 0.006;
+          out[idx * 3 + 1] = y0 + (rng() - 0.5) * 0.006;
+          out[idx * 3 + 2] = z0 + (rng() - 0.5) * 0.006;
+        }
         for (i = 0; i < PARTICLE_COUNT; i++) {
           var gd = rng();
           if (gd < 0.34) {
-            // Välisraam & disainivõrk (layout grid)
-            var gx2 = (i % 2 === 0) ? (rng() < 0.5 ? -0.78 : 0.78) : (rng() - 0.5) * 1.56;
-            var gy2 = (i % 2 === 0) ? (rng() - 0.5) * 0.96 : (rng() < 0.5 ? -0.48 : 0.48);
-            out[i * 3] = gx2; out[i * 3 + 1] = gy2; out[i * 3 + 2] = -0.06 + (rng() - 0.5) * 0.02;
+            gdBox(i, -0.06, 0.02, -0.08, 1.38, 0.86, 0.04);
+          } else if (gd < 0.50) {
+            // UI kaardid/veerud kunstilaua sees
+            var col = i % 3;
+            gdBox(i, -0.44 + col * 0.38, -0.10, -0.02, 0.30, 0.38, 0.02);
           } else if (gd < 0.66) {
-            // Bezier vektorikõver & käepidemed
-            var tb = rng();
-            var bx0 = -0.68, by0 = -0.32, bx1 = -0.22, by1 = 0.54, bx2 = 0.24, by2 = -0.46, bx3 = 0.68, by3 = 0.30;
-            var mt = 1 - tb;
-            out[i * 3] = mt*mt*mt*bx0 + 3*mt*mt*tb*bx1 + 3*mt*tb*tb*bx2 + tb*tb*tb*bx3 + (rng() - 0.5) * 0.015;
-            out[i * 3 + 1] = mt*mt*mt*by0 + 3*mt*mt*tb*by1 + 3*mt*tb*tb*by2 + tb*tb*tb*by3 + (rng() - 0.5) * 0.015;
-            out[i * 3 + 2] = 0.10 + (rng() - 0.5) * 0.025;
-          } else if (gd < 0.88) {
-            // Kesksed kontsentrilised disainirõngad / objektiiv
+            // Ujuv graafiline kiht (värviratas / objektiiv)
             ang = rng() * Math.PI * 2;
-            var drR = (i % 2 === 0) ? 0.34 : 0.19;
-            out[i * 3] = Math.cos(ang) * drR;
-            out[i * 3 + 1] = Math.sin(ang) * drR;
-            out[i * 3 + 2] = 0.04 + (rng() - 0.5) * 0.06;
+            var rrG = (i % 2 === 0) ? 0.28 : 0.16;
+            out[i * 3] = 0.52 + Math.cos(ang) * rrG;
+            out[i * 3 + 1] = 0.26 + Math.sin(ang) * rrG;
+            out[i * 3 + 2] = 0.16 + (rng() - 0.5) * 0.03;
+          } else if (gd < 0.88) {
+            // Terav Bezier vektorikõver esiplaanil
+            var tb = rng(), mt = 1 - tb;
+            var bx0 = -0.82, by0 = -0.34, bx1 = -0.32, by1 = 0.56, bx2 = 0.22, by2 = -0.44, bx3 = 0.78, by3 = 0.34;
+            out[i * 3] = mt*mt*mt*bx0 + 3*mt*mt*tb*bx1 + 3*mt*tb*tb*bx2 + tb*tb*tb*bx3 + (rng() - 0.5) * 0.012;
+            out[i * 3 + 1] = mt*mt*mt*by0 + 3*mt*mt*tb*by1 + 3*mt*tb*tb*by2 + tb*tb*tb*by3 + (rng() - 0.5) * 0.012;
+            out[i * 3 + 2] = 0.18 + (rng() - 0.5) * 0.018;
           } else {
             out[i * 3] = (rng() - 0.5) * 2.5;
             out[i * 3 + 1] = (rng() - 0.5) * 1.4;
-            out[i * 3 + 2] = -0.30 - rng() * 0.65;
+            out[i * 3 + 2] = -0.32 - rng() * 0.65;
           }
         }
         shapeCache[shape] = out;
@@ -2101,31 +2113,34 @@
       }
 
       if (shape === "fitness-barbell") {
-        // Tervis & Jõutreening: sümmeetriline 3D kang koos raskusketastega + õrn energiarõngas
-        var barEnd = Math.floor(PARTICLE_COUNT * 0.28);
-        var platesEnd = Math.floor(PARTICLE_COUNT * 0.84);
+        // Lai ja detailne 3D olümpiakang: pikk rihveldatud vars, kraed, 4-astmelised raskuskettad koos keskavadega + õrn energiarõngas
+        var barEnd = Math.floor(PARTICLE_COUNT * 0.26);
+        var platesEnd = Math.floor(PARTICLE_COUNT * 0.86);
         for (i = 0; i < PARTICLE_COUNT; i++) {
           if (i < barEnd) {
             ang = rng() * Math.PI * 2;
-            out[i * 3] = (rng() - 0.5) * 1.92;
-            out[i * 3 + 1] = Math.cos(ang) * 0.042;
-            out[i * 3 + 2] = Math.sin(ang) * 0.042;
+            var bx = (rng() - 0.5) * 2.38;
+            var isCollar = Math.abs(Math.abs(bx) - 0.62) < 0.035;
+            var barR = isCollar ? 0.072 : 0.036;
+            out[i * 3] = bx;
+            out[i * 3 + 1] = Math.cos(ang) * barR;
+            out[i * 3 + 2] = Math.sin(ang) * barR;
           } else if (i < platesEnd) {
             var pSide = (i % 2 === 0) ? -1 : 1;
-            var pTier = i % 3;
-            var pX = pSide * (0.58 + pTier * 0.13);
-            var pRad = pTier === 0 ? 0.42 : (pTier === 1 ? 0.33 : 0.24);
-            var pThick = 0.065;
+            var pTier = i % 4;
+            var pX = pSide * (0.70 + pTier * 0.115);
+            var pRad = pTier === 0 ? 0.46 : (pTier === 1 ? 0.39 : (pTier === 2 ? 0.31 : 0.22));
+            var pThick = 0.068;
             ang = rng() * Math.PI * 2;
-            var radF = rng() < 0.58 ? pRad : Math.sqrt(rng()) * pRad;
+            var radF = rng() < 0.52 ? pRad : (rng() < 0.20 ? 0.08 : 0.08 + Math.sqrt(rng()) * (pRad - 0.08));
             out[i * 3] = pX + (rng() - 0.5) * pThick;
             out[i * 3 + 1] = Math.cos(ang) * radF;
             out[i * 3 + 2] = Math.sin(ang) * radF;
           } else {
             ang = rng() * Math.PI * 2;
-            var hR = 0.72 + rng() * 0.45;
-            out[i * 3] = Math.cos(ang) * hR * 1.35;
-            out[i * 3 + 1] = Math.sin(ang) * hR * 0.65;
+            var hR = 0.82 + rng() * 0.42;
+            out[i * 3] = Math.cos(ang) * hR * 1.42;
+            out[i * 3 + 1] = Math.sin(ang) * hR * 0.56;
             out[i * 3 + 2] = -0.25 - rng() * 0.55;
           }
         }
@@ -2260,7 +2275,7 @@
     }
 
     setTimeout(function () {
-      ["systems-backbone", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "tree", "topology", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
+      ["systems-backbone", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "tree", "topology", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);

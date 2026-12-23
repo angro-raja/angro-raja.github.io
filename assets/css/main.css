@@ -6552,3 +6552,24 @@ body.is-stage-light-slide .menu-toggle span {
   border-radius: 4px;
   color: #5ec2b7;
 }
+
+/* Eemalda rohelised fookusraamid kõigilt interaktiivsetelt elementidelt (Pic 1) */
+button:focus,
+button:focus-visible,
+a:focus,
+a:focus-visible,
+.rail-sub-btn:focus,
+.rail-sub-btn:focus-visible,
+.rail-main-btn:focus,
+.rail-main-btn:focus-visible,
+.stage-dot:focus,
+.stage-dot:focus-visible,
+.hx-stage-link:focus,
+.hx-stage-link:focus-visible,
+.ov-link:focus,
+.ov-link:focus-visible,
+.stage-scroll-hint:focus,
+.stage-scroll-hint:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
