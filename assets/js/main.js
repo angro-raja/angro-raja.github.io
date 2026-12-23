@@ -2411,15 +2411,20 @@
             centerOverview.hidden = false;
             var colsHtml = "";
             var mcCards = [
-              { num: "01", code: "MINUST", title: "Kes ma olen & CV", desc: "Töökogemus, ajateenistus, motivatsioon ja 2027. aasta kevadpraktika.", jump: 1, color: "#cee49f", openSide: false },
-              { num: "02", code: "LÕPUTÖÖ", title: "Lõputöö & HA", desc: "Proxmox VE 9.1 HA klaster, 28 Windows 11 VDI-d ja ~60s failover.", jump: 4, color: "#e88472", openSide: false },
-              { num: "03", code: "PROJEKTID", title: "Isiklikud projektid", desc: "Docker & WebGL portfoolio, kodulabor lokaalse AI-ga ja 5 GitHubi repot.", jump: 5, color: "#a89cf5", openSide: false },
-              { num: "04", code: "VOCO IS26", title: "VOCO oskused", desc: "Riistvara, Windows, Linux, VLAN/DNS ning Bash & PowerShell skriptimine.", jump: 8, color: "#6ecfb2", openSide: false }
+              { num: "01", code: "KOOLI LÕPUTÖÖ", title: "Majutuskeskkonna lõputöö", meta: "28 VDI · HA · ~60s", desc: "Kriitiliste meditsiiniteenuste katastroofitaaste Proxmox VE 9.1 klastris ilma SAN-ita.", jump: 4, color: "#e88472" },
+              { num: "02", code: "ISIKLIKUD PROJEKTID", title: "Oma pilv, 3D & AI", meta: "Docker · LLM · 5 repo", desc: "WebGL e-portfoolio, 24/7 Proxmox koduserver lokaalse AI-ga ja avalikud GitHubi tööriistad.", jump: 5, color: "#a89cf5" },
+              { num: "03", code: "VOCO PÕHIVALDKONNAD", title: "Koolis omandatu", meta: "5 valdkonda", desc: "Serveririistvara, Windows, Linux, VLAN/DNS-võrgud ning Bash & PowerShell skriptimine.", jump: 8, color: "#6ecfb2" },
+              { num: "04", code: "OSKUSED & HUVID", title: "Kogemus väljaspool kooli", meta: "AI · Dante · Stuudio", desc: "AI-agendid, koduautomaatika, Dante helivõrgud, muusika, disain, mehhaanika ja jõutreening.", jump: 13, color: "#cee49f" }
             ];
             mcCards.forEach(function (mc) {
               colsHtml +=
                 '<button type="button" class="ov-mc-card" data-ov-jump="' + mc.jump + '" data-mc-color="' + mc.color + '">' +
-                '<span class="ov-mc-top mono"><span class="ov-mc-num">' + mc.num + '</span><span class="ov-mc-sep">/</span><span>' + mc.code + '</span></span>' +
+                '<div class="ov-mc-top mono">' +
+                '<span class="ov-mc-num">' + mc.num + '</span>' +
+                '<span class="ov-mc-sep">/</span>' +
+                '<span class="ov-mc-code">' + mc.code + '</span>' +
+                '<span class="ov-mc-meta">' + mc.meta + '</span>' +
+                '</div>' +
                 '<h3 class="ov-mc-title">' + escHtml(mc.title) + '</h3>' +
                 '<p class="ov-mc-desc">' + escHtml(mc.desc) + '</p>' +
                 '<span class="ov-mc-arrow mono" aria-hidden="true">Ava peatükk →</span>' +
@@ -2653,10 +2658,10 @@
       var isSkills = slide.section === "skills";
       var isContact = slide.section === "contact";
       stage.classList.toggle("is-skills-active", isSkills);
-      if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 3);
-      if (railHomeSublist) railHomeSublist.classList.toggle("is-open", currentIndex >= 1 && currentIndex <= 3);
+      if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 2);
+      if (railHomeSublist) railHomeSublist.classList.toggle("is-open", currentIndex === 1 || currentIndex === 2);
       if (railTrackFillHome) {
-        if (currentIndex >= 1 && currentIndex <= 3) {
+        if (currentIndex === 1 || currentIndex === 2) {
           railTrackFillHome.style.opacity = "1";
           railTrackFillHome.style.transform = "translateY(" + ((currentIndex - 1) * 27) + "px)";
         } else {
@@ -2907,7 +2912,7 @@
     }, { passive: true });
 
     if (railHomeBtn) railHomeBtn.addEventListener("click", function () { applySlide(0, false); });
-    if (railWorkBtn) railWorkBtn.addEventListener("click", function () { applySlide(workOffset, false); });
+    if (railWorkBtn) railWorkBtn.addEventListener("click", function () { applySlide(3, false); });
     railSubButtons.forEach(function (btn) {
       btn.addEventListener("click", function () {
         var idx = parseInt(btn.getAttribute("data-slide-jump"), 10);
