@@ -2659,10 +2659,10 @@
       var isSkills = slide.section === "skills";
       var isContact = slide.section === "contact";
       stage.classList.toggle("is-skills-active", isSkills);
-      if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 3);
-      if (railHomeSublist) railHomeSublist.classList.toggle("is-open", currentIndex >= 1 && currentIndex <= 3);
+      if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 7);
+      if (railHomeSublist) railHomeSublist.classList.toggle("is-open", currentIndex >= 1 && currentIndex <= 7);
       if (railTrackFillHome) {
-        if (currentIndex >= 1 && currentIndex <= 3) {
+        if (currentIndex === 1 || currentIndex === 2) {
           railTrackFillHome.style.opacity = "1";
           railTrackFillHome.style.transform = "translateY(" + ((currentIndex - 1) * 27) + "px)";
         } else {
@@ -2696,21 +2696,23 @@
       });
 
       if (railTrackFill1 && railTrackFill2) {
-        var grp = isWork ? (slide.group || 0) : 0;
+        var grp = slide.group || 0;
         var grpIdx = 0;
-        if (grp) {
+        if (grp === 2 && currentIndex >= 3 && currentIndex <= 7) {
+          grpIdx = currentIndex - 3;
+        } else if (grp && isWork) {
           for (var gi = workOffset; gi < currentIndex; gi++) {
             if (slidesData[gi] && slidesData[gi].group === grp) grpIdx++;
           }
         }
-        railTrackFill1.style.opacity = grp === 1 ? "1" : "0";
-        if (grp === 1) railTrackFill1.style.transform = "translateY(" + (grpIdx * 27) + "px)";
+        railTrackFill1.style.opacity = (isWork && grp === 1) ? "1" : "0";
+        if (isWork && grp === 1) railTrackFill1.style.transform = "translateY(" + (grpIdx * 27) + "px)";
         if (railTrackFillPersonal) {
-          railTrackFillPersonal.style.opacity = grp === 3 ? "1" : "0";
-          if (grp === 3) railTrackFillPersonal.style.transform = "translateY(" + (grpIdx * 27) + "px)";
+          railTrackFillPersonal.style.opacity = (isWork && grp === 3) ? "1" : "0";
+          if (isWork && grp === 3) railTrackFillPersonal.style.transform = "translateY(" + (grpIdx * 27) + "px)";
         }
-        railTrackFill2.style.opacity = grp === 2 ? "1" : "0";
-        if (grp === 2) railTrackFill2.style.transform = "translateY(" + (grpIdx * 27) + "px)";
+        railTrackFill2.style.opacity = (currentIndex >= 3 && currentIndex <= 7) ? "1" : "0";
+        if (currentIndex >= 3 && currentIndex <= 7) railTrackFill2.style.transform = "translateY(" + (grpIdx * 27) + "px)";
       }
       if (railTrackFill3) {
         var skillsOffset = workOffset + workCount;
