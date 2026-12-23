@@ -1021,15 +1021,18 @@
         "  }" +
         "  float bgStar = step(0.89, aMeta.x) * step(0.5, uFromMode) * step(0.5, uToMode);" +
         "  if (bgStar > 0.5) {" +
-        "    float sxB = (fract(pHash * 31.7 + aMeta.y * 0.13) - 0.5) * 2.04;" +
-        "    float syB = (fract(aMeta.y * 19.3 + pHash * 17.1) - 0.5) * 1.96;" +
-        "    sxB += sin(uTime * 0.22 + aMeta.y * 3.1) * 0.018;" +
-        "    syB += cos(uTime * 0.18 + pHash * 6.28) * 0.018;" +
-        "    gl_Position = vec4(sxB, syB, 0.86, 1.0);" +
-        "    gl_PointSize = clamp((1.55 + aMeta.z * 1.25) * uDpr, 1.5, 3.6);" +
-        "    vAlpha = 0.18 + fract(pHash * 13.7) * 0.18;" +
+        "    float bxBase = (fract(pHash * 31.7 + aMeta.y * 0.13) - 0.5) * 2.08;" +
+        "    float byBase = (fract(aMeta.y * 19.3 + pHash * 17.1) - 0.5) * 1.98;" +
+        "    float mWave = sin(uMorph * 3.14159265);" +
+        "    float sxB = bxBase + sin(uTime * 0.34 + aMeta.y * 3.1) * 0.055 + cos(uTime * 0.21 + pHash * 9.0) * 0.025 + mWave * uMorphDir * (pHash - 0.5) * 0.28;" +
+        "    float syB = byBase + cos(uTime * 0.28 + pHash * 6.28) * 0.055 + mWave * uMorphDir * (0.14 + fract(pHash * 7.3) * 0.16);" +
+        "    float rxB = sxB * cos(mWave * 0.18) - syB * sin(mWave * 0.18);" +
+        "    float ryB = sxB * sin(mWave * 0.18) + syB * cos(mWave * 0.18);" +
+        "    gl_Position = vec4(rxB, ryB, 0.86, 1.0);" +
+        "    gl_PointSize = clamp((1.55 + aMeta.z * 1.25 + mWave * 0.6) * uDpr, 1.5, 3.8);" +
+        "    vAlpha = 0.20 + fract(pHash * 13.7) * 0.18 + mWave * 0.10;" +
         "    vRole = 0.35;" +
-        "    vGlint = 0.0;" +
+        "    vGlint = mWave * 0.18;" +
         "    return;" +
         "  }" +
         "  gl_Position = vec4(proj, clamp(-pos.z * 0.25, -0.99, 0.99), 1.0);" +
@@ -1589,8 +1592,8 @@
           [ 0.08,-0.40,-0.08],
           [ 0.56,-0.40,-0.08]
         ];
-        var nNodes = Math.floor(PARTICLE_COUNT * 0.42);
-        var nEdges = Math.floor(PARTICLE_COUNT * 0.42);
+        var nNodes = Math.floor(PARTICLE_COUNT * 0.50);
+        var nEdges = PARTICLE_COUNT - nNodes;
         for (i = 0; i < PARTICLE_COUNT; i++) {
           if (i < nNodes) {
             var nd = nodes[i % nodes.length];
@@ -1600,7 +1603,7 @@
             out[i * 3] = nd[0] + rG * Math.sin(phiG) * Math.cos(thG);
             out[i * 3 + 1] = nd[1] + rG * Math.cos(phiG);
             out[i * 3 + 2] = nd[2] + rG * Math.sin(phiG) * Math.sin(thG);
-          } else if (i < nNodes + nEdges) {
+          } else {
             var eiG = i % 7;
             var tG = rng();
             if (eiG < 3) {
@@ -1645,11 +1648,6 @@
                 out[i * 3 + 2] = -(1 - st3) * 0.08;
               }
             }
-          } else {
-            // Hajusad tausta osakesed ümber graafi
-            out[i * 3] = (rng() - 0.5) * 3.1;
-            out[i * 3 + 1] = (rng() - 0.5) * 1.65;
-            out[i * 3 + 2] = (rng() - 0.5) * 1.0 - 0.25;
           }
         }
         shapeCache[shape] = out;
@@ -1738,7 +1736,7 @@
       }
 
       if (shape === "tree") {
-        var winCount = Math.floor(PARTICLE_COUNT * 0.86);
+        var winCount = PARTICLE_COUNT;
         var winFaceEnd = Math.floor(winCount * 0.56);
         var winEdgeEnd = Math.floor(winCount * 0.90);
         var winGap = 0.055;
@@ -1778,20 +1776,6 @@
           out[i * 3] = cp[0] + cr[0] + (rng() - 0.5) * 0.006;
           out[i * 3 + 1] = cp[1] + cr[1] + (rng() - 0.5) * 0.006;
           out[i * 3 + 2] = (rng() - 0.5) * (winHalfZ * 2.0);
-        }
-        for (i = winCount; i < PARTICLE_COUNT; i++) {
-          var wbRad = 0.80 + rng() * 1.15;
-          var wbAng = rng() * Math.PI * 2;
-          var wbEl = (rng() - 0.5) * 1.55;
-          if (rng() < 0.40) {
-            out[i * 3] = (rng() - 0.5) * 3.1;
-            out[i * 3 + 1] = (rng() - 0.5) * 1.85;
-            out[i * 3 + 2] = -0.34 - rng() * 0.95;
-          } else {
-            out[i * 3] = Math.cos(wbAng) * wbRad * 1.25;
-            out[i * 3 + 1] = wbEl * 0.78;
-            out[i * 3 + 2] = Math.sin(wbAng) * wbRad * 0.52 - 0.28;
-          }
         }
         shapeCache[shape] = out;
         return out;
@@ -2407,14 +2391,28 @@
             centerOverview.hidden = false;
             var colsHtml = "";
             slide.overviewGroups.forEach(function (grp) {
-              var firstJump = 3;
-              if (grp.items && grp.items[0] && typeof grp.items[0].jump === "number") firstJump = grp.items[0].jump;
-              var tagsHtml = "";
-              (grp.items || []).slice(0, 4).forEach(function (it) {
-                tagsHtml += '<span class="ov-focus-tag mono">' + escHtml(it.title) + '</span>';
+              var linksHtml = "";
+              (grp.items || []).forEach(function (it) {
+                var metaSpan = it.meta ? '<span class="ov-link-meta mono">' + escHtml(it.meta) + '</span>' : '';
+                if (it.extUrl) {
+                  linksHtml +=
+                    '<a class="ov-link" href="' + escHtml(it.extUrl) + '" target="_blank" rel="noopener noreferrer">' +
+                    '<span class="ov-link-title">' + escHtml(it.title) + '</span>' +
+                    '<span class="ov-link-right">' + metaSpan + '<span class="ov-link-arrow mono" aria-hidden="true">↗</span></span>' +
+                    '</a>';
+                } else {
+                  var attr = it.openAllModules
+                    ? 'data-ov-all-modules="1"'
+                    : ('data-ov-jump="' + Number(it.jump || 0) + '"' + (it.openSide ? ' data-ov-open-side="1"' : ''));
+                  linksHtml +=
+                    '<button type="button" class="ov-link" ' + attr + '>' +
+                    '<span class="ov-link-title">' + escHtml(it.title) + '</span>' +
+                    '<span class="ov-link-right">' + metaSpan + '<span class="ov-link-arrow mono" aria-hidden="true">→</span></span>' +
+                    '</button>';
+                }
               });
               colsHtml +=
-                '<button type="button" class="ov-col ov-focus-card" data-ov-jump="' + firstJump + '">' +
+                '<article class="ov-col">' +
                 '<div class="ov-col-head">' +
                 '<div class="ov-col-index mono">' +
                 '<span class="ov-col-num">' + escHtml(grp.num || "") + '</span>' +
@@ -2422,13 +2420,10 @@
                 '<span class="ov-col-code">' + escHtml(grp.code || "") + '</span>' +
                 '</div>' +
                 '<h3 class="ov-col-title">' + escHtml(grp.label) + '</h3>' +
-                '</div>' +
-                '<div class="ov-focus-preview">' +
                 (grp.desc ? '<p class="ov-col-desc">' + escHtml(grp.desc) + '</p>' : '') +
-                '<div class="ov-focus-tags">' + tagsHtml + '</div>' +
-                '<span class="ov-focus-cta mono">Ava peatükk →</span>' +
                 '</div>' +
-                '</button>';
+                '<div class="ov-col-list">' + linksHtml + '</div>' +
+                '</article>';
             });
             centerOverview.innerHTML = '<div class="ov-triptych">' + colsHtml + '</div>';
             centerOverview.scrollTop = 0;
