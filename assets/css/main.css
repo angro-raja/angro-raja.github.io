@@ -7159,30 +7159,35 @@ a:focus-visible,
   transform: translateY(1px);
 }
 
-/* Joonda allserva kerimiskutse lehekülje/sisu keskele (pic 1) */
+/* Joonda allserva kerimiskutsed veidi kõrgemale ja sisuveeru keskele */
+.stage-bottom-center {
+  bottom: 34px !important;
+}
+
 @media (min-width: 981px) {
   .stage-bottom-center:not(.is-hero-scroll) {
     left: calc(50% + 84px) !important;
   }
 }
 
-/* Main landing page, GitHub & VOCO alla kerimise kutsed identsed pic 1 stiiliga */
+/* Main landing page, GitHub & VOCO alla kerimise kutsed TÄPSELT identsed .hx-stage-link.is-primary (pic 1) stiiliga */
 .stage-bottom-center.is-hero-scroll .stage-scroll-hint,
 .stage-scroll-hint.is-bottom-cta,
 .voco-duo-link {
   font-family: var(--font-mono) !important;
-  font-size: 11px !important;
+  font-size: 11.5px !important;
   font-weight: 500 !important;
-  letter-spacing: 0.14em !important;
+  letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
   color: #cee49f !important;
-  opacity: 0.92 !important;
+  opacity: 1 !important;
   background: transparent !important;
   border: 0 !important;
-  border-bottom: 1px solid rgba(206, 228, 159, 0.58) !important;
-  padding: 4px 2px 5px !important;
+  border-bottom: 1px solid #cee49f !important;
+  padding: 4px 0 5px !important;
   line-height: 1.2 !important;
-  transition: opacity 0.22s var(--ease-hx), border-color 0.22s var(--ease-hx), transform 0.22s var(--ease-hx) !important;
+  text-shadow: none !important;
+  transition: opacity 0.22s var(--ease-hx), transform 0.22s var(--ease-hx) !important;
 }
 
 .stage-bottom-center.is-hero-scroll .stage-scroll-hint .scroll-chev,
@@ -7193,20 +7198,21 @@ a:focus-visible,
 .stage-bottom-center.is-hero-scroll .stage-scroll-hint:hover,
 .stage-scroll-hint.is-bottom-cta:hover,
 .voco-duo-link:hover {
-  opacity: 1 !important;
+  opacity: 0.85 !important;
   border-bottom-color: #cee49f !important;
   transform: translateY(1px);
 }
 
-/* Mida olen VOCO's õppinud? divider veidi allapoole (rohkem ruumi ülemisele sisule) */
+/* Mida olen VOCO's õppinud? alumine osa 5% suurem + divider veidi ülespoole + tekstid keskele */
 .voco-duo-foot {
-  height: 22vh !important;
-  min-height: 152px !important;
-  padding: 26px 36px 24px !important;
+  height: 27vh !important;
+  min-height: 184px !important;
+  align-items: center !important;
+  padding: 20px 36px 26px !important;
 }
 
 .ennisz-stage.is-duo-voco .stage-center {
-  top: 41% !important;
+  top: 37% !important;
 }
 
 /* VOCO lehe puhas, peen roheline divider (ilma animatsiooni ja osakesteta) */

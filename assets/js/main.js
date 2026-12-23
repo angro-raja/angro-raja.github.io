@@ -928,12 +928,13 @@
         "    p.yz = mat2(cx5, -sx5, sx5, cx5) * p.yz;" +
         "    gOut = smoothstep(0.55, 1.0, sin(raw.x * 2.4 - uTime * 1.65)) * 0.34 + isCore * 0.28;" +
         "  } else {" +
-        "    float rX6 = uTime * 0.72 + uRotX * 0.65;" +
-        "    float rY6 = sin(uTime * 0.28) * 0.14 + uRotY * 0.45;" +
+        "    float rX6 = uTime * 0.72 + uRotX * 0.75;" +
+        "    float rY6 = sin(uTime * 0.28) * 0.14 + uRotY * 1.15;" +
         "    float cx6 = cos(rX6), sx6 = sin(rX6);" +
         "    p.yz = mat2(cx6, -sx6, sx6, cx6) * p.yz;" +
         "    float cy6 = cos(rY6), sy6 = sin(rY6);" +
         "    p.xz = mat2(cy6, -sy6, sy6, cy6) * p.xz;" +
+        "    p.x += uRotY * 0.22;" +
         "    gOut = smoothstep(0.45, 1.0, sin(raw.x * 2.2 - uTime * 1.4)) * 0.26;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
@@ -1358,11 +1359,10 @@
       }
 
       if (shape === "homelab-core") {
-        // Kodulabor & lokaalne AI-platvorm: otsevaates (x, y) puhas CPU / AI kiibistik ILMA väljaulatuva kuubikuta
-        var nFrame = Math.floor(MAIN_COUNT * 0.30);
-        var nInner = Math.floor(MAIN_COUNT * 0.50);
-        var nGrid = Math.floor(MAIN_COUNT * 0.66);
-        var nPins = Math.floor(MAIN_COUNT * 0.92);
+        // Kodulabor & lokaalne AI-platvorm: otsevaates (x, y) puhas CPU / AI kiibistik TÜHJA keskosaga (ilma Windowsi risti/võreta)
+        var nFrame = Math.floor(MAIN_COUNT * 0.34);
+        var nInner = Math.floor(MAIN_COUNT * 0.60);
+        var nPins = Math.floor(MAIN_COUNT * 0.90);
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nFrame) {
             // Topelt väline ruutraam otse vaataja poole
@@ -1375,7 +1375,7 @@
             else { out[i * 3] = ringF; out[i * 3 + 1] = uF; }
             out[i * 3 + 2] = (rng() - 0.5) * 0.04;
           } else if (i < nInner) {
-            // Tasapinnaline sisemine kiibi piirjoon + 4 diagonaalset nurgarada
+            // Tasapinnaline sisemine kiibi raam (keskosa täiesti tühi) + 4 diagonaalset nurgarada
             var rIn = 0.24;
             var sI = i % 8;
             if (sI < 4) {
@@ -1393,14 +1393,6 @@
               out[i * 3 + 1] = syD * dPos;
             }
             out[i * 3 + 2] = (rng() - 0.5) * 0.025;
-          } else if (i < nGrid) {
-            // Puhas tasapinnaline trükkplaadi / südamike mikro-võrgustik (ilma kuubikuta)
-            var gIdx = i % 6;
-            var gPos = -0.15 + (gIdx % 3) * 0.15;
-            var tG = (rng() - 0.5) * 0.34;
-            if (gIdx < 3) { out[i * 3] = tG; out[i * 3 + 1] = gPos; }
-            else { out[i * 3] = gPos; out[i * 3 + 1] = tG; }
-            out[i * 3 + 2] = (rng() - 0.5) * 0.018;
           } else if (i < nPins) {
             // Sümmeetrilised sirged IC viigud kõigil 4 küljel (7 viiku külje kohta)
             var pSide = i % 4;
@@ -2597,9 +2589,12 @@
           }
           vocoDuoEl.classList.remove("is-visible");
           vocoDuoEl.hidden = false;
+          var duoKickerHtml = slide.duoFoot.kicker
+            ? '<span class="voco-duo-kicker mono">' + escHtml(slide.duoFoot.kicker) + '</span>'
+            : '';
           vocoDuoEl.innerHTML =
             '<div class="voco-duo-inner">' +
-              '<span class="voco-duo-kicker mono">' + escHtml(slide.duoFoot.kicker || "E-PORTFOOLIO") + '</span>' +
+              duoKickerHtml +
               '<p class="voco-duo-text">' + escHtml(slide.duoFoot.text || "") + '</p>' +
               '<button type="button" class="voco-duo-link mono" id="voco-duo-enter">' + escHtml(slide.duoFoot.cta || "Keri alla, et avada E-portfoolio ↓") + '</button>' +
             '</div>';
