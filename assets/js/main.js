@@ -415,10 +415,6 @@
         clearTimeout(sideHintResetTimer);
         sideHintResetTimer = null;
       }
-      if (sideHintEl) {
-        sideHintEl.textContent = defaultSideHint;
-        sideHintEl.classList.remove("is-armed");
-      }
     }
 
     if (sideInner) {
@@ -467,11 +463,17 @@
               '</button>' +
               '<a class="hx-stage-link mono" href="' + escHtml(c.demoUrl.replace(/\/preview$/, "/view")) + '" target="_blank" rel="noopener noreferrer">Ava uuel vahelehel ↗</a>' +
             '</div>'
-          : (c.repoUrl
+          : (Array.isArray(c.repoLinks) && c.repoLinks.length
               ? '<div class="side-doc-actions">' +
-                  '<a class="hx-stage-link mono is-primary is-hero-cta" href="' + escHtml(c.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escHtml(c.repoLabel || "Ava GitHub repo ↗") + '</a>' +
+                  c.repoLinks.map(function (rl, rIdx) {
+                    return '<a class="hx-stage-link mono' + (rIdx === 0 ? ' is-primary is-hero-cta' : '') + '" href="' + escHtml(rl.url) + '" target="_blank" rel="noopener noreferrer">' + escHtml(rl.label || "Ava GitHub repo ↗") + '</a>';
+                  }).join('') +
                 '</div>'
-              : ''));
+              : (c.repoUrl
+                  ? '<div class="side-doc-actions">' +
+                      '<a class="hx-stage-link mono is-primary is-hero-cta" href="' + escHtml(c.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escHtml(c.repoLabel || "Ava GitHub repo ↗") + '</a>' +
+                    '</div>'
+                  : '')));
 
       if (c.widget === "ha-sim") {
         html +=
@@ -622,13 +624,13 @@
         });
       }
 
-      if (Array.isArray(c.labs) && c.labs.length > 0) {
-        html += '<div class="side-labs-wrap"><div class="side-labs-title mono">SEOTUD LABORID &amp; DOKUMENDID (' + c.labs.length + ')</div><div class="side-labs-list">';
+      if (c.slug === "proxmox-ha-katastroofitaaste" && Array.isArray(c.labs) && c.labs.length > 0) {
+        html += '<div class="side-labs-wrap"><div class="side-labs-title mono">SEOTUD DOKUMENTATSIOON</div><div class="side-labs-list">';
         c.labs.forEach(function (lb) {
           var docLink = lb.doc || lb.doc_url || lb.url || "";
           html +=
             '<div class="side-lab-row">' +
-              '<span class="side-lab-code mono">' + escHtml(lb.code || "LAB") + '</span>' +
+              '<span class="side-lab-code mono">' + escHtml(lb.code || "LÕPUTÖÖ") + '</span>' +
               '<div class="side-lab-main"><strong>' + escHtml(lb.title || "") + '</strong>' +
               (lb.summary ? '<span>' + escHtml(lb.summary) + '</span>' : '') + '</div>' +
               (docLink ? '<button type="button" class="hx-doc-btn mono" data-doc-preview="' + escHtml(docLink) + '" data-doc-title="' + escHtml(lb.title || "Dokument") + '">EELVAADE ⊞</button>' : '') +
@@ -879,7 +881,20 @@
         "vec3 evalShapeWorld(vec3 raw, float m, float lift, out float gOut) {" +
         "  vec3 p = raw;" +
         "  gOut = 0.0;" +
-        "  float isStar = step(0.959, aMeta.x);" +
+        "  float isBg = step(0.8799, aMeta.x);" +
+        "  if (isBg > 0.5) {" +
+        "    float driftT = uTime * 0.24 + aMeta.y;" +
+        "    p.x += sin(driftT) * 0.075 + cos(driftT * 0.65 + p.y) * 0.035;" +
+        "    p.y += cos(driftT * 0.85 + p.x * 0.6) * 0.065;" +
+        "    p.z += sin(driftT * 0.55 + p.x * 0.4) * 0.09;" +
+        "    float bY = uRotY * 0.14 + sin(uTime * 0.12) * 0.06;" +
+        "    float bX = uRotX * 0.09 + cos(uTime * 0.10) * 0.04;" +
+        "    float cby = cos(bY), sby = sin(bY);" +
+        "    p.xz = mat2(cby, -sby, sby, cby) * p.xz;" +
+        "    float cbx = cos(bX), sbx = sin(bX);" +
+        "    p.yz = mat2(cbx, -sbx, sbx, cbx) * p.yz;" +
+        "    return p;" +
+        "  }" +
         "  if (m < 0.5) {" +
         "    float idleW = 1.0 - uMouseActive * 0.45;" +
         "    p.y += sin(uTime * 0.82 - p.x * 1.35) * 0.011 + cos(uTime * 0.52 + p.y * 0.85) * 0.005;" +
@@ -893,9 +908,6 @@
         "    gOut = smoothstep(0.56, 1.0, sin(p.x * 1.85 - p.y * 1.15 - uTime * 1.38)) * 0.34;" +
         "    if (uAspect < 1.0) { p.xy *= clamp(uAspect * 1.16, 0.48, 1.0); p.y += 0.07; }" +
         "    else { p.xy *= mix(0.84, 1.0, uVhScale); }" +
-        "    return p;" +
-        "  }" +
-        "  if (isStar > 0.5 && length(raw.xy) > 1.55) {" +
         "    return p;" +
         "  }" +
         "  if (m < 1.5) {" +
@@ -1010,38 +1022,35 @@
         "  float persp = 2.05 / max(0.45, camDist - pos.z);" +
         "  vec2 proj = vec2(pos.x / uAspect, pos.y) * persp;" +
         "  float heroWeight = (1.0 - step(0.5, uFromMode)) * (1.0 - e) + (1.0 - step(0.5, uToMode)) * e;" +
+        "  float bhCoreDim = 1.0;" +
         "  if (uMouseActive > 0.01 && heroWeight > 0.02) {" +
         "    vec2 md = proj - uMouse;" +
         "    float mlen = length(md);" +
-        "    float mRad = 0.44;" +
-        "    if (mlen < mRad && mlen > 0.001) {" +
-        "      float push = (mRad - mlen) / mRad;" +
-        "      proj += (md / mlen) * push * push * 0.022 * uMouseActive * heroWeight;" +
+        "    float mRad = 0.58;" +
+        "    if (mlen < mRad && mlen > 0.0005) {" +
+        "      float falloff = 1.0 - (mlen / mRad);" +
+        "      float well = falloff * falloff;" +
+        "      vec2 dir = md / mlen;" +
+        "      vec2 tang = vec2(-dir.y, dir.x);" +
+        "      float pullAmt = well * 0.26 * uMouseActive * heroWeight;" +
+        "      float swirlAmt = well * 0.34 * uMouseActive * heroWeight;" +
+        "      float horizon = smoothstep(0.06, 0.16, mlen) * smoothstep(0.32, 0.14, mlen);" +
+        "      proj -= dir * min(pullAmt, mlen * 0.72);" +
+        "      proj += tang * swirlAmt * (0.45 + 0.55 * horizon);" +
+        "      glint += horizon * 0.92 * uMouseActive * heroWeight;" +
+        "      bhCoreDim = mix(1.0, smoothstep(0.045, 0.13, mlen), uMouseActive * heroWeight);" +
         "    }" +
         "  }" +
-        "  float bgStar = step(0.89, aMeta.x) * step(0.5, uFromMode) * step(0.5, uToMode);" +
-        "  if (bgStar > 0.5) {" +
-        "    float bxBase = (fract(pHash * 31.7 + aMeta.y * 0.13) - 0.5) * 2.08;" +
-        "    float byBase = (fract(aMeta.y * 19.3 + pHash * 17.1) - 0.5) * 1.98;" +
-        "    float mWave = sin(uMorph * 3.14159265);" +
-        "    float sxB = bxBase + sin(uTime * 0.34 + aMeta.y * 3.1) * 0.055 + cos(uTime * 0.21 + pHash * 9.0) * 0.025 + mWave * uMorphDir * (pHash - 0.5) * 0.28;" +
-        "    float syB = byBase + cos(uTime * 0.28 + pHash * 6.28) * 0.055 + mWave * uMorphDir * (0.14 + fract(pHash * 7.3) * 0.16);" +
-        "    float rxB = sxB * cos(mWave * 0.18) - syB * sin(mWave * 0.18);" +
-        "    float ryB = sxB * sin(mWave * 0.18) + syB * cos(mWave * 0.18);" +
-        "    gl_Position = vec4(rxB, ryB, 0.86, 1.0);" +
-        "    gl_PointSize = clamp((1.55 + aMeta.z * 1.25 + mWave * 0.6) * uDpr, 1.5, 3.8);" +
-        "    vAlpha = 0.20 + fract(pHash * 13.7) * 0.18 + mWave * 0.10;" +
-        "    vRole = 0.35;" +
-        "    vGlint = mWave * 0.18;" +
-        "    return;" +
-        "  }" +
+        "  float isBgF = step(0.8799, aMeta.x);" +
         "  gl_Position = vec4(proj, clamp(-pos.z * 0.25, -0.99, 0.99), 1.0);" +
-        "  float ptSize = aMeta.z * persp * (3.6 + glint * 1.8 + arc * 1.1) * uDpr;" +
-        "  gl_PointSize = clamp(ptSize, 2.0, 12.0);" +
+        "  float ptSize = mix(aMeta.z * persp * (3.6 + glint * 1.8 + arc * 1.1) * uDpr, (1.55 + aMeta.z * 1.05 + arc * 0.65) * uDpr, isBgF);" +
+        "  gl_PointSize = clamp(ptSize, 1.5, 12.0);" +
         "  float depthFade = clamp((persp - 0.35) * 1.35, 0.38, 1.0);" +
-        "  vAlpha = depthFade * (0.76 + aMeta.w * 0.24 + glint * 0.35) * (1.0 - unlit);" +
-        "  vRole = aMeta.w;" +
-        "  vGlint = glint;" +
+        "  float mainAlpha = depthFade * (0.76 + aMeta.w * 0.24 + glint * 0.38) * (1.0 - unlit) * bhCoreDim;" +
+        "  float bgAlpha = (0.19 + fract(pHash * 13.7) * 0.20 + arc * 0.10) * (1.0 - unlit * 0.6);" +
+        "  vAlpha = mix(mainAlpha, bgAlpha, isBgF);" +
+        "  vRole = mix(aMeta.w, 0.35, isBgF);" +
+        "  vGlint = mix(glint, arc * 0.16, isBgF);" +
         "}";
 
       var fragSrc =
@@ -1198,13 +1207,34 @@
       if (shape === "systems-backbone") return 5.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
-      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace") return 1.0;
+      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace" || shape === "design-mechanics") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
     }
 
+    var MAIN_COUNT = Math.floor(PARTICLE_COUNT * 0.88);
+
+    function applyAmbientStars(out, shapeName) {
+      var seed = 733;
+      for (var sc = 0; sc < shapeName.length; sc++) seed = (seed * 31 + shapeName.charCodeAt(sc)) % 100000;
+      var sRng = makeRng(seed + 19);
+      for (var si = MAIN_COUNT; si < PARTICLE_COUNT; si++) {
+        out[si * 3] = (sRng() - 0.5) * 4.4;
+        out[si * 3 + 1] = (sRng() - 0.5) * 2.55;
+        out[si * 3 + 2] = -0.35 - sRng() * 1.35;
+      }
+      return out;
+    }
+
     function buildShape3D(shape) {
       if (shapeCache[shape]) return shapeCache[shape];
+      var out = buildShape3DCore(shape);
+      if (shape !== "loader-space") applyAmbientStars(out, shape);
+      shapeCache[shape] = out;
+      return out;
+    }
+
+    function buildShape3DCore(shape) {
       var out = new Float32Array(PARTICLE_COUNT * 3);
       var rng = makeRng(shape.length * 997 + shape.charCodeAt(0) * 37);
       var i, phi, theta, r, x, y, z, u, v, ang;
@@ -1390,20 +1420,14 @@
 
       if (shape === "monogram") {
         var isCompact = width < 760;
-        out = sampleExtruded3D(function (octx, ow, oh) {
+        var monoTmp = sampleExtruded3D(function (octx, ow, oh) {
           octx.textAlign = "center";
           octx.textBaseline = "middle";
           octx.font = "700 158px 'Space Grotesk', Inter, sans-serif";
           octx.fillText("ANGRO", ow / 2, oh * 0.295);
           octx.fillText("RAJA", ow / 2, oh * 0.715);
-        }, PARTICLE_COUNT, isCompact ? 0.90 : 1.05, isCompact ? 0.475 : 0.553, 0.082, 740, 390, 0.125, 0.46);
-        var starStart = Math.floor(PARTICLE_COUNT * 0.86);
-        for (i = starStart; i < PARTICLE_COUNT; i++) {
-          out[i * 3] = (rng() - 0.5) * 4.2;
-          out[i * 3 + 1] = (rng() - 0.5) * 2.5;
-          out[i * 3 + 2] = (rng() - 0.5) * 1.8 - 0.35;
-        }
-        shapeCache[shape] = out;
+        }, MAIN_COUNT, isCompact ? 0.90 : 1.05, isCompact ? 0.475 : 0.553, 0.082, 740, 390, 0.125, 0.46);
+        for (i = 0; i < MAIN_COUNT * 3; i++) out[i] = monoTmp[i];
         return out;
       }
 
@@ -1655,83 +1679,80 @@
       }
 
       if (shape === "server-room" || shape === "raid") {
-        // Täiustatud 3D serveriruumi koridor: 2 sümmeetrilist rida kappe, tihedad 12U riiulid, LED-ribad, diagonaaltoed, põrandaruudustik ja laeredel
-        var racks = 4;
-        var aisleHalf = 0.56;
-        var rackW = 0.42;
-        var rackH = 1.06;
-        var rackD = 0.34;
-        var rackSpacing = 0.46;
+        // Kompaktne, tihe ja hästi loetav 3D serveriruumi koridor: 2×3 kappi, selged 10U riiulid, LED-id, tugevad postid, põrand & kaablisillad
+        var racks = 3;
+        var aisleHalf = 0.44;
+        var rackW = 0.38;
+        var rackH = 0.96;
+        var rackD = 0.36;
+        var rackSpacing = 0.44;
         var zStart = -((racks - 1) * rackSpacing) * 0.5;
-        for (i = 0; i < PARTICLE_COUNT; i++) {
+        for (i = 0; i < MAIN_COUNT; i++) {
           var sr = rng();
-          if (sr < 0.72) {
+          if (sr < 0.74) {
             var side = i % 2 === 0 ? -1 : 1;
             var ri = Math.floor(rng() * racks);
             var cz = zStart + ri * rackSpacing;
             var cx = side * (aisleHalf + rackW * 0.5);
             var part = rng();
-            if (part < 0.42) {
-              var uRow = Math.floor(rng() * 12) / 11;
+            if (part < 0.44) {
+              var uRow = Math.floor(rng() * 10) / 9;
               var faceX = side * aisleHalf;
-              out[i * 3] = faceX + (rng() - 0.5) * 0.010;
-              out[i * 3 + 1] = -rackH * 0.46 + uRow * (rackH * 0.92) + (rng() - 0.5) * 0.008;
-              out[i * 3 + 2] = cz + (rng() - 0.5) * (rackD * 0.92);
-            } else if (part < 0.50) {
-              var uLed = Math.floor(rng() * 12) / 11;
-              var ledZ = cz + (rng() < 0.5 ? -rackD * 0.38 : rackD * 0.38);
+              out[i * 3] = faceX + (rng() - 0.5) * 0.008;
+              out[i * 3 + 1] = -rackH * 0.45 + uRow * (rackH * 0.90) + (rng() - 0.5) * 0.007;
+              out[i * 3 + 2] = cz + (rng() - 0.5) * (rackD * 0.90);
+            } else if (part < 0.54) {
+              var uLed = Math.floor(rng() * 10) / 9;
+              var ledZ = cz + (rng() < 0.5 ? -rackD * 0.36 : rackD * 0.36);
               out[i * 3] = side * (aisleHalf - 0.012);
-              out[i * 3 + 1] = -rackH * 0.46 + uLed * (rackH * 0.92);
-              out[i * 3 + 2] = ledZ + (rng() - 0.5) * 0.015;
-            } else if (part < 0.78) {
+              out[i * 3 + 1] = -rackH * 0.45 + uLed * (rackH * 0.90);
+              out[i * 3 + 2] = ledZ + (rng() - 0.5) * 0.012;
+            } else if (part < 0.82) {
               var corner = Math.floor(rng() * 4);
               var sx = (corner & 1) ? 0.5 : -0.5;
               var sz = (corner & 2) ? 0.5 : -0.5;
-              out[i * 3] = cx + sx * rackW + (rng() - 0.5) * 0.009;
+              out[i * 3] = cx + sx * rackW + (rng() - 0.5) * 0.008;
               out[i * 3 + 1] = (rng() - 0.5) * rackH;
-              out[i * 3 + 2] = cz + sz * rackD + (rng() - 0.5) * 0.009;
+              out[i * 3 + 2] = cz + sz * rackD + (rng() - 0.5) * 0.008;
             } else {
               var ySide = rng() < 0.5 ? -rackH * 0.5 : rackH * 0.5;
-              var isEdge = rng() < 0.55;
-              if (isEdge) {
-                if (rng() < 0.5) out[i * 3] = cx + (rng() < 0.5 ? -0.5 : 0.5) * rackW;
-                else out[i * 3 + 2] = cz + (rng() < 0.5 ? -0.5 : 0.5) * rackD;
-                if (out[i * 3] === 0 && rng() < 1) out[i * 3] = cx + (rng() - 0.5) * rackW;
-              } else {
+              if (rng() < 0.5) {
                 out[i * 3] = cx + (rng() - 0.5) * rackW;
+                out[i * 3 + 2] = cz + (rng() < 0.5 ? -0.5 : 0.5) * rackD;
+              } else {
+                out[i * 3] = cx + (rng() < 0.5 ? -0.5 : 0.5) * rackW;
                 out[i * 3 + 2] = cz + (rng() - 0.5) * rackD;
               }
-              out[i * 3 + 1] = ySide + (rng() - 0.5) * 0.009;
+              out[i * 3 + 1] = ySide + (rng() - 0.5) * 0.008;
             }
-          } else if (sr < 0.88) {
-            var fy = -rackH * 0.5 - 0.02;
+          } else if (sr < 0.89) {
+            var fy = -rackH * 0.5 - 0.018;
             if (rng() < 0.5) {
               var gx = Math.floor(rng() * 5) / 4;
               out[i * 3] = (gx - 0.5) * (aisleHalf * 2.0);
-              out[i * 3 + 1] = fy + (rng() - 0.5) * 0.008;
-              out[i * 3 + 2] = (rng() - 0.5) * (racks * rackSpacing + 0.28);
+              out[i * 3 + 1] = fy + (rng() - 0.5) * 0.006;
+              out[i * 3 + 2] = (rng() - 0.5) * (racks * rackSpacing + 0.18);
             } else {
-              var gz = Math.floor(rng() * 7) / 6;
+              var gz = Math.floor(rng() * 6) / 5;
               out[i * 3] = (rng() - 0.5) * (aisleHalf * 2.0);
-              out[i * 3 + 1] = fy + (rng() - 0.5) * 0.008;
-              out[i * 3 + 2] = (gz - 0.5) * (racks * rackSpacing + 0.28);
+              out[i * 3 + 1] = fy + (rng() - 0.5) * 0.006;
+              out[i * 3 + 2] = (gz - 0.5) * (racks * rackSpacing + 0.18);
             }
           } else {
-            var cy = rackH * 0.54;
+            var cy = rackH * 0.53;
             if (rng() < 0.55) {
-              var traySide = i % 2 === 0 ? -aisleHalf * 0.56 : aisleHalf * 0.56;
-              out[i * 3] = traySide + (rng() - 0.5) * 0.11;
-              out[i * 3 + 1] = cy + (rng() - 0.5) * 0.012;
-              out[i * 3 + 2] = (rng() - 0.5) * (racks * rackSpacing + 0.26);
+              var traySide = i % 2 === 0 ? -aisleHalf * 0.54 : aisleHalf * 0.54;
+              out[i * 3] = traySide + (rng() - 0.5) * 0.09;
+              out[i * 3 + 1] = cy + (rng() - 0.5) * 0.010;
+              out[i * 3 + 2] = (rng() - 0.5) * (racks * rackSpacing + 0.18);
             } else {
               var bridgeZ = zStart + Math.floor(rng() * racks) * rackSpacing;
-              out[i * 3] = (rng() - 0.5) * (aisleHalf * 2.15);
-              out[i * 3 + 1] = cy + (rng() - 0.5) * 0.012;
-              out[i * 3 + 2] = bridgeZ + (rng() - 0.5) * 0.025;
+              out[i * 3] = (rng() - 0.5) * (aisleHalf * 2.1);
+              out[i * 3 + 1] = cy + (rng() - 0.5) * 0.010;
+              out[i * 3 + 2] = bridgeZ + (rng() - 0.5) * 0.020;
             }
           }
         }
-        shapeCache[shape] = out;
         return out;
       }
 
@@ -1960,29 +1981,25 @@
           out[idx * 3 + 1] = y0 + (rng() - 0.5) * 0.006;
           out[idx * 3 + 2] = z0 + (rng() - 0.5) * 0.006;
         }
-        var dMonEnd = Math.floor(PARTICLE_COUNT * 0.44);
-        var dSpkEnd = Math.floor(PARTICLE_COUNT * 0.68);
-        var dDeskEnd = Math.floor(PARTICLE_COUNT * 0.90);
-        for (i = 0; i < PARTICLE_COUNT; i++) {
+        var dMonEnd = Math.floor(MAIN_COUNT * 0.48);
+        var dSpkEnd = Math.floor(MAIN_COUNT * 0.74);
+        for (i = 0; i < MAIN_COUNT; i++) {
           if (i < dMonEnd) {
             if (rng() < 0.36) {
               dawBox(i, 0.0, 0.22, -0.10, 1.06, 0.56, 0.05);
             } else if (rng() < 0.72) {
-              // 5 DAW ajajoone rada monitori sees
               var lane = Math.floor(rng() * 5);
               var ly = 0.02 + lane * 0.095;
               out[i * 3] = (rng() - 0.5) * 0.92;
               out[i * 3 + 1] = ly + (rng() - 0.5) * 0.015;
               out[i * 3 + 2] = -0.07;
             } else {
-              // Helilaine riba
               var wxA = (rng() - 0.5) * 0.92;
               out[i * 3] = wxA;
               out[i * 3 + 1] = 0.22 + Math.sin(wxA * 18.0) * 0.09 * Math.cos(wxA * 2.1);
               out[i * 3 + 2] = -0.05;
             }
           } else if (i < dSpkEnd) {
-            // 2 stuudiomonitori (vasakul & paremal) + kõlarielemendid
             var sSide = i % 2 === 0 ? -1 : 1;
             var sCx = sSide * 0.76;
             if (rng() < 0.56) {
@@ -1995,8 +2012,7 @@
               out[i * 3 + 1] = wY + Math.sin(ang) * wR;
               out[i * 3 + 2] = 0.125;
             }
-          } else if (i < dDeskEnd) {
-            // Laud + MIDI klaviatuur ees
+          } else {
             if (rng() < 0.42) {
               dawBox(i, 0.0, -0.22, 0.08, 1.82, 0.04, 0.58);
             } else {
@@ -2005,94 +2021,109 @@
               out[i * 3 + 1] = -0.17 + (rng() - 0.5) * 0.015;
               out[i * 3 + 2] = 0.22 + (rng() - 0.5) * 0.16;
             }
-          } else {
-            out[i * 3] = (rng() - 0.5) * 2.5;
-            out[i * 3 + 1] = (rng() - 0.5) * 1.4;
-            out[i * 3 + 2] = -0.35 - rng() * 0.65;
           }
         }
-        shapeCache[shape] = out;
         return out;
       }
 
       if (shape === "graphic-design") {
-        // 3D UI/veebidisaini kunstilaud: kaldus brauseriraam (päis + veerud) + kuldlõike ring + Bezier vektorikaar + ankurpunktid
-        function gdBox(idx, cx, cy, cz, wx, wy, wz) {
-          var e = Math.floor(rng() * 12);
-          var t = rng() - 0.5;
-          var x0 = cx, y0 = cy, z0 = cz;
-          if (e < 4) { x0 += t * wx; y0 += (e & 1 ? 0.5 : -0.5) * wy; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
-          else if (e < 8) { y0 += t * wy; x0 += (e & 1 ? 0.5 : -0.5) * wx; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
-          else { z0 += t * wz; x0 += (e & 1 ? 0.5 : -0.5) * wx; y0 += (e & 2 ? 0.5 : -0.5) * wy; }
-          out[idx * 3] = x0 + (rng() - 0.5) * 0.006;
-          out[idx * 3 + 1] = y0 + (rng() - 0.5) * 0.006;
-          out[idx * 3 + 2] = z0 + (rng() - 0.5) * 0.006;
+        // Puhas, terav 3D sulepea (Pen Tool Nib) + kuldlõike vektorkaared ja ankurpunktid (ilma liigse taustamürata!)
+        var nibEnd = Math.floor(MAIN_COUNT * 0.56);
+        var curveEnd = Math.floor(MAIN_COUNT * 0.84);
+        var nibOut = sampleExtruded3D(function (octx, ow, oh) {
+          var cx = ow * 0.5, cy = oh * 0.5;
+          octx.lineWidth = 14;
+          octx.lineJoin = "round";
+          octx.lineCap = "round";
+          // Klassikaline vektor-sulepea ots
+          octx.beginPath();
+          octx.moveTo(cx, cy - 138);
+          octx.lineTo(cx + 76, cy - 16);
+          octx.lineTo(cx + 44, cy + 78);
+          octx.lineTo(cx - 44, cy + 78);
+          octx.lineTo(cx - 76, cy - 16);
+          octx.closePath();
+          octx.stroke();
+          // Sulepea alusplaat
+          octx.strokeRect(cx - 52, cy + 88, 104, 34);
+          // Keskjoon ja silm
+          octx.beginPath();
+          octx.moveTo(cx, cy - 134);
+          octx.lineTo(cx, cy - 18);
+          octx.stroke();
+          octx.beginPath();
+          octx.arc(cx, cy - 6, 17, 0, Math.PI * 2);
+          octx.stroke();
+        }, nibEnd, 0.52, 0.64, 0.16, 400, 400, 0.02, 0.52);
+        for (i = 0; i < nibEnd * 3; i++) out[i] = nibOut[i];
+
+        // Terav Bezier vektorikõver + käepidemed ümber sulepea
+        for (i = nibEnd; i < curveEnd; i++) {
+          var tb = rng(), mt = 1 - tb;
+          var bx0 = -0.92, by0 = -0.30, bx1 = -0.42, by1 = 0.68, bx2 = 0.42, by2 = 0.68, bx3 = 0.92, by3 = -0.30;
+          out[i * 3] = mt*mt*mt*bx0 + 3*mt*mt*tb*bx1 + 3*mt*tb*tb*bx2 + tb*tb*tb*bx3 + (rng() - 0.5) * 0.008;
+          out[i * 3 + 1] = mt*mt*mt*by0 + 3*mt*mt*tb*by1 + 3*mt*tb*tb*by2 + tb*tb*tb*by3 + (rng() - 0.5) * 0.008;
+          out[i * 3 + 2] = -0.06 + (rng() - 0.5) * 0.015;
         }
-        for (i = 0; i < PARTICLE_COUNT; i++) {
-          var gd = rng();
-          if (gd < 0.34) {
-            gdBox(i, -0.06, 0.02, -0.08, 1.38, 0.86, 0.04);
-          } else if (gd < 0.50) {
-            // UI kaardid/veerud kunstilaua sees
-            var col = i % 3;
-            gdBox(i, -0.44 + col * 0.38, -0.10, -0.02, 0.30, 0.38, 0.02);
-          } else if (gd < 0.66) {
-            // Ujuv graafiline kiht (värviratas / objektiiv)
+
+        // Ankurpunktid (4 teravat 3D sõlme + tangensjooned)
+        var anchors = [[-0.92, -0.30], [0.92, -0.30], [-0.42, 0.42], [0.42, 0.42]];
+        for (i = curveEnd; i < MAIN_COUNT; i++) {
+          if (i % 3 === 0) {
+            var an = anchors[i % 4];
             ang = rng() * Math.PI * 2;
-            var rrG = (i % 2 === 0) ? 0.28 : 0.16;
-            out[i * 3] = 0.52 + Math.cos(ang) * rrG;
-            out[i * 3 + 1] = 0.26 + Math.sin(ang) * rrG;
-            out[i * 3 + 2] = 0.16 + (rng() - 0.5) * 0.03;
-          } else if (gd < 0.88) {
-            // Terav Bezier vektorikõver esiplaanil
-            var tb = rng(), mt = 1 - tb;
-            var bx0 = -0.82, by0 = -0.34, bx1 = -0.32, by1 = 0.56, bx2 = 0.22, by2 = -0.44, bx3 = 0.78, by3 = 0.34;
-            out[i * 3] = mt*mt*mt*bx0 + 3*mt*mt*tb*bx1 + 3*mt*tb*tb*bx2 + tb*tb*tb*bx3 + (rng() - 0.5) * 0.012;
-            out[i * 3 + 1] = mt*mt*mt*by0 + 3*mt*mt*tb*by1 + 3*mt*tb*tb*by2 + tb*tb*tb*by3 + (rng() - 0.5) * 0.012;
-            out[i * 3 + 2] = 0.18 + (rng() - 0.5) * 0.018;
+            var ar = 0.042 + (rng() - 0.5) * 0.008;
+            out[i * 3] = an[0] + Math.cos(ang) * ar;
+            out[i * 3 + 1] = an[1] + Math.sin(ang) * ar;
+            out[i * 3 + 2] = -0.04 + (rng() - 0.5) * 0.02;
           } else {
-            out[i * 3] = (rng() - 0.5) * 2.5;
-            out[i * 3 + 1] = (rng() - 0.5) * 1.4;
-            out[i * 3 + 2] = -0.32 - rng() * 0.65;
+            var tH = rng();
+            var sideH = (i % 2 === 0) ? -1 : 1;
+            out[i * 3] = sideH * (0.42 + tH * 0.50);
+            out[i * 3 + 1] = 0.42 - tH * 0.72;
+            out[i * 3 + 2] = -0.06;
           }
         }
-        shapeCache[shape] = out;
         return out;
       }
 
       if (shape === "fitness-barbell") {
-        // Lai ja detailne 3D olümpiakang: pikk rihveldatud vars, kraed, 4-astmelised raskuskettad koos keskavadega + õrn energiarõngas
-        var barEnd = Math.floor(PARTICLE_COUNT * 0.26);
-        var platesEnd = Math.floor(PARTICLE_COUNT * 0.86);
-        for (i = 0; i < PARTICLE_COUNT; i++) {
+        // Puhas, jõuline 3D olümpiakang: rihveldatud vars, kraed, 3 faasitud raskusketast mõlemal poolel (100% kang, null taustamüra!)
+        var barEnd = Math.floor(MAIN_COUNT * 0.28);
+        for (i = 0; i < MAIN_COUNT; i++) {
           if (i < barEnd) {
             ang = rng() * Math.PI * 2;
-            var bx = (rng() - 0.5) * 2.38;
-            var isCollar = Math.abs(Math.abs(bx) - 0.62) < 0.035;
-            var barR = isCollar ? 0.072 : 0.036;
+            var bx = (rng() - 0.5) * 2.18;
+            var isCollar = Math.abs(Math.abs(bx) - 0.54) < 0.036;
+            var isSleeve = Math.abs(bx) > 0.54;
+            var barR = isCollar ? 0.072 : (isSleeve ? 0.046 : 0.030);
             out[i * 3] = bx;
             out[i * 3 + 1] = Math.cos(ang) * barR;
             out[i * 3 + 2] = Math.sin(ang) * barR;
-          } else if (i < platesEnd) {
+          } else {
             var pSide = (i % 2 === 0) ? -1 : 1;
-            var pTier = i % 4;
-            var pX = pSide * (0.70 + pTier * 0.115);
-            var pRad = pTier === 0 ? 0.46 : (pTier === 1 ? 0.39 : (pTier === 2 ? 0.31 : 0.22));
-            var pThick = 0.068;
+            var pTier = i % 3;
+            var pX = pSide * (0.64 + pTier * 0.135);
+            var pRad = pTier === 0 ? 0.44 : (pTier === 1 ? 0.36 : 0.27);
+            var pThick = 0.075;
             ang = rng() * Math.PI * 2;
-            var radF = rng() < 0.52 ? pRad : (rng() < 0.20 ? 0.08 : 0.08 + Math.sqrt(rng()) * (pRad - 0.08));
-            out[i * 3] = pX + (rng() - 0.5) * pThick;
+            var rpPick = rng();
+            var radF;
+            if (rpPick < 0.46) {
+              radF = pRad;
+            } else if (rpPick < 0.62) {
+              radF = pRad * 0.76;
+            } else if (rpPick < 0.76) {
+              radF = 0.085;
+            } else {
+              radF = 0.085 + Math.sqrt(rng()) * (pRad - 0.085);
+            }
+            var zEdge = (rpPick < 0.46) ? (rng() - 0.5) * pThick : ((i % 4 < 2 ? 0.5 : -0.5) * pThick);
+            out[i * 3] = pX + zEdge + (rng() - 0.5) * 0.005;
             out[i * 3 + 1] = Math.cos(ang) * radF;
             out[i * 3 + 2] = Math.sin(ang) * radF;
-          } else {
-            ang = rng() * Math.PI * 2;
-            var hR = 0.82 + rng() * 0.42;
-            out[i * 3] = Math.cos(ang) * hR * 1.42;
-            out[i * 3 + 1] = Math.sin(ang) * hR * 0.56;
-            out[i * 3 + 2] = -0.25 - rng() * 0.55;
           }
         }
-        shapeCache[shape] = out;
         return out;
       }
 
@@ -2145,80 +2176,67 @@
       }
 
       if (shape === "design-mechanics") {
-        // Minimalistlik 3D kaamera-ava / raamistuse prisma & lainerõngad (disain, video & tehnika)
-        var frameEnd = Math.floor(PARTICLE_COUNT * 0.44);
-        var irisEnd = Math.floor(PARTICLE_COUNT * 0.78);
-        var boxEdges = [
-          [[-1,-0.62,-0.16],[1,-0.62,-0.16]], [[1,-0.62,-0.16],[1,0.62,-0.16]],
-          [[1,0.62,-0.16],[-1,0.62,-0.16]], [[-1,0.62,-0.16],[-1,-0.62,-0.16]],
-          [[-1,-0.62,0.16],[1,-0.62,0.16]], [[1,-0.62,0.16],[1,0.62,0.16]],
-          [[1,0.62,0.16],[-1,0.62,0.16]], [[-1,0.62,0.16],[-1,-0.62,0.16]],
-          [[-1,-0.62,-0.16],[-1,-0.62,0.16]], [[1,-0.62,-0.16],[1,-0.62,0.16]],
-          [[1,0.62,-0.16],[1,0.62,0.16]], [[-1,0.62,-0.16],[-1,0.62,0.16]]
+        // Tehnika & Mehhaanika: 3 omavahel haakuvat 3D hammasratast (suur peahammasratas + 2 väiksemat hammasratast, kodarad ja võllid)
+        var gears = [
+          { cx: -0.22, cy: -0.02, cz: 0.0, rOut: 0.52, rIn: 0.42, rHub: 0.13, teeth: 14, spokes: 6, thick: 0.15, share: 0.50 },
+          { cx:  0.54, cy:  0.26, cz: 0.03, rOut: 0.34, rIn: 0.26, rHub: 0.09, teeth: 10, spokes: 5, thick: 0.13, share: 0.28 },
+          { cx:  0.46, cy: -0.36, cz: -0.03, rOut: 0.28, rIn: 0.21, rHub: 0.08, teeth: 8,  spokes: 4, thick: 0.12, share: 0.22 }
         ];
-        for (i = 0; i < PARTICLE_COUNT; i++) {
-          if (i < frameEnd) {
-            var be = boxEdges[i % 12];
-            var bt = rng();
-            out[i * 3] = (be[0][0] + (be[1][0] - be[0][0]) * bt) * 0.88;
-            out[i * 3 + 1] = (be[0][1] + (be[1][1] - be[0][1]) * bt) * 0.88;
-            out[i * 3 + 2] = (be[0][2] + (be[1][2] - be[0][2]) * bt);
-          } else if (i < irisEnd) {
-            // Keskmine kaamera objektiivi / ava topeltrõngas
-            ang = rng() * Math.PI * 2;
-            var ringR = i % 2 === 0 ? 0.36 : 0.22;
-            out[i * 3] = Math.cos(ang) * ringR;
-            out[i * 3 + 1] = Math.sin(ang) * ringR;
-            out[i * 3 + 2] = (i % 2 === 0 ? 0.16 : -0.10) + (rng() - 0.5) * 0.02;
+        var gCut1 = Math.floor(MAIN_COUNT * gears[0].share);
+        var gCut2 = gCut1 + Math.floor(MAIN_COUNT * gears[1].share);
+        for (i = 0; i < MAIN_COUNT; i++) {
+          var g = i < gCut1 ? gears[0] : (i < gCut2 ? gears[1] : gears[2]);
+          var gp = rng();
+          ang = rng() * Math.PI * 2;
+          var toothWave = Math.sin(ang * g.teeth);
+          var isTooth = toothWave > 0.15;
+          var gr, gz;
+          if (gp < 0.62) {
+            gr = isTooth ? g.rOut : g.rIn;
+            gz = (rng() - 0.5) * g.thick;
+          } else if (gp < 0.78) {
+            gr = g.rIn * 0.80 + (rng() - 0.5) * 0.02;
+            gz = (i % 2 === 0 ? 0.5 : -0.5) * g.thick;
+          } else if (gp < 0.90) {
+            var spIdx = Math.floor(rng() * g.spokes);
+            var spAng = (spIdx / g.spokes) * Math.PI * 2;
+            var tSp = rng();
+            gr = g.rHub + tSp * (g.rIn * 0.80 - g.rHub);
+            ang = spAng + (rng() - 0.5) * 0.06;
+            gz = (rng() - 0.5) * (g.thick * 0.7);
           } else {
-            // Kolmandike reegli (rule of thirds) peened abijooned & tausta tähed
-            if (i % 2 === 0) {
-              var gxD = (i % 4 === 0 ? -0.29 : 0.29);
-              out[i * 3] = gxD + (rng() - 0.5) * 0.01;
-              out[i * 3 + 1] = (rng() - 0.5) * 1.06;
-              out[i * 3 + 2] = (rng() - 0.5) * 0.04;
-            } else {
-              var gyD = (i % 4 === 1 ? -0.18 : 0.18);
-              out[i * 3] = (rng() - 0.5) * 1.72;
-              out[i * 3 + 1] = gyD + (rng() - 0.5) * 0.01;
-              out[i * 3 + 2] = (rng() - 0.5) * 0.04;
-            }
+            gr = g.rHub;
+            gz = (rng() - 0.5) * (g.thick * 1.45);
           }
+          out[i * 3] = g.cx + Math.cos(ang) * gr;
+          out[i * 3 + 1] = g.cy + Math.sin(ang) * gr;
+          out[i * 3 + 2] = g.cz + gz;
         }
-        shapeCache[shape] = out;
         return out;
       }
 
-      // Kontakt ("halo"): lai signaalilainete & võrgusõlmede horisont (ühenduse / suhtluse teema)
-      var waveEnd = Math.floor(PARTICLE_COUNT * 0.68);
-      var arcEnd = Math.floor(PARTICLE_COUNT * 0.88);
-      for (i = 0; i < PARTICLE_COUNT; i++) {
+      // Kontakt ("halo"): kompaktsem ja puhtam 3D signaalilainete & raadiokaarte horisont
+      var waveEnd = Math.floor(MAIN_COUNT * 0.68);
+      for (i = 0; i < MAIN_COUNT; i++) {
         if (i < waveEnd) {
           var lane = i % 3;
           u = rng();
-          var wx = (u - 0.5) * 3.45;
+          var wx = (u - 0.5) * 2.35;
           var phase = lane * 1.15;
-          var wy = Math.sin(u * Math.PI * 3.0 + phase) * (0.24 - lane * 0.04) + (lane - 1) * 0.22;
-          var wz = Math.cos(u * Math.PI * 2.0 + phase) * 0.26 + (rng() - 0.5) * 0.04;
+          var wy = Math.sin(u * Math.PI * 3.0 + phase) * (0.17 - lane * 0.03) + (lane - 1) * 0.15;
+          var wz = Math.cos(u * Math.PI * 2.0 + phase) * 0.18 + (rng() - 0.5) * 0.025;
           out[i * 3] = wx;
-          out[i * 3 + 1] = wy + (rng() - 0.5) * 0.018;
+          out[i * 3 + 1] = wy + (rng() - 0.5) * 0.012;
           out[i * 3 + 2] = wz;
-        } else if (i < arcEnd) {
-          // 3 laia raadio-/signaalikaart keskelt väljapoole
-          var ringIdx = i % 3;
-          var rRad = 0.42 + ringIdx * 0.42;
-          ang = (rng() - 0.5) * Math.PI * 0.82;
-          out[i * 3] = Math.sin(ang) * rRad * 1.85;
-          out[i * 3 + 1] = (Math.cos(ang) * rRad - 0.28) * 0.72 + (rng() - 0.5) * 0.015;
-          out[i * 3 + 2] = (rng() - 0.5) * 0.14;
         } else {
-          // Hajusad tausta tähed/ühenduspunktid laias raamis
-          out[i * 3] = (rng() - 0.5) * 3.8;
-          out[i * 3 + 1] = (rng() - 0.5) * 1.25;
-          out[i * 3 + 2] = (rng() - 0.5) * 0.85;
+          var ringIdx = i % 3;
+          var rRad = 0.30 + ringIdx * 0.28;
+          ang = (rng() - 0.5) * Math.PI * 0.80;
+          out[i * 3] = Math.sin(ang) * rRad * 1.65;
+          out[i * 3 + 1] = (Math.cos(ang) * rRad - 0.20) * 0.65 + (rng() - 0.5) * 0.012;
+          out[i * 3 + 2] = (rng() - 0.5) * 0.10;
         }
       }
-      shapeCache[shape] = out;
       return out;
     }
 
@@ -2693,7 +2711,7 @@
       if (railTrackFill3) {
         var skillsOffset = workOffset + workCount;
         var skillsSubIdx = currentIndex - skillsOffset;
-        if (isSkills && skillsSubIdx >= 0 && skillsSubIdx <= 4) {
+        if (isSkills && skillsSubIdx >= 0 && skillsSubIdx <= 6) {
           railTrackFill3.style.opacity = "1";
           railTrackFill3.style.transform = "translateY(" + (skillsSubIdx * 27) + "px)";
         } else {
@@ -2787,12 +2805,6 @@
         if (sideEdgeArmedDir !== dir || (now - sideEdgeArmedAt) > 2800) {
           sideEdgeArmedDir = dir;
           sideEdgeArmedAt = now;
-          if (sideHintEl) {
-            sideHintEl.textContent = dir > 0
-              ? "Jõudsid lõppu — keri veel kord ↓ järgmisele teemale"
-              : "Oled alguses — keri veel kord ↑ eelmisele teemale";
-            sideHintEl.classList.add("is-armed");
-          }
           if (sideHintResetTimer) clearTimeout(sideHintResetTimer);
           sideHintResetTimer = setTimeout(resetSideEdgeLatch, 2800);
         }
