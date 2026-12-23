@@ -1231,45 +1231,19 @@
       }
 
       if (shape === "systems-backbone") {
-        // Kes ma olen?: minimalistlik 3D identiteedi-prisma (kuusnurkne kilp/tuum) + 3 orbiidirõngast (juhtimine, IT-taristu, areng)
-        var coreEnd = Math.floor(MAIN_COUNT * 0.44);
-        var ringEnd = Math.floor(MAIN_COUNT * 0.88);
+        // Kes ma olen?: skulpturaalne 3D Torus Knot (sujuv põimunud lint — puhas, sümmeetriline ja modernne)
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < coreEnd) {
-            var sideH = Math.floor(rng() * 6);
-            var tH = rng();
-            var a0 = (sideH / 6) * Math.PI * 2 + Math.PI / 6;
-            var a1 = ((sideH + 1) / 6) * Math.PI * 2 + Math.PI / 6;
-            var hz = (i % 3 === 0) ? 0.22 : (i % 3 === 1 ? -0.22 : (rng() - 0.5) * 0.44);
-            var rHex = 0.44;
-            if (i % 3 === 2) {
-              out[i * 3] = Math.cos(a0) * rHex;
-              out[i * 3 + 1] = Math.sin(a0) * rHex;
-              out[i * 3 + 2] = hz;
-            } else {
-              out[i * 3] = (Math.cos(a0) + (Math.cos(a1) - Math.cos(a0)) * tH) * rHex;
-              out[i * 3 + 1] = (Math.sin(a0) + (Math.sin(a1) - Math.sin(a0)) * tH) * rHex;
-              out[i * 3 + 2] = hz + (rng() - 0.5) * 0.012;
-            }
-          } else if (i < ringEnd) {
-            var rIdx = i % 3;
-            ang = rng() * Math.PI * 2;
-            var rr = 0.78 + rIdx * 0.14;
-            var rx = Math.cos(ang) * rr * 1.18;
-            var ry = Math.sin(ang) * rr * 0.36;
-            var rz = Math.sin(ang) * rr * 0.62;
-            var tilt = (rIdx - 1) * 0.55;
-            out[i * 3] = rx * Math.cos(tilt) - ry * Math.sin(tilt);
-            out[i * 3 + 1] = rx * Math.sin(tilt) + ry * Math.cos(tilt);
-            out[i * 3 + 2] = rz;
-          } else {
-            var phiI = Math.acos(1 - 2 * rng());
-            var thI = rng() * Math.PI * 2;
-            var rI = 0.16 + (rng() - 0.5) * 0.02;
-            out[i * 3] = rI * Math.sin(phiI) * Math.cos(thI);
-            out[i * 3 + 1] = rI * Math.cos(phiI);
-            out[i * 3 + 2] = rI * Math.sin(phiI) * Math.sin(thI);
-          }
+          var tk = (i / MAIN_COUNT) * Math.PI * 2.0;
+          var pK = 2.0, qK = 3.0;
+          var rBase = Math.cos(qK * tk) + 2.15;
+          var tx = rBase * Math.cos(pK * tk) * 0.34;
+          var ty = rBase * Math.sin(pK * tk) * 0.34;
+          var tz = -Math.sin(qK * tk) * 0.34;
+          var jitter = (rng() - 0.5) * 0.045;
+          var jAng = rng() * Math.PI * 2.0;
+          out[i * 3] = tx + Math.cos(jAng) * jitter;
+          out[i * 3 + 1] = ty + Math.sin(jAng) * jitter;
+          out[i * 3 + 2] = tz + (rng() - 0.5) * 0.045;
         }
         return out;
       }
@@ -1806,67 +1780,29 @@
       }
 
       if (shape === "learning-growth") {
-        // Detailne 3D arengutorn: 3 tõusvat astmelist sammast sisemiste korrustega + tipusõlmed + terav tõusev arengunool
-        function lgCube(idx, cx, cy, cz, wx, wy, wz) {
-          var e = Math.floor(rng() * 12);
-          var t = rng() - 0.5;
-          var x0 = cx, y0 = cy, z0 = cz;
-          if (e < 4) { x0 += t * wx; y0 += (e & 1 ? 0.5 : -0.5) * wy; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
-          else if (e < 8) { y0 += t * wy; x0 += (e & 1 ? 0.5 : -0.5) * wx; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
-          else { z0 += t * wz; x0 += (e & 1 ? 0.5 : -0.5) * wx; y0 += (e & 2 ? 0.5 : -0.5) * wy; }
-          out[idx * 3] = x0 + (rng() - 0.5) * 0.005;
-          out[idx * 3 + 1] = y0 + (rng() - 0.5) * 0.005;
-          out[idx * 3 + 2] = z0 + (rng() - 0.5) * 0.005;
-        }
-        var c1End = Math.floor(MAIN_COUNT * 0.20);
-        var c2End = Math.floor(MAIN_COUNT * 0.44);
-        var c3End = Math.floor(MAIN_COUNT * 0.72);
-        var tiersEnd = Math.floor(MAIN_COUNT * 0.86);
-        var nodesEnd = Math.floor(MAIN_COUNT * 0.92);
+        // Kuidas ma õpin ja töötan?: puhas, minimalistlik 5-astmeline hõljuv trepp/sild + sile diagonaalne voolujoon
+        var stepsEnd = Math.floor(MAIN_COUNT * 0.78);
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < c1End) {
-            lgCube(i, -0.78, -0.26, 0.04, 0.44, 0.30, 0.40);
-          } else if (i < c2End) {
-            lgCube(i, -0.02, -0.09, 0.0, 0.46, 0.64, 0.42);
-          } else if (i < c3End) {
-            lgCube(i, 0.74, 0.08, -0.04, 0.48, 0.98, 0.44);
-          } else if (i < tiersEnd) {
-            // Sisemised korrused igas sambas (annab arhitektuurse sügavuse)
-            var sPick = i % 3;
-            var cxT = sPick === 0 ? -0.78 : (sPick === 1 ? -0.02 : 0.74);
-            var hT = sPick === 0 ? 0.30 : (sPick === 1 ? 0.64 : 0.98);
-            var cyT = sPick === 0 ? -0.26 : (sPick === 1 ? -0.09 : 0.08);
-            var levels = sPick + 2;
-            var lv = Math.floor(rng() * levels) / levels;
-            out[i * 3] = cxT + (rng() - 0.5) * 0.40;
-            out[i * 3 + 1] = (cyT - hT * 0.42) + lv * (hT * 0.84);
-            out[i * 3 + 2] = (rng() < 0.5 ? -0.19 : 0.19);
-          } else if (i < nodesEnd) {
-            // Helendavad verstaposti sõlmed iga samba kohal
-            var mPick = i % 3;
-            var mx = mPick === 0 ? -0.78 : (mPick === 1 ? -0.02 : 0.74);
-            var my = mPick === 0 ? -0.02 : (mPick === 1 ? 0.32 : 0.66);
-            var phiG = Math.acos(1 - 2 * rng());
-            var thG = rng() * Math.PI * 2;
-            var rG = 0.055;
-            out[i * 3] = mx + rG * Math.sin(phiG) * Math.cos(thG);
-            out[i * 3 + 1] = my + rG * Math.cos(phiG);
-            out[i * 3 + 2] = rG * Math.sin(phiG) * Math.sin(thG);
-          } else {
-            // Tõusev noolekaar + terav nooleots tipus
-            var tu = rng();
-            if (tu < 0.82) {
-              var tn = tu / 0.82;
-              out[i * 3] = -0.82 + tn * 1.66;
-              out[i * 3 + 1] = -0.02 + tn * 0.74 + Math.sin(tn * Math.PI) * 0.07;
-              out[i * 3 + 2] = 0.02;
-            } else {
-              var sArr = (i % 2 === 0) ? 1 : -1;
-              var ta = rng() * 0.18;
-              out[i * 3] = 0.84 - ta * (sArr > 0 ? 1.0 : 0.25);
-              out[i * 3 + 1] = 0.72 - ta * (sArr > 0 ? 0.22 : 1.0);
-              out[i * 3 + 2] = 0.02;
+          if (i < stepsEnd) {
+            var stIdx = i % 5;
+            var sx = -0.88 + stIdx * 0.44;
+            var sy = -0.34 + stIdx * 0.17;
+            var wS = 0.36, dS = 0.46;
+            var onEdge = rng() < 0.62;
+            var pxS = (rng() - 0.5) * wS;
+            var pzS = (rng() - 0.5) * dS;
+            if (onEdge) {
+              if (rng() < 0.5) pxS = (rng() < 0.5 ? -0.5 : 0.5) * wS;
+              else pzS = (rng() < 0.5 ? -0.5 : 0.5) * dS;
             }
+            out[i * 3] = sx + pxS + (rng() - 0.5) * 0.006;
+            out[i * 3 + 1] = sy + (rng() - 0.5) * 0.014;
+            out[i * 3 + 2] = pzS + (rng() - 0.5) * 0.006;
+          } else {
+            var tArc = rng();
+            out[i * 3] = -1.04 + tArc * 2.08;
+            out[i * 3 + 1] = -0.42 + tArc * 0.84 + Math.sin(tArc * Math.PI) * 0.14;
+            out[i * 3 + 2] = (rng() - 0.5) * 0.025;
           }
         }
         return out;
@@ -2538,6 +2474,26 @@
             centerExtra.hidden = true;
             centerExtra.innerHTML = "";
           }
+        }
+        var vocoDuoEl = document.getElementById("stage-voco-duo-foot");
+        if (slide.duoSplit && slide.duoFoot) {
+          if (!vocoDuoEl) {
+            vocoDuoEl = document.createElement("div");
+            vocoDuoEl.id = "stage-voco-duo-foot";
+            vocoDuoEl.className = "voco-duo-foot";
+            stage.appendChild(vocoDuoEl);
+          }
+          vocoDuoEl.hidden = false;
+          vocoDuoEl.innerHTML =
+            '<div class="voco-duo-inner">' +
+              '<span class="voco-duo-kicker mono">' + escHtml(slide.duoFoot.kicker || "E-PORTFOOLIO") + '</span>' +
+              '<p class="voco-duo-text">' + escHtml(slide.duoFoot.text || "") + '</p>' +
+              '<button type="button" class="voco-duo-cta mono" id="voco-duo-enter">' + escHtml(slide.duoFoot.cta || "Keri alla, et avada E-portfoolio ↓") + '</button>' +
+            '</div>';
+          var duoBtn = document.getElementById("voco-duo-enter");
+          if (duoBtn) duoBtn.addEventListener("click", function () { applySlide(9, false); });
+        } else if (vocoDuoEl) {
+          vocoDuoEl.hidden = true;
         }
         if (centerActions) {
           if (hasActions) {

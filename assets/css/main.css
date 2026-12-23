@@ -6833,30 +6833,12 @@ a:focus-visible,
   padding-right: 14px !important;
 }
 
-/* pic2: kui kursor on sidebari alas, ilmuvad kõik peidetud/hägused peatükid välja; spetsiifiline hover saab lisatõste */
-.stage-rail:hover .rail-main-btn,
-.stage-rail:hover .rail-sub-btn,
-.stage-rail.is-voco-focus:hover #rail-work-btn,
-.stage-rail.is-voco-focus:hover #rail-skills-btn,
-.stage-rail.is-voco-focus:hover #rail-contact-btn,
-.stage-rail:hover #rail-home-btn,
-.stage-rail:hover #rail-work-btn,
-.stage-rail:hover #rail-skills-btn,
-.stage-rail:hover #rail-contact-btn {
+/* Üksiku hoveri taastamine (ainult element, mille peal kursor on, mitte kogu sidebar korraga) */
+.stage-rail .rail-main-btn:hover,
+.stage-rail .rail-sub-btn:hover {
   filter: blur(0) !important;
-  opacity: 0.72 !important;
-  transition: filter 0.24s var(--ease-hx), opacity 0.24s var(--ease-hx), color 0.2s var(--ease-hx);
-}
-
-.stage-rail:hover .rail-main-btn:hover,
-.stage-rail:hover .rail-sub-btn:hover {
   opacity: 1 !important;
   color: #ffffff !important;
-}
-
-.stage-rail:hover .rail-main-btn.is-active,
-.stage-rail:hover .rail-sub-btn.is-active {
-  opacity: 1 !important;
 }
 
 /* pic1: sirge 2x2 ruudustik, võrdne padding ja peened jooned AINULT akende vahel (mitte välimistel servadel) */
@@ -6895,22 +6877,76 @@ a:focus-visible,
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 
-/* Duo-tone 75% / 25% taust "Mida olen VOCO's õppinud?" -> E-portfoolio sissejuhatuse jaoks */
+/* Duo-tone 72% / 28% leht: ülemine = Mida olen VOCO's õppinud?, alumine kollane riba = E-portfoolio sissejuhatus */
 .ennisz-stage.is-duo-voco {
-  background: linear-gradient(180deg, #0a0b0d 0%, #0a0b0d 72%, #0f1c22 72.1%, #0c171c 100%) !important;
+  background: #0a0b0d !important;
 }
 
-.ennisz-stage.is-duo-voco .stage-actions {
-  margin-top: 28px !important;
+.ennisz-stage.is-duo-voco .stage-center {
+  top: 40% !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+.voco-duo-foot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 25vh;
+  min-height: 175px;
+  background: linear-gradient(180deg, rgba(232, 207, 122, 0.14) 0%, rgba(196, 168, 72, 0.10) 100%), #15130a;
+  border-top: 1px solid rgba(232, 207, 122, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 16;
+  padding: 20px 36px 26px;
+}
+
+.voco-duo-foot[hidden] {
+  display: none !important;
+}
+
+.voco-duo-inner {
+  width: min(820px, calc(100vw - 380px));
+  margin-left: 168px;
+  text-align: center;
+  display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
 
-.ennisz-stage.is-duo-voco .stage-actions .hx-stage-link:last-child {
-  color: #8ad8c0 !important;
-  border-color: rgba(138, 216, 192, 0.35) !important;
-  padding-top: 10px;
+.voco-duo-kicker {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #e8cf7a;
+}
+
+.voco-duo-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: rgba(247, 241, 214, 0.92);
+  max-width: 62ch;
+}
+
+.voco-duo-cta {
+  margin-top: 4px;
+  background: transparent;
+  border: 1px solid rgba(232, 207, 122, 0.55);
+  color: #f3df93;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  padding: 8px 18px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.24s var(--ease-hx), color 0.24s var(--ease-hx);
+}
+
+.voco-duo-cta:hover {
+  background: rgba(232, 207, 122, 0.14);
+  color: #fff6cf;
 }
 
 .stage-rail.is-voco-focus #rail-voco-btn {
