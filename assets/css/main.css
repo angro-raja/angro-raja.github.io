@@ -6966,27 +6966,51 @@ a:focus-visible,
   opacity: 1 !important;
 }
 
-/* pic1: kui VOCO moodulid (4..8) on lahti, jääb nähtavale ainult "Mida olen VOCO's õppinud?" peataseme stiilis + 5 moodulit */
+/* VOCO fookusvaade: nagu pic 3 (E-portfoolio) — ülejäänud sidebar jääb õrnalt blurituna taustale */
 .stage-rail.is-voco-focus #rail-home-btn,
 .stage-rail.is-voco-focus #rail-work-btn,
 .stage-rail.is-voco-focus #rail-skills-btn,
 .stage-rail.is-voco-focus #rail-contact-btn,
-.stage-rail.is-voco-focus #rail-home-sublist > .rail-group:first-child {
-  display: none !important;
+.stage-rail.is-voco-focus #rail-home-sublist > .rail-group:first-child .rail-sub-btn:not(#rail-voco-btn) {
+  display: flex !important;
+  filter: blur(2.4px) !important;
+  opacity: 0.20 !important;
+  transition: filter 0.32s var(--ease-hx), opacity 0.32s var(--ease-hx) !important;
+}
+
+.stage-rail.is-voco-focus #rail-home-btn:hover,
+.stage-rail.is-voco-focus #rail-work-btn:hover,
+.stage-rail.is-voco-focus #rail-skills-btn:hover,
+.stage-rail.is-voco-focus #rail-contact-btn:hover,
+.stage-rail.is-voco-focus #rail-home-sublist > .rail-group:first-child .rail-sub-btn:not(#rail-voco-btn):hover {
+  filter: blur(0) !important;
+  opacity: 0.92 !important;
+}
+
+.stage-rail.is-voco-focus #rail-voco-btn {
+  display: flex !important;
+  filter: none !important;
+  opacity: 1 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.stage-rail.is-voco-focus #rail-voco-btn::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--slide-accent, #cee49f);
+  margin-right: 7px;
+  flex-shrink: 0;
 }
 
 .stage-rail.is-voco-focus #rail-voco-sublist {
-  margin-left: 0 !important;
+  margin-left: 12px !important;
 }
 
 .stage-rail.is-voco-focus #rail-voco-sublist::before {
-  content: "●  Mida olen VOCO's õppinud?";
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: #ffffff;
-  margin: 0 0 12px 0;
-  letter-spacing: 0.01em;
+  display: none !important;
 }
 
 /* pic2 + pic3: ühtne sujuv klaasjas taust (ääred fadevad vasakul, paremal ja all 0% läbipaistvuseni) + vertikaalsed/horisontaalsed sisemised vahejooned */
@@ -7142,17 +7166,47 @@ a:focus-visible,
   }
 }
 
-/* Main landing page roheline minimalistlik kerimiskutse */
-.stage-bottom-center.is-hero-scroll .stage-scroll-hint {
+/* Main landing page, GitHub & VOCO alla kerimise kutsed identsed pic 1 stiiliga */
+.stage-bottom-center.is-hero-scroll .stage-scroll-hint,
+.stage-scroll-hint.is-bottom-cta,
+.voco-duo-link {
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
   color: #cee49f !important;
   opacity: 0.92 !important;
+  background: transparent !important;
+  border: 0 !important;
   border-bottom: 1px solid rgba(206, 228, 159, 0.58) !important;
   padding: 4px 2px 5px !important;
+  line-height: 1.2 !important;
+  transition: opacity 0.22s var(--ease-hx), border-color 0.22s var(--ease-hx), transform 0.22s var(--ease-hx) !important;
 }
 
-.stage-bottom-center.is-hero-scroll .stage-scroll-hint:hover {
+.stage-bottom-center.is-hero-scroll .stage-scroll-hint .scroll-chev,
+.stage-scroll-hint.is-bottom-cta .scroll-chev {
+  display: none !important;
+}
+
+.stage-bottom-center.is-hero-scroll .stage-scroll-hint:hover,
+.stage-scroll-hint.is-bottom-cta:hover,
+.voco-duo-link:hover {
   opacity: 1 !important;
   border-bottom-color: #cee49f !important;
+  transform: translateY(1px);
+}
+
+/* Mida olen VOCO's õppinud? divider veidi allapoole (rohkem ruumi ülemisele sisule) */
+.voco-duo-foot {
+  height: 22vh !important;
+  min-height: 152px !important;
+  padding: 26px 36px 24px !important;
+}
+
+.ennisz-stage.is-duo-voco .stage-center {
+  top: 41% !important;
 }
 
 /* VOCO lehe puhas, peen roheline divider (ilma animatsiooni ja osakesteta) */

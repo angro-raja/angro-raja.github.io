@@ -913,7 +913,7 @@
         "    p.xz = mat2(cy4, -sy4, sy4, cy4) * p.xz;" +
         "    float cx4 = cos(rX4), sx4 = sin(rX4);" +
         "    p.yz = mat2(cx4, -sx4, sx4, cx4) * p.yz;" +
-        "  } else {" +
+        "  } else if (m < 5.5) {" +
         "    float isCore = 1.0 - step(0.145, max(abs(raw.x), max(abs(raw.y), abs(raw.z))));" +
         "    if (isCore > 0.5) {" +
         "      float cr = -uTime * 0.55;" +
@@ -927,6 +927,14 @@
         "    float cx5 = cos(rX5), sx5 = sin(rX5);" +
         "    p.yz = mat2(cx5, -sx5, sx5, cx5) * p.yz;" +
         "    gOut = smoothstep(0.55, 1.0, sin(raw.x * 2.4 - uTime * 1.65)) * 0.34 + isCore * 0.28;" +
+        "  } else {" +
+        "    float rX6 = uTime * 0.72 + uRotX * 0.65;" +
+        "    float rY6 = sin(uTime * 0.28) * 0.14 + uRotY * 0.45;" +
+        "    float cx6 = cos(rX6), sx6 = sin(rX6);" +
+        "    p.yz = mat2(cx6, -sx6, sx6, cx6) * p.yz;" +
+        "    float cy6 = cos(rY6), sy6 = sin(rY6);" +
+        "    p.xz = mat2(cy6, -sy6, sy6, cy6) * p.xz;" +
+        "    gOut = smoothstep(0.45, 1.0, sin(raw.x * 2.2 - uTime * 1.4)) * 0.26;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -1160,6 +1168,7 @@
     function modeForShape(shape) {
       if (shape === "monogram") return 0.0;
       if (shape === "systems-backbone") return 5.0;
+      if (shape === "learning-growth") return 6.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
       if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "smart-home" || shape === "graphic-design" || shape === "fitness-barbell" || shape === "daw-workspace" || shape === "design-mechanics" || shape === "homelab-stack" || shape === "homelab-core") return 1.0;
@@ -2714,7 +2723,7 @@
         }
       }
       if (scrollLabel) {
-        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : (hasBottomCta ? slide.bottomLinkLabel : "Keri alla jätkamiseks");
+        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : (hasBottomCta ? (slide.bottomLinkLabel + " ↓") : "Keri alla jätkamiseks ↓");
       }
       if (stageCounter) {
         var curStr = (currentIndex + 1 < 10 ? "0" : "") + (currentIndex + 1);
