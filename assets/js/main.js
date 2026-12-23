@@ -1177,6 +1177,8 @@
         "  float depthFade = clamp((persp - 0.35) * 1.35, 0.38, 1.0);" +
         "  float mainAlpha = depthFade * (0.76 + aMeta.w * 0.24 + glint * 0.38) * (1.0 - unlit);" +
         "  float bgAlpha = (0.19 + fract(pHash * 13.7) * 0.20 + arc * 0.10) * (1.0 - unlit * 0.6);" +
+        "  float isChipTo = step(10.5, uToMode) * (1.0 - step(11.5, uToMode)) * (1.0 - isBgF);" +
+        "  float chipWavePt = step(0.75, aMeta.x);" +
         "  float chipFade = 1.0;" +
         "  if (isChipTo > 0.5 && chipWavePt > 0.5) { float ccF = mod(uSlideAge, 5.0); chipFade = step(ccF, 1.9) * (1.0 - smoothstep(0.75, 1.9, ccF)); }" +
         "  vAlpha = mix(mainAlpha * chipFade, bgAlpha, isBgF);" +
@@ -1197,8 +1199,8 @@
         "  vGrayTint = isHaTo * isNode1Pt * node1Down * smoothstep(0.35, 0.92, e);" +
         "  float isAiTo = step(6.5, uToMode) * (1.0 - step(7.5, uToMode)) * (1.0 - isBgF);" +
         "  float isAiRing = smoothstep(0.45, 0.56, length(aTo.xz));" +
-        "  float isChipTo = step(10.5, uToMode) * (1.0 - step(11.5, uToMode)) * (1.0 - isBgF);" +
-        "  float chipWavePt = step(0.75, aMeta.x);" +
+        "  float isDawToWave = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF) * step(0.05, aTo.y) * step(abs(aTo.x), 0.46) * step(-0.06, aTo.z);" +
+        "  float isTopoRingW = step(12.5, uToMode) * (1.0 - isBgF) * step(0.62, length(aTo));" +
         "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipWavePt), max(isDawToWave, isTopoRingW)) * smoothstep(0.35, 0.92, e);" +
         "  float isDawTo = step(11.5, uToMode) * (1.0 - isBgF);" +
         "  float isDawKey = step(aTo.y, -0.14) * step(abs(aTo.x), 0.72);" +
