@@ -6894,3 +6894,26 @@ a:focus-visible,
 .stage-cards.is-cols-4 .hx-ledger-cell:nth-child(4) {
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
+
+/* Duo-tone 75% / 25% taust "Mida olen VOCO's õppinud?" -> E-portfoolio sissejuhatuse jaoks */
+.ennisz-stage.is-duo-voco {
+  background: linear-gradient(180deg, #0a0b0d 0%, #0a0b0d 72%, #0f1c22 72.1%, #0c171c 100%) !important;
+}
+
+.ennisz-stage.is-duo-voco .stage-actions {
+  margin-top: 28px !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.ennisz-stage.is-duo-voco .stage-actions .hx-stage-link:last-child {
+  color: #8ad8c0 !important;
+  border-color: rgba(138, 216, 192, 0.35) !important;
+  padding-top: 10px;
+}
+
+.stage-rail.is-voco-focus #rail-voco-btn {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}

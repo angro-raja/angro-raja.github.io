@@ -884,8 +884,8 @@
         "    p += vec3(sin(uTime * 0.9 + aMeta.y), cos(uTime * 0.8 + aMeta.y), 0.0) * 0.008;" +
         "    gOut = smoothstep(0.18, -0.18, abs(p.z)) * 0.28;" +
         "  } else if (m < 2.5) {" +
-        "    float rY2 = uTime * 0.26 + uRotY * 1.15;" +
-        "    float rX2 = 0.22 * sin(uTime * 0.38) + uRotX * 0.85;" +
+        "    float rY2 = sin(uTime * 0.34) * 0.58 + uRotY * 0.72;" +
+        "    float rX2 = 0.18 * sin(uTime * 0.38) + uRotX * 0.58;" +
         "    float cy2 = cos(rY2), sy2 = sin(rY2);" +
         "    p.xz = mat2(cy2, -sy2, sy2, cy2) * p.xz;" +
         "    float cx2 = cos(rX2), sx2 = sin(rX2);" +
@@ -1231,30 +1231,44 @@
       }
 
       if (shape === "systems-backbone") {
-        // Minimalistlik ja õhuline 3D Möbiuse / lõpmatuse lint + 1 peen kesktelg (Kes ma olen?)
-        var nMobius = Math.floor(MAIN_COUNT * 0.78);
-        var nHaloM = Math.floor(MAIN_COUNT * 0.94);
+        // Kes ma olen?: minimalistlik 3D identiteedi-prisma (kuusnurkne kilp/tuum) + 3 orbiidirõngast (juhtimine, IT-taristu, areng)
+        var coreEnd = Math.floor(MAIN_COUNT * 0.44);
+        var ringEnd = Math.floor(MAIN_COUNT * 0.88);
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < nMobius) {
-            var tm = (i / nMobius) * Math.PI * 2.0;
-            var vm = (rng() - 0.5) * 0.34;
-            var Rm = 0.92;
-            var halfT = tm * 0.5;
-            out[i * 3] = (Rm + vm * Math.cos(halfT)) * Math.cos(tm) * 1.18;
-            out[i * 3 + 1] = vm * Math.sin(halfT) * 1.12;
-            out[i * 3 + 2] = (Rm + vm * Math.cos(halfT)) * Math.sin(tm) * 0.72;
-          } else if (i < nHaloM) {
-            var tr = rng() * Math.PI * 2.0;
-            out[i * 3] = Math.cos(tr) * 1.38;
-            out[i * 3 + 1] = Math.sin(tr) * 0.22;
-            out[i * 3 + 2] = Math.sin(tr) * 0.65;
+          if (i < coreEnd) {
+            var sideH = Math.floor(rng() * 6);
+            var tH = rng();
+            var a0 = (sideH / 6) * Math.PI * 2 + Math.PI / 6;
+            var a1 = ((sideH + 1) / 6) * Math.PI * 2 + Math.PI / 6;
+            var hz = (i % 3 === 0) ? 0.22 : (i % 3 === 1 ? -0.22 : (rng() - 0.5) * 0.44);
+            var rHex = 0.44;
+            if (i % 3 === 2) {
+              out[i * 3] = Math.cos(a0) * rHex;
+              out[i * 3 + 1] = Math.sin(a0) * rHex;
+              out[i * 3 + 2] = hz;
+            } else {
+              out[i * 3] = (Math.cos(a0) + (Math.cos(a1) - Math.cos(a0)) * tH) * rHex;
+              out[i * 3 + 1] = (Math.sin(a0) + (Math.sin(a1) - Math.sin(a0)) * tH) * rHex;
+              out[i * 3 + 2] = hz + (rng() - 0.5) * 0.012;
+            }
+          } else if (i < ringEnd) {
+            var rIdx = i % 3;
+            ang = rng() * Math.PI * 2;
+            var rr = 0.78 + rIdx * 0.14;
+            var rx = Math.cos(ang) * rr * 1.18;
+            var ry = Math.sin(ang) * rr * 0.36;
+            var rz = Math.sin(ang) * rr * 0.62;
+            var tilt = (rIdx - 1) * 0.55;
+            out[i * 3] = rx * Math.cos(tilt) - ry * Math.sin(tilt);
+            out[i * 3 + 1] = rx * Math.sin(tilt) + ry * Math.cos(tilt);
+            out[i * 3 + 2] = rz;
           } else {
-            var phiM = Math.acos(1 - 2 * rng());
-            var thM = rng() * Math.PI * 2;
-            var rM = 0.14 + (rng() - 0.5) * 0.015;
-            out[i * 3] = rM * Math.sin(phiM) * Math.cos(thM);
-            out[i * 3 + 1] = rM * Math.cos(phiM);
-            out[i * 3 + 2] = rM * Math.sin(phiM) * Math.sin(thM);
+            var phiI = Math.acos(1 - 2 * rng());
+            var thI = rng() * Math.PI * 2;
+            var rI = 0.16 + (rng() - 0.5) * 0.02;
+            out[i * 3] = rI * Math.sin(phiI) * Math.cos(thI);
+            out[i * 3 + 1] = rI * Math.cos(phiI);
+            out[i * 3 + 2] = rI * Math.sin(phiI) * Math.sin(thI);
           }
         }
         return out;
@@ -1792,7 +1806,7 @@
       }
 
       if (shape === "learning-growth") {
-        // Kuidas ma õpin ja töötan?: 3 tõusvat 3D astmelist kuupi (ehitamine samm-sammult, selgus ja järjepidev areng)
+        // Detailne 3D arengutorn: 3 tõusvat astmelist sammast sisemiste korrustega + tipusõlmed + terav tõusev arengunool
         function lgCube(idx, cx, cy, cz, wx, wy, wz) {
           var e = Math.floor(rng() * 12);
           var t = rng() - 0.5;
@@ -1800,26 +1814,59 @@
           if (e < 4) { x0 += t * wx; y0 += (e & 1 ? 0.5 : -0.5) * wy; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
           else if (e < 8) { y0 += t * wy; x0 += (e & 1 ? 0.5 : -0.5) * wx; z0 += (e & 2 ? 0.5 : -0.5) * wz; }
           else { z0 += t * wz; x0 += (e & 1 ? 0.5 : -0.5) * wx; y0 += (e & 2 ? 0.5 : -0.5) * wy; }
-          out[idx * 3] = x0 + (rng() - 0.5) * 0.006;
-          out[idx * 3 + 1] = y0 + (rng() - 0.5) * 0.006;
-          out[idx * 3 + 2] = z0 + (rng() - 0.5) * 0.006;
+          out[idx * 3] = x0 + (rng() - 0.5) * 0.005;
+          out[idx * 3 + 1] = y0 + (rng() - 0.5) * 0.005;
+          out[idx * 3 + 2] = z0 + (rng() - 0.5) * 0.005;
         }
-        var c1End = Math.floor(MAIN_COUNT * 0.24);
-        var c2End = Math.floor(MAIN_COUNT * 0.52);
-        var c3End = Math.floor(MAIN_COUNT * 0.88);
+        var c1End = Math.floor(MAIN_COUNT * 0.20);
+        var c2End = Math.floor(MAIN_COUNT * 0.44);
+        var c3End = Math.floor(MAIN_COUNT * 0.72);
+        var tiersEnd = Math.floor(MAIN_COUNT * 0.86);
+        var nodesEnd = Math.floor(MAIN_COUNT * 0.92);
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < c1End) {
-            lgCube(i, -0.78, -0.26, 0.04, 0.44, 0.28, 0.40);
+            lgCube(i, -0.78, -0.26, 0.04, 0.44, 0.30, 0.40);
           } else if (i < c2End) {
-            lgCube(i, -0.02, -0.09, 0.0, 0.46, 0.62, 0.42);
+            lgCube(i, -0.02, -0.09, 0.0, 0.46, 0.64, 0.42);
           } else if (i < c3End) {
-            lgCube(i, 0.74, 0.08, -0.04, 0.48, 0.96, 0.44);
+            lgCube(i, 0.74, 0.08, -0.04, 0.48, 0.98, 0.44);
+          } else if (i < tiersEnd) {
+            // Sisemised korrused igas sambas (annab arhitektuurse sügavuse)
+            var sPick = i % 3;
+            var cxT = sPick === 0 ? -0.78 : (sPick === 1 ? -0.02 : 0.74);
+            var hT = sPick === 0 ? 0.30 : (sPick === 1 ? 0.64 : 0.98);
+            var cyT = sPick === 0 ? -0.26 : (sPick === 1 ? -0.09 : 0.08);
+            var levels = sPick + 2;
+            var lv = Math.floor(rng() * levels) / levels;
+            out[i * 3] = cxT + (rng() - 0.5) * 0.40;
+            out[i * 3 + 1] = (cyT - hT * 0.42) + lv * (hT * 0.84);
+            out[i * 3 + 2] = (rng() < 0.5 ? -0.19 : 0.19);
+          } else if (i < nodesEnd) {
+            // Helendavad verstaposti sõlmed iga samba kohal
+            var mPick = i % 3;
+            var mx = mPick === 0 ? -0.78 : (mPick === 1 ? -0.02 : 0.74);
+            var my = mPick === 0 ? -0.02 : (mPick === 1 ? 0.32 : 0.66);
+            var phiG = Math.acos(1 - 2 * rng());
+            var thG = rng() * Math.PI * 2;
+            var rG = 0.055;
+            out[i * 3] = mx + rG * Math.sin(phiG) * Math.cos(thG);
+            out[i * 3 + 1] = my + rG * Math.cos(phiG);
+            out[i * 3 + 2] = rG * Math.sin(phiG) * Math.sin(thG);
           } else {
-            // Peened ühendavad progressioonijooned kuupide kohal
+            // Tõusev noolekaar + terav nooleots tipus
             var tu = rng();
-            out[i * 3] = -0.78 + tu * 1.52;
-            out[i * 3 + 1] = -0.04 + tu * 0.70 + Math.sin(tu * Math.PI) * 0.06;
-            out[i * 3 + 2] = 0.04 - tu * 0.08;
+            if (tu < 0.82) {
+              var tn = tu / 0.82;
+              out[i * 3] = -0.82 + tn * 1.66;
+              out[i * 3 + 1] = -0.02 + tn * 0.74 + Math.sin(tn * Math.PI) * 0.07;
+              out[i * 3 + 2] = 0.02;
+            } else {
+              var sArr = (i % 2 === 0) ? 1 : -1;
+              var ta = rng() * 0.18;
+              out[i * 3] = 0.84 - ta * (sArr > 0 ? 1.0 : 0.25);
+              out[i * 3 + 1] = 0.72 - ta * (sArr > 0 ? 0.22 : 1.0);
+              out[i * 3 + 2] = 0.02;
+            }
           }
         }
         return out;
@@ -2605,13 +2652,14 @@
       var isSkills = slide.section === "skills";
       var isContact = slide.section === "contact";
       stage.classList.toggle("is-skills-active", isSkills);
+      stage.classList.toggle("is-duo-voco", Boolean(slide.duoSplit));
       if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 8);
       if (railHomeSublist) railHomeSublist.classList.toggle("is-open", currentIndex >= 1 && currentIndex <= 8);
       if (railTrackFillHome) {
         if (currentIndex === 1 || currentIndex === 2) {
           railTrackFillHome.style.opacity = "1";
           railTrackFillHome.style.transform = "translateY(" + ((currentIndex - 1) * 27) + "px)";
-        } else if (currentIndex === 3) {
+        } else if (currentIndex >= 3 && currentIndex <= 8) {
           railTrackFillHome.style.opacity = "1";
           railTrackFillHome.style.transform = "translateY(54px)";
         } else {
