@@ -7232,13 +7232,13 @@ a:focus-visible,
   border-bottom-color: #cee49f !important;
 }
 
-/* Mida olen VOCO's õppinud?: sujuv tume klaasjas gradient (ilma lameda musta plokita!) */
+/* Mida olen VOCO's õppinud?: ülipeen, sujuvalt 0% pealt hajuv tume klaasloor (ilma musta kastita!) */
 .voco-duo-foot {
   height: 28vh !important;
   min-height: 192px !important;
-  background: linear-gradient(180deg, rgba(6, 7, 9, 0.72) 0%, rgba(4, 5, 7, 0.88) 45%, rgba(3, 4, 6, 0.94) 100%) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
+  background: linear-gradient(180deg, rgba(10, 12, 16, 0) 0%, rgba(10, 14, 14, 0.24) 40%, rgba(8, 10, 12, 0.52) 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   align-items: flex-start !important;
   padding: 34px 36px 24px !important;
   z-index: 18 !important;
@@ -7246,6 +7246,57 @@ a:focus-visible,
 
 .ennisz-stage.is-duo-voco .stage-center {
   top: 37% !important;
+}
+
+/* Peen aktsentvärviline divider joon lehe tiitlite all (pic 1) */
+.stage-head-group .stage-title::after,
+.stage-head-group .stage-title-link::after {
+  content: "";
+  display: block;
+  width: 68px;
+  height: 1px;
+  margin: 12px auto 0;
+  background: linear-gradient(90deg, transparent 0%, var(--slide-accent, #cee49f) 24%, var(--slide-accent, #cee49f) 76%, transparent 100%);
+  opacity: 0.72;
+}
+
+.stage-head-group .stage-subtitle {
+  margin-top: 12px !important;
+}
+
+/* Mobiili viimistlused (<= 768px) */
+@media (max-width: 768px) {
+  .voco-duo-foot {
+    height: auto !important;
+    min-height: 138px !important;
+    padding: 20px 16px 22px !important;
+  }
+  .voco-duo-inner {
+    width: 100% !important;
+    margin-left: 0 !important;
+    gap: 8px !important;
+  }
+  .voco-duo-text {
+    font-size: 12.5px !important;
+    line-height: 1.42 !important;
+  }
+  .stage-bottom-center,
+  .stage-bottom-center.is-hero-scroll {
+    left: 50% !important;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .stage-side-inner {
+    padding: 18px 16px 22px !important;
+  }
+  .side-ha-nodes {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .stage-head-group .stage-title::after,
+  .stage-head-group .stage-title-link::after {
+    width: 52px;
+    margin: 9px auto 0;
+  }
 }
 
 /* Uus puhas Proxmox HA simulaatori paigutus kiirvaate aknas */
