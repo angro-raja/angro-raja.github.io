@@ -1097,30 +1097,13 @@
         "    float cx12 = cos(rX12), sx12 = sin(rX12);" +
         "    p.yz = mat2(cx12, -sx12, sx12, cx12) * p.yz;" +
         "  } else if (m < 13.5) {" +
-        "    float rLen13 = length(raw);" +
-        "    if (rLen13 >= 0.62) {" +
-        "      float isB1 = 1.0 - step(0.74, rLen13);" +
-        "      float isB2 = step(0.74, rLen13) * (1.0 - step(0.85, rLen13));" +
-        "      float isB3 = step(0.85, rLen13);" +
-        "      float rHY = isB1 * (uTime * 0.46) + isB2 * (-uTime * 0.34) + isB3 * (uTime * 0.22);" +
-        "      float rHX = isB1 * (sin(uTime * 0.25) * 0.16) + isB2 * (cos(uTime * 0.20) * 0.14) + isB3 * (sin(uTime * 0.16) * 0.10);" +
-        "      float crF = cos(rHY), srF = sin(rHY);" +
-        "      p.xz = mat2(crF, -srF, srF, crF) * p.xz;" +
-        "      float cxF = cos(rHX), sxF = sin(rHX);" +
-        "      p.yz = mat2(cxF, -sxF, sxF, cxF) * p.yz;" +
-        "      float wave13 = 0.5 + 0.5 * sin(uTime * 1.9 - rLen13 * 12.0);" +
-        "      gOut += 0.08 + wave13 * 0.22;" +
-        "    } else {" +
-        "      float rSlow = uTime * 0.14;" +
-        "      float crS = cos(rSlow), srS = sin(rSlow);" +
-        "      p.xz = mat2(crS, -srS, srS, crS) * p.xz;" +
-        "    }" +
-        "    float rY13 = uRotY * 0.68;" +
-        "    float rX13 = uRotX * 0.48;" +
+        "    float rY13 = sin(uTime * 0.32) * 0.44 + uRotY * 0.76;" +
+        "    float rX13 = 0.14 + cos(uTime * 0.24) * 0.08 + uRotX * 0.48;" +
         "    float cy13 = cos(rY13), sy13 = sin(rY13);" +
         "    p.xz = mat2(cy13, -sy13, sy13, cy13) * p.xz;" +
         "    float cx13 = cos(rX13), sx13 = sin(rX13);" +
         "    p.yz = mat2(cx13, -sx13, sx13, cx13) * p.yz;" +
+        "    gOut += smoothstep(0.82, 0.99, sin(uTime * 2.2 - raw.x * 5.0 - raw.y * 4.0 + raw.z * 3.0)) * 0.26;" +
         "  } else if (m < 14.5) {" +
         "    float haGlow = 0.5 + 0.5 * sin(uTime * 0.85 - raw.y * 1.8);" +
         "    gOut += step(0.03, raw.z) * haGlow * 0.08;" +
@@ -1145,8 +1128,8 @@
         "    p.xz = mat2(cy16, -sy16, sy16, cy16) * p.xz;" +
         "    float cx16 = cos(rX16), sx16 = sin(rX16);" +
         "    p.yz = mat2(cx16, -sx16, sx16, cx16) * p.yz;" +
-        "    float isLedG16 = max(step(0.552, raw.z), step(-0.128, raw.z) * (1.0 - step(-0.08, raw.z)));" +
-        "    gOut = max(step(raw.y, -0.448) * (0.12 + 0.20 * (0.5 + 0.5 * sin(uTime * 2.4 - raw.x * 5.0 - raw.z * 4.0))), isLedG16 * 0.42);" +
+        "    float isLedG16 = max(step(0.512, raw.z), step(-0.108, raw.z) * (1.0 - step(-0.04, raw.z)));" +
+        "    gOut = isLedG16 * 0.42;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -1241,13 +1224,12 @@
         "  float isSmartTo = step(13.5, uToMode) * (1.0 - step(14.5, uToMode)) * (1.0 - isBgF);" +
         "  float isSmartTreeW = isSmartTo * step(0.03, aTo.z);" +
         "  float isServerTo = step(15.5, uToMode) * (1.0 - isBgF);" +
-        "  float srvLedMask = isServerTo * max(step(0.552, aTo.z), step(-0.128, aTo.z) * (1.0 - step(-0.08, aTo.z)));" +
+        "  float srvLedMask = isServerTo * max(step(0.512, aTo.z), step(-0.108, aTo.z) * (1.0 - step(-0.04, aTo.z)));" +
         "  float srvLedSeed = fract(sin(floor(aTo.x * 16.0) * 12.9898 + floor(aTo.y * 18.0) * 78.233 + floor(aTo.z * 4.0) * 37.719) * 43758.5453);" +
         "  float srvLedBlink = step(0.35, sin(uTime * (1.8 + srvLedSeed * 4.0) + srvLedSeed * 19.0));" +
         "  float srvLedRed = step(0.58, srvLedSeed) * srvLedBlink;" +
         "  float srvLedGreen = (1.0 - step(0.58, srvLedSeed)) * max(0.42, srvLedBlink);" +
-        "  float srvCableMask = isServerTo * step(aTo.y, -0.448);" +
-        "  float srvCableFlow = smoothstep(0.84, 0.99, sin(uTime * 2.4 - aTo.x * 6.5 - aTo.z * 5.2));" +
+        "  float srvFloorDim = isServerTo * step(aTo.y, -0.443) * 0.36;" +
         "  vRedTint = max(max(isBarbellTo * isHeartPt, isHaRed), srvLedMask * srvLedRed) * smoothstep(0.35, 0.92, e);" +
         "  vOrangeTint = isM43To * isM43Piston * smoothstep(0.35, 0.92, e);" +
         "  float isGraphicTo = step(14.5, uToMode) * (1.0 - step(15.5, uToMode)) * (1.0 - isBgF);" +
@@ -1259,13 +1241,13 @@
         "  float isAiTo = step(6.5, uToMode) * (1.0 - step(7.5, uToMode)) * (1.0 - isBgF);" +
         "  float isAiRing = smoothstep(0.45, 0.56, length(aTo.xz));" +
         "  float isDawToWave = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF) * step(0.05, aTo.y) * step(abs(aTo.x), 0.46) * step(-0.06, aTo.z);" +
-        "  float isTopoRingW = step(12.5, uToMode) * (1.0 - step(13.5, uToMode)) * (1.0 - isBgF) * step(0.62, length(aTo));" +
-        "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, max(isTopoRingW, max(isSmartTreeW, srvCableMask * srvCableFlow * 0.85)))) * smoothstep(0.35, 0.92, e);" +
+        "  float isVlanWaveW = step(12.5, uToMode) * (1.0 - step(13.5, uToMode)) * (1.0 - isBgF) * smoothstep(0.88, 0.995, sin(uTime * 2.3 - aTo.x * 5.2 - aTo.y * 4.1 + aTo.z * 3.1));" +
+        "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, max(isVlanWaveW * 0.85, isSmartTreeW))) * smoothstep(0.35, 0.92, e);" +
         "  float isDawTo = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF);" +
         "  float isDawKey = step(aTo.y, -0.14) * step(abs(aTo.x), 0.72);" +
         "  float dawPress = smoothstep(0.62, 1.0, sin(uTime * 2.8 + floor((aTo.x + 0.72) * 7.5) * 1.45));" +
         "  float smartDepthDim = isSmartTo * (1.0 - smoothstep(-0.34, -0.05, aTo.z)) * 0.34;" +
-        "  vKeyDim = max(isDawTo * isDawKey * dawPress * 0.55, smartDepthDim);" +
+        "  vKeyDim = max(isDawTo * isDawKey * dawPress * 0.55, max(smartDepthDim, srvFloorDim));" +
         "}";
 
       var fragSrc =
@@ -1442,7 +1424,7 @@
       if (shape === "hospital-ha") return 10.0;
       if (shape === "homelab-core") return 11.0;
       if (shape === "daw-workspace") return 12.0;
-      if (shape === "topology" || shape === "vlan-var-1" || shape === "vlan-var-2" || shape === "vlan-var-3" || shape === "vlan-var-4" || shape === "vlan-var-5") return 13.0;
+      if (shape === "topology" || shape === "vlan-var-1" || shape === "vlan-var-2" || shape === "vlan-var-3" || shape === "vlan-var-4" || shape === "vlan-var-5" || shape === "vlan-var-6") return 13.0;
       if (shape === "smart-home") return 14.0;
       if (shape === "graphic-design") return 15.0;
       if (shape === "server-room" || shape === "raid") return 16.0;
@@ -1900,27 +1882,15 @@
       }
 
       if (shape === "server-room" || shape === "raid") {
-        // Detailne 3D serveriruum (2x2 räkkide klaster, 6U riiulid, ühenduskaablid/fiiber sillad & vilkuvad rohelised/merevaigukarva staatuse LED-id)
+        // Ühtne, puhas 3D serveriruum (tõstetud põrandavõrk, tihedam 2x2 räkkide rivi, 6U riiulid & vilkuvad punased/rohelised LED-id, ilma juhtmeteta)
         var rackList = [
-          [-0.58, -0.34], [0.58, -0.34],
-          [-0.58,  0.34], [0.58,  0.34]
+          [-0.48, -0.32], [0.48, -0.32],
+          [-0.48,  0.28], [0.48,  0.28]
         ];
-        var hwR = 0.24, hhR = 0.44, hdR = 0.20;
-        var nFrame = Math.floor(MAIN_COUNT * 0.48);
+        var hwR = 0.25, hhR = 0.44, hdR = 0.21;
+        var nFrame = Math.floor(MAIN_COUNT * 0.46);
         var nShelf = Math.floor(MAIN_COUNT * 0.72);
-        var nCables = Math.floor(MAIN_COUNT * 0.88);
-        var cableBridges = [
-          [[-0.36, 0.27], [0.36, 0.27], 0.014],
-          [[-0.36, 0.39], [0.36, 0.39], 0.016],
-          [[-0.36, -0.27], [0.36, -0.27], 0.014],
-          [[-0.36, -0.39], [0.36, -0.39], 0.016],
-          [[-0.52, -0.14], [-0.52, 0.14], 0.012],
-          [[-0.64, -0.14], [-0.64, 0.14], 0.012],
-          [[0.52, -0.14], [0.52, 0.14], 0.012],
-          [[0.64, -0.14], [0.64, 0.14], 0.012],
-          [[-0.38, -0.18], [0.38, 0.18], 0.020],
-          [[-0.38, 0.18], [0.38, -0.18], 0.020]
-        ];
+        var nFloor = Math.floor(MAIN_COUNT * 0.88);
         for (i = 0; i < MAIN_COUNT; i++) {
           var rk = rackList[i % 4];
           var cxR = rk[0], czR = rk[1];
@@ -1950,25 +1920,30 @@
             var isVertSlot = (sRow === 5 && rng() < 0.25);
             if (isVertSlot) {
               var slotIdx = Math.floor(rng() * 6);
-              out[i * 3] = cxR - hwR + 0.05 + slotIdx * 0.068;
+              out[i * 3] = cxR - hwR + 0.05 + slotIdx * 0.072;
               out[i * 3 + 1] = syR + (rng() - 0.5) * 0.05;
             } else {
               out[i * 3] = cxR + (rng() - 0.5) * (2.0 * hwR - 0.035);
               out[i * 3 + 1] = syR + (rng() - 0.5) * 0.005;
             }
             out[i * 3 + 2] = czR + hdR;
-          } else if (i < nCables) {
-            // Mööda põrandat jooksvad kaablirennid & ühenduskaablid (strictly y <= -0.448)
-            var cb = cableBridges[i % cableBridges.length];
-            var uC = rng();
-            var bundleOff = ((Math.floor(i / cableBridges.length) % 2) - 0.5) * 0.018;
-            out[i * 3] = cb[0][0] + (cb[1][0] - cb[0][0]) * uC + bundleOff * (cb[0][0] === cb[1][0] ? 1.0 : 0.2);
-            out[i * 3 + 1] = -hhR - 0.016 - Math.sin(uC * Math.PI) * cb[2] + (rng() - 0.5) * 0.004;
-            out[i * 3 + 2] = cb[0][1] + (cb[1][1] - cb[0][1]) * uC + bundleOff * (cb[0][1] === cb[1][1] ? 1.0 : 0.2);
+          } else if (i < nFloor) {
+            // Ühtne serveriruumi tõstetud põrandavõrk (y = -0.452, ilma rippuvate juhtmeteta)
+            var isFloorX = (i % 2 === 0);
+            if (isFloorX) {
+              var fRowZ = Math.floor(rng() * 5);
+              out[i * 3] = (rng() - 0.5) * 1.76;
+              out[i * 3 + 2] = -0.62 + (fRowZ / 4.0) * 1.24;
+            } else {
+              var fColX = Math.floor(rng() * 7);
+              out[i * 3] = -0.88 + (fColX / 6.0) * 1.76;
+              out[i * 3 + 2] = (rng() - 0.5) * 1.24;
+            }
+            out[i * 3 + 1] = -hhR - 0.012 + (rng() - 0.5) * 0.003;
           } else {
-            // Esipaneeli selgelt vilkuvad punased ja rohelised staatuse LED-id (tõstetud ette: z = czR + hdR + 0.016)
+            // Esipaneeli selgelt vilkuvad punased ja rohelised staatuse LED-id (front: z=0.516, back: z=-0.094)
             var lRow = Math.floor(i / 4) % 6;
-            var ledPair = (Math.floor(i / 24) % 2 === 0) ? -0.052 : -0.108;
+            var ledPair = (Math.floor(i / 24) % 2 === 0) ? -0.055 : -0.112;
             var lyR = -hhR + 0.11 + (lRow / 5.0) * (2.0 * hhR - 0.22) + 0.032;
             out[i * 3] = cxR + hwR + ledPair + (rng() - 0.5) * 0.022;
             out[i * 3 + 1] = lyR + (rng() - 0.5) * 0.012;
@@ -2229,91 +2204,253 @@
         return out;
       }
 
-      if (shape === "topology" || shape === "vlan-var-1" || shape === "vlan-var-2" || shape === "vlan-var-3" || shape === "vlan-var-4" || shape === "vlan-var-5") {
-        // Kõik 5 VLAN & gloobuse varianti: puhas keskne gloobus (r=0.48) + iseseisvalt liikuvad halod (r >= 0.65)
-        var nGlobe = Math.floor(MAIN_COUNT * 0.50);
-        for (i = 0; i < nGlobe; i++) {
-          var merid = i % 12;
-          var isLat = i % 2 === 0;
-          r = 0.48;
-          if (isLat) {
-            var lat = ((merid / 12) - 0.5) * Math.PI * 0.86;
-            ang = rng() * Math.PI * 2;
-            out[i * 3] = Math.cos(lat) * Math.cos(ang) * r;
-            out[i * 3 + 1] = Math.sin(lat) * r;
-            out[i * 3 + 2] = Math.cos(lat) * Math.sin(ang) * r;
-          } else {
-            var lon = (merid / 12) * Math.PI;
-            ang = rng() * Math.PI * 2;
-            out[i * 3] = Math.cos(ang) * Math.cos(lon) * r;
-            out[i * 3 + 1] = Math.sin(ang) * r;
-            out[i * 3 + 2] = Math.cos(ang) * Math.sin(lon) * r;
-          }
-        }
+      if (shape === "topology" || shape === "vlan-var-1" || shape === "vlan-var-2" || shape === "vlan-var-3" || shape === "vlan-var-4" || shape === "vlan-var-5" || shape === "vlan-var-6") {
+        // 6 täiesti uut, omanäolist 3D võrgu- & VLAN-kujutist
         if (shape === "vlan-var-2") {
-          // Variant 2: 2 üliõhukest siledat güroskoop-halo (ilma paksude sõlmedeta)
-          for (i = nGlobe; i < MAIN_COUNT; i++) {
-            var gRing = i % 2;
-            var uG2 = ((i - nGlobe) / Math.max(1, MAIN_COUNT - nGlobe)) * Math.PI * 2.0 * 4.0;
-            var radG2 = (gRing === 0 ? 0.69 : 0.89) + (rng() - 0.5) * 0.003;
-            var tlG2 = gRing === 0 ? 0.64 : -0.64;
-            out[i * 3] = Math.cos(uG2) * radG2;
-            out[i * 3 + 1] = Math.sin(uG2) * radG2 * Math.cos(tlG2);
-            out[i * 3 + 2] = Math.sin(uG2) * radG2 * Math.sin(tlG2);
+          // 2 · VLAN-kihid: 3 eraldatud horisontaalset 802.1Q tasandit + 4 läbivat trunk-sammast
+          var nPlanes = Math.floor(MAIN_COUNT * 0.80);
+          var planeYs = [0.34, 0.0, -0.34];
+          var pw = 0.56, pd = 0.36;
+          for (i = 0; i < MAIN_COUNT; i++) {
+            if (i < nPlanes) {
+              var pIdx = i % 3;
+              var py = planeYs[pIdx];
+              var pRole = Math.floor(i / 3) % 8;
+              var uP = (rng() - 0.5) * 2.0;
+              if (pRole < 4) {
+                if (pRole === 0) { out[i * 3] = uP * pw; out[i * 3 + 2] = pd; }
+                else if (pRole === 1) { out[i * 3] = uP * pw; out[i * 3 + 2] = -pd; }
+                else if (pRole === 2) { out[i * 3] = -pw; out[i * 3 + 2] = uP * pd; }
+                else { out[i * 3] = pw; out[i * 3 + 2] = uP * pd; }
+              } else {
+                if (pRole % 2 === 0) {
+                  var gx = (Math.floor(rng() * 5) - 2) * (pw * 0.42);
+                  out[i * 3] = gx;
+                  out[i * 3 + 2] = uP * pd;
+                } else {
+                  var gz = (Math.floor(rng() * 3) - 1) * (pd * 0.62);
+                  out[i * 3] = uP * pw;
+                  out[i * 3 + 2] = gz;
+                }
+              }
+              out[i * 3 + 1] = py + (rng() - 0.5) * 0.005;
+            } else {
+              var trk = i % 4;
+              var tx = (trk % 2 === 0 ? -0.36 : 0.36);
+              var tz = (trk < 2 ? -0.22 : 0.22);
+              out[i * 3] = tx + (rng() - 0.5) * 0.009;
+              out[i * 3 + 1] = -0.36 + rng() * 0.72;
+              out[i * 3 + 2] = tz + (rng() - 0.5) * 0.009;
+            }
           }
         } else if (shape === "vlan-var-3") {
-          // Variant 3: Saturni topeltvöö + 1 hele paketi-säde
-          var nSparkEnd = MAIN_COUNT - Math.floor((MAIN_COUNT - nGlobe) * 0.06);
-          for (i = nGlobe; i < nSparkEnd; i++) {
-            var isInnerBelt = (i % 3 === 0);
-            var uS3 = rng() * Math.PI * 2.0;
-            var radS3 = isInnerBelt ? (0.68 + (rng() - 0.5) * 0.005) : (0.86 + rng() * 0.08);
-            var tlS3 = 0.42;
-            out[i * 3] = Math.cos(uS3) * radS3;
-            out[i * 3 + 1] = Math.sin(uS3) * radS3 * Math.cos(tlS3) + (rng() - 0.5) * 0.004;
-            out[i * 3 + 2] = Math.sin(uS3) * radS3 * Math.sin(tlS3) + (rng() - 0.5) * 0.004;
+          // 3 · Täht-topoloogia: keskne Core-ruuter + 3 jaotus-switchi + 9 kliendisõlme & selged ühendusliinid
+          var distPts = [];
+          var endPts = [];
+          for (var di = 0; di < 3; di++) {
+            var dAng = di * (Math.PI * 2.0 / 3.0) + 0.3;
+            distPts.push([Math.cos(dAng) * 0.48, -0.02, Math.sin(dAng) * 0.48]);
+            for (var ei = -1; ei <= 1; ei++) {
+              var eAng = dAng + ei * 0.36;
+              endPts.push([Math.cos(eAng) * 0.80, -0.34, Math.sin(eAng) * 0.80, di]);
+            }
           }
-          for (i = nSparkEnd; i < MAIN_COUNT; i++) {
+          var coreEnd = Math.floor(MAIN_COUNT * 0.18);
+          var distEnd = Math.floor(MAIN_COUNT * 0.34);
+          var endEnd = Math.floor(MAIN_COUNT * 0.58);
+          for (i = 0; i < MAIN_COUNT; i++) {
             var spPhi = Math.acos(1 - 2 * rng()), spTh = rng() * Math.PI * 2.0;
-            var drS = 0.036 * Math.cbrt(rng());
-            out[i * 3] = 0.78 + Math.sin(spPhi) * Math.cos(spTh) * drS;
-            out[i * 3 + 1] = Math.cos(spPhi) * drS;
-            out[i * 3 + 2] = Math.sin(spPhi) * Math.sin(spTh) * drS;
+            if (i < coreEnd) {
+              var rc = 0.14 * Math.cbrt(rng());
+              out[i * 3] = Math.sin(spPhi) * Math.cos(spTh) * rc;
+              out[i * 3 + 1] = 0.30 + Math.cos(spPhi) * rc;
+              out[i * 3 + 2] = Math.sin(spPhi) * Math.sin(spTh) * rc;
+            } else if (i < distEnd) {
+              var dp = distPts[i % 3];
+              var rd = 0.075 * Math.cbrt(rng());
+              out[i * 3] = dp[0] + Math.sin(spPhi) * Math.cos(spTh) * rd;
+              out[i * 3 + 1] = dp[1] + Math.cos(spPhi) * rd;
+              out[i * 3 + 2] = dp[2] + Math.sin(spPhi) * Math.sin(spTh) * rd;
+            } else if (i < endEnd) {
+              var ep = endPts[i % 9];
+              var re = 0.052 * Math.cbrt(rng());
+              out[i * 3] = ep[0] + Math.sin(spPhi) * Math.cos(spTh) * re;
+              out[i * 3 + 1] = ep[1] + Math.cos(spPhi) * re;
+              out[i * 3 + 2] = ep[2] + Math.sin(spPhi) * Math.sin(spTh) * re;
+            } else if (i < Math.floor(MAIN_COUNT * 0.78)) {
+              var dpL = distPts[i % 3];
+              var uL = rng();
+              out[i * 3] = dpL[0] * uL + (rng() - 0.5) * 0.006;
+              out[i * 3 + 1] = 0.30 + (dpL[1] - 0.30) * uL + (rng() - 0.5) * 0.006;
+              out[i * 3 + 2] = dpL[2] * uL + (rng() - 0.5) * 0.006;
+            } else {
+              var epL = endPts[i % 9];
+              var dpParent = distPts[epL[3]];
+              var uL2 = rng();
+              out[i * 3] = dpParent[0] + (epL[0] - dpParent[0]) * uL2 + (rng() - 0.5) * 0.005;
+              out[i * 3 + 1] = dpParent[1] + (epL[1] - dpParent[1]) * uL2 + (rng() - 0.5) * 0.005;
+              out[i * 3 + 2] = dpParent[2] + (epL[2] - dpParent[2]) * uL2 + (rng() - 0.5) * 0.005;
+            }
           }
         } else if (shape === "vlan-var-4") {
-          // Variant 4: 3 kontsentrilist radarlainet (ekvaatoritasandil)
-          for (i = nGlobe; i < MAIN_COUNT; i++) {
-            var wRing = i % 3;
-            var radW4 = (wRing === 0 ? 0.67 : (wRing === 1 ? 0.79 : 0.92)) + (rng() - 0.5) * 0.004;
-            var uW4 = rng() * Math.PI * 2.0;
-            var tlW4 = 0.24;
-            out[i * 3] = Math.cos(uW4) * radW4;
-            out[i * 3 + 1] = Math.sin(uW4) * radW4 * Math.sin(tlW4) + (rng() - 0.5) * 0.003;
-            out[i * 3 + 2] = Math.sin(uW4) * radW4 * Math.cos(tlW4);
+          // 4 · Firewall-kilp: keskne turvakilbi-värav + sissetulevad & filtreeritud liiklusvood
+          var fwWall = Math.floor(MAIN_COUNT * 0.36);
+          var fwShield = Math.floor(MAIN_COUNT * 0.68);
+          for (i = 0; i < MAIN_COUNT; i++) {
+            if (i < fwWall) {
+              var uFw = (rng() - 0.5) * 2.0;
+              var isH = (i % 2 === 0);
+              var rowFw = Math.floor(rng() * 7) - 3;
+              out[i * 3] = (rng() - 0.5) * 0.018;
+              out[i * 3 + 1] = isH ? (rowFw * 0.13) : (uFw * 0.42);
+              out[i * 3 + 2] = isH ? (uFw * 0.48) : (rowFw * 0.15);
+            } else if (i < fwShield) {
+              // 3D kilbikontuur keskse värava ees
+              var tSh = rng();
+              var shPts = [[0, 0.48], [0.34, 0.30], [0.30, -0.10], [0, -0.46], [-0.30, -0.10], [-0.34, 0.30]];
+              var siFw = i % 6;
+              var aSh = shPts[siFw], bSh = shPts[(siFw + 1) % 6];
+              var shScale = (i % 12 < 6) ? 1.0 : 0.72;
+              out[i * 3] = (rng() > 0.5 ? 0.03 : -0.03);
+              out[i * 3 + 1] = (aSh[1] + (bSh[1] - aSh[1]) * tSh) * shScale;
+              out[i * 3 + 2] = (aSh[0] + (bSh[0] - aSh[0]) * tSh) * shScale;
+            } else {
+              var isIn = (i % 2 === 0);
+              var laneFw = isIn ? ((i % 5) - 2) * 0.16 : ((i % 3) - 1) * 0.18;
+              var uLane = rng();
+              out[i * 3] = isIn ? (-0.82 + uLane * 0.76) : (0.06 + uLane * 0.76);
+              out[i * 3 + 1] = laneFw + (rng() - 0.5) * 0.008;
+              out[i * 3 + 2] = (Math.floor(i / 5) % 3 - 1) * 0.14 + (rng() - 0.5) * 0.008;
+            }
           }
         } else if (shape === "vlan-var-5") {
-          // Variant 5: 3 segmenteeritud poolkaart eri kalletel (mesh halos)
-          for (i = nGlobe; i < MAIN_COUNT; i++) {
-            var aRing = i % 3;
-            var radA5 = (aRing === 0 ? 0.68 : (aRing === 1 ? 0.79 : 0.91)) + (rng() - 0.5) * 0.004;
-            var arcStart = aRing * 2.09;
-            var uA5 = arcStart + rng() * Math.PI * 1.15;
-            var tlA5 = (aRing - 1) * 0.58;
-            out[i * 3] = Math.cos(uA5) * radA5;
-            out[i * 3 + 1] = Math.sin(uA5) * radA5 * Math.cos(tlA5);
-            out[i * 3 + 2] = Math.sin(uA5) * radA5 * Math.sin(tlA5);
+          // 5 · Mesh-kuup (Tesseract / Hypercube): välimine & sisemine ruutmaatriks + 16 marsruutimissõlme
+          var hVerts = [];
+          for (var hx = -1; hx <= 1; hx += 2) {
+            for (var hy = -1; hy <= 1; hy += 2) {
+              for (var hz = -1; hz <= 1; hz += 2) {
+                hVerts.push([hx * 0.52, hy * 0.52, hz * 0.52]);
+              }
+            }
+          }
+          for (var ix = -1; ix <= 1; ix += 2) {
+            for (var iy = -1; iy <= 1; iy += 2) {
+              for (var iz = -1; iz <= 1; iz += 2) {
+                hVerts.push([ix * 0.25, iy * 0.25, iz * 0.25]);
+              }
+            }
+          }
+          var hEdges = [];
+          for (var vA = 0; vA < 8; vA++) {
+            for (var vB = vA + 1; vB < 8; vB++) {
+              var diffO = (Math.abs(hVerts[vA][0] - hVerts[vB][0]) > 0.1 ? 1 : 0) + (Math.abs(hVerts[vA][1] - hVerts[vB][1]) > 0.1 ? 1 : 0) + (Math.abs(hVerts[vA][2] - hVerts[vB][2]) > 0.1 ? 1 : 0);
+              if (diffO === 1) {
+                hEdges.push([vA, vB]);
+                hEdges.push([vA + 8, vB + 8]);
+              }
+            }
+            hEdges.push([vA, vA + 8]);
+          }
+          var nHEdges = Math.floor(MAIN_COUNT * 0.78);
+          for (i = 0; i < MAIN_COUNT; i++) {
+            if (i < nHEdges) {
+              var ed = hEdges[i % hEdges.length];
+              var va = hVerts[ed[0]], vb = hVerts[ed[1]];
+              var tE = rng();
+              out[i * 3] = va[0] + (vb[0] - va[0]) * tE + (rng() - 0.5) * 0.005;
+              out[i * 3 + 1] = va[1] + (vb[1] - va[1]) * tE + (rng() - 0.5) * 0.005;
+              out[i * 3 + 2] = va[2] + (vb[2] - va[2]) * tE + (rng() - 0.5) * 0.005;
+            } else {
+              var nv = hVerts[i % 16];
+              var nPhi = Math.acos(1 - 2 * rng()), nTh = rng() * Math.PI * 2.0;
+              var nr = 0.044 * Math.cbrt(rng());
+              out[i * 3] = nv[0] + Math.sin(nPhi) * Math.cos(nTh) * nr;
+              out[i * 3 + 1] = nv[1] + Math.cos(nPhi) * nr;
+              out[i * 3 + 2] = nv[2] + Math.sin(nPhi) * Math.sin(nTh) * nr;
+            }
+          }
+        } else if (shape === "vlan-var-6") {
+          // 6 · Wi-Fi / RF-mast: sõrestik-antennimast + 3 kiirgavat signaalilaine rõngast tipus
+          var nMast = Math.floor(MAIN_COUNT * 0.44);
+          var nBeacon = Math.floor(MAIN_COUNT * 0.52);
+          for (i = 0; i < MAIN_COUNT; i++) {
+            if (i < nMast) {
+              var yM = rng();
+              var wM = 0.22 * (1.0 - yM) + 0.025;
+              var yPos = -0.52 + yM * 0.80;
+              if (i % 5 === 0) {
+                // Horisontaalsed sõrestiku rõngad
+                var lvl = Math.floor(rng() * 5) / 4.0;
+                var wL = 0.22 * (1.0 - lvl) + 0.025;
+                var sL = i % 4;
+                var uL6 = (rng() - 0.5) * 2.0 * wL;
+                out[i * 3] = (sL < 2 ? uL6 : (sL === 2 ? -wL : wL));
+                out[i * 3 + 1] = -0.52 + lvl * 0.80;
+                out[i * 3 + 2] = (sL >= 2 ? uL6 : (sL === 0 ? wL : -wL));
+              } else {
+                // 4 diagonaalset tugijalga
+                var leg = i % 4;
+                out[i * 3] = (leg % 2 === 0 ? -wM : wM) + (rng() - 0.5) * 0.005;
+                out[i * 3 + 1] = yPos;
+                out[i * 3 + 2] = (leg < 2 ? -wM : wM) + (rng() - 0.5) * 0.005;
+              }
+            } else if (i < nBeacon) {
+              var bPhi = Math.acos(1 - 2 * rng()), bTh = rng() * Math.PI * 2.0;
+              var rb = 0.056 * Math.cbrt(rng());
+              out[i * 3] = Math.sin(bPhi) * Math.cos(bTh) * rb;
+              out[i * 3 + 1] = 0.34 + Math.cos(bPhi) * rb;
+              out[i * 3 + 2] = Math.sin(bPhi) * Math.sin(bTh) * rb;
+            } else {
+              var rwIdx = i % 3;
+              var sideW = (i % 6 < 3 ? 1.0 : -1.0);
+              var radW = 0.22 + rwIdx * 0.16;
+              var angW = (rng() - 0.5) * 1.45;
+              out[i * 3] = sideW * Math.cos(angW) * radW;
+              out[i * 3 + 1] = 0.34 + Math.sin(angW) * radW;
+              out[i * 3 + 2] = (rng() - 0.5) * 0.012;
+            }
           }
         } else {
-          // Variant 1 (vlan-var-1 / topology): 3 horisontaalset katkendlikku VLAN-kihi halo
-          for (i = nGlobe; i < MAIN_COUNT; i++) {
-            var vRing = i % 3;
-            var seg = Math.floor(rng() * 4);
-            var uV1 = seg * (Math.PI * 0.5) + rng() * (Math.PI * 0.34);
-            var radV1 = (vRing === 0 ? 0.67 : (vRing === 1 ? 0.79 : 0.91)) + (rng() - 0.5) * 0.004;
-            var yV1 = (vRing === 0 ? 0.21 : (vRing === 1 ? 0.0 : -0.21));
-            out[i * 3] = Math.cos(uV1) * radV1;
-            out[i * 3 + 1] = yV1 + (rng() - 0.5) * 0.004;
-            out[i * 3 + 2] = Math.sin(uV1) * radV1;
+          // 1 · Layer-3 Switch (vlan-var-1 / topology): 24-pordiline rack-switch + 4 SFP+ uplink-porti + rack-kõrvad
+          var swW = 0.78, swH = 0.13, swD = 0.28;
+          var nBox = Math.floor(MAIN_COUNT * 0.52);
+          var nPorts = Math.floor(MAIN_COUNT * 0.86);
+          for (i = 0; i < MAIN_COUNT; i++) {
+            if (i < nBox) {
+              var es = i % 12;
+              var ts = rng();
+              if (es < 4) { out[i * 3] = -swW + ts * 2 * swW; out[i * 3 + 1] = (es < 2 ? swH : -swH); out[i * 3 + 2] = (es % 2 === 0 ? swD : -swD); }
+              else if (es < 8) { out[i * 3] = (es % 2 === 0 ? -swW : swW); out[i * 3 + 1] = -swH + ts * 2 * swH; out[i * 3 + 2] = (es < 6 ? swD : -swD); }
+              else { out[i * 3] = (es % 2 === 0 ? -swW : swW); out[i * 3 + 1] = (es < 10 ? swH : -swH); out[i * 3 + 2] = -swD + ts * 2 * swD; }
+              out[i * 3] += (rng() - 0.5) * 0.004;
+              out[i * 3 + 1] += (rng() - 0.5) * 0.004;
+              out[i * 3 + 2] += (rng() - 0.5) * 0.004;
+            } else if (i < nPorts) {
+              // 2x12 RJ45 võrguporti esipaneelil
+              var pCol = i % 12;
+              var pRow = Math.floor(i / 12) % 2;
+              var px = -0.66 + pCol * 0.092;
+              var py = pRow === 0 ? 0.042 : -0.042;
+              var ps = i % 4;
+              var uSw = (rng() - 0.5) * 0.056;
+              out[i * 3] = px + (ps < 2 ? uSw : (ps === 2 ? -0.028 : 0.028));
+              out[i * 3 + 1] = py + (ps >= 2 ? uSw * 0.85 : (ps === 0 ? 0.024 : -0.024));
+              out[i * 3 + 2] = swD + 0.008;
+            } else {
+              // Paremal pool 4 SFP+ fiiberporti + vasakul/paremal rack-kinnitusäärikud
+              if (rng() < 0.72) {
+                var sfpC = i % 2;
+                var sfpR = Math.floor(i / 2) % 2;
+                out[i * 3] = 0.52 + sfpC * 0.11 + (rng() - 0.5) * 0.058;
+                out[i * 3 + 1] = (sfpR === 0 ? 0.042 : -0.042) + (rng() - 0.5) * 0.036;
+                out[i * 3 + 2] = swD + 0.008;
+              } else {
+                var earSide = (i % 2 === 0 ? -1 : 1);
+                out[i * 3] = earSide * (swW + 0.04 + rng() * 0.04);
+                out[i * 3 + 1] = (rng() - 0.5) * 2.0 * swH;
+                out[i * 3 + 2] = swD;
+              }
+            }
           }
         }
         return out;
@@ -2939,7 +3076,7 @@
     }
 
     setTimeout(function () {
-      ["systems-backbone", "learning-growth", "homelab-stack", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "tree", "topology", "vlan-var-1", "vlan-var-2", "vlan-var-3", "vlan-var-4", "vlan-var-5", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
+      ["systems-backbone", "learning-growth", "homelab-stack", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "tree", "topology", "vlan-var-1", "vlan-var-2", "vlan-var-3", "vlan-var-4", "vlan-var-5", "vlan-var-6", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);
