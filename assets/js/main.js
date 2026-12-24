@@ -1185,9 +1185,9 @@
         "    p.yz = mat2(cx20, -sx20, sx20, cx20) * p.yz;" +
         "  } else if (m < 21.5) {" +
         "    if (raw.y < -0.30) {" +
-        "      p.y += sin(raw.x * 6.2 + uTime * 2.4) * cos(raw.z * 4.5 - uTime * 1.7) * 0.048;" +
+        "      p.y += sin(raw.x * 5.2 + uTime * 1.9) * cos(raw.z * 3.8 - uTime * 1.4) * 0.032;" +
         "    } else {" +
-        "      p.y += sin(uTime * 1.35 + raw.x * 1.3) * 0.015;" +
+        "      p.y += sin(uTime * 1.2 + raw.x * 1.1) * 0.012;" +
         "    }" +
         "    float rY21 = sin(uTime * 0.28) * 0.42 + uRotY * 0.76;" +
         "    float rX21 = 0.14 + cos(uTime * 0.22) * 0.08 + uRotX * 0.48;" +
@@ -1326,11 +1326,13 @@
         "  float zShadowBand = step(-0.172, aTo.z) * (1.0 - step(-0.105, aTo.z));" +
         "  float hwCopperOrange = isHwTo * (1.0 - step(-0.175, aTo.z));" +
         "  float netOrange = isNet19 * zOrangeBand;" +
-        "  float dwOrange = isDw21 * zOrangeBand;" +
+        "  float isDwWater = isDw21 * (1.0 - step(-0.30, aTo.y));" +
+        "  float isDwBody = isDw21 * step(-0.30, aTo.y);" +
+        "  float dwOrange = isDwBody * zOrangeBand;" +
         "  float netBlockRed = isNet19 * zDeepBand;" +
-        "  float dwRed = isDw21 * step(0.235, aTo.z);" +
-        "  float dwEmerald = isDw21 * zDeepBand;" +
-        "  float dwLime = isDw21 * zLimeBand;" +
+        "  float dwRed = isDwBody * step(0.235, aTo.z);" +
+        "  float dwEmerald = isDwBody * zDeepBand;" +
+        "  float dwLime = isDwBody * zLimeBand;" +
         "  float srvLedSeed = fract(sin(floor(aTo.x * 16.0) * 12.9898 + floor(aTo.y * 18.0) * 78.233 + floor(aTo.z * 4.0) * 37.719) * 43758.5453);" +
         "  float srvLedBlink = step(0.35, sin(uTime * (1.8 + srvLedSeed * 4.0) + srvLedSeed * 19.0));" +
         "  float srvLedRed = step(0.58, srvLedSeed) * srvLedBlink;" +
@@ -1347,7 +1349,7 @@
         "  float isAiRing = smoothstep(0.45, 0.56, length(aTo.xz));" +
         "  float isDawToWave = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF) * step(0.05, aTo.y) * step(abs(aTo.x), 0.46) * step(-0.06, aTo.z);" +
         "  float pktFlow = smoothstep(0.86, 0.995, sin(uTime * 3.2 - aTo.x * 6.0 - aTo.y * 3.5 + aTo.z * 3.0));" +
-        "  float multiWhite = max(max(isHwTo, max(isNet19, isDw21)) * zWhiteBand * 0.95, max(isNet19 * (1.0 - step(0.235, aTo.z)) * pktFlow * 0.86, max(isNet20 * step(0.58, length(aTo)) * 0.92, isDw22 * max((1.0 - step(0.31, length(aTo))) * 0.96, smoothstep(0.84, 0.995, sin(uTime * 2.4 - aTo.x * 4.5 + aTo.y * 4.5)) * 0.72))));" +
+        "  float multiWhite = max(max(isHwTo, max(isNet19, isDwBody)) * zWhiteBand * 0.95, max(isDwWater * 0.80, max(isNet19 * (1.0 - step(0.235, aTo.z)) * pktFlow * 0.86, max(isNet20 * step(0.58, length(aTo)) * 0.92, isDw22 * max((1.0 - step(0.31, length(aTo))) * 0.96, smoothstep(0.84, 0.995, sin(uTime * 2.4 - aTo.x * 4.5 + aTo.y * 4.5)) * 0.72)))));" +
         "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, max(isSmartTreeW, multiWhite))) * smoothstep(0.35, 0.92, e);" +
         "  float isDawTo = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF);" +
         "  float isDawKey = step(aTo.y, -0.14) * step(abs(aTo.x), 0.72);" +
@@ -1793,42 +1795,40 @@
           return out;
         }
         if (hwId === 4) {
-          // 4 · Turbiin-Jahutus & 4 Vaseoranži U-Soojustoru (LIVE 60fps pöörlev 9-labaline valge ventilaator tsentris!)
+          // 4 · Turbiin-Jahuti & 4 Vaseoranži U-Soojustoru (suurendatud 1.18x, LIVE 60fps pöörlev 9-labaline valge ventilaator!)
+          var hs4 = 1.18;
           for (i = 0; i < MAIN_COUNT; i++) {
             var t4 = rng();
             if (i < MAIN_COUNT * 0.44) {
-              // 22-kihiline alumiiniumribidega jahutustorni raam
               var finIdx = i % 18;
               var fy = -0.42 + (finIdx / 17.0) * 0.84;
               var side4 = (Math.floor(i / 18) % 2 === 0);
               var fx = side4 ? (-0.54 + t4 * 1.08) : (rng() > 0.5 ? -0.54 : 0.54);
               if (Math.abs(fx) < 0.36 && Math.abs(fy) < 0.36 && rng() < 0.65) fx = (fx < 0 ? -0.46 : 0.46);
-              putPt(out, i, fx, fy, (rng() - 0.5) * 0.22);
+              putPt(out, i, fx * hs4, fy * hs4, (rng() - 0.5) * 0.22);
             } else if (i < MAIN_COUNT * 0.78) {
-              // Pöörlev 9-labaline valge aksiaalventilaator (z = 0.208 -> mode 18.0 spin!)
               if (i % 5 === 0) {
                 var ra = t4 * Math.PI * 2.0;
-                var rr = (i % 10 === 0 ? 0.075 : 0.35);
+                var rr = (i % 10 === 0 ? 0.075 : 0.35) * hs4;
                 putPt(out, i, Math.cos(ra) * rr, Math.sin(ra) * rr, 0.208);
               } else {
                 var bl = i % 9;
-                var rB = 0.075 + t4 * 0.27;
-                var angB = bl * (Math.PI * 2.0 / 9.0) + rB * 2.6 + (rng() - 0.5) * 0.11;
+                var rB = (0.075 + t4 * 0.27) * hs4;
+                var angB = bl * (Math.PI * 2.0 / 9.0) + (rB / hs4) * 2.6 + (rng() - 0.5) * 0.11;
                 putPt(out, i, Math.cos(angB) * rB, Math.sin(angB) * rB, 0.208);
               }
             } else if (i < MAIN_COUNT * 0.93) {
-              // 4 U-kujulist vaseoranži soojustoru + CPU kontaktplaat all (z = -0.19)
               var hp = i % 4;
               var hx = (hp - 1.5) * 0.22;
               if (t4 < 0.25) {
-                putPt(out, i, (t4 * 4.0 - 0.5) * 0.42, -0.52 + (rng() - 0.5) * 0.04, -0.19);
+                putPt(out, i, (t4 * 4.0 - 0.5) * 0.42 * hs4, (-0.52 + (rng() - 0.5) * 0.04) * hs4, -0.19);
               } else {
                 var uHp = (t4 - 0.25) / 0.75;
-                putPt(out, i, hx * (0.35 + 0.65 * Math.sin(uHp * Math.PI * 0.85)), -0.50 + uHp * 0.98, -0.19);
+                putPt(out, i, hx * (0.35 + 0.65 * Math.sin(uHp * Math.PI * 0.85)) * hs4, (-0.50 + uHp * 0.98) * hs4, -0.19);
               }
             } else {
               var l4 = i % 4;
-              putPt(out, i, (l4 % 2 === 0 ? -0.48 : 0.48), (l4 < 2 ? 0.38 : -0.38), 0.242);
+              putPt(out, i, (l4 % 2 === 0 ? -0.48 : 0.48) * hs4, (l4 < 2 ? 0.38 : -0.38) * hs4, 0.242);
             }
           }
           return out;
@@ -2301,29 +2301,44 @@
           }
           return out;
         }
-        // 10 · ISP Telekomi Keskjaama 42U Räkk + Struktureeritud Külgmised Kaablikanalid + 36 LED-i
+        // 10 · Täiustatud ISP Telekomi Keskjaama 42U Räkk (7 seadet, port-detailid, külgmised kaablikanalid + 42 vilkuvat LED-i)
+        var ispYs = [-0.45, -0.30, -0.15, 0.0, 0.15, 0.30, 0.45];
         for (i = 0; i < MAIN_COUNT; i++) {
           var tn10 = rng();
-          if (i < MAIN_COUNT * 0.28) {
-            putBoxEdge(out, i, 0.0, 0.0, 0.0, 0.34, 0.56, 0.16, i, tn10);
-          } else if (i < MAIN_COUNT * 0.56) {
-            // 6 võrguseadet kapis (Core Router, Optiline ODF, 3x Switch, Firewall)
-            var eq = i % 6;
-            var ey10 = -0.42 + (eq / 5.0) * 0.84;
-            putBoxEdge(out, i, 0.0, ey10, 0.02, 0.30, 0.052, 0.14, Math.floor(i / 6), tn10);
-          } else if (i < MAIN_COUNT * 0.86) {
-            // Vasak ja parem vertikaalne struktureeritud kaablirenn + horisontaalsed kaablikimbud (vaseoranž & valge)
+          if (i < MAIN_COUNT * 0.24) {
+            // Väline 42U raam + põhja- ja ülaäärik
+            if (i % 10 === 0) {
+              putPt(out, i, (rng() - 0.5) * 1.12, (i % 20 < 10 ? 0.58 : -0.58), (rng() > 0.5 ? 0.165 : -0.165));
+            } else {
+              putBoxEdge(out, i, 0.0, 0.0, 0.0, 0.38, 0.58, 0.165, i, tn10);
+            }
+          } else if (i < MAIN_COUNT * 0.54) {
+            // 7 selgelt defineeritud võrguseadet (Core Router, ODF, 3x Switch, Firewall, PDU)
+            var eq = i % 7;
+            var ey10 = ispYs[eq];
+            if (Math.floor(i / 7) % 4 === 0) {
+              // Portide rida esipaneelil
+              var p10 = Math.floor(rng() * 12);
+              putPt(out, i, -0.28 + (p10 / 11.0) * 0.56, ey10 + (rng() - 0.5) * 0.025, 0.168);
+            } else {
+              putBoxEdge(out, i, 0.0, ey10, 0.015, 0.33, 0.048, 0.145, Math.floor(i / 7), tn10);
+            }
+          } else if (i < MAIN_COUNT * 0.85) {
+            // Vasak & parem struktureeritud kaablikanal + kaarduvad patch-juhtmed seadmetest kanalisse (valge & vaseoranž)
             var side10n = (i % 2 === 0 ? -1 : 1);
             if (Math.floor(i / 2) % 3 === 0) {
-              var eqY = -0.42 + (Math.floor(rng() * 6) / 5.0) * 0.84;
-              putPt(out, i, side10n * (0.30 + tn10 * 0.18), eqY, (i % 4 === 0 ? -0.19 : 0.208));
+              var eqY = ispYs[Math.floor(rng() * 7)];
+              var zC10 = (i % 4 === 0 ? -0.19 : 0.208);
+              putPt(out, i, side10n * (0.31 + tn10 * 0.21), eqY + Math.sin(tn10 * Math.PI) * 0.022, zC10);
             } else {
-              putPt(out, i, side10n * (0.48 + (rng() - 0.5) * 0.04), -0.54 + tn10 * 1.08, -0.19);
+              var trkX = side10n * (0.52 + (Math.floor(i / 4) % 2 - 0.5) * 0.035);
+              putPt(out, i, trkX, -0.56 + tn10 * 1.12, (Math.floor(i / 4) % 3 === 0 ? 0.208 : -0.19));
             }
           } else {
-            var lr10 = i % 6;
-            var lc10 = Math.floor(i / 6) % 6;
-            putPt(out, i, -0.22 + lc10 * 0.088, -0.42 + (lr10 / 5.0) * 0.84 + 0.02, 0.242);
+            // 42 vilkuvat punast & rohelist staatuse LED-i kõigil 7 seadmel
+            var lr10 = i % 7;
+            var lc10 = Math.floor(i / 7) % 6;
+            putPt(out, i, -0.25 + lc10 * 0.10 + (rng() - 0.5) * 0.010, ispYs[lr10] + 0.022 + (rng() - 0.5) * 0.008, 0.242);
           }
         }
         return out;
@@ -2352,16 +2367,16 @@
             ctx.globalCompositeOperation = "source-over";
           }, nWhale, 0.84, 0.68, 0.22, 420, 340, -0.02, 0.58);
           for (i = 0; i < nWhale; i++) putPt(out, i, wh[i * 3], Math.max(-0.29, wh[i * 3 + 1]), wh[i * 3 + 2]);
-          var cPos1 = [[-0.36, 0.12], [-0.15, 0.12], [0.06, 0.12], [-0.25, 0.28], [-0.04, 0.28]];
+          var cPos1 = [[-0.36, 0.06], [-0.15, 0.06], [0.06, 0.06], [-0.25, 0.215], [-0.04, 0.215]];
           for (i = nWhale; i < nConts; i++) {
             var ci1 = i % 5;
             var cp1 = cPos1[ci1];
             var zC1 = (ci1 === 3 ? 0.208 : (ci1 === 1 ? -0.19 : undefined));
-            putCorrugatedBox(out, i, cp1[0], cp1[1], 0.0, 0.095, 0.072, 0.11, Math.floor(i / 5), rng(), zC1);
+            putCorrugatedBox(out, i, cp1[0], cp1[1], 0.0, 0.092, 0.068, 0.105, Math.floor(i / 5), rng(), zC1);
           }
           for (i = nConts; i < MAIN_COUNT; i++) {
-            // Ookeani pind y < -0.30 (lainetab reaalajas mode 21.0 vertex shaderis!)
-            putPt(out, i, (rng() - 0.5) * 1.72, -0.38 + (rng() - 0.5) * 0.02, (rng() - 0.5) * 0.72);
+            // Puhas valge rahulik ookean (y < -0.30 -> mode 21.0 puhas valge laine, ilma punase/rohelise/oranžita!)
+            putPt(out, i, (rng() - 0.5) * 1.62, -0.36 + (rng() - 0.5) * 0.014, (rng() - 0.5) * 0.58);
           }
           return out;
         }
@@ -5252,7 +5267,7 @@
     }
 
     setTimeout(function () {
-      ["systems-backbone", "learning-growth", "homelab-stack", "overview-halo", "hospital-ha", "dw10-1", "homelab-core", "github-logo", "hw10-1", "tree", "net10-1", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
+      ["systems-backbone", "learning-growth", "homelab-stack", "overview-halo", "hospital-ha", "dw10-1", "homelab-core", "github-logo", "hw10-4", "tree", "net10-10", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);
