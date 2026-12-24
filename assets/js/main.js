@@ -1117,12 +1117,10 @@
         "    float cx13 = cos(rX13), sx13 = sin(rX13);" +
         "    p.yz = mat2(cx13, -sx13, sx13, cx13) * p.yz;" +
         "  } else if (m < 14.5) {" +
-        "    if (raw.z > 0.02) {" +
-        "      float haLogoPulse = 0.5 + 0.5 * sin(uTime * 2.6 - raw.y * 4.5);" +
-        "      gOut += haLogoPulse * 0.45;" +
-        "    }" +
-        "    float rY14 = sin(uTime * 0.34) * 0.34 + uRotY * 0.76;" +
-        "    float rX14 = cos(uTime * 0.26) * 0.10 + uRotX * 0.48;" +
+        "    float haGlow = 0.5 + 0.5 * sin(uTime * 0.85 - raw.y * 1.8);" +
+        "    gOut += step(0.03, raw.z) * haGlow * 0.08;" +
+        "    float rY14 = sin(uTime * 0.30) * 0.42 + uRotY * 0.78;" +
+        "    float rX14 = 0.08 + cos(uTime * 0.22) * 0.09 + uRotX * 0.46;" +
         "    float cy14 = cos(rY14), sy14 = sin(rY14);" +
         "    p.xz = mat2(cy14, -sy14, sy14, cy14) * p.xz;" +
         "    float cx14 = cos(rX14), sx14 = sin(rX14);" +
@@ -1228,7 +1226,7 @@
         "  float isM43To = step(8.5, uToMode) * (1.0 - step(9.5, uToMode)) * (1.0 - isBgF);" +
         "  float isM43Piston = step(-0.36, aTo.y) * (1.0 - step(0.14, aTo.y)) * (1.0 - step(0.14, abs(aTo.z))) * (1.0 - step(0.72, abs(aTo.x)));" +
         "  float isSmartTo = step(13.5, uToMode) * (1.0 - step(14.5, uToMode)) * (1.0 - isBgF);" +
-        "  float isSmartTreeW = isSmartTo * step(0.02, aTo.z);" +
+        "  float isSmartTreeW = isSmartTo * step(0.03, aTo.z);" +
         "  vOrangeTint = isM43To * isM43Piston * smoothstep(0.35, 0.92, e);" +
         "  float isGraphicTo = step(14.5, uToMode) * (1.0 - isBgF);" +
         "  float isGraphicRing = isGraphicTo * step(aTo.z, -0.11);" +
@@ -1239,12 +1237,13 @@
         "  float isAiTo = step(6.5, uToMode) * (1.0 - step(7.5, uToMode)) * (1.0 - isBgF);" +
         "  float isAiRing = smoothstep(0.45, 0.56, length(aTo.xz));" +
         "  float isDawToWave = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF) * step(0.05, aTo.y) * step(abs(aTo.x), 0.46) * step(-0.06, aTo.z);" +
-        "  float isTopoRingW = step(12.5, uToMode) * (1.0 - isBgF) * step(0.62, length(aTo));" +
+        "  float isTopoRingW = step(12.5, uToMode) * (1.0 - step(13.5, uToMode)) * (1.0 - isBgF) * step(0.62, length(aTo));" +
         "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, max(isTopoRingW, isSmartTreeW))) * smoothstep(0.35, 0.92, e);" +
-        "  float isDawTo = step(11.5, uToMode) * (1.0 - isBgF);" +
+        "  float isDawTo = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF);" +
         "  float isDawKey = step(aTo.y, -0.14) * step(abs(aTo.x), 0.72);" +
         "  float dawPress = smoothstep(0.62, 1.0, sin(uTime * 2.8 + floor((aTo.x + 0.72) * 7.5) * 1.45));" +
-        "  vKeyDim = isDawTo * isDawKey * dawPress * 0.55;" +
+        "  float smartDepthDim = isSmartTo * (1.0 - smoothstep(-0.34, -0.05, aTo.z)) * 0.34;" +
+        "  vKeyDim = max(isDawTo * isDawKey * dawPress * 0.55, smartDepthDim);" +
         "}";
 
       var fragSrc =
@@ -2577,51 +2576,116 @@
       }
 
       if (shape === "smart-home") {
-        // Ametlik 3D Home Assistant logo: sinine (#41bdf5) täidetud majakontuur tagakihil + puhas valge 3-haruline puu & 3 sõlme esikihil
-        var nHouseHA = Math.floor(MAIN_COUNT * 0.62);
-        var houseTmp = sampleExtruded3D(function (octx, ow, oh) {
-          octx.fillStyle = "#fff";
-          octx.beginPath();
-          octx.moveTo(ow * 0.50, oh * 0.08);
-          octx.lineTo(ow * 0.92, oh * 0.48);
-          octx.lineTo(ow * 0.80, oh * 0.48);
-          octx.lineTo(ow * 0.80, oh * 0.92);
-          octx.lineTo(ow * 0.20, oh * 0.92);
-          octx.lineTo(ow * 0.20, oh * 0.48);
-          octx.lineTo(ow * 0.08, oh * 0.48);
-          octx.closePath();
-          octx.fill();
-        }, nHouseHA, 0.78, 0.74, 0.06, 420, 420, 0.0, 0.52);
-        for (i = 0; i < nHouseHA; i++) {
-          out[i * 3] = houseTmp[i * 3];
-          out[i * 3 + 1] = houseTmp[i * 3 + 1];
-          out[i * 3 + 2] = -0.09 + houseTmp[i * 3 + 2];
+        // Ruumiline 3D Home Assistant logo: sügav 3D sinine (#41bdf5) maja (z: -0.34..-0.05) + puhas valge 3-haruline puu & sõlmed ees (z: 0.07..0.11)
+        var haVerts = [
+          [0.00, 0.62],
+          [0.66, 0.04],
+          [0.47, 0.04],
+          [0.47, -0.56],
+          [-0.47, -0.56],
+          [-0.47, 0.04],
+          [-0.66, 0.04]
+        ];
+        var haLens = [];
+        var haTotalLen = 0;
+        var eIdx, v0, v1, dxE, dyE, segLen;
+        for (eIdx = 0; eIdx < haVerts.length; eIdx++) {
+          v0 = haVerts[eIdx];
+          v1 = haVerts[(eIdx + 1) % haVerts.length];
+          segLen = Math.hypot(v1[0] - v0[0], v1[1] - v0[1]);
+          haLens.push(segLen);
+          haTotalLen += segLen;
         }
-        var treeTmp = sampleExtruded3D(function (octx, ow, oh) {
-          octx.strokeStyle = "#fff";
-          octx.fillStyle = "#fff";
-          octx.lineCap = "round";
-          octx.lineJoin = "round";
-          octx.lineWidth = 22;
-          octx.beginPath();
-          octx.moveTo(ow * 0.50, oh * 0.92);
-          octx.lineTo(ow * 0.50, oh * 0.34);
-          octx.moveTo(ow * 0.50, oh * 0.72);
-          octx.lineTo(ow * 0.33, oh * 0.55);
-          octx.moveTo(ow * 0.50, oh * 0.64);
-          octx.lineTo(ow * 0.67, oh * 0.47);
-          octx.stroke();
-          [[0.50, 0.31, 30], [0.31, 0.53, 25], [0.69, 0.45, 25]].forEach(function (nd) {
-            octx.beginPath();
-            octx.arc(ow * nd[0], oh * nd[1], nd[2], 0, Math.PI * 2);
-            octx.fill();
-          });
-        }, MAIN_COUNT - nHouseHA, 0.78, 0.74, 0.04, 420, 420, 0.0, 0.52);
-        for (i = nHouseHA; i < MAIN_COUNT; i++) {
-          var ti = i - nHouseHA;
-          out[i * 3] = treeTmp[ti * 3];
-          out[i * 3 + 1] = treeTmp[ti * 3 + 1];
-          out[i * 3 + 2] = 0.08 + treeTmp[ti * 3 + 2];
+        function sampleHouseEdgePt(uPos) {
+          var dist = uPos * haTotalLen;
+          var acc = 0;
+          for (var k = 0; k < haVerts.length; k++) {
+            if (dist <= acc + haLens[k] || k === haVerts.length - 1) {
+              var localU = (dist - acc) / Math.max(0.0001, haLens[k]);
+              var a = haVerts[k];
+              var b = haVerts[(k + 1) % haVerts.length];
+              return [a[0] + (b[0] - a[0]) * localU, a[1] + (b[1] - a[1]) * localU];
+            }
+            acc += haLens[k];
+          }
+          return [0, 0];
+        }
+        var zFront = -0.05;
+        var zBack = -0.34;
+        var nFront = Math.floor(MAIN_COUNT * 0.25);
+        var nBack = nFront + Math.floor(MAIN_COUNT * 0.14);
+        var nPillars = nBack + Math.floor(MAIN_COUNT * 0.13);
+        var nRibs = nPillars + Math.floor(MAIN_COUNT * 0.08);
+        var nSides = nRibs + Math.floor(MAIN_COUNT * 0.08);
+        var hPt;
+        for (i = 0; i < nSides; i++) {
+          if (i < nFront) {
+            hPt = sampleHouseEdgePt(rng());
+            out[i * 3] = hPt[0] + (rng() - 0.5) * 0.008;
+            out[i * 3 + 1] = hPt[1] + (rng() - 0.5) * 0.008;
+            out[i * 3 + 2] = zFront + (rng() - 0.5) * 0.008;
+          } else if (i < nBack) {
+            hPt = sampleHouseEdgePt(rng());
+            out[i * 3] = hPt[0] + (rng() - 0.5) * 0.009;
+            out[i * 3 + 1] = hPt[1] + (rng() - 0.5) * 0.009;
+            out[i * 3 + 2] = zBack + (rng() - 0.5) * 0.009;
+          } else if (i < nPillars) {
+            var pCorner = haVerts[i % haVerts.length];
+            var tzP = rng();
+            out[i * 3] = pCorner[0] + (rng() - 0.5) * 0.007;
+            out[i * 3 + 1] = pCorner[1] + (rng() - 0.5) * 0.007;
+            out[i * 3 + 2] = zBack + tzP * (zFront - zBack);
+          } else if (i < nRibs) {
+            var ribZ = (i % 2 === 0) ? (zBack + (zFront - zBack) * 0.34) : (zBack + (zFront - zBack) * 0.67);
+            hPt = sampleHouseEdgePt(rng());
+            out[i * 3] = hPt[0] + (rng() - 0.5) * 0.008;
+            out[i * 3 + 1] = hPt[1] + (rng() - 0.5) * 0.008;
+            out[i * 3 + 2] = ribZ + (rng() - 0.5) * 0.008;
+          } else {
+            // Õrn poolläbipaistev täide külgseintel ja katusel, esiosa jääb puhtaks
+            hPt = sampleHouseEdgePt(rng());
+            out[i * 3] = hPt[0] + (rng() - 0.5) * 0.006;
+            out[i * 3 + 1] = hPt[1] + (rng() - 0.5) * 0.006;
+            out[i * 3 + 2] = zBack + rng() * (zFront - zBack);
+          }
+        }
+        // Esikihis hõljuv puhas valge 3-haruline Home Assistant puu & 3 rõngassõlme (z: 0.07..0.11)
+        var nTree = MAIN_COUNT - nSides;
+        var treeSegs = [
+          [0.00, -0.55, 0.00, 0.17, 0.028],
+          [0.00, -0.23, -0.23, -0.02, 0.024],
+          [0.00, -0.10, 0.23, 0.10, 0.024]
+        ];
+        var treeNodes = [
+          [0.00, 0.26, 0.092],
+          [-0.29, 0.04, 0.076],
+          [0.29, 0.16, 0.076]
+        ];
+        var nSegsEnd = nSides + Math.floor(nTree * 0.54);
+        for (i = nSides; i < MAIN_COUNT; i++) {
+          var zT = 0.09 + ((i % 2 === 0 ? 1 : -1) * 0.014) + (rng() - 0.5) * 0.010;
+          if (i < nSegsEnd) {
+            var sg = treeSegs[(i % 10 < 5) ? 0 : ((i % 2 === 0) ? 1 : 2)];
+            dxE = sg[2] - sg[0];
+            dyE = sg[3] - sg[1];
+            segLen = Math.hypot(dxE, dyE);
+            var nx = -dyE / segLen;
+            var ny = dxE / segLen;
+            var uS = rng();
+            var sidePick = rng();
+            var offN = (sidePick < 0.72) ? ((sidePick < 0.36 ? 1 : -1) * sg[4]) : ((rng() - 0.5) * sg[4] * 1.6);
+            out[i * 3] = sg[0] + dxE * uS + nx * offN;
+            out[i * 3 + 1] = sg[1] + dyE * uS + ny * offN;
+            out[i * 3 + 2] = zT;
+          } else {
+            var nd = treeNodes[i % 3];
+            var angN = rng() * Math.PI * 2.0;
+            var rPick = rng();
+            var rN = (rPick < 0.68) ? nd[2] : ((rPick < 0.88) ? (nd[2] * 0.58) : (nd[2] * Math.sqrt(rng()) * 0.90));
+            out[i * 3] = nd[0] + Math.cos(angN) * rN;
+            out[i * 3 + 1] = nd[1] + Math.sin(angN) * rN;
+            out[i * 3 + 2] = zT;
+          }
         }
         return out;
       }
