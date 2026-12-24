@@ -1036,14 +1036,23 @@
         "    p.yz = mat2(cx9, -sx9, sx9, cx9) * p.yz;" +
         "    gOut += smoothstep(0.20, -0.20, abs(p.z)) * 0.22;" +
         "  } else if (m < 10.5) {" +
+        "    float haBeatPh = mod(uTime * 0.72, 1.0);" +
+        "    float haLub = exp(-pow((haBeatPh - 0.14) * 16.0, 2.0));" +
+        "    float haDub = exp(-pow((haBeatPh - 0.30) * 19.0, 2.0)) * 0.62;" +
+        "    float haHb = haLub + haDub;" +
         "    float isMid = step(abs(raw.y), 0.055) * step(abs(raw.x), 0.36);" +
         "    if (isMid > 0.5) {" +
-        "      float rndGate = mix(0.48, 1.0, smoothstep(-0.2, 0.75, sin(uTime * 2.6 + 0.5) * cos(uTime * 0.89 + 1.3)));" +
-        "      float scan = fract((raw.x + 0.36) / 0.72 - uTime * (0.82 + 0.18 * sin(uTime * 0.67)));" +
-        "      float beat = rndGate * smoothstep(0.0, 0.055, scan) * (1.0 - smoothstep(0.055, 0.13, scan)) * 0.22;" +
-        "      float dip = rndGate * smoothstep(0.11, 0.15, scan) * (1.0 - smoothstep(0.15, 0.21, scan)) * -0.10;" +
-        "      p.y += beat + dip;" +
-        "      gOut = (beat * 2.5) + 0.18;" +
+        "      float mPos = (raw.x + 0.36) / 0.72;" +
+        "      float wavePeak = exp(-pow((mPos - haBeatPh) * 9.0, 2.0));" +
+        "      float waveDip = exp(-pow((mPos - (haBeatPh - 0.05)) * 12.0, 2.0));" +
+        "      p.y += (wavePeak * 0.19 - waveDip * 0.09) * (0.45 + haHb * 0.55);" +
+        "      gOut = wavePeak * 0.85 + 0.16;" +
+        "    }" +
+        "    float isCrossHa = step(0.32, raw.y) * (1.0 - step(0.24, abs(raw.x)));" +
+        "    if (isCrossHa > 0.5) {" +
+        "      vec2 cCenter = vec2(0.0, 0.58);" +
+        "      p.xy = cCenter + (p.xy - cCenter) * (1.0 + haHb * 0.14);" +
+        "      gOut += haHb * 0.65;" +
         "    }" +
         "    float rY10 = sin(uTime * 0.28) * 0.24 + uRotY * 0.65;" +
         "    float rX10 = cos(uTime * 0.24) * 0.08 + uRotX * 0.45;" +
@@ -1182,22 +1191,23 @@
         "  float isChipTo = step(10.5, uToMode) * (1.0 - step(11.5, uToMode)) * (1.0 - isBgF);" +
         "  float chipCyc = mod(uSlideAge, 5.0);" +
         "  float chipPulseW = step(chipCyc, 1.85) * (1.0 - smoothstep(1.25, 1.85, chipCyc)) * smoothstep(0.0, 0.08, 0.14 - abs(length(aTo.xy) - (chipCyc / 1.85) * 1.25));" +
-        "  vAlpha = mix(mainAlpha, bgAlpha, isBgF);" +
+        "  float isHaTo = step(9.5, uToMode) * (1.0 - step(10.5, uToMode)) * (1.0 - isBgF);" +
+        "  float haCycleV = mod(uTime, 14.0);" +
+        "  float haNodeDownV = smoothstep(5.0, 5.8, haCycleV) * (1.0 - smoothstep(9.8, 10.6, haCycleV));" +
+        "  float haBlink = mix(1.0, 0.35 + 0.65 * step(0.5, fract(uTime * 2.2)), isHaTo * step(aTo.x, -0.34) * haNodeDownV);" +
+        "  vAlpha = mix(mainAlpha * haBlink, bgAlpha, isBgF);" +
         "  vRole = mix(aMeta.w, 0.35, isBgF);" +
         "  vGlint = mix(glint, arc * 0.16, isBgF);" +
         "  float isBarbellTo = step(7.5, uToMode) * (1.0 - step(8.5, uToMode)) * (1.0 - isBgF);" +
         "  float isHeartPt = step(0.18, aTo.y) * (1.0 - step(0.46, abs(aTo.x)));" +
-        "  float isHaTo = step(9.5, uToMode) * (1.0 - step(10.5, uToMode)) * (1.0 - isBgF);" +
         "  float isHaRed = isHaTo * max(step(0.32, aTo.y) * (1.0 - step(0.24, abs(aTo.x))), step(abs(aTo.y), 0.06) * step(abs(aTo.x), 0.38));" +
         "  vRedTint = max(isBarbellTo * isHeartPt, isHaRed) * smoothstep(0.35, 0.92, e);" +
         "  float isM43To = step(8.5, uToMode) * (1.0 - step(9.5, uToMode)) * (1.0 - isBgF);" +
         "  float isM43Piston = step(-0.38, aTo.y) * (1.0 - step(0.14, aTo.y)) * (1.0 - step(0.145, abs(aTo.z))) * (1.0 - step(0.76, abs(aTo.x)));" +
         "  vOrangeTint = isM43To * isM43Piston * smoothstep(0.35, 0.92, e);" +
         "  vBlueTint = 0.0;" +
-        "  float haCycle = mod(uTime, 14.0);" +
-        "  float node1Down = smoothstep(5.5, 6.2, haCycle) * (1.0 - smoothstep(9.8, 10.6, haCycle));" +
         "  float isNode1Pt = step(aTo.x, -0.34);" +
-        "  vGrayTint = isHaTo * isNode1Pt * node1Down * smoothstep(0.35, 0.92, e);" +
+        "  vGrayTint = isHaTo * isNode1Pt * haNodeDownV * smoothstep(0.35, 0.92, e);" +
         "  float isAiTo = step(6.5, uToMode) * (1.0 - step(7.5, uToMode)) * (1.0 - isBgF);" +
         "  float isAiRing = smoothstep(0.45, 0.56, length(aTo.xz));" +
         "  float isDawToWave = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF) * step(0.05, aTo.y) * step(abs(aTo.x), 0.46) * step(-0.06, aTo.z);" +
