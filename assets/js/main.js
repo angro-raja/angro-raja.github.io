@@ -967,16 +967,19 @@
         "    p.yz = mat2(cx5, -sx5, sx5, cx5) * p.yz;" +
         "    gOut = smoothstep(0.55, 1.0, sin(raw.x * 2.4 - uTime * 1.65)) * 0.34 + isCore * 0.28;" +
         "  } else if (m < 6.5) {" +
-        "    float rX6 = uTime * 0.72 + uRotX * 0.75;" +
-        "    float rY6 = sin(uTime * 0.28) * 0.14 + uRotY * 1.15;" +
+        "    float rX6 = uTime * 0.78 + uRotX * 0.75;" +
+        "    float rY6 = sin(uTime * 0.42) * 0.36 + uRotY * 1.15;" +
+        "    float rZ6 = sin(uTime * 0.31) * 0.10;" +
         "    float cx6 = cos(rX6), sx6 = sin(rX6);" +
         "    p.yz = mat2(cx6, -sx6, sx6, cx6) * p.yz;" +
+        "    float cz6 = cos(rZ6), sz6 = sin(rZ6);" +
+        "    p.xy = mat2(cz6, -sz6, sz6, cz6) * p.xy;" +
         "    float cy6 = cos(rY6), sy6 = sin(rY6);" +
         "    p.xz = mat2(cy6, -sy6, sy6, cy6) * p.xz;" +
-        "    p.y += sin(uTime * 0.62) * 0.032 + sin(raw.x * 2.4 - uTime * 1.35) * 0.024;" +
-        "    p *= 1.0 + sin(uTime * 1.15 + raw.x * 2.1) * 0.028;" +
+        "    p.y += sin(uTime * 0.78) * 0.048 + sin(raw.x * 2.4 - uTime * 1.55) * 0.036;" +
+        "    p *= 1.0 + sin(uTime * 1.25 + raw.x * 2.1) * 0.035;" +
         "    p.x += uRotY * 0.22;" +
-        "    gOut = smoothstep(0.45, 1.0, sin(raw.x * 2.2 - uTime * 1.4)) * 0.26;" +
+        "    gOut = smoothstep(0.45, 1.0, sin(raw.x * 2.2 - uTime * 1.65)) * 0.34;" +
         "  } else if (m < 7.5) {" +
         "    float radA = length(raw.xz);" +
         "    float isSpiral = smoothstep(0.44, 0.56, radA);" +
