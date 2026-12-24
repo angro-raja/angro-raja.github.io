@@ -7315,13 +7315,13 @@ a:focus-visible,
 
 /* Mida olen VOCO's õppinud?: ülipeen, sujuvalt 0% pealt hajuv tume klaasloor (ilma musta kastita!) */
 .voco-duo-foot {
-  height: 28vh !important;
-  min-height: 192px !important;
+  height: 20vh !important;
+  min-height: 146px !important;
   background: linear-gradient(180deg, rgba(10, 12, 16, 0) 0%, rgba(10, 14, 14, 0.24) 40%, rgba(8, 10, 12, 0.52) 100%) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   align-items: flex-start !important;
-  padding: 34px 36px 24px !important;
+  padding: 26px 36px 20px !important;
   z-index: 18 !important;
 }
 
@@ -7410,22 +7410,34 @@ a:focus-visible,
   }
 }
 
-/* pic 1: kiirvaate spec-ribal selge sisemine margin/padding, et tekstid ei puudutaks raami ääri */
-.stage-side-body .side-spec-grid {
-  padding: 14px 20px !important;
-  gap: 14px 20px !important;
+/* Kiirvaate ülemiste A/B/C/D kaartide korralik sisemine padding (ühtne alumiste .side-note-box kaartidega) */
+.stage-side-body .side-spec-row {
+  margin: 18px 0 16px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  gap: 12px !important;
   box-sizing: border-box !important;
 }
 
 .stage-side-body .side-spec-item {
-  padding: 2px 4px !important;
+  padding: 14px 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.025) !important;
+  gap: 6px !important;
   min-width: 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
   overflow-wrap: break-word !important;
+  word-break: break-word !important;
 }
 
 .stage-side-body .side-spec-item strong {
   display: block;
-  padding-right: 4px;
+  padding-right: 0;
+  overflow-wrap: break-word !important;
+  word-break: break-word !important;
 }
 
 /* Muusika & helidisain 4. kaart täislaiuses 3 ülemise kaardi all */
