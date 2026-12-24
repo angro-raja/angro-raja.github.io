@@ -4276,8 +4276,8 @@
       stage.classList.toggle("is-contact-active", isContact);
       stage.classList.toggle("is-duo-voco", Boolean(slide.duoSplit));
       if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 8);
-      if (currentIndex >= 1) railHomeSubUnlocked = true;
-      if (railHomeSublist) railHomeSublist.classList.toggle("is-open", railHomeSubUnlocked);
+      if (currentIndex >= 1 && currentIndex <= 8) railHomeSubUnlocked = true;
+      if (railHomeSublist) railHomeSublist.classList.toggle("is-open", railHomeSubUnlocked && currentIndex <= 8);
       if (railTrackFillHome) {
         if (currentIndex === 1 || currentIndex === 2) {
           railTrackFillHome.style.opacity = "1";
