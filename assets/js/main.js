@@ -1277,7 +1277,7 @@
         "    float cx25 = cos(rX25), sx25 = sin(rX25);" +
         "    p.yz = mat2(cx25, -sx25, sx25, cx25) * p.yz;" +
         "  } else {" +
-        "    float isFan26 = step(0.165, raw.z) * (1.0 - step(0.195, raw.z));" +
+        "    float isFan26 = step(0.198, raw.z) * (1.0 - step(0.220, raw.z)) * (1.0 - step(0.16, abs(raw.y - 0.01)));" +
         "    if (isFan26 > 0.5) {" +
         "      float fCx = floor(raw.x / 0.30 + 0.5) * 0.30;" +
         "      vec2 fLocal = vec2(raw.x - fCx, raw.y - 0.01);" +
@@ -1395,7 +1395,7 @@
         "  float isSmartTo = step(13.5, uToMode) * (1.0 - step(14.5, uToMode)) * (1.0 - isBgF);" +
         "  float isHaTree25 = step(24.5, uToMode) * (1.0 - step(25.5, uToMode)) * (1.0 - isBgF);" +
         "  float isRack26 = step(25.5, uToMode) * (1.0 - isBgF);" +
-        "  float fanOrange26 = isRack26 * step(0.165, aTo.z) * (1.0 - step(0.195, aTo.z));" +
+        "  float fanOrange26 = isRack26 * step(0.198, aTo.z) * (1.0 - step(0.220, aTo.z)) * (1.0 - step(0.16, abs(aTo.y - 0.01)));" +
         "  float isSmartTreeW = max(isSmartTo * step(0.03, aTo.z), isHaTree25 * step(0.195, aTo.z));" +
         "  float isServer16 = step(15.5, uToMode) * (1.0 - step(16.5, uToMode)) * (1.0 - isBgF);" +
         "  float isHwTo = step(16.5, uToMode) * (1.0 - step(18.5, uToMode)) * (1.0 - isBgF);" +
@@ -2096,14 +2096,14 @@
               var fCx = (fIdx - 1) * 0.30;
               var fSub = Math.floor(i / 3) % 7;
               if (fSub === 0) {
-                putPt(out, i, fCx + Math.cos(a) * 0.132, 0.01 + Math.sin(a) * 0.132, 0.180);
+                putPt(out, i, fCx + Math.cos(a) * 0.132, 0.01 + Math.sin(a) * 0.132, 0.208);
               } else if (fSub === 1) {
-                putPt(out, i, fCx + Math.cos(a) * 0.036, 0.01 + Math.sin(a) * 0.036, 0.180);
+                putPt(out, i, fCx + Math.cos(a) * 0.036, 0.01 + Math.sin(a) * 0.036, 0.208);
               } else {
                 var bl = Math.floor(i / 3) % 9;
                 var rb = 0.036 + t * 0.094;
                 var ab = bl * 0.6981 + rb * 3.3;
-                putPt(out, i, fCx + Math.cos(ab) * rb, 0.01 + Math.sin(ab) * rb, 0.180);
+                putPt(out, i, fCx + Math.cos(ab) * rb, 0.01 + Math.sin(ab) * rb, 0.208);
               }
             } else if (i < MAIN_COUNT * 0.93) {
               // Alumine 4-bay ZFS RAID-10 NAS: 4 detailset vertikaalset hot-swap sahtlit + sangad + õhutusavad
