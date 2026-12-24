@@ -882,6 +882,7 @@
         "varying float vWhiteTint;" +
         "varying float vKeyDim;" +
         "varying float vOrangeTint;" +
+        "varying float vGreenTint;" +
         "vec3 evalShapeWorld(vec3 raw, float m, float lift, out float gOut) {" +
         "  vec3 p = raw;" +
         "  gOut = 0.0;" +
@@ -1094,7 +1095,7 @@
         "    p.xz = mat2(cy12, -sy12, sy12, cy12) * p.xz;" +
         "    float cx12 = cos(rX12), sx12 = sin(rX12);" +
         "    p.yz = mat2(cx12, -sx12, sx12, cx12) * p.yz;" +
-        "  } else {" +
+        "  } else if (m < 13.5) {" +
         "    float isOrbRing = step(0.62, length(raw));" +
         "    if (isOrbRing > 0.5) {" +
         "      float rFast = uTime * 0.85;" +
@@ -1112,6 +1113,27 @@
         "    p.xz = mat2(cy13, -sy13, sy13, cy13) * p.xz;" +
         "    float cx13 = cos(rX13), sx13 = sin(rX13);" +
         "    p.yz = mat2(cx13, -sx13, sx13, cx13) * p.yz;" +
+        "  } else if (m < 14.5) {" +
+        "    float isSigArc = step(0.46, raw.y);" +
+        "    if (isSigArc > 0.5) {" +
+        "      float arcPulse = 0.5 + 0.5 * sin(uTime * 3.2 - (raw.y - 0.46) * 14.0);" +
+        "      gOut += arcPulse * 0.72;" +
+        "      p.y += arcPulse * 0.014;" +
+        "    }" +
+        "    float rY14 = sin(uTime * 0.30) * 0.32 + uRotY * 0.76;" +
+        "    float rX14 = 0.08 + cos(uTime * 0.24) * 0.08 + uRotX * 0.48;" +
+        "    float cy14 = cos(rY14), sy14 = sin(rY14);" +
+        "    p.xz = mat2(cy14, -sy14, sy14, cy14) * p.xz;" +
+        "    float cx14 = cos(rX14), sx14 = sin(rX14);" +
+        "    p.yz = mat2(cx14, -sx14, sx14, cx14) * p.yz;" +
+        "  } else {" +
+        "    float rY15 = sin(uTime * 0.36) * 0.32 + uRotY * 0.78;" +
+        "    float rX15 = cos(uTime * 0.28) * 0.12 + uRotX * 0.52;" +
+        "    float cy15 = cos(rY15), sy15 = sin(rY15);" +
+        "    p.xz = mat2(cy15, -sy15, sy15, cy15) * p.xz;" +
+        "    float cx15 = cos(rX15), sx15 = sin(rX15);" +
+        "    p.yz = mat2(cx15, -sx15, sx15, cx15) * p.yz;" +
+        "    gOut = smoothstep(0.18, -0.18, abs(p.z)) * 0.22;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -1204,7 +1226,12 @@
         "  vRedTint = max(isBarbellTo * isHeartPt, isHaRed) * smoothstep(0.35, 0.92, e);" +
         "  float isM43To = step(8.5, uToMode) * (1.0 - step(9.5, uToMode)) * (1.0 - isBgF);" +
         "  float isM43Piston = step(-0.38, aTo.y) * (1.0 - step(0.14, aTo.y)) * (1.0 - step(0.145, abs(aTo.z))) * (1.0 - step(0.76, abs(aTo.x)));" +
-        "  vOrangeTint = isM43To * isM43Piston * smoothstep(0.35, 0.92, e);" +
+        "  float isSmartTo = step(13.5, uToMode) * (1.0 - step(14.5, uToMode)) * (1.0 - isBgF);" +
+        "  float isSmartSig = isSmartTo * max(step(0.46, aTo.y), step(length(aTo.xy - vec2(0.0, -0.10)), 0.14));" +
+        "  vOrangeTint = max(isM43To * isM43Piston, isSmartSig) * smoothstep(0.35, 0.92, e);" +
+        "  float isGraphicTo = step(14.5, uToMode) * (1.0 - isBgF);" +
+        "  float isGraphicRing = isGraphicTo * step(aTo.z, -0.11);" +
+        "  vGreenTint = isGraphicRing * smoothstep(0.35, 0.92, e);" +
         "  vBlueTint = 0.0;" +
         "  float isNode1Pt = step(aTo.x, -0.34);" +
         "  vGrayTint = isHaTo * isNode1Pt * haNodeDownV * smoothstep(0.35, 0.92, e);" +
@@ -1236,6 +1263,7 @@
         "varying float vWhiteTint;" +
         "varying float vKeyDim;" +
         "varying float vOrangeTint;" +
+        "varying float vGreenTint;" +
         "void main() {" +
         "  vec2 uv = gl_PointCoord - vec2(0.5);" +
         "  float d = length(uv);" +
@@ -1261,6 +1289,7 @@
         "  darkCol = mix(darkCol, vec3(0.96, 0.22, 0.24), vRedTint);" +
         "  darkCol = mix(darkCol, vec3(0.24, 0.58, 0.98), vBlueTint);" +
         "  darkCol = mix(darkCol, vec3(0.98, 0.56, 0.16), vOrangeTint);" +
+        "  darkCol = mix(darkCol, vec3(0.56, 0.88, 0.44), vGreenTint);" +
         "  darkCol = mix(darkCol, vec3(0.42, 0.44, 0.48), vGrayTint);" +
         "  darkCol = mix(darkCol, vec3(0.95, 0.97, 1.0), vWhiteTint);" +
         "  darkCol *= (1.0 - vKeyDim);" +
@@ -1392,9 +1421,11 @@
       if (shape === "homelab-core") return 11.0;
       if (shape === "daw-workspace") return 12.0;
       if (shape === "topology") return 13.0;
+      if (shape === "smart-home") return 14.0;
+      if (shape === "graphic-design") return 15.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
-      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "linux-var-1" || shape === "linux-var-2" || shape === "linux-var-3" || shape === "smart-home" || shape === "ha-var-1" || shape === "ha-var-2" || shape === "ha-var-3" || shape === "graphic-design" || shape === "homelab-stack") return 1.0;
+      if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "linux-var-1" || shape === "linux-var-2" || shape === "linux-var-3" || shape === "ha-var-1" || shape === "ha-var-2" || shape === "ha-var-3" || shape === "homelab-stack") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
       return 2.0;
     }
@@ -2574,50 +2605,47 @@
       }
 
       if (shape === "smart-home") {
-        // Koduautomaatika: puhas 3D nutikodu ikoon (viilkatusega maja + 3 kiirgavat Wi-Fi/Zigbee kaare lainet katuse kohal)
-        var nHouse = Math.floor(MAIN_COUNT * 0.62);
-        var nWifi = Math.floor(MAIN_COUNT * 0.90);
+        // Kahevärviline 3D nutikodu: tsüaan viilkatusega maja + korsten + aken + kuldne/oranž keskne HomeOS sõlm & 3 pulseerivat signaalikaart
+        var nHouse = Math.floor(MAIN_COUNT * 0.58);
+        var nHub = Math.floor(MAIN_COUNT * 0.72);
+        var nArcs = Math.floor(MAIN_COUNT * 0.94);
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nHouse) {
-            var part = i % 10;
+            var eH = i % 14;
             var tH = rng();
-            if (part < 2) {
-              out[i * 3] = -0.66 + tH * 0.66;
-              out[i * 3 + 1] = 0.04 + tH * 0.44;
-            } else if (part < 4) {
-              out[i * 3] = tH * 0.66;
-              out[i * 3 + 1] = 0.48 - tH * 0.44;
-            } else if (part === 4) {
-              out[i * 3] = -0.48;
-              out[i * 3 + 1] = -0.46 + tH * 0.62;
-            } else if (part === 5) {
-              out[i * 3] = 0.48;
-              out[i * 3 + 1] = -0.46 + tH * 0.62;
-            } else if (part < 8) {
-              out[i * 3] = -0.48 + tH * 0.96;
-              out[i * 3 + 1] = -0.46;
-            } else {
-              var dPart = Math.floor(rng() * 3);
-              if (dPart === 0) { out[i * 3] = -0.14; out[i * 3 + 1] = -0.46 + tH * 0.36; }
-              else if (dPart === 1) { out[i * 3] = 0.14; out[i * 3 + 1] = -0.46 + tH * 0.36; }
-              else { out[i * 3] = -0.14 + tH * 0.28; out[i * 3 + 1] = -0.10; }
-            }
-            out[i * 3] += (rng() - 0.5) * 0.015;
-            out[i * 3 + 1] += (rng() - 0.5) * 0.015;
-            out[i * 3 + 2] = (rng() - 0.5) * 0.10;
-          } else if (i < nWifi) {
+            var hw = 0.52, hd = 0.34, yB = -0.44, yE = 0.08, yTop = 0.44;
+            if (eH < 2) { out[i * 3] = -hw + tH * 2 * hw; out[i * 3 + 1] = yB; out[i * 3 + 2] = (eH === 0 ? hd : -hd); }
+            else if (eH < 4) { out[i * 3] = -hw + tH * 2 * hw; out[i * 3 + 1] = yE; out[i * 3 + 2] = (eH === 2 ? hd : -hd); }
+            else if (eH < 6) { out[i * 3] = (eH === 4 ? -hw : hw); out[i * 3 + 1] = yB + tH * (yE - yB); out[i * 3 + 2] = hd; }
+            else if (eH < 8) { out[i * 3] = (eH === 6 ? -hw : hw); out[i * 3 + 1] = yB + tH * (yE - yB); out[i * 3 + 2] = -hd; }
+            else if (eH < 10) { out[i * 3] = (eH === 8 ? -hw - 0.08 : hw + 0.08) + (eH === 8 ? tH * (hw + 0.08) : -tH * (hw + 0.08)); out[i * 3 + 1] = yE - 0.02 + tH * (yTop - yE + 0.02); out[i * 3 + 2] = (i % 4 < 2 ? hd + 0.04 : -hd - 0.04); }
+            else if (eH === 10) { out[i * 3] = (rng() > 0.5 ? -hw : hw); out[i * 3 + 1] = yB; out[i * 3 + 2] = -hd + tH * 2 * hd; }
+            else if (eH === 11) { out[i * 3] = (rng() > 0.5 ? -hw : hw); out[i * 3 + 1] = yE; out[i * 3 + 2] = -hd + tH * 2 * hd; }
+            else if (eH === 12) { out[i * 3] = 0.0; out[i * 3 + 1] = yTop; out[i * 3 + 2] = -hd - 0.04 + tH * (2 * hd + 0.08); }
+            else { out[i * 3] = 0.30 + (rng() - 0.5) * 0.10; out[i * 3 + 1] = 0.24 + tH * 0.20; out[i * 3 + 2] = -0.10 + (rng() - 0.5) * 0.10; }
+          } else if (i < nHub) {
+            // Kuldne/oranž keskne Zigbee / HomeOS sõlm maja sees
+            var pA = Math.acos(1 - 2 * rng()), pT = rng() * Math.PI * 2.0;
+            var rH = 0.10 * Math.cbrt(rng());
+            out[i * 3] = Math.sin(pA) * Math.cos(pT) * rH;
+            out[i * 3 + 1] = -0.10 + Math.cos(pA) * rH;
+            out[i * 3 + 2] = Math.sin(pA) * Math.sin(pT) * rH;
+          } else if (i < nArcs) {
+            // 3 kuldset/oranži signaalikaart katuse kohal
             var arc = i % 3;
-            var rW = 0.22 + arc * 0.16;
+            var rW = 0.20 + arc * 0.14;
             var aW = Math.PI * 0.22 + rng() * Math.PI * 0.56;
             out[i * 3] = Math.cos(aW) * rW;
-            out[i * 3 + 1] = 0.42 + Math.sin(aW) * rW;
+            out[i * 3 + 1] = 0.44 + Math.sin(aW) * rW;
             out[i * 3 + 2] = (rng() - 0.5) * 0.05;
           } else {
-            var angN = rng() * Math.PI * 2.0;
-            var rN = rng() * 0.07;
-            out[i * 3] = Math.cos(angN) * rN;
-            out[i * 3 + 1] = 0.10 + Math.sin(angN) * rN;
-            out[i * 3 + 2] = (rng() - 0.5) * 0.04;
+            // Minimalistlik uks/raam ees
+            var dP = i % 3;
+            var tD = rng();
+            if (dP === 0) { out[i * 3] = -0.14; out[i * 3 + 1] = -0.44 + tD * 0.28; }
+            else if (dP === 1) { out[i * 3] = 0.14; out[i * 3 + 1] = -0.44 + tD * 0.28; }
+            else { out[i * 3] = -0.14 + tD * 0.28; out[i * 3 + 1] = -0.16; }
+            out[i * 3 + 2] = 0.34;
           }
         }
         return out;
@@ -2638,15 +2666,18 @@
       }
 
       if (shape === "design-mechanics") {
-        // Puhas, terav 3D BMW M43 inline-4 mootor: soliidne plokikaar + 4 liikuvat ORANŽI kolbi + ümar klapikambrikaas + rihmaratas
-        var nBlock = Math.floor(MAIN_COUNT * 0.34);
-        var nPist = Math.floor(MAIN_COUNT * 0.64);
-        var nCover = Math.floor(MAIN_COUNT * 0.84);
+        // Detailne 3D sisepõlemismootor (inline-4): plokk & karter + 4 liikuvat ORANŽI kolbi koos kepsudega + süüteküünlad + klapikambrikaas + 4-toruline sisselaskekollektor + rihmaratas & kett
+        var nBlock = Math.floor(MAIN_COUNT * 0.24);
+        var nPist = Math.floor(MAIN_COUNT * 0.50);
+        var nCover = Math.floor(MAIN_COUNT * 0.64);
+        var nIntake = Math.floor(MAIN_COUNT * 0.80);
+        var nTiming = Math.floor(MAIN_COUNT * 0.91);
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nBlock) {
-            var eM = i % 12;
+            // Mootoriplokk ja kitsam karteripõhi
+            var eM = i % 16;
             var tM = rng();
-            var mw = 0.86, mh1 = -0.44, mh2 = 0.14, md = 0.24;
+            var mw = 0.86, mh1 = -0.34, mh2 = 0.16, md = 0.24;
             if (eM < 4) {
               out[i * 3] = -mw + tM * 2 * mw;
               out[i * 3 + 1] = (eM < 2 ? mh1 : mh2);
@@ -2655,31 +2686,86 @@
               out[i * 3] = (eM % 2 === 0 ? -mw : mw);
               out[i * 3 + 1] = mh1 + tM * (mh2 - mh1);
               out[i * 3 + 2] = (eM < 6 ? md : -md);
-            } else {
+            } else if (eM < 12) {
               out[i * 3] = (eM % 2 === 0 ? -mw : mw);
               out[i * 3 + 1] = (eM < 10 ? mh1 : mh2);
               out[i * 3 + 2] = -md + tM * 2 * md;
+            } else {
+              // Karteripõhi (sump) all
+              var sw = 0.72, sh = -0.50, sd = 0.18;
+              var se = eM - 12;
+              if (se < 2) { out[i * 3] = -sw + tM * 2 * sw; out[i * 3 + 1] = sh; out[i * 3 + 2] = (se === 0 ? sd : -sd); }
+              else { out[i * 3] = (se === 2 ? -sw : sw); out[i * 3 + 1] = sh + tM * (mh1 - sh); out[i * 3 + 2] = (rng() > 0.5 ? sd : -sd); }
             }
           } else if (i < nPist) {
+            // 4 liikuvat oranži kolbi + kepsud (rangelt |z| <= 0.115!)
             var cIdx = i % 4;
             var cxM = -0.54 + cIdx * 0.36;
             var pistonOff = (cIdx === 0 || cIdx === 3) ? 0.06 : -0.06;
-            var angP = rng() * Math.PI * 2.0;
-            out[i * 3] = cxM + Math.cos(angP) * 0.115;
-            out[i * 3 + 1] = -0.15 + pistonOff + (rng() - 0.5) * 0.22;
-            out[i * 3 + 2] = Math.sin(angP) * 0.115;
+            if (i % 4 === 0) {
+              out[i * 3] = cxM + (rng() - 0.5) * 0.032;
+              out[i * 3 + 1] = -0.34 + rng() * (0.18 + pistonOff);
+              out[i * 3 + 2] = (rng() - 0.5) * 0.032;
+            } else {
+              var angP = rng() * Math.PI * 2.0;
+              out[i * 3] = cxM + Math.cos(angP) * 0.112;
+              out[i * 3 + 1] = -0.10 + pistonOff + (rng() - 0.5) * 0.19;
+              out[i * 3 + 2] = Math.sin(angP) * 0.112;
+            }
           } else if (i < nCover) {
-            var tCv = rng();
-            var zRow = ((i % 4) / 3.0 - 0.5) * 0.36;
-            out[i * 3] = -0.82 + tCv * 1.64;
-            out[i * 3 + 1] = 0.22 + Math.cos(zRow * 4.5) * 0.16;
-            out[i * 3 + 2] = zRow;
+            // Ümar ribidega klapikambrikaas + 4 süüteküünla / pooli torni
+            if (i % 5 === 0) {
+              var spIdx = i % 4;
+              out[i * 3] = -0.54 + spIdx * 0.36 + (rng() - 0.5) * 0.035;
+              out[i * 3 + 1] = 0.36 + rng() * 0.13;
+              out[i * 3 + 2] = (rng() - 0.5) * 0.035;
+            } else {
+              var tCv = rng();
+              var zRow = ((i % 4) / 3.0 - 0.5) * 0.38;
+              out[i * 3] = -0.84 + tCv * 1.68;
+              out[i * 3 + 1] = 0.22 + Math.cos(zRow * 4.2) * 0.14;
+              out[i * 3 + 2] = zRow;
+            }
+          } else if (i < nIntake) {
+            // 4 kaarduvat sisselaskekollektori toru esiküljel
+            if (i % 5 === 0) {
+              var aPl = rng() * Math.PI * 2.0;
+              out[i * 3] = -0.68 + rng() * 1.36;
+              out[i * 3 + 1] = 0.28 + Math.sin(aPl) * 0.065;
+              out[i * 3 + 2] = 0.42 + Math.cos(aPl) * 0.065;
+            } else {
+              var inIdx = i % 4;
+              var ix = -0.54 + inIdx * 0.36;
+              var aIn = rng() * Math.PI * 0.85;
+              out[i * 3] = ix + (rng() - 0.5) * 0.025;
+              out[i * 3 + 1] = 0.26 + Math.sin(aIn) * 0.20;
+              out[i * 3 + 2] = 0.18 + Math.cos(aIn) * 0.24;
+            }
+          } else if (i < nTiming) {
+            // Väntvõlli rihmaratas + nukaratas + hammasrihma kontuur vasakul
+            var tBl = rng();
+            if (i % 3 === 0) {
+              var aPul = rng() * Math.PI * 2.0;
+              out[i * 3] = -0.96 + (rng() - 0.5) * 0.04;
+              out[i * 3 + 1] = -0.22 + Math.sin(aPul) * 0.18;
+              out[i * 3 + 2] = Math.cos(aPul) * 0.18;
+            } else if (i % 3 === 1) {
+              var aCam = rng() * Math.PI * 2.0;
+              out[i * 3] = -0.96 + (rng() - 0.5) * 0.04;
+              out[i * 3 + 1] = 0.22 + Math.sin(aCam) * 0.14;
+              out[i * 3 + 2] = Math.cos(aCam) * 0.14;
+            } else {
+              out[i * 3] = -0.96 + (rng() - 0.5) * 0.03;
+              out[i * 3 + 1] = -0.22 + tBl * 0.44;
+              out[i * 3 + 2] = (i % 2 === 0 ? 1 : -1) * (0.18 - tBl * 0.04);
+            }
           } else {
-            var aPul = rng() * Math.PI * 2.0;
-            var rPul = (i % 2 === 0) ? 0.21 : 0.10;
-            out[i * 3] = -0.96 + (rng() - 0.5) * 0.04;
-            out[i * 3 + 1] = -0.16 + Math.sin(aPul) * rPul;
-            out[i * 3 + 2] = Math.cos(aPul) * rPul;
+            // 4-toruline väljalaskekollektor tagaküljel
+            var exIdx = i % 4;
+            var exX = -0.54 + exIdx * 0.36;
+            out[i * 3] = exX + (rng() - 0.5) * 0.03;
+            out[i * 3 + 1] = 0.08 - rng() * 0.22;
+            out[i * 3 + 2] = -0.26 - rng() * 0.16;
           }
         }
         return out;
