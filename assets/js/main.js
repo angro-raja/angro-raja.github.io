@@ -1439,7 +1439,7 @@
       if (shape === "smart-home") return 14.0;
       if (shape === "graphic-design") return 15.0;
       if (shape === "server-room" || shape === "raid" || shape === "srv-var-1") return 16.0;
-      if (shape === "srv-var-2" || shape === "srv-var-3" || shape === "srv-var-4" || shape === "srv-var-5" || shape === "srv-var-6" || shape === "srv-var-7" || shape === "srv-var-8" || shape === "srv-var-9" || shape === "srv-var-10") return 17.0;
+      if (shape === "srv-var-2" || shape === "srv-var-3" || shape === "srv-var-4" || shape === "srv-var-5" || shape === "srv-var-6" || shape === "srv-var-7" || shape === "srv-var-8" || shape === "srv-var-9" || shape === "srv-var-10" || shape === "dc-var-1" || shape === "dc-var-2" || shape === "dc-var-3" || shape === "dc-var-4" || shape === "dc-var-5") return 17.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
       if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "linux-var-1" || shape === "linux-var-2" || shape === "linux-var-3" || shape === "ha-var-1" || shape === "ha-var-2" || shape === "ha-var-3" || shape === "homelab-stack") return 1.0;
@@ -1893,9 +1893,208 @@
         return out;
       }
 
-      if (shape === "server-room" || shape === "raid" || shape === "srv-var-1" || shape === "srv-var-2" || shape === "srv-var-3" || shape === "srv-var-4" || shape === "srv-var-5" || shape === "srv-var-6" || shape === "srv-var-7" || shape === "srv-var-8" || shape === "srv-var-9" || shape === "srv-var-10") {
-        // 5 uut ülidetailset Majutuskeskkonna Riistvara 3D varianti (srv-var-6..10, kõik ilma põrandata + LED-id z >= 0.232)
-        if (shape === "srv-var-6") {
+      if (shape === "server-room" || shape === "raid" || shape === "srv-var-1" || shape === "srv-var-2" || shape === "srv-var-3" || shape === "srv-var-4" || shape === "srv-var-5" || shape === "srv-var-6" || shape === "srv-var-7" || shape === "srv-var-8" || shape === "srv-var-9" || shape === "srv-var-10" || shape === "dc-var-1" || shape === "dc-var-2" || shape === "dc-var-3" || shape === "dc-var-4" || shape === "dc-var-5") {
+        // 5 uut "Data Center" teemalist 3D kujutist (dc-var-1..5, kõik ilma põrandata, LED-id z = 0.242)
+        if (shape === "dc-var-1") {
+          // 1 · Cold-Aisle Corridor: 2 rida x 2 räkkide seina + kaarduv klaasist containment-lagi vahekäigu kohal
+          var dcXs1 = [-0.66, -0.34, 0.34, 0.66];
+          var dcW1 = 0.13, dcH1 = 0.44, dcD1 = 0.21;
+          var nRacks1 = Math.floor(MAIN_COUNT * 0.68);
+          var nArch1 = Math.floor(MAIN_COUNT * 0.86);
+          for (i = 0; i < MAIN_COUNT; i++) {
+            var td1 = rng();
+            if (i < nRacks1) {
+              var cx1 = dcXs1[i % 4];
+              if (Math.floor(i / 4) % 5 === 0) {
+                var sr1 = Math.floor(rng() * 6);
+                out[i * 3] = cx1 + (td1 - 0.5) * 2 * dcW1;
+                out[i * 3 + 1] = -dcH1 + 0.08 + (sr1 / 5.0) * (2 * dcH1 - 0.16);
+                out[i * 3 + 2] = dcD1;
+              } else {
+                var ed1 = Math.floor(i / 4) % 12;
+                out[i * 3] = cx1 + (ed1 < 4 ? (-dcW1 + td1 * 2 * dcW1) : (ed1 % 2 === 0 ? -dcW1 : dcW1));
+                out[i * 3 + 1] = (ed1 < 4 ? (ed1 < 2 ? dcH1 : -dcH1) : (ed1 < 8 ? (-dcH1 + td1 * 2 * dcH1) : (ed1 < 10 ? dcH1 : -dcH1)));
+                out[i * 3 + 2] = (ed1 < 8 ? (ed1 % 2 === 0 ? dcD1 : -dcD1) : (-dcD1 + td1 * 2 * dcD1));
+              }
+            } else if (i < nArch1) {
+              // Ülemine kaarduv Cold-Aisle Containment raam üle keskvahekäigu
+              var arcZ1 = (i % 2 === 0 ? -0.20 : 0.20);
+              var isBeam = (Math.floor(i / 2) % 4 === 0);
+              if (isBeam) {
+                var ba1 = (Math.floor(rng() * 5) / 4.0) * Math.PI;
+                out[i * 3] = Math.cos(ba1) * 0.26;
+                out[i * 3 + 1] = dcH1 + Math.sin(ba1) * 0.12;
+                out[i * 3 + 2] = -0.20 + td1 * 0.40;
+              } else {
+                var aa1 = td1 * Math.PI;
+                out[i * 3] = Math.cos(aa1) * 0.26;
+                out[i * 3 + 1] = dcH1 + Math.sin(aa1) * 0.12;
+                out[i * 3 + 2] = arcZ1;
+              }
+            } else {
+              var lc1 = dcXs1[i % 4];
+              var lr1 = Math.floor(i / 4) % 6;
+              out[i * 3] = lc1 + 0.06 + (rng() - 0.5) * 0.016;
+              out[i * 3 + 1] = -dcH1 + 0.08 + (lr1 / 5.0) * (2 * dcH1 - 0.16) + 0.025 + (rng() - 0.5) * 0.010;
+              out[i * 3 + 2] = 0.242;
+            }
+          }
+        } else if (shape === "dc-var-2") {
+          // 2 · Hyperscale Ring: 6 serverimoniiti ringis ümber keskse jahutus-/tuumsamba + ülemine sõrestikurõngas
+          var nRing2 = Math.floor(MAIN_COUNT * 0.58);
+          var nCore2 = Math.floor(MAIN_COUNT * 0.72);
+          var nHalo2 = Math.floor(MAIN_COUNT * 0.87);
+          for (i = 0; i < MAIN_COUNT; i++) {
+            var td2 = rng();
+            if (i < nRing2) {
+              var k2 = i % 6;
+              var ang2 = k2 * (Math.PI / 3.0) + 0.26;
+              var px2 = Math.cos(ang2) * 0.58;
+              var pz2 = Math.sin(ang2) * 0.16;
+              var rw2 = 0.10, rh2 = 0.42;
+              var e2d = Math.floor(i / 6) % 10;
+              if (e2d < 4) { out[i * 3] = px2 + (e2d % 2 === 0 ? -rw2 : rw2); out[i * 3 + 1] = -rh2 + td2 * 2 * rh2; out[i * 3 + 2] = pz2 + (e2d < 2 ? 0.055 : -0.055); }
+              else if (e2d < 8) { out[i * 3] = px2 + (td2 - 0.5) * 2 * rw2; out[i * 3 + 1] = (e2d < 6 ? rh2 : -rh2); out[i * 3 + 2] = pz2 + (e2d % 2 === 0 ? 0.055 : -0.055); }
+              else { var sr2 = Math.floor(rng() * 5); out[i * 3] = px2 + (td2 - 0.5) * 2 * rw2; out[i * 3 + 1] = -rh2 + 0.09 + (sr2 / 4.0) * (2 * rh2 - 0.18); out[i * 3 + 2] = pz2 + 0.055; }
+            } else if (i < nCore2) {
+              var ca2 = td2 * Math.PI * 2.0;
+              out[i * 3] = Math.cos(ca2) * 0.14;
+              out[i * 3 + 1] = -0.46 + (Math.floor(rng() * 9) / 8.0) * 0.92;
+              out[i * 3 + 2] = Math.sin(ca2) * 0.11;
+            } else if (i < nHalo2) {
+              var ha2 = td2 * Math.PI * 2.0;
+              out[i * 3] = Math.cos(ha2) * 0.62;
+              out[i * 3 + 1] = (i % 2 === 0 ? 0.44 : -0.44);
+              out[i * 3 + 2] = Math.sin(ha2) * 0.18;
+            } else {
+              var lk2 = i % 6;
+              var la2 = lk2 * (Math.PI / 3.0) + 0.26;
+              var lr2 = Math.floor(i / 6) % 5;
+              out[i * 3] = Math.cos(la2) * 0.58 + 0.05 + (rng() - 0.5) * 0.015;
+              out[i * 3 + 1] = -0.33 + lr2 * 0.165 + (rng() - 0.5) * 0.010;
+              out[i * 3 + 2] = 0.242;
+            }
+          }
+        } else if (shape === "dc-var-3") {
+          // 3 · Tiered Rack Wall: 5 kõrvuti panoraamkappi (astmelised kõrgused + ühtne ülemine sillaraam)
+          var xs3 = [-0.74, -0.37, 0.0, 0.37, 0.74];
+          var hs3 = [0.36, 0.44, 0.54, 0.44, 0.36];
+          var rw3 = 0.14, rd3 = 0.21;
+          var nWall3 = Math.floor(MAIN_COUNT * 0.58);
+          var nSh3 = Math.floor(MAIN_COUNT * 0.82);
+          var nCap3 = Math.floor(MAIN_COUNT * 0.88);
+          for (i = 0; i < MAIN_COUNT; i++) {
+            var k3 = i % 5;
+            var cx3 = xs3[k3], hh3 = hs3[k3];
+            var td3 = rng();
+            if (i < nWall3) {
+              var ed3 = Math.floor(i / 5) % 12;
+              out[i * 3] = cx3 + (ed3 < 4 ? (-rw3 + td3 * 2 * rw3) : (ed3 % 2 === 0 ? -rw3 : rw3));
+              out[i * 3 + 1] = (ed3 < 4 ? (ed3 < 2 ? hh3 : -0.44) : (ed3 < 8 ? (-0.44 + td3 * (hh3 + 0.44)) : (ed3 < 10 ? hh3 : -0.44)));
+              out[i * 3 + 2] = (ed3 < 8 ? (ed3 % 2 === 0 ? rd3 : -rd3) : (-rd3 + td3 * 2 * rd3));
+            } else if (i < nSh3) {
+              var sr3 = Math.floor(rng() * 6);
+              out[i * 3] = cx3 + (td3 - 0.5) * 2 * (rw3 - 0.02);
+              out[i * 3 + 1] = -0.36 + (sr3 / 5.0) * (hh3 + 0.28);
+              out[i * 3 + 2] = rd3;
+            } else if (i < nCap3) {
+              out[i * 3] = -0.88 + td3 * 1.76;
+              out[i * 3 + 1] = -0.46;
+              out[i * 3 + 2] = (i % 2 === 0 ? rd3 : -rd3);
+            } else {
+              var lr3 = Math.floor(i / 5) % 6;
+              out[i * 3] = cx3 + 0.07 + (rng() - 0.5) * 0.015;
+              out[i * 3 + 1] = -0.36 + (lr3 / 5.0) * (hh3 + 0.28) + 0.02 + (rng() - 0.5) * 0.010;
+              out[i * 3 + 2] = 0.242;
+            }
+          }
+        } else if (shape === "dc-var-4") {
+          // 4 · Cloud Cube (Containerized Data Center Pod): ISO-konteiner + ribad + 4 sisemist räkki + külgmised jahutusribid
+          var cw4 = 0.78, ch4 = 0.34, cd4 = 0.22;
+          var nCont4 = Math.floor(MAIN_COUNT * 0.42);
+          var nIn4 = Math.floor(MAIN_COUNT * 0.76);
+          var nCool4 = Math.floor(MAIN_COUNT * 0.88);
+          for (i = 0; i < MAIN_COUNT; i++) {
+            var td4 = rng();
+            if (i < nCont4) {
+              var e4d = i % 12;
+              out[i * 3] = (e4d < 4 ? (-cw4 + td4 * 2 * cw4) : (e4d % 2 === 0 ? -cw4 : cw4));
+              out[i * 3 + 1] = (e4d < 4 ? (e4d < 2 ? ch4 : -ch4) : (e4d < 8 ? (-ch4 + td4 * 2 * ch4) : (e4d < 10 ? ch4 : -ch4)));
+              out[i * 3 + 2] = (e4d < 8 ? (e4d % 2 === 0 ? cd4 : -cd4) : (-cd4 + td4 * 2 * cd4));
+            } else if (i < nIn4) {
+              // 4 sisemist serveriräkki konteineri sees
+              var rk4 = i % 4;
+              var rx4 = -0.42 + rk4 * 0.28;
+              var er4 = Math.floor(i / 4) % 8;
+              if (er4 < 4) { out[i * 3] = rx4 + (er4 % 2 === 0 ? -0.10 : 0.10); out[i * 3 + 1] = -0.26 + td4 * 0.52; out[i * 3 + 2] = (er4 < 2 ? 0.16 : -0.16); }
+              else { var sr4d = Math.floor(rng() * 5); out[i * 3] = rx4 + (td4 - 0.5) * 0.18; out[i * 3 + 1] = -0.22 + (sr4d / 4.0) * 0.44; out[i * 3 + 2] = 0.16; }
+            } else if (i < nCool4) {
+              // Vasak- ja parempoolne CRAC jahutusvõre (ribid)
+              var side4 = (i % 2 === 0 ? -cw4 + 0.08 : cw4 - 0.08);
+              var rib4 = Math.floor(rng() * 7);
+              out[i * 3] = side4 + (rng() - 0.5) * 0.008;
+              out[i * 3 + 1] = -0.24 + (rib4 / 6.0) * 0.48;
+              out[i * 3 + 2] = -0.18 + td4 * 0.36;
+            } else {
+              var lk4 = i % 4;
+              var lr4d = Math.floor(i / 4) % 5;
+              out[i * 3] = -0.42 + lk4 * 0.28 + 0.05 + (rng() - 0.5) * 0.015;
+              out[i * 3 + 1] = -0.22 + (lr4d / 4.0) * 0.44 + (rng() - 0.5) * 0.010;
+              out[i * 3 + 2] = 0.242;
+            }
+          }
+        } else if (shape === "dc-var-5") {
+          // 5 · Multi-Tier Campus: 2-korruseline andmekeskus (ülal Compute Hall 4 räkki, all UPS & 2 CRAC jahutusturbiini)
+          var bw5 = 0.76, bd5 = 0.22;
+          var nShell5 = Math.floor(MAIN_COUNT * 0.34);
+          var nUp5 = Math.floor(MAIN_COUNT * 0.62);
+          var nLow5 = Math.floor(MAIN_COUNT * 0.88);
+          for (i = 0; i < MAIN_COUNT; i++) {
+            var td5 = rng();
+            if (i < nShell5) {
+              // 3 horisontaalset vahelage (-0.48, 0.0, +0.48) + 4 nurgasammast
+              if (i % 4 === 0) {
+                var col5 = Math.floor(i / 4) % 4;
+                out[i * 3] = (col5 % 2 === 0 ? -bw5 : bw5);
+                out[i * 3 + 1] = -0.48 + td5 * 0.96;
+                out[i * 3 + 2] = (col5 < 2 ? bd5 : -bd5);
+              } else {
+                var flY = (i % 3 === 0 ? 0.48 : (i % 3 === 1 ? 0.0 : -0.48));
+                var fe5 = Math.floor(i / 3) % 4;
+                out[i * 3] = (fe5 < 2 ? (-bw5 + td5 * 2 * bw5) : (fe5 === 2 ? -bw5 : bw5));
+                out[i * 3 + 1] = flY;
+                out[i * 3 + 2] = (fe5 >= 2 ? (-bd5 + td5 * 2 * bd5) : (fe5 === 0 ? bd5 : -bd5));
+              }
+            } else if (i < nUp5) {
+              // Ülakorrus: 4 serveriräkki
+              var rX5 = -0.51 + (i % 4) * 0.34;
+              var er5 = Math.floor(i / 4) % 6;
+              if (er5 < 4) { out[i * 3] = rX5 + (er5 % 2 === 0 ? -0.11 : 0.11); out[i * 3 + 1] = 0.04 + td5 * 0.38; out[i * 3 + 2] = (er5 < 2 ? 0.16 : -0.16); }
+              else { var sr5 = Math.floor(rng() * 4); out[i * 3] = rX5 + (td5 - 0.5) * 0.20; out[i * 3 + 1] = 0.09 + (sr5 / 3.0) * 0.28; out[i * 3 + 2] = 0.16; }
+            } else if (i < nLow5) {
+              // Alakorrus: 2 UPS plokki külgedel + 2 CRAC ventilaatorit keskel
+              if (i % 2 === 0) {
+                var upsX = (Math.floor(i / 2) % 2 === 0 ? -0.56 : 0.56);
+                out[i * 3] = upsX + (td5 - 0.5) * 0.28;
+                out[i * 3 + 1] = -0.44 + (Math.floor(rng() * 4) / 3.0) * 0.34;
+                out[i * 3 + 2] = (Math.floor(i / 4) % 2 === 0 ? 0.16 : -0.16);
+              } else {
+                var fanX5 = (Math.floor(i / 2) % 2 === 0 ? -0.19 : 0.19);
+                var fa5 = td5 * Math.PI * 2.0;
+                var fr5 = (Math.floor(i / 4) % 3 === 0 ? 0.05 : 0.13);
+                out[i * 3] = fanX5 + Math.cos(fa5) * fr5;
+                out[i * 3 + 1] = -0.25 + Math.sin(fa5) * fr5;
+                out[i * 3 + 2] = 0.12;
+              }
+            } else {
+              var lk5d = i % 4;
+              var lr5d = Math.floor(i / 4) % 4;
+              out[i * 3] = -0.51 + lk5d * 0.34 + 0.05 + (rng() - 0.5) * 0.015;
+              out[i * 3 + 1] = 0.09 + (lr5d / 3.0) * 0.28 + (rng() - 0.5) * 0.010;
+              out[i * 3 + 2] = 0.242;
+            }
+          }
+        } else if (shape === "srv-var-6") {
           // 1 · Emaplaat & Dual-CPU serveriplaat (PCB raam + 2 CPU jahutit + 8 RAM moodulit + 3 PCIe slotti + eesmised POST LED-id)
           var mw6 = 0.72, mh6 = 0.44, mz6 = -0.06;
           var nPcb = Math.floor(MAIN_COUNT * 0.24);
@@ -3516,7 +3715,7 @@
     }
 
     setTimeout(function () {
-      ["systems-backbone", "learning-growth", "homelab-stack", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "srv-var-6", "srv-var-7", "srv-var-8", "srv-var-9", "srv-var-10", "tree", "vlan-var-2", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
+      ["systems-backbone", "learning-growth", "homelab-stack", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "dc-var-1", "dc-var-2", "dc-var-3", "dc-var-4", "dc-var-5", "tree", "vlan-var-2", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);
