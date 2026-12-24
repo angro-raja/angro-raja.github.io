@@ -1237,7 +1237,7 @@
         "  float srvLedMask17 = isServer17 * step(0.232, aTo.z);" +
         "  float srvLedMask = max(srvLedMask16, srvLedMask17);" +
         "  float dcUpsOrange = isServer17 * (1.0 - step(0.232, aTo.z)) * step(0.38, abs(aTo.x)) * (1.0 - step(-0.04, aTo.y)) * step(-0.46, aTo.y);" +
-        "  float dcCoolWhite = isServer17 * (1.0 - step(0.232, aTo.z)) * max(step(0.495, aTo.y), (1.0 - step(0.36, abs(aTo.x))) * (1.0 - step(-0.04, aTo.y)) * step(-0.46, aTo.y));" +
+        "  float dcCoolWhite = isServer17 * (1.0 - step(0.232, aTo.z)) * (1.0 - step(0.36, abs(aTo.x))) * (1.0 - step(-0.04, aTo.y)) * step(-0.46, aTo.y);" +
         "  float srvLedSeed = fract(sin(floor(aTo.x * 16.0) * 12.9898 + floor(aTo.y * 18.0) * 78.233 + floor(aTo.z * 4.0) * 37.719) * 43758.5453);" +
         "  float srvLedBlink = step(0.35, sin(uTime * (1.8 + srvLedSeed * 4.0) + srvLedSeed * 19.0));" +
         "  float srvLedRed = step(0.58, srvLedSeed) * srvLedBlink;" +
@@ -2046,12 +2046,11 @@
             }
           }
         } else if (shape === "dc-var-5") {
-          // 5 · Täiustatud Multi-Tier Campus (mitmevärviline): kuldne raam & 4 Compute Hall räkki, vaseoranžid UPS-akud, valged CRAC jahutusturbiinid & katusejahutid + comms-mast + punased/rohelised vilkuvad LED-id
+          // 5 · Täiustatud Multi-Tier Campus (mitmevärviline, puhta katusega): kuldne raam & 4 Compute Hall räkki, vaseoranžid UPS-akud, valged CRAC jahutusturbiinid + punased/rohelised vilkuvad LED-id
           var bw5 = 0.78, bd5 = 0.22;
-          var nShell5 = Math.floor(MAIN_COUNT * 0.30);
-          var nUp5 = Math.floor(MAIN_COUNT * 0.56);
-          var nLow5 = Math.floor(MAIN_COUNT * 0.80);
-          var nRoof5 = Math.floor(MAIN_COUNT * 0.90);
+          var nShell5 = Math.floor(MAIN_COUNT * 0.32);
+          var nUp5 = Math.floor(MAIN_COUNT * 0.61);
+          var nLow5 = Math.floor(MAIN_COUNT * 0.88);
           for (i = 0; i < MAIN_COUNT; i++) {
             var td5 = rng();
             if (i < nShell5) {
@@ -2112,20 +2111,6 @@
                   out[i * 3 + 1] = -0.24 + Math.sin(spokeA) * (rng() * 0.145);
                 }
                 out[i * 3 + 2] = 0.12 + (rng() - 0.5) * 0.01;
-              }
-            } else if (i < nRoof5) {
-              // Katusedetailid (valge toon, y >= 0.50): 2 HVAC jahutustorni + keskmes saledam side-/piksevarras
-              var rMod = i % 3;
-              if (rMod < 2) {
-                var hvacX = (rMod === 0 ? -0.40 : 0.40);
-                var hAng = td5 * Math.PI * 2.0;
-                out[i * 3] = hvacX + Math.cos(hAng) * (rng() < 0.7 ? 0.13 : 0.06);
-                out[i * 3 + 1] = 0.505 + (rng() < 0.5 ? 0.0 : 0.075);
-                out[i * 3 + 2] = Math.sin(hAng) * (rng() < 0.7 ? 0.11 : 0.05);
-              } else {
-                out[i * 3] = (rng() - 0.5) * 0.008;
-                out[i * 3 + 1] = 0.50 + td5 * 0.24;
-                out[i * 3 + 2] = (rng() - 0.5) * 0.008;
               }
             } else {
               // Compute Hall räkkide esipaneeli vilkuvad punased & rohelised staatuse LED-id (z = 0.242)
@@ -3815,10 +3800,10 @@
       "kodulabor-ai",
       "github-projektid",
       "llm-agendid",
-      "koduautomaatika",
       "dante-helivorgud",
       "muusika-helidisain",
       "graafika-veebidisain",
+      "koduautomaatika",
       "tehnika-automaatika",
       "tervis-joutreening",
       "kontakt"
