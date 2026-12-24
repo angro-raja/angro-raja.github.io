@@ -1035,8 +1035,8 @@
         "  } else if (m < 10.5) {" +
         "    float isMid = step(abs(raw.y), 0.055) * step(abs(raw.x), 0.36);" +
         "    if (isMid > 0.5) {" +
-        "      float rndGate = smoothstep(0.35, 0.92, sin(uTime * 1.9 + 0.7) * sin(uTime * 0.73 + 2.1));" +
-        "      float scan = fract((raw.x + 0.36) / 0.72 - uTime * (0.48 + 0.14 * sin(uTime * 0.43)));" +
+        "      float rndGate = mix(0.48, 1.0, smoothstep(-0.2, 0.75, sin(uTime * 2.6 + 0.5) * cos(uTime * 0.89 + 1.3)));" +
+        "      float scan = fract((raw.x + 0.36) / 0.72 - uTime * (0.82 + 0.18 * sin(uTime * 0.67)));" +
         "      float beat = rndGate * smoothstep(0.0, 0.055, scan) * (1.0 - smoothstep(0.055, 0.13, scan)) * 0.22;" +
         "      float dip = rndGate * smoothstep(0.11, 0.15, scan) * (1.0 - smoothstep(0.15, 0.21, scan)) * -0.10;" +
         "      p.y += beat + dip;" +
@@ -1049,15 +1049,14 @@
         "    float cx10 = cos(rX10), sx10 = sin(rX10);" +
         "    p.yz = mat2(cx10, -sx10, sx10, cx10) * p.yz;" +
         "  } else if (m < 11.5) {" +
-        "    float isChipWaveRing = step(0.75, aMeta.x) * (1.0 - step(0.8799, aMeta.x));" +
+        "    float distC = length(raw.xy);" +
         "    float cyc = mod(uSlideAge, 5.0);" +
-        "    float activeW = step(cyc, 1.9);" +
-        "    float progW = clamp(cyc / 1.9, 0.0, 1.0);" +
-        "    if (isChipWaveRing > 0.5) {" +
-        "      p.xy = raw.xy * mix(0.32, 1.72, progW);" +
-        "      p.z = raw.z + sin(progW * 3.14159) * 0.12;" +
-        "      gOut += activeW * (1.0 - progW) * 1.45;" +
-        "    }" +
+        "    float ringR = (cyc / 1.85) * 1.25;" +
+        "    float pulseMask = step(cyc, 1.85) * (1.0 - smoothstep(1.25, 1.85, cyc));" +
+        "    float chipWave = pulseMask * smoothstep(0.0, 0.08, 0.14 - abs(distC - ringR));" +
+        "    p.z += chipWave * 0.09;" +
+        "    p.xy *= 1.0 + chipWave * 0.04;" +
+        "    gOut += chipWave * 1.35;" +
         "    float rY11 = sin(uTime * 0.34) * 0.26 + uRotY * 0.72;" +
         "    float rX11 = cos(uTime * 0.28) * 0.12 + uRotX * 0.50;" +
         "    float cy11 = cos(rY11), sy11 = sin(rY11);" +
@@ -1178,10 +1177,9 @@
         "  float mainAlpha = depthFade * (0.76 + aMeta.w * 0.24 + glint * 0.38) * (1.0 - unlit);" +
         "  float bgAlpha = (0.19 + fract(pHash * 13.7) * 0.20 + arc * 0.10) * (1.0 - unlit * 0.6);" +
         "  float isChipTo = step(10.5, uToMode) * (1.0 - step(11.5, uToMode)) * (1.0 - isBgF);" +
-        "  float chipWavePt = step(0.75, aMeta.x);" +
-        "  float chipFade = 1.0;" +
-        "  if (isChipTo > 0.5 && chipWavePt > 0.5) { float ccF = mod(uSlideAge, 5.0); chipFade = step(ccF, 1.9) * (1.0 - smoothstep(0.75, 1.9, ccF)); }" +
-        "  vAlpha = mix(mainAlpha * chipFade, bgAlpha, isBgF);" +
+        "  float chipCyc = mod(uSlideAge, 5.0);" +
+        "  float chipPulseW = step(chipCyc, 1.85) * (1.0 - smoothstep(1.25, 1.85, chipCyc)) * smoothstep(0.0, 0.08, 0.14 - abs(length(aTo.xy) - (chipCyc / 1.85) * 1.25));" +
+        "  vAlpha = mix(mainAlpha, bgAlpha, isBgF);" +
         "  vRole = mix(aMeta.w, 0.35, isBgF);" +
         "  vGlint = mix(glint, arc * 0.16, isBgF);" +
         "  float isBarbellTo = step(7.5, uToMode) * (1.0 - step(8.5, uToMode)) * (1.0 - isBgF);" +
@@ -1201,7 +1199,7 @@
         "  float isAiRing = smoothstep(0.45, 0.56, length(aTo.xz));" +
         "  float isDawToWave = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF) * step(0.05, aTo.y) * step(abs(aTo.x), 0.46) * step(-0.06, aTo.z);" +
         "  float isTopoRingW = step(12.5, uToMode) * (1.0 - isBgF) * step(0.62, length(aTo));" +
-        "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipWavePt), max(isDawToWave, isTopoRingW)) * smoothstep(0.35, 0.92, e);" +
+        "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, isTopoRingW)) * smoothstep(0.35, 0.92, e);" +
         "  float isDawTo = step(11.5, uToMode) * (1.0 - isBgF);" +
         "  float isDawKey = step(aTo.y, -0.14) * step(abs(aTo.x), 0.72);" +
         "  float dawPress = smoothstep(0.62, 1.0, sin(uTime * 2.8 + floor((aTo.x + 0.72) * 7.5) * 1.45));" +
@@ -1562,10 +1560,9 @@
       }
 
       if (shape === "homelab-core") {
-        // Kodulabor & lokaalne AI-platvorm: otsevaates CPU/AI kiibistik ERINEVATE viigupikkustega + väljapoole laienev valge pulsilaine-rõngas!
-        var nFrame = Math.floor(MAIN_COUNT * 0.28);
-        var nInner = Math.floor(MAIN_COUNT * 0.50);
-        var nPins = Math.floor(MAIN_COUNT * 0.85);
+        // Kodulabor & lokaalne AI-platvorm: otsevaates CPU/AI kiibistik ERINEVATE viigupikkustega + eelmine sujuv valge pulse-efekt üle kiibi
+        var nFrame = Math.floor(MAIN_COUNT * 0.34);
+        var nInner = Math.floor(MAIN_COUNT * 0.58);
         var pinLens = [0.64, 0.78, 0.70, 0.88, 0.66, 0.82, 0.72];
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nFrame) {
@@ -1595,7 +1592,7 @@
               out[i * 3 + 1] = syD * dPos;
             }
             out[i * 3 + 2] = (rng() - 0.5) * 0.025;
-          } else if (i < nPins) {
+          } else {
             // Erineva pikkusega IC viigud & täpselt nende otstes olevad jootepunktid
             var pSide = i % 4;
             var pSlot = Math.floor(i / 4) % 7;
@@ -1616,13 +1613,6 @@
               else { out[i * 3] = pLen; out[i * 3 + 1] = pOff; }
             }
             out[i * 3 + 2] = (rng() - 0.5) * 0.02;
-          } else {
-            // Spetsiaalne väljapoole laienev valge pulsilaine-rõngas (GLSL aMeta.x >= 0.75)
-            var aW = rng() * Math.PI * 2.0;
-            var rW = 0.96 + (rng() - 0.5) * 0.06;
-            out[i * 3] = Math.cos(aW) * rW;
-            out[i * 3 + 1] = Math.sin(aW) * rW;
-            out[i * 3 + 2] = (rng() - 0.5) * 0.03;
           }
         }
         return out;
