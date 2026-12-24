@@ -1117,14 +1117,12 @@
         "    float cx13 = cos(rX13), sx13 = sin(rX13);" +
         "    p.yz = mat2(cx13, -sx13, sx13, cx13) * p.yz;" +
         "  } else if (m < 14.5) {" +
-        "    float isSigArc = step(0.46, raw.y);" +
-        "    if (isSigArc > 0.5) {" +
-        "      float arcPulse = 0.5 + 0.5 * sin(uTime * 3.2 - (raw.y - 0.46) * 14.0);" +
-        "      gOut += arcPulse * 0.72;" +
-        "      p.y += arcPulse * 0.014;" +
+        "    if (raw.z > 0.02) {" +
+        "      float haLogoPulse = 0.5 + 0.5 * sin(uTime * 2.6 - raw.y * 4.5);" +
+        "      gOut += haLogoPulse * 0.45;" +
         "    }" +
-        "    float rY14 = sin(uTime * 0.30) * 0.32 + uRotY * 0.76;" +
-        "    float rX14 = 0.08 + cos(uTime * 0.24) * 0.08 + uRotX * 0.48;" +
+        "    float rY14 = sin(uTime * 0.34) * 0.34 + uRotY * 0.76;" +
+        "    float rX14 = cos(uTime * 0.26) * 0.10 + uRotX * 0.48;" +
         "    float cy14 = cos(rY14), sy14 = sin(rY14);" +
         "    p.xz = mat2(cy14, -sy14, sy14, cy14) * p.xz;" +
         "    float cx14 = cos(rX14), sx14 = sin(rX14);" +
@@ -1230,8 +1228,8 @@
         "  float isM43To = step(8.5, uToMode) * (1.0 - step(9.5, uToMode)) * (1.0 - isBgF);" +
         "  float isM43Piston = step(-0.36, aTo.y) * (1.0 - step(0.14, aTo.y)) * (1.0 - step(0.14, abs(aTo.z))) * (1.0 - step(0.72, abs(aTo.x)));" +
         "  float isSmartTo = step(13.5, uToMode) * (1.0 - step(14.5, uToMode)) * (1.0 - isBgF);" +
-        "  float isSmartSig = isSmartTo * max(step(0.46, aTo.y), max(step(length(aTo.xy - vec2(0.0, -0.08)), 0.14), step(0.68, abs(aTo.x))));" +
-        "  vOrangeTint = max(isM43To * isM43Piston, isSmartSig) * smoothstep(0.35, 0.92, e);" +
+        "  float isSmartTreeW = isSmartTo * step(0.02, aTo.z);" +
+        "  vOrangeTint = isM43To * isM43Piston * smoothstep(0.35, 0.92, e);" +
         "  float isGraphicTo = step(14.5, uToMode) * (1.0 - isBgF);" +
         "  float isGraphicRing = isGraphicTo * step(aTo.z, -0.11);" +
         "  vGreenTint = isGraphicRing * smoothstep(0.35, 0.92, e);" +
@@ -1242,7 +1240,7 @@
         "  float isAiRing = smoothstep(0.45, 0.56, length(aTo.xz));" +
         "  float isDawToWave = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF) * step(0.05, aTo.y) * step(abs(aTo.x), 0.46) * step(-0.06, aTo.z);" +
         "  float isTopoRingW = step(12.5, uToMode) * (1.0 - isBgF) * step(0.62, length(aTo));" +
-        "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, isTopoRingW)) * smoothstep(0.35, 0.92, e);" +
+        "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, max(isTopoRingW, isSmartTreeW))) * smoothstep(0.35, 0.92, e);" +
         "  float isDawTo = step(11.5, uToMode) * (1.0 - isBgF);" +
         "  float isDawKey = step(aTo.y, -0.14) * step(abs(aTo.x), 0.72);" +
         "  float dawPress = smoothstep(0.62, 1.0, sin(uTime * 2.8 + floor((aTo.x + 0.72) * 7.5) * 1.45));" +
@@ -2604,66 +2602,51 @@
       }
 
       if (shape === "smart-home") {
-        // Täiustatud kahevärviline 3D nutikodu: tsüaan viilkatusega maja (ruutaken, korsten, uks) + oranž/kuldne HomeOS kesksõlm, 4 nurgaandurit & 3 pulseerivat Wi-Fi kaare lainet
-        var nHouse = Math.floor(MAIN_COUNT * 0.52);
-        var nDetails = Math.floor(MAIN_COUNT * 0.64);
-        var nHub = Math.floor(MAIN_COUNT * 0.74);
-        var nArcs = Math.floor(MAIN_COUNT * 0.90);
-        for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < nHouse) {
-            var eH = i % 14;
-            var tH = rng();
-            var hw = 0.52, hd = 0.34, yB = -0.44, yE = 0.08, yTop = 0.44;
-            if (eH < 2) { out[i * 3] = -hw + tH * 2 * hw; out[i * 3 + 1] = yB; out[i * 3 + 2] = (eH === 0 ? hd : -hd); }
-            else if (eH < 4) { out[i * 3] = -hw + tH * 2 * hw; out[i * 3 + 1] = yE; out[i * 3 + 2] = (eH === 2 ? hd : -hd); }
-            else if (eH < 6) { out[i * 3] = (eH === 4 ? -hw : hw); out[i * 3 + 1] = yB + tH * (yE - yB); out[i * 3 + 2] = hd; }
-            else if (eH < 8) { out[i * 3] = (eH === 6 ? -hw : hw); out[i * 3 + 1] = yB + tH * (yE - yB); out[i * 3 + 2] = -hd; }
-            else if (eH < 10) { out[i * 3] = (eH === 8 ? -hw - 0.08 : hw + 0.08) + (eH === 8 ? tH * (hw + 0.08) : -tH * (hw + 0.08)); out[i * 3 + 1] = yE - 0.02 + tH * (yTop - yE + 0.02); out[i * 3 + 2] = (i % 4 < 2 ? hd + 0.04 : -hd - 0.04); }
-            else if (eH === 10) { out[i * 3] = (rng() > 0.5 ? -hw : hw); out[i * 3 + 1] = yB; out[i * 3 + 2] = -hd + tH * 2 * hd; }
-            else if (eH === 11) { out[i * 3] = (rng() > 0.5 ? -hw : hw); out[i * 3 + 1] = yE; out[i * 3 + 2] = -hd + tH * 2 * hd; }
-            else if (eH === 12) { out[i * 3] = 0.0; out[i * 3 + 1] = yTop; out[i * 3 + 2] = -hd - 0.04 + tH * (2 * hd + 0.08); }
-            else { out[i * 3] = 0.30 + (rng() - 0.5) * 0.10; out[i * 3 + 1] = 0.24 + tH * 0.20; out[i * 3 + 2] = -0.10 + (rng() - 0.5) * 0.10; }
-          } else if (i < nDetails) {
-            // Minimalistlik uks ja jagatud 4-ruuduline nutiaken ees
-            var dSub = i % 6;
-            var tD = rng();
-            if (dSub < 3) {
-              if (dSub === 0) { out[i * 3] = -0.22; out[i * 3 + 1] = -0.44 + tD * 0.28; }
-              else if (dSub === 1) { out[i * 3] = -0.02; out[i * 3 + 1] = -0.44 + tD * 0.28; }
-              else { out[i * 3] = -0.22 + tD * 0.20; out[i * 3 + 1] = -0.16; }
-            } else {
-              var wx = 0.24, wy = -0.18, wr = 0.11;
-              if (dSub === 3) { out[i * 3] = wx - wr + tD * 2 * wr; out[i * 3 + 1] = wy + (rng() > 0.5 ? wr : -wr); }
-              else if (dSub === 4) { out[i * 3] = wx + (rng() > 0.5 ? wr : -wr); out[i * 3 + 1] = wy - wr + tD * 2 * wr; }
-              else { out[i * 3] = wx + (rng() > 0.5 ? (tD - 0.5) * 2 * wr : 0); out[i * 3 + 1] = wy + (rng() > 0.5 ? 0 : (tD - 0.5) * 2 * wr); }
-            }
-            out[i * 3 + 2] = 0.345;
-          } else if (i < nHub) {
-            // Kuldne/oranž keskne HomeOS rõngas-sõlm maja sees
-            var pA = Math.acos(1 - 2 * rng()), pT = rng() * Math.PI * 2.0;
-            var rH = 0.11 * Math.cbrt(rng());
-            out[i * 3] = Math.sin(pA) * Math.cos(pT) * rH;
-            out[i * 3 + 1] = -0.08 + Math.cos(pA) * rH;
-            out[i * 3 + 2] = Math.sin(pA) * Math.sin(pT) * rH;
-          } else if (i < nArcs) {
-            // 3 kuldset/oranži signaalikaart katuse kohal
-            var arc = i % 3;
-            var rW = 0.20 + arc * 0.14;
-            var aW = Math.PI * 0.22 + rng() * Math.PI * 0.56;
-            out[i * 3] = Math.cos(aW) * rW;
-            out[i * 3 + 1] = 0.46 + Math.sin(aW) * rW;
-            out[i * 3 + 2] = (rng() - 0.5) * 0.05;
-          } else {
-            // 4 välist kuldset/oranži Zigbee andurisõlme maja külgedel (abs(x) >= 0.68)
-            var sCorner = i % 4;
-            var sxN = (sCorner % 2 === 0 ? -0.84 : 0.84);
-            var syN = (sCorner < 2 ? 0.12 : -0.26);
-            var paN = Math.acos(1 - 2 * rng()), ptN = rng() * Math.PI * 2.0;
-            var rN = 0.055 * Math.cbrt(rng());
-            out[i * 3] = sxN + Math.sin(paN) * Math.cos(ptN) * rN;
-            out[i * 3 + 1] = syN + Math.cos(paN) * rN;
-            out[i * 3 + 2] = Math.sin(paN) * Math.sin(ptN) * rN;
-          }
+        // Ametlik 3D Home Assistant logo: sinine (#41bdf5) täidetud majakontuur tagakihil + puhas valge 3-haruline puu & 3 sõlme esikihil
+        var nHouseHA = Math.floor(MAIN_COUNT * 0.62);
+        var houseTmp = sampleExtruded3D(function (octx, ow, oh) {
+          octx.fillStyle = "#fff";
+          octx.beginPath();
+          octx.moveTo(ow * 0.50, oh * 0.08);
+          octx.lineTo(ow * 0.92, oh * 0.48);
+          octx.lineTo(ow * 0.80, oh * 0.48);
+          octx.lineTo(ow * 0.80, oh * 0.92);
+          octx.lineTo(ow * 0.20, oh * 0.92);
+          octx.lineTo(ow * 0.20, oh * 0.48);
+          octx.lineTo(ow * 0.08, oh * 0.48);
+          octx.closePath();
+          octx.fill();
+        }, nHouseHA, 0.78, 0.74, 0.06, 420, 420, 0.0, 0.52);
+        for (i = 0; i < nHouseHA; i++) {
+          out[i * 3] = houseTmp[i * 3];
+          out[i * 3 + 1] = houseTmp[i * 3 + 1];
+          out[i * 3 + 2] = -0.09 + houseTmp[i * 3 + 2];
+        }
+        var treeTmp = sampleExtruded3D(function (octx, ow, oh) {
+          octx.strokeStyle = "#fff";
+          octx.fillStyle = "#fff";
+          octx.lineCap = "round";
+          octx.lineJoin = "round";
+          octx.lineWidth = 22;
+          octx.beginPath();
+          octx.moveTo(ow * 0.50, oh * 0.92);
+          octx.lineTo(ow * 0.50, oh * 0.34);
+          octx.moveTo(ow * 0.50, oh * 0.72);
+          octx.lineTo(ow * 0.33, oh * 0.55);
+          octx.moveTo(ow * 0.50, oh * 0.64);
+          octx.lineTo(ow * 0.67, oh * 0.47);
+          octx.stroke();
+          [[0.50, 0.31, 30], [0.31, 0.53, 25], [0.69, 0.45, 25]].forEach(function (nd) {
+            octx.beginPath();
+            octx.arc(ow * nd[0], oh * nd[1], nd[2], 0, Math.PI * 2);
+            octx.fill();
+          });
+        }, MAIN_COUNT - nHouseHA, 0.78, 0.74, 0.04, 420, 420, 0.0, 0.52);
+        for (i = nHouseHA; i < MAIN_COUNT; i++) {
+          var ti = i - nHouseHA;
+          out[i * 3] = treeTmp[ti * 3];
+          out[i * 3 + 1] = treeTmp[ti * 3 + 1];
+          out[i * 3 + 2] = 0.08 + treeTmp[ti * 3 + 2];
         }
         return out;
       }
