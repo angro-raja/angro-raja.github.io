@@ -3676,6 +3676,29 @@
       railHomeSubUnlocked = false;
       applySlide(0, false);
     });
+    (function setupVocoHoverPeek() {
+      var vBtn = document.getElementById("rail-voco-btn");
+      var vSub = document.getElementById("rail-voco-sublist");
+      if (!vBtn || !vSub) return;
+      var hideTimer = null;
+      function showPeek() {
+        if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+        vSub.classList.add("is-hover-peek");
+      }
+      function scheduleHide() {
+        if (hideTimer) clearTimeout(hideTimer);
+        hideTimer = setTimeout(function () {
+          vSub.classList.remove("is-hover-peek");
+          hideTimer = null;
+        }, 160);
+      }
+      vBtn.addEventListener("mouseenter", showPeek);
+      vBtn.addEventListener("mouseleave", scheduleHide);
+      vSub.addEventListener("mouseenter", showPeek);
+      vSub.addEventListener("mouseleave", scheduleHide);
+      vBtn.addEventListener("focus", showPeek);
+      vBtn.addEventListener("blur", scheduleHide);
+    })();
     if (railWorkBtn) railWorkBtn.addEventListener("click", function () { applySlide(workOffset, false); });
     railSubButtons.forEach(function (btn) {
       btn.addEventListener("click", function () {

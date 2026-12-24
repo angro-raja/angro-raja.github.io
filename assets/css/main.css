@@ -6794,7 +6794,7 @@ a:focus-visible,
   padding-left: 0;
 }
 
-#rail-voco-sublist:not(.is-open) {
+#rail-voco-sublist:not(.is-open):not(.is-hover-peek) {
   max-height: 0 !important;
   opacity: 0 !important;
   margin-top: 0 !important;
@@ -6802,9 +6802,13 @@ a:focus-visible,
   pointer-events: none;
 }
 
-#rail-voco-sublist.is-open {
+#rail-voco-sublist.is-open,
+#rail-voco-sublist.is-hover-peek {
+  max-height: 260px;
+  opacity: 1;
   margin-top: 4px;
   margin-bottom: 6px;
+  pointer-events: auto;
 }
 
 /* pic1: vertikaalsed eraldusjooned hääbuvad sujuvalt alt 0% läbipaistvuseni (ilma järsu lõikejooneta) */
