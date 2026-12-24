@@ -1128,7 +1128,7 @@
         "    p.xz = mat2(cy16, -sy16, sy16, cy16) * p.xz;" +
         "    float cx16 = cos(rX16), sx16 = sin(rX16);" +
         "    p.yz = mat2(cx16, -sx16, sx16, cx16) * p.yz;" +
-        "    float isLedG16 = max(step(0.500, raw.z), step(-0.102, raw.z) * (1.0 - step(-0.04, raw.z)));" +
+        "    float isLedG16 = step(-0.42, raw.y) * max(step(0.500, raw.z), step(-0.102, raw.z) * (1.0 - step(-0.04, raw.z)));" +
         "    gOut = isLedG16 * 0.42;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
@@ -1224,7 +1224,7 @@
         "  float isSmartTo = step(13.5, uToMode) * (1.0 - step(14.5, uToMode)) * (1.0 - isBgF);" +
         "  float isSmartTreeW = isSmartTo * step(0.03, aTo.z);" +
         "  float isServerTo = step(15.5, uToMode) * (1.0 - isBgF);" +
-        "  float srvLedMask = isServerTo * max(step(0.500, aTo.z), step(-0.102, aTo.z) * (1.0 - step(-0.04, aTo.z)));" +
+        "  float srvLedMask = isServerTo * step(-0.42, aTo.y) * max(step(0.500, aTo.z), step(-0.102, aTo.z) * (1.0 - step(-0.04, aTo.z)));" +
         "  float srvLedSeed = fract(sin(floor(aTo.x * 16.0) * 12.9898 + floor(aTo.y * 18.0) * 78.233 + floor(aTo.z * 4.0) * 37.719) * 43758.5453);" +
         "  float srvLedBlink = step(0.35, sin(uTime * (1.8 + srvLedSeed * 4.0) + srvLedSeed * 19.0));" +
         "  float srvLedRed = step(0.58, srvLedSeed) * srvLedBlink;" +
@@ -1888,14 +1888,14 @@
           [-0.48,  0.28], [0.48,  0.28]
         ];
         var hwR = 0.25, hhR = 0.44, hdR = 0.21;
-        var nFrame = Math.floor(MAIN_COUNT * 0.46);
-        var nShelf = Math.floor(MAIN_COUNT * 0.72);
-        var nFloor = Math.floor(MAIN_COUNT * 0.88);
+        var nFrame = Math.floor(MAIN_COUNT * 0.56);
+        var nShelf = Math.floor(MAIN_COUNT * 0.78);
+        var nFloor = Math.floor(MAIN_COUNT * 0.90);
         for (i = 0; i < MAIN_COUNT; i++) {
           var rk = rackList[i % 4];
           var cxR = rk[0], czR = rk[1];
           if (i < nFrame) {
-            var eR = Math.floor(i / 4) % 12;
+            var eR = Math.floor(i / 4) % 16;
             var tR = rng();
             if (eR < 4) {
               out[i * 3] = cxR + (eR % 2 === 0 ? -hwR : hwR);
@@ -1905,14 +1905,19 @@
               out[i * 3] = cxR - hwR + tR * 2.0 * hwR;
               out[i * 3 + 1] = (eR < 6 ? hhR : -hhR);
               out[i * 3 + 2] = czR + (eR % 2 === 0 ? hdR : -hdR);
-            } else {
+            } else if (eR < 12) {
               out[i * 3] = cxR + (eR % 2 === 0 ? -hwR : hwR);
               out[i * 3 + 1] = (eR < 10 ? hhR : -hhR);
               out[i * 3 + 2] = czR - hdR + tR * 2.0 * hdR;
+            } else {
+              // Külgseinte vahepuud (2 horisontaaltala kummalgi küljel, selgem 3D raam)
+              out[i * 3] = cxR + (eR % 2 === 0 ? -hwR : hwR);
+              out[i * 3 + 1] = (eR < 14 ? -0.14 : 0.14);
+              out[i * 3 + 2] = czR - hdR + tR * 2.0 * hdR;
             }
-            out[i * 3] += (rng() - 0.5) * 0.004;
-            out[i * 3 + 1] += (rng() - 0.5) * 0.004;
-            out[i * 3 + 2] += (rng() - 0.5) * 0.004;
+            out[i * 3] += (rng() - 0.5) * 0.0015;
+            out[i * 3 + 1] += (rng() - 0.5) * 0.0015;
+            out[i * 3 + 2] += (rng() - 0.5) * 0.0015;
           } else if (i < nShelf) {
             // 6 selget serveririiulit + kettasahtlite eraldusjooned esipaneelil
             var sRow = Math.floor(i / 4) % 6;
