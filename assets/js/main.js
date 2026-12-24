@@ -1383,6 +1383,7 @@
         "  float isM43To = step(8.5, uToMode) * (1.0 - step(9.5, uToMode)) * (1.0 - isBgF);" +
         "  float isM43Piston = step(-0.36, aTo.y) * (1.0 - step(0.14, aTo.y)) * (1.0 - step(0.14, abs(aTo.z))) * (1.0 - step(0.72, abs(aTo.x)));" +
         "  float isSmartTo = step(13.5, uToMode) * (1.0 - step(14.5, uToMode)) * (1.0 - isBgF);" +
+        "  float isHaTree25 = step(24.5, uToMode) * (1.0 - isBgF);" +
         "  float isSmartTreeW = max(isSmartTo * step(0.03, aTo.z), isHaTree25 * step(0.195, aTo.z));" +
         "  float isServer16 = step(15.5, uToMode) * (1.0 - step(16.5, uToMode)) * (1.0 - isBgF);" +
         "  float isHwTo = step(16.5, uToMode) * (1.0 - step(18.5, uToMode)) * (1.0 - isBgF);" +
@@ -1392,7 +1393,6 @@
         "  float isDw22 = step(21.5, uToMode) * (1.0 - step(22.5, uToMode)) * (1.0 - isBgF);" +
         "  float isComp23 = step(22.5, uToMode) * (1.0 - step(23.5, uToMode)) * (1.0 - isBgF);" +
         "  float isCyber24 = step(23.5, uToMode) * (1.0 - step(24.5, uToMode)) * (1.0 - isBgF);" +
-        "  float isHaTree25 = step(24.5, uToMode) * (1.0 - isBgF);" +
         "  float compOrange23 = isComp23 * step(0.08, abs(aTo.z));" +
         "  float isVlan13 = step(12.5, uToMode) * (1.0 - step(13.5, uToMode)) * (1.0 - isBgF);" +
         "  float srvLedMask16 = isServer16 * step(-0.42, aTo.y) * max(step(0.500, aTo.z), step(-0.102, aTo.z) * (1.0 - step(-0.04, aTo.z)));" +
