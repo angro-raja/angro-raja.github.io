@@ -7647,3 +7647,43 @@ html, body, .stage-side-inner, .stage-side-body {
   background-size: 100% 100% !important;
   animation: none !important;
 }
+
+/* Mobiili lõppviimistlus: 100dvh turvalisus, puhtad kaardiveerud ja mugav safe-area */
+#ennisz-stage {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.rail-main-btn,
+.rail-sub-btn,
+.hx-stage-link,
+.stage-scroll-hint,
+.voco-duo-link,
+.shape-choice-btn {
+  touch-action: manipulation;
+}
+
+@media (max-width: 960px) {
+  .stage-side-body .side-spec-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .stage-side-body .side-spec-row {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+  .stage-side-body .side-spec-item {
+    padding: 11px 13px !important;
+  }
+  .voco-duo-foot {
+    height: auto !important;
+    min-height: 156px !important;
+    padding: 18px 16px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .stage-cards.is-cols-6 .hx-ledger-cell {
+    padding: 12px 6px !important;
+  }
+}

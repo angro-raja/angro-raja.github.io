@@ -1236,13 +1236,15 @@
         "  float srvLedMask16 = isServer16 * step(-0.42, aTo.y) * max(step(0.500, aTo.z), step(-0.102, aTo.z) * (1.0 - step(-0.04, aTo.z)));" +
         "  float srvLedMask17 = isServer17 * step(0.232, aTo.z);" +
         "  float srvLedMask = max(srvLedMask16, srvLedMask17);" +
+        "  float dcUpsOrange = isServer17 * (1.0 - step(0.232, aTo.z)) * step(0.38, abs(aTo.x)) * (1.0 - step(-0.04, aTo.y)) * step(-0.46, aTo.y);" +
+        "  float dcCoolWhite = isServer17 * (1.0 - step(0.232, aTo.z)) * max(step(0.495, aTo.y), (1.0 - step(0.36, abs(aTo.x))) * (1.0 - step(-0.04, aTo.y)) * step(-0.46, aTo.y));" +
         "  float srvLedSeed = fract(sin(floor(aTo.x * 16.0) * 12.9898 + floor(aTo.y * 18.0) * 78.233 + floor(aTo.z * 4.0) * 37.719) * 43758.5453);" +
         "  float srvLedBlink = step(0.35, sin(uTime * (1.8 + srvLedSeed * 4.0) + srvLedSeed * 19.0));" +
         "  float srvLedRed = step(0.58, srvLedSeed) * srvLedBlink;" +
         "  float srvLedGreen = (1.0 - step(0.58, srvLedSeed)) * max(0.42, srvLedBlink);" +
         "  float srvFloorDim = 0.0;" +
         "  vRedTint = max(max(isBarbellTo * isHeartPt, isHaRed), srvLedMask * srvLedRed) * smoothstep(0.35, 0.92, e);" +
-        "  vOrangeTint = isM43To * isM43Piston * smoothstep(0.35, 0.92, e);" +
+        "  vOrangeTint = max(isM43To * isM43Piston, dcUpsOrange) * smoothstep(0.35, 0.92, e);" +
         "  float isGraphicTo = step(14.5, uToMode) * (1.0 - step(15.5, uToMode)) * (1.0 - isBgF);" +
         "  float isGraphicRing = isGraphicTo * step(aTo.z, -0.11);" +
         "  vGreenTint = isGraphicRing * smoothstep(0.35, 0.92, e);" +
@@ -1253,7 +1255,7 @@
         "  float isAiRing = smoothstep(0.45, 0.56, length(aTo.xz));" +
         "  float isDawToWave = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF) * step(0.05, aTo.y) * step(abs(aTo.x), 0.46) * step(-0.06, aTo.z);" +
         "  float isVlanWaveW = step(12.5, uToMode) * (1.0 - step(13.5, uToMode)) * (1.0 - isBgF) * smoothstep(0.88, 0.995, sin(uTime * 2.3 - aTo.x * 5.2 - aTo.y * 4.1 + aTo.z * 3.1));" +
-        "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, max(isVlanWaveW * 0.85, isSmartTreeW))) * smoothstep(0.35, 0.92, e);" +
+        "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, max(isVlanWaveW * 0.85, max(isSmartTreeW, dcCoolWhite * 0.88)))) * smoothstep(0.35, 0.92, e);" +
         "  float isDawTo = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF);" +
         "  float isDawKey = step(aTo.y, -0.14) * step(abs(aTo.x), 0.72);" +
         "  float dawPress = smoothstep(0.62, 1.0, sin(uTime * 2.8 + floor((aTo.x + 0.72) * 7.5) * 1.45));" +
@@ -2044,20 +2046,27 @@
             }
           }
         } else if (shape === "dc-var-5") {
-          // 5 · Multi-Tier Campus: 2-korruseline andmekeskus (ülal Compute Hall 4 räkki, all UPS & 2 CRAC jahutusturbiini)
-          var bw5 = 0.76, bd5 = 0.22;
-          var nShell5 = Math.floor(MAIN_COUNT * 0.34);
-          var nUp5 = Math.floor(MAIN_COUNT * 0.62);
-          var nLow5 = Math.floor(MAIN_COUNT * 0.88);
+          // 5 · Täiustatud Multi-Tier Campus (mitmevärviline): kuldne raam & 4 Compute Hall räkki, vaseoranžid UPS-akud, valged CRAC jahutusturbiinid & katusejahutid + comms-mast + punased/rohelised vilkuvad LED-id
+          var bw5 = 0.78, bd5 = 0.22;
+          var nShell5 = Math.floor(MAIN_COUNT * 0.30);
+          var nUp5 = Math.floor(MAIN_COUNT * 0.56);
+          var nLow5 = Math.floor(MAIN_COUNT * 0.80);
+          var nRoof5 = Math.floor(MAIN_COUNT * 0.90);
           for (i = 0; i < MAIN_COUNT; i++) {
             var td5 = rng();
             if (i < nShell5) {
-              // 3 horisontaalset vahelage (-0.48, 0.0, +0.48) + 4 nurgasammast
-              if (i % 4 === 0) {
-                var col5 = Math.floor(i / 4) % 4;
+              // 3 teravat vahelage (-0.48, 0.0, +0.48) + 4 nurgasammast + külgmised diagonaaltrussid
+              if (i % 5 === 0) {
+                var col5 = Math.floor(i / 5) % 4;
                 out[i * 3] = (col5 % 2 === 0 ? -bw5 : bw5);
                 out[i * 3 + 1] = -0.48 + td5 * 0.96;
                 out[i * 3 + 2] = (col5 < 2 ? bd5 : -bd5);
+              } else if (i % 5 === 1 && rng() < 0.45) {
+                var sideTr = (Math.floor(i / 5) % 2 === 0 ? -bw5 : bw5);
+                var diagSign = (rng() > 0.5 ? 1 : -1);
+                out[i * 3] = sideTr;
+                out[i * 3 + 1] = -0.48 + td5 * 0.48;
+                out[i * 3 + 2] = (-bd5 + td5 * 2 * bd5) * diagSign;
               } else {
                 var flY = (i % 3 === 0 ? 0.48 : (i % 3 === 1 ? 0.0 : -0.48));
                 var fe5 = Math.floor(i / 3) % 4;
@@ -2065,32 +2074,66 @@
                 out[i * 3 + 1] = flY;
                 out[i * 3 + 2] = (fe5 >= 2 ? (-bd5 + td5 * 2 * bd5) : (fe5 === 0 ? bd5 : -bd5));
               }
+              out[i * 3] += (rng() - 0.5) * 0.002;
+              out[i * 3 + 1] += (rng() - 0.5) * 0.002;
+              out[i * 3 + 2] += (rng() - 0.5) * 0.002;
             } else if (i < nUp5) {
-              // Ülakorrus: 4 serveriräkki
-              var rX5 = -0.51 + (i % 4) * 0.34;
-              var er5 = Math.floor(i / 4) % 6;
-              if (er5 < 4) { out[i * 3] = rX5 + (er5 % 2 === 0 ? -0.11 : 0.11); out[i * 3 + 1] = 0.04 + td5 * 0.38; out[i * 3 + 2] = (er5 < 2 ? 0.16 : -0.16); }
-              else { var sr5 = Math.floor(rng() * 4); out[i * 3] = rX5 + (td5 - 0.5) * 0.20; out[i * 3 + 1] = 0.09 + (sr5 / 3.0) * 0.28; out[i * 3 + 2] = 0.16; }
+              // Ülakorrus (Compute Hall): 4 detailset serveriräkki 5 riiuliga
+              var rX5 = -0.525 + (i % 4) * 0.35;
+              var er5 = Math.floor(i / 4) % 7;
+              if (er5 < 4) { out[i * 3] = rX5 + (er5 % 2 === 0 ? -0.115 : 0.115); out[i * 3 + 1] = 0.04 + td5 * 0.39; out[i * 3 + 2] = (er5 < 2 ? 0.165 : -0.165); }
+              else if (er5 < 6) { var sr5 = Math.floor(rng() * 5); out[i * 3] = rX5 + (td5 - 0.5) * 0.21; out[i * 3 + 1] = 0.08 + (sr5 / 4.0) * 0.31; out[i * 3 + 2] = 0.165; }
+              else { out[i * 3] = rX5 + (td5 - 0.5) * 0.23; out[i * 3 + 1] = (rng() > 0.5 ? 0.43 : 0.04); out[i * 3 + 2] = (rng() > 0.5 ? 0.165 : -0.165); }
             } else if (i < nLow5) {
-              // Alakorrus: 2 UPS plokki külgedel + 2 CRAC ventilaatorit keskel
+              // Alakorrus (Power & Cooling): 2 vaseoranži UPS akupanka külgedel + 2 valget CRAC jahutusturbiini keskel
               if (i % 2 === 0) {
-                var upsX = (Math.floor(i / 2) % 2 === 0 ? -0.56 : 0.56);
-                out[i * 3] = upsX + (td5 - 0.5) * 0.28;
-                out[i * 3 + 1] = -0.44 + (Math.floor(rng() * 4) / 3.0) * 0.34;
-                out[i * 3 + 2] = (Math.floor(i / 4) % 2 === 0 ? 0.16 : -0.16);
+                var upsX = (Math.floor(i / 2) % 2 === 0 ? -0.57 : 0.57);
+                var uPart = Math.floor(i / 4) % 6;
+                if (uPart < 4) {
+                  out[i * 3] = upsX + (td5 - 0.5) * 0.28;
+                  out[i * 3 + 1] = -0.43 + (Math.floor(rng() * 5) / 4.0) * 0.34;
+                  out[i * 3 + 2] = (uPart % 2 === 0 ? 0.165 : -0.165);
+                } else {
+                  out[i * 3] = upsX + (uPart === 4 ? -0.14 : 0.14);
+                  out[i * 3 + 1] = -0.43 + td5 * 0.34;
+                  out[i * 3 + 2] = (rng() > 0.5 ? 0.165 : -0.165);
+                }
               } else {
                 var fanX5 = (Math.floor(i / 2) % 2 === 0 ? -0.19 : 0.19);
                 var fa5 = td5 * Math.PI * 2.0;
-                var fr5 = (Math.floor(i / 4) % 3 === 0 ? 0.05 : 0.13);
-                out[i * 3] = fanX5 + Math.cos(fa5) * fr5;
-                out[i * 3 + 1] = -0.25 + Math.sin(fa5) * fr5;
-                out[i * 3 + 2] = 0.12;
+                var bladePick = Math.floor(i / 4) % 5;
+                if (bladePick < 3) {
+                  var fr5 = (bladePick === 0 ? 0.045 : (bladePick === 1 ? 0.115 : 0.148));
+                  out[i * 3] = fanX5 + Math.cos(fa5) * fr5;
+                  out[i * 3 + 1] = -0.24 + Math.sin(fa5) * fr5;
+                } else {
+                  var spokeA = (Math.floor(rng() * 4) * Math.PI * 0.5) + 0.3;
+                  out[i * 3] = fanX5 + Math.cos(spokeA) * (rng() * 0.145);
+                  out[i * 3 + 1] = -0.24 + Math.sin(spokeA) * (rng() * 0.145);
+                }
+                out[i * 3 + 2] = 0.12 + (rng() - 0.5) * 0.01;
+              }
+            } else if (i < nRoof5) {
+              // Katusedetailid (valge toon, y >= 0.50): 2 HVAC jahutustorni + keskmes saledam side-/piksevarras
+              var rMod = i % 3;
+              if (rMod < 2) {
+                var hvacX = (rMod === 0 ? -0.40 : 0.40);
+                var hAng = td5 * Math.PI * 2.0;
+                out[i * 3] = hvacX + Math.cos(hAng) * (rng() < 0.7 ? 0.13 : 0.06);
+                out[i * 3 + 1] = 0.505 + (rng() < 0.5 ? 0.0 : 0.075);
+                out[i * 3 + 2] = Math.sin(hAng) * (rng() < 0.7 ? 0.11 : 0.05);
+              } else {
+                out[i * 3] = (rng() - 0.5) * 0.008;
+                out[i * 3 + 1] = 0.50 + td5 * 0.24;
+                out[i * 3 + 2] = (rng() - 0.5) * 0.008;
               }
             } else {
+              // Compute Hall räkkide esipaneeli vilkuvad punased & rohelised staatuse LED-id (z = 0.242)
               var lk5d = i % 4;
-              var lr5d = Math.floor(i / 4) % 4;
-              out[i * 3] = -0.51 + lk5d * 0.34 + 0.05 + (rng() - 0.5) * 0.015;
-              out[i * 3 + 1] = 0.09 + (lr5d / 3.0) * 0.28 + (rng() - 0.5) * 0.010;
+              var lr5d = Math.floor(i / 4) % 5;
+              var lp5d = (Math.floor(i / 20) % 2 === 0 ? 0.035 : 0.072);
+              out[i * 3] = -0.525 + lk5d * 0.35 + lp5d + (rng() - 0.5) * 0.015;
+              out[i * 3 + 1] = 0.08 + (lr5d / 4.0) * 0.31 + (rng() - 0.5) * 0.010;
               out[i * 3 + 2] = 0.242;
             }
           }
@@ -3715,7 +3758,7 @@
     }
 
     setTimeout(function () {
-      ["systems-backbone", "learning-growth", "homelab-stack", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "dc-var-1", "dc-var-2", "dc-var-3", "dc-var-4", "dc-var-5", "tree", "vlan-var-2", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
+      ["systems-backbone", "learning-growth", "homelab-stack", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "dc-var-5", "tree", "vlan-var-2", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);
@@ -3757,10 +3800,52 @@
       }
     }
 
+    var SLIDE_SLUGS = [
+      "",
+      "kes-ma-olen",
+      "kuidas-ma-opin-ja-tootan",
+      "mida-olen-vocos-oppinud",
+      "majutuskeskkonna-riistvara",
+      "windows-serverid",
+      "linux-serverid",
+      "arvutivorgud-vlan",
+      "skriptimine",
+      "majutuskeskkonna-loputoo",
+      "docker-webgl",
+      "kodulabor-ai",
+      "github-projektid",
+      "llm-agendid",
+      "koduautomaatika",
+      "dante-helivorgud",
+      "muusika-helidisain",
+      "graafika-veebidisain",
+      "tehnika-automaatika",
+      "tervis-joutreening",
+      "kontakt"
+    ];
+
+    function slideIndexFromHash(h) {
+      var clean = String(h || "").replace(/^#\/?/, "").toLowerCase().trim();
+      if (!clean || clean === "avaleht") return 0;
+      if (clean === "projektid") return workOffset;
+      if (clean === "ulevaade") return 3;
+      for (var si = 1; si < SLIDE_SLUGS.length; si++) {
+        if (SLIDE_SLUGS[si] === clean) return si;
+      }
+      return -1;
+    }
+
     function applySlide(index, instant) {
       closeSidePanel();
       var prevIndex = currentIndex;
       currentIndex = Math.max(0, Math.min(slidesData.length - 1, index));
+      if (window.history && window.history.replaceState) {
+        var nextSlug = SLIDE_SLUGS[currentIndex] || "";
+        var nextUrl = nextSlug ? ("#" + nextSlug) : (window.location.pathname + window.location.search);
+        if ((window.location.hash || "") !== (nextSlug ? ("#" + nextSlug) : "")) {
+          try { window.history.replaceState(null, "", nextUrl); } catch (eHist) {}
+        }
+      }
       slideEnteredAt = performance.now();
       var slide = slidesData[currentIndex];
       var isWork = slide.section === "work";
@@ -4652,8 +4737,13 @@
       stage.classList.add("is-webgl-fallback");
     }
 
-    if (window.location.hash === "#projektid") applySlide(workOffset, true);
+    var initHashIdx = slideIndexFromHash(window.location.hash);
+    if (initHashIdx >= 0) applySlide(initHashIdx, true);
     else applySlide(0, true);
+    window.addEventListener("hashchange", function () {
+      var hIdx = slideIndexFromHash(window.location.hash);
+      if (hIdx >= 0 && hIdx !== currentIndex) applySlide(hIdx, false);
+    });
 
     if (gl && glProgram && !prefersReduced && document.documentElement.classList.contains("is-loading")) {
       window.vocoStageLoader = true;
