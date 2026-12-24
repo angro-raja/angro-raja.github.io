@@ -7657,13 +7657,7 @@ html, body, .stage-side-inner, .stage-side-body {
 .ennisz-stage.is-work-active #rail-home-sublist.is-open,
 .ennisz-stage.is-work-active #rail-skills-sublist.is-open,
 .ennisz-stage.is-skills-active #rail-home-sublist.is-open,
-.ennisz-stage.is-skills-active #rail-work-sublist.is-open,
-.ennisz-stage.is-contact-active #rail-home-btn,
-.ennisz-stage.is-contact-active #rail-home-sublist.is-open,
-.ennisz-stage.is-contact-active #rail-work-btn,
-.ennisz-stage.is-contact-active #rail-work-sublist.is-open,
-.ennisz-stage.is-contact-active #rail-skills-btn,
-.ennisz-stage.is-contact-active #rail-skills-sublist.is-open {
+.ennisz-stage.is-skills-active #rail-work-sublist.is-open {
   opacity: 0.15 !important;
   filter: blur(2.2px) !important;
   transform: translateX(-5px) scale(0.95);
@@ -7674,14 +7668,29 @@ html, body, .stage-side-inner, .stage-side-body {
 .ennisz-stage.is-work-active .stage-rail:hover #rail-skills-sublist.is-open,
 .ennisz-stage.is-skills-active .stage-rail:hover #rail-home-sublist.is-open,
 .ennisz-stage.is-skills-active .stage-rail:focus-within #rail-home-sublist.is-open,
-.ennisz-stage.is-skills-active .stage-rail:hover #rail-work-sublist.is-open,
-.ennisz-stage.is-contact-active .stage-rail:hover .rail-main-btn,
-.ennisz-stage.is-contact-active .stage-rail:focus-within .rail-main-btn,
-.ennisz-stage.is-contact-active .stage-rail:hover .rail-sublist.is-open,
-.ennisz-stage.is-contact-active .stage-rail:focus-within .rail-sublist.is-open {
+.ennisz-stage.is-skills-active .stage-rail:hover #rail-work-sublist.is-open {
   opacity: 0.92 !important;
   filter: blur(0) !important;
   transform: translateX(0) scale(1);
+}
+
+/* Kontakti lehel jäävad teised sektsioonid selgelt loetavaks (ilma peitmise / blurita) */
+.ennisz-stage.is-contact-active #rail-home-btn,
+.ennisz-stage.is-contact-active #rail-home-sublist.is-open,
+.ennisz-stage.is-contact-active #rail-work-btn,
+.ennisz-stage.is-contact-active #rail-work-sublist.is-open,
+.ennisz-stage.is-contact-active #rail-skills-btn,
+.ennisz-stage.is-contact-active #rail-skills-sublist.is-open {
+  opacity: 0.62 !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+.ennisz-stage.is-contact-active .stage-rail:hover .rail-main-btn,
+.ennisz-stage.is-contact-active .stage-rail:hover .rail-sublist.is-open,
+.ennisz-stage.is-contact-active .stage-rail:focus-within .rail-main-btn,
+.ennisz-stage.is-contact-active .stage-rail:focus-within .rail-sublist.is-open {
+  opacity: 0.96 !important;
 }
 
 #ennisz-stage {

@@ -482,7 +482,7 @@
           '<div class="side-widget-box side-ha-sim" id="side-ha-sim">' +
             '<div class="side-widget-head">' +
               '<span class="mono">PROXMOX VE 9.1.1 // TARTUDIAG-CL LIVE HA SIMULAATOR</span>' +
-              '<span class="side-ha-qpill mono" data-ha-quorum>QUORUM 3/3 · QDEVICE OK · ZFS 5m</span>' +
+              '<span class="side-ha-qpill mono" data-ha-quorum>PROXMOX KONF. · ZFS 5m · TOOTMISES QDEVICE</span>' +
             '</div>' +
             '<div class="side-ha-nodes">' +
               '<div class="side-ha-node is-online" data-ha-node="1">' +
@@ -504,7 +504,7 @@
               '<button type="button" class="hx-stage-link mono" data-side-ha-fail="2">Simuleeri pve02 (Node2) riket</button>' +
               '<button type="button" class="hx-stage-link mono" data-side-ha-restore hidden>Taasta &amp; Live Failback</button>' +
             '</div>' +
-            '<div class="side-ha-log mono" data-ha-log>[VALMIS] tartudiag-cl töötab normaalselt · 28/28 Win11 VDI &amp; AD/DNS/HIS/PACS sõlmel pve01 (Node1) · QDevice 3/3 OK</div>' +
+            '<div class="side-ha-log mono" data-ha-log>[VALMIS] tartudiag-cl töötab normaalselt · 28/28 Win11 VDI &amp; AD/DNS/HIS/PACS sõlmel pve01 (Node1) · Proxmoxi klastri konf. (tootmises QDevice)</div>' +
           '</div>';
       }
 
@@ -669,10 +669,10 @@
           if (d2) d2.textContent = "0 / 28 Win11 VDI · ZFS replika / standby";
           if (v1) v1.textContent = "Kõik töökoormused jooksevad vaikimisi Node1 peal · local-zfs 5-min replikatsioon → pve02 (Node2)";
           if (v2) v2.textContent = "Kuum varusõlm — valmis võtma kõik 28 VM-i üle ~60 sekundiga pve01 (Node1) rikke korral";
-          if (qEl) qEl.textContent = "QUORUM 3/3 · QDEVICE OK · ZFS 5m";
+          if (qEl) qEl.textContent = "PROXMOX KONF. · ZFS 5m · TOOTMISES QDEVICE";
           if (pWrap) pWrap.hidden = true;
           if (pBar) pBar.style.width = "0%";
-          if (lg) lg.textContent = "[AUTO FAILBACK] " + (downName ? downName + " taastus -> " : "") + "0s katkestusega Live Failback valmis · kõik 28/28 VM-i tagasi pve01 (Node1) peal · Quorum 3/3";
+          if (lg) lg.textContent = "[AUTO FAILBACK] " + (downName ? downName + " taastus -> " : "") + "0s katkestusega Live Failback valmis · kõik 28/28 VM-i tagasi pve01 (Node1) peal";
           if (restoreBtn) restoreBtn.hidden = true;
         }
 
@@ -688,8 +688,8 @@
             if (d1) d1.textContent = "28 / 28 Win11 VDI · Töötavad katkematu koormusega pve01 (Node1) peal";
             if (d2) d2.textContent = "0 / 28 Win11 VDI · Kättesaamatu (replikatsioon peatatud)";
             if (v2) v2.textContent = "Varusõlme rike ei mõjuta tootmisklastrit — kõik VM-id elavad Node1 peal.";
-            if (qEl) qEl.textContent = "QUORUM 2/3 (PVE01 + QDEVICE) · OK";
-            if (lg) lg.textContent = "[OK] pve02 (Node2) offline -> kõik 28/28 VM-i jätkavad katkestuseta pve01 (Node1) peal · Quorum 2/3.";
+            if (qEl) qEl.textContent = "PVE01 ONLINE (PROXMOX KONF.) · OK";
+            if (lg) lg.textContent = "[OK] pve02 (Node2) offline -> kõik 28/28 VM-i jätkavad katkestuseta pve01 (Node1) peal (tootmises QDevice quorum 2/3).";
             if (restoreBtn) restoreBtn.hidden = false;
             haTimers.push(setTimeout(function () { runLiveFailback("pve02 (Node2)"); }, 3200));
             return;
@@ -710,10 +710,10 @@
           if (dDown) dDown.textContent = "0 / 28 Win11 VDI · Kättesaamatu";
           if (vDown) vDown.textContent = "Corosync heartbeat kadus — HA Manager isoleeris sõlme (" + downName + ")";
           if (sUp) sUp.textContent = "FAILOVER KÄIVITUS…";
-          if (qEl) qEl.textContent = "QUORUM 2/3 (" + upName.split(" ")[0].toUpperCase() + " + QDEVICE) · OK";
+          if (qEl) qEl.textContent = "HA ÜLEVÕTT (" + upName.split(" ")[0].toUpperCase() + " · PROXMOX KONF.)";
           if (pWrap) pWrap.hidden = false;
           if (pBar) pBar.style.width = "22%";
-          if (lg) lg.textContent = "[00:12] lrm: " + downName + " dead -> Quorum 2/3 kinnitatud -> HA Manager alustab ZFS ülevõttu…";
+          if (lg) lg.textContent = "[00:12] lrm: " + downName + " dead -> Proxmoxi HA-konfiguratsioon (tootmises QDevice quorum 2/3) -> ülevõtt…";
           if (restoreBtn) restoreBtn.hidden = false;
 
           haTimers.push(setTimeout(function () {
@@ -3717,7 +3717,8 @@
         return out;
       }
 
-      // Kontakt ("halo"): kompaktsem ja puhtam 3D signaalilainete & raadiokaarte horisont
+      // Kontakt ("halo"): kompaktsem ja 20% väiksem 3D signaalilainete & raadiokaarte horisont
+      var haloScale = 0.80;
       var waveEnd = Math.floor(MAIN_COUNT * 0.68);
       for (i = 0; i < MAIN_COUNT; i++) {
         if (i < waveEnd) {
@@ -3727,16 +3728,16 @@
           var phase = lane * 1.15;
           var wy = Math.sin(u * Math.PI * 3.0 + phase) * (0.17 - lane * 0.03) + (lane - 1) * 0.15;
           var wz = Math.cos(u * Math.PI * 2.0 + phase) * 0.18 + (rng() - 0.5) * 0.025;
-          out[i * 3] = wx;
-          out[i * 3 + 1] = wy + (rng() - 0.5) * 0.012;
-          out[i * 3 + 2] = wz;
+          out[i * 3] = wx * haloScale;
+          out[i * 3 + 1] = (wy + (rng() - 0.5) * 0.012) * haloScale;
+          out[i * 3 + 2] = wz * haloScale;
         } else {
           var ringIdx = i % 3;
           var rRad = 0.30 + ringIdx * 0.28;
           ang = (rng() - 0.5) * Math.PI * 0.80;
-          out[i * 3] = Math.sin(ang) * rRad * 1.65;
-          out[i * 3 + 1] = (Math.cos(ang) * rRad - 0.20) * 0.65 + (rng() - 0.5) * 0.012;
-          out[i * 3 + 2] = (rng() - 0.5) * 0.10;
+          out[i * 3] = Math.sin(ang) * rRad * 1.65 * haloScale;
+          out[i * 3 + 1] = ((Math.cos(ang) * rRad - 0.20) * 0.65 + (rng() - 0.5) * 0.012) * haloScale;
+          out[i * 3 + 2] = (rng() - 0.5) * 0.10 * haloScale;
         }
       }
       return out;
@@ -3802,8 +3803,8 @@
       "llm-agendid",
       "dante-helivorgud",
       "muusika-helidisain",
-      "graafika-veebidisain",
       "koduautomaatika",
+      "graafika-veebidisain",
       "tehnika-automaatika",
       "tervis-joutreening",
       "kontakt"
@@ -4722,9 +4723,23 @@
       stage.classList.add("is-webgl-fallback");
     }
 
-    var initHashIdx = slideIndexFromHash(window.location.hash);
-    if (initHashIdx >= 0) applySlide(initHashIdx, true);
-    else applySlide(0, true);
+    var isPageReload = false;
+    try {
+      var navEntries = window.performance && window.performance.getEntriesByType ? window.performance.getEntriesByType("navigation") : null;
+      if (navEntries && navEntries.length > 0) {
+        isPageReload = navEntries[0].type === "reload";
+      } else if (window.performance && window.performance.navigation) {
+        isPageReload = window.performance.navigation.type === 1;
+      }
+    } catch (eNav) {}
+    if (isPageReload) {
+      try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch (eClr) {}
+      applySlide(0, true);
+    } else {
+      var initHashIdx = slideIndexFromHash(window.location.hash);
+      if (initHashIdx >= 0) applySlide(initHashIdx, true);
+      else applySlide(0, true);
+    }
     window.addEventListener("hashchange", function () {
       var hIdx = slideIndexFromHash(window.location.hash);
       if (hIdx >= 0 && hIdx !== currentIndex) applySlide(hIdx, false);
