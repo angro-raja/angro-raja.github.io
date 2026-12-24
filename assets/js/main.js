@@ -1121,7 +1121,7 @@
         "    float cx15 = cos(rX15), sx15 = sin(rX15);" +
         "    p.yz = mat2(cx15, -sx15, sx15, cx15) * p.yz;" +
         "    gOut = smoothstep(0.18, -0.18, abs(p.z)) * 0.22;" +
-        "  } else {" +
+        "  } else if (m < 16.5) {" +
         "    float rY16 = sin(uTime * 0.24) * 0.28 + uRotY * 0.68;" +
         "    float rX16 = 0.08 + cos(uTime * 0.18) * 0.06 + uRotX * 0.42;" +
         "    float cy16 = cos(rY16), sy16 = sin(rY16);" +
@@ -1130,6 +1130,14 @@
         "    p.yz = mat2(cx16, -sx16, sx16, cx16) * p.yz;" +
         "    float isLedG16 = step(-0.42, raw.y) * max(step(0.500, raw.z), step(-0.102, raw.z) * (1.0 - step(-0.04, raw.z)));" +
         "    gOut = isLedG16 * 0.42;" +
+        "  } else {" +
+        "    float rY17 = sin(uTime * 0.26) * 0.34 + uRotY * 0.72;" +
+        "    float rX17 = 0.09 + cos(uTime * 0.20) * 0.07 + uRotX * 0.44;" +
+        "    float cy17 = cos(rY17), sy17 = sin(rY17);" +
+        "    p.xz = mat2(cy17, -sy17, sy17, cy17) * p.xz;" +
+        "    float cx17 = cos(rX17), sx17 = sin(rX17);" +
+        "    p.yz = mat2(cx17, -sx17, sx17, cx17) * p.yz;" +
+        "    gOut = step(0.232, raw.z) * 0.46;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -1223,13 +1231,16 @@
         "  float isM43Piston = step(-0.36, aTo.y) * (1.0 - step(0.14, aTo.y)) * (1.0 - step(0.14, abs(aTo.z))) * (1.0 - step(0.72, abs(aTo.x)));" +
         "  float isSmartTo = step(13.5, uToMode) * (1.0 - step(14.5, uToMode)) * (1.0 - isBgF);" +
         "  float isSmartTreeW = isSmartTo * step(0.03, aTo.z);" +
-        "  float isServerTo = step(15.5, uToMode) * (1.0 - isBgF);" +
-        "  float srvLedMask = isServerTo * step(-0.42, aTo.y) * max(step(0.500, aTo.z), step(-0.102, aTo.z) * (1.0 - step(-0.04, aTo.z)));" +
+        "  float isServer16 = step(15.5, uToMode) * (1.0 - step(16.5, uToMode)) * (1.0 - isBgF);" +
+        "  float isServer17 = step(16.5, uToMode) * (1.0 - isBgF);" +
+        "  float srvLedMask16 = isServer16 * step(-0.42, aTo.y) * max(step(0.500, aTo.z), step(-0.102, aTo.z) * (1.0 - step(-0.04, aTo.z)));" +
+        "  float srvLedMask17 = isServer17 * step(0.232, aTo.z);" +
+        "  float srvLedMask = max(srvLedMask16, srvLedMask17);" +
         "  float srvLedSeed = fract(sin(floor(aTo.x * 16.0) * 12.9898 + floor(aTo.y * 18.0) * 78.233 + floor(aTo.z * 4.0) * 37.719) * 43758.5453);" +
         "  float srvLedBlink = step(0.35, sin(uTime * (1.8 + srvLedSeed * 4.0) + srvLedSeed * 19.0));" +
         "  float srvLedRed = step(0.58, srvLedSeed) * srvLedBlink;" +
         "  float srvLedGreen = (1.0 - step(0.58, srvLedSeed)) * max(0.42, srvLedBlink);" +
-        "  float srvFloorDim = isServerTo * step(aTo.y, -0.443) * 0.36;" +
+        "  float srvFloorDim = 0.0;" +
         "  vRedTint = max(max(isBarbellTo * isHeartPt, isHaRed), srvLedMask * srvLedRed) * smoothstep(0.35, 0.92, e);" +
         "  vOrangeTint = isM43To * isM43Piston * smoothstep(0.35, 0.92, e);" +
         "  float isGraphicTo = step(14.5, uToMode) * (1.0 - step(15.5, uToMode)) * (1.0 - isBgF);" +
@@ -1424,10 +1435,11 @@
       if (shape === "hospital-ha") return 10.0;
       if (shape === "homelab-core") return 11.0;
       if (shape === "daw-workspace") return 12.0;
-      if (shape === "topology" || shape === "vlan-var-1" || shape === "vlan-var-2" || shape === "vlan-var-3" || shape === "vlan-var-4" || shape === "vlan-var-5" || shape === "vlan-var-6") return 13.0;
+      if (shape === "topology" || shape === "vlan-var-1" || shape === "vlan-var-2" || shape === "vlan-var-3" || shape === "vlan-var-4" || shape === "vlan-var-5" || shape === "vlan-var-6" || shape === "vlan-var-7") return 13.0;
       if (shape === "smart-home") return 14.0;
       if (shape === "graphic-design") return 15.0;
-      if (shape === "server-room" || shape === "raid") return 16.0;
+      if (shape === "server-room" || shape === "raid" || shape === "srv-var-1") return 16.0;
+      if (shape === "srv-var-2" || shape === "srv-var-3" || shape === "srv-var-4" || shape === "srv-var-5") return 17.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
       if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "linux-var-1" || shape === "linux-var-2" || shape === "linux-var-3" || shape === "ha-var-1" || shape === "ha-var-2" || shape === "ha-var-3" || shape === "homelab-stack") return 1.0;
@@ -1881,78 +1893,214 @@
         return out;
       }
 
-      if (shape === "server-room" || shape === "raid") {
-        // Ühtne, puhas 3D serveriruum (tõstetud põrandavõrk, tihedam 2x2 räkkide rivi, 6U riiulid & vilkuvad punased/rohelised LED-id, ilma juhtmeteta)
-        var rackList = [
-          [-0.48, -0.32], [0.48, -0.32],
-          [-0.48,  0.28], [0.48,  0.28]
-        ];
-        var hwR = 0.25, hhR = 0.44, hdR = 0.21;
-        var nFrame = Math.floor(MAIN_COUNT * 0.56);
-        var nShelf = Math.floor(MAIN_COUNT * 0.78);
-        var nFloor = Math.floor(MAIN_COUNT * 0.90);
-        for (i = 0; i < MAIN_COUNT; i++) {
-          var rk = rackList[i % 4];
-          var cxR = rk[0], czR = rk[1];
-          if (i < nFrame) {
-            var eR = Math.floor(i / 4) % 16;
-            var tR = rng();
-            if (eR < 4) {
-              out[i * 3] = cxR + (eR % 2 === 0 ? -hwR : hwR);
-              out[i * 3 + 1] = -hhR + tR * 2.0 * hhR;
-              out[i * 3 + 2] = czR + (eR < 2 ? hdR : -hdR);
-            } else if (eR < 8) {
-              out[i * 3] = cxR - hwR + tR * 2.0 * hwR;
-              out[i * 3 + 1] = (eR < 6 ? hhR : -hhR);
-              out[i * 3 + 2] = czR + (eR % 2 === 0 ? hdR : -hdR);
-            } else if (eR < 12) {
-              out[i * 3] = cxR + (eR % 2 === 0 ? -hwR : hwR);
-              out[i * 3 + 1] = (eR < 10 ? hhR : -hhR);
-              out[i * 3 + 2] = czR - hdR + tR * 2.0 * hdR;
+      if (shape === "server-room" || shape === "raid" || shape === "srv-var-1" || shape === "srv-var-2" || shape === "srv-var-3" || shape === "srv-var-4" || shape === "srv-var-5") {
+        // 5 detailset Majutuskeskkonna Riistvara 3D varianti (KÕIK ilma põrandata + vilkuvad punased/rohelised LED-id!)
+        if (shape === "srv-var-2") {
+          // 2 · 42U Kapp Detailne: 1 suur kapp + 10 erinevat U-seadet (switch, blade, RAID, UPS) + tagumine PDU
+          var rw2 = 0.42, rh2 = 0.62, rd2 = 0.22;
+          var nF2 = Math.floor(MAIN_COUNT * 0.36);
+          var nS2 = Math.floor(MAIN_COUNT * 0.78);
+          var nP2 = Math.floor(MAIN_COUNT * 0.88);
+          for (i = 0; i < MAIN_COUNT; i++) {
+            var t2 = rng();
+            if (i < nF2) {
+              var e2 = i % 16;
+              if (e2 < 4) { out[i * 3] = (e2 % 2 === 0 ? -rw2 : rw2); out[i * 3 + 1] = -rh2 + t2 * 2 * rh2; out[i * 3 + 2] = (e2 < 2 ? rd2 : -rd2); }
+              else if (e2 < 8) { out[i * 3] = -rw2 + t2 * 2 * rw2; out[i * 3 + 1] = (e2 < 6 ? rh2 : -rh2); out[i * 3 + 2] = (e2 % 2 === 0 ? rd2 : -rd2); }
+              else if (e2 < 12) { out[i * 3] = (e2 % 2 === 0 ? -rw2 : rw2); out[i * 3 + 1] = (e2 < 10 ? rh2 : -rh2); out[i * 3 + 2] = -rd2 + t2 * 2 * rd2; }
+              else { out[i * 3] = (e2 % 2 === 0 ? -rw2 : rw2); out[i * 3 + 1] = -0.30 + (e2 - 12) * 0.20; out[i * 3 + 2] = -rd2 + t2 * 2 * rd2; }
+              out[i * 3] += (rng() - 0.5) * 0.002; out[i * 3 + 1] += (rng() - 0.5) * 0.002; out[i * 3 + 2] += (rng() - 0.5) * 0.002;
+            } else if (i < nS2) {
+              var uRow = i % 10;
+              var uy = -rh2 + 0.08 + (uRow / 9.0) * (2 * rh2 - 0.16);
+              if (uRow >= 3 && uRow <= 6 && rng() < 0.35) {
+                var bx = -rw2 + 0.06 + Math.floor(rng() * 8) * 0.088;
+                out[i * 3] = bx; out[i * 3 + 1] = uy + (rng() - 0.5) * 0.08;
+              } else {
+                out[i * 3] = (rng() - 0.5) * (2 * rw2 - 0.04); out[i * 3 + 1] = uy + (rng() - 0.5) * 0.004;
+              }
+              out[i * 3 + 2] = rd2;
+            } else if (i < nP2) {
+              // 2 tagumist vertikaalset PDU toitelatti
+              out[i * 3] = (i % 2 === 0 ? -rw2 + 0.06 : rw2 - 0.06);
+              out[i * 3 + 1] = -rh2 + 0.05 + t2 * (2 * rh2 - 0.10);
+              out[i * 3 + 2] = -rd2 + 0.02;
             } else {
-              // Külgseinte vahepuud (2 horisontaaltala kummalgi küljel, selgem 3D raam)
-              out[i * 3] = cxR + (eR % 2 === 0 ? -hwR : hwR);
-              out[i * 3 + 1] = (eR < 14 ? -0.14 : 0.14);
-              out[i * 3 + 2] = czR - hdR + tR * 2.0 * hdR;
+              var lRow2 = i % 10;
+              var lp2 = (Math.floor(i / 10) % 2 === 0 ? -0.05 : -0.10);
+              out[i * 3] = rw2 + lp2 + (rng() - 0.5) * 0.018;
+              out[i * 3 + 1] = -rh2 + 0.08 + (lRow2 / 9.0) * (2 * rh2 - 0.16) + 0.028 + (rng() - 0.5) * 0.010;
+              out[i * 3 + 2] = rd2 + 0.022;
             }
-            out[i * 3] += (rng() - 0.5) * 0.0015;
-            out[i * 3 + 1] += (rng() - 0.5) * 0.0015;
-            out[i * 3 + 2] += (rng() - 0.5) * 0.0015;
-          } else if (i < nShelf) {
-            // 6 selget serveririiulit + kettasahtlite eraldusjooned esipaneelil
-            var sRow = Math.floor(i / 4) % 6;
-            var syR = -hhR + 0.11 + (sRow / 5.0) * (2.0 * hhR - 0.22);
-            var isVertSlot = (sRow === 5 && rng() < 0.25);
-            if (isVertSlot) {
-              var slotIdx = Math.floor(rng() * 6);
-              out[i * 3] = cxR - hwR + 0.05 + slotIdx * 0.072;
-              out[i * 3 + 1] = syR + (rng() - 0.5) * 0.05;
+          }
+        } else if (shape === "srv-var-3") {
+          // 3 · Blade & RAID šassii: lai 12-blade korpus + 2 alumist SAN/iSCSI kettamassiivi
+          var bw = 0.72, bh1 = 0.02, bh2 = 0.44, bd = 0.22;
+          var nBl = Math.floor(MAIN_COUNT * 0.56);
+          var nRa = Math.floor(MAIN_COUNT * 0.88);
+          for (i = 0; i < MAIN_COUNT; i++) {
+            var t3 = rng();
+            if (i < nBl) {
+              if (i % 3 === 0) {
+                var sl = Math.floor(rng() * 13);
+                out[i * 3] = -bw + (sl / 12.0) * 2 * bw;
+                out[i * 3 + 1] = bh1 + t3 * (bh2 - bh1);
+                out[i * 3 + 2] = (i % 6 < 3 ? bd : -bd);
+              } else {
+                var e3 = i % 12;
+                if (e3 < 4) { out[i * 3] = -bw + t3 * 2 * bw; out[i * 3 + 1] = (e3 < 2 ? bh2 : bh1); out[i * 3 + 2] = (e3 % 2 === 0 ? bd : -bd); }
+                else if (e3 < 8) { out[i * 3] = (e3 % 2 === 0 ? -bw : bw); out[i * 3 + 1] = bh1 + t3 * (bh2 - bh1); out[i * 3 + 2] = (e3 < 6 ? bd : -bd); }
+                else { out[i * 3] = (e3 % 2 === 0 ? -bw : bw); out[i * 3 + 1] = (e3 < 10 ? bh2 : bh1); out[i * 3 + 2] = -bd + t3 * 2 * bd; }
+              }
+            } else if (i < nRa) {
+              var arrIdx = (i % 2 === 0 ? 0 : 1);
+              var ry1 = arrIdx === 0 ? -0.24 : -0.48;
+              var ry2 = arrIdx === 0 ? -0.06 : -0.30;
+              if (rng() < 0.45) {
+                var dCol = Math.floor(rng() * 9);
+                out[i * 3] = -bw + (dCol / 8.0) * 2 * bw;
+                out[i * 3 + 1] = ry1 + t3 * (ry2 - ry1);
+                out[i * 3 + 2] = bd;
+              } else {
+                var er3 = i % 8;
+                out[i * 3] = (er3 < 4 ? (-bw + t3 * 2 * bw) : (er3 % 2 === 0 ? -bw : bw));
+                out[i * 3 + 1] = (er3 < 4 ? (er3 < 2 ? ry2 : ry1) : (ry1 + t3 * (ry2 - ry1)));
+                out[i * 3 + 2] = (er3 % 2 === 0 ? bd : -bd);
+              }
             } else {
-              out[i * 3] = cxR + (rng() - 0.5) * (2.0 * hwR - 0.035);
-              out[i * 3 + 1] = syR + (rng() - 0.5) * 0.005;
+              var ledIdx3 = i % 12;
+              var isTopRow = (Math.floor(i / 12) % 3 !== 2);
+              out[i * 3] = -bw + 0.06 + (ledIdx3 / 11.0) * (2 * bw - 0.12) + (rng() - 0.5) * 0.012;
+              out[i * 3 + 1] = (isTopRow ? bh2 - 0.06 : -0.15) + (rng() - 0.5) * 0.012;
+              out[i * 3 + 2] = bd + 0.022;
             }
-            out[i * 3 + 2] = czR + hdR;
-          } else if (i < nFloor) {
-            // Ühtne serveriruumi tõstetud põrandavõrk (y = -0.452, ilma rippuvate juhtmeteta)
-            var isFloorX = (i % 2 === 0);
-            if (isFloorX) {
-              var fRowZ = Math.floor(rng() * 5);
-              out[i * 3] = (rng() - 0.5) * 1.76;
-              out[i * 3 + 2] = -0.62 + (fRowZ / 4.0) * 1.24;
+          }
+        } else if (shape === "srv-var-4") {
+          // 4 · 3-Räkiline rivi: 3 kõrvuti kappi + ülemine sillaraam + 7 riiulit kapi kohta (ilma põrandata)
+          var xs4 = [-0.62, 0.0, 0.62];
+          var rw4 = 0.22, rh4 = 0.46, rd4 = 0.21;
+          var nF4 = Math.floor(MAIN_COUNT * 0.54);
+          var nS4 = Math.floor(MAIN_COUNT * 0.80);
+          var nBar4 = Math.floor(MAIN_COUNT * 0.88);
+          for (i = 0; i < MAIN_COUNT; i++) {
+            var cx4 = xs4[i % 3];
+            var t4 = rng();
+            if (i < nF4) {
+              var e4 = Math.floor(i / 3) % 16;
+              if (e4 < 4) { out[i * 3] = cx4 + (e4 % 2 === 0 ? -rw4 : rw4); out[i * 3 + 1] = -rh4 + t4 * 2 * rh4; out[i * 3 + 2] = (e4 < 2 ? rd4 : -rd4); }
+              else if (e4 < 8) { out[i * 3] = cx4 - rw4 + t4 * 2 * rw4; out[i * 3 + 1] = (e4 < 6 ? rh4 : -rh4); out[i * 3 + 2] = (e4 % 2 === 0 ? rd4 : -rd4); }
+              else if (e4 < 12) { out[i * 3] = cx4 + (e4 % 2 === 0 ? -rw4 : rw4); out[i * 3 + 1] = (e4 < 10 ? rh4 : -rh4); out[i * 3 + 2] = -rd4 + t4 * 2 * rd4; }
+              else { out[i * 3] = cx4 + (e4 % 2 === 0 ? -rw4 : rw4); out[i * 3 + 1] = (e4 < 14 ? -0.15 : 0.15); out[i * 3 + 2] = -rd4 + t4 * 2 * rd4; }
+            } else if (i < nS4) {
+              var sr4 = Math.floor(i / 3) % 7;
+              out[i * 3] = cx4 + (rng() - 0.5) * (2 * rw4 - 0.03);
+              out[i * 3 + 1] = -rh4 + 0.09 + (sr4 / 6.0) * (2 * rh4 - 0.18);
+              out[i * 3 + 2] = rd4;
+            } else if (i < nBar4) {
+              // Ühtne ülemine kanderaam üle 3 kapi
+              out[i * 3] = -0.84 + t4 * 1.68;
+              out[i * 3 + 1] = rh4 + 0.05;
+              out[i * 3 + 2] = (i % 2 === 0 ? 0.10 : -0.10);
             } else {
-              var fColX = Math.floor(rng() * 7);
-              out[i * 3] = -0.88 + (fColX / 6.0) * 1.76;
-              out[i * 3 + 2] = (rng() - 0.5) * 1.24;
+              var lr4 = Math.floor(i / 3) % 7;
+              var lp4 = (Math.floor(i / 21) % 2 === 0 ? -0.045 : -0.095);
+              out[i * 3] = cx4 + rw4 + lp4 + (rng() - 0.5) * 0.016;
+              out[i * 3 + 1] = -rh4 + 0.09 + (lr4 / 6.0) * (2 * rh4 - 0.18) + 0.025 + (rng() - 0.5) * 0.010;
+              out[i * 3 + 2] = rd4 + 0.022;
             }
-            out[i * 3 + 1] = -hhR - 0.012 + (rng() - 0.5) * 0.003;
-          } else {
-            // Esipaneeli selgelt vilkuvad punased ja rohelised staatuse LED-id (front: z=0.516, back: z=-0.094)
-            var lRow = Math.floor(i / 4) % 6;
-            var ledPair = (Math.floor(i / 24) % 2 === 0) ? -0.055 : -0.112;
-            var lyR = -hhR + 0.11 + (lRow / 5.0) * (2.0 * hhR - 0.22) + 0.032;
-            out[i * 3] = cxR + hwR + ledPair + (rng() - 0.5) * 0.022;
-            out[i * 3 + 1] = lyR + (rng() - 0.5) * 0.012;
-            out[i * 3 + 2] = czR + hdR + 0.016;
+          }
+        } else if (shape === "srv-var-5") {
+          // 5 · Server & Kettamassiiv: 2U rack-server ülal + 4 avatud HDD/NVMe ketast all (pöörlevad kettarõngad)
+          var sw5 = 0.72, sh1 = 0.10, sh2 = 0.36, sd5 = 0.22;
+          var nTop5 = Math.floor(MAIN_COUNT * 0.42);
+          var nDrv5 = Math.floor(MAIN_COUNT * 0.88);
+          for (i = 0; i < MAIN_COUNT; i++) {
+            var t5 = rng();
+            if (i < nTop5) {
+              var e5 = i % 12;
+              if (e5 < 4) { out[i * 3] = -sw5 + t5 * 2 * sw5; out[i * 3 + 1] = (e5 < 2 ? sh2 : sh1); out[i * 3 + 2] = (e5 % 2 === 0 ? sd5 : -sd5); }
+              else if (e5 < 8) { out[i * 3] = (e5 % 2 === 0 ? -sw5 : sw5); out[i * 3 + 1] = sh1 + t5 * (sh2 - sh1); out[i * 3 + 2] = (e5 < 6 ? sd5 : -sd5); }
+              else { out[i * 3] = (e5 % 2 === 0 ? -sw5 : sw5); out[i * 3 + 1] = (e5 < 10 ? sh2 : sh1); out[i * 3 + 2] = -sd5 + t5 * 2 * sd5; }
+            } else if (i < nDrv5) {
+              var dIdx5 = i % 4;
+              var dx5 = -0.54 + dIdx5 * 0.36;
+              var isPlatter = (Math.floor(i / 4) % 2 === 0);
+              if (isPlatter) {
+                var a5 = rng() * Math.PI * 2.0;
+                var rp5 = (rng() < 0.7 ? 0.11 : 0.04);
+                out[i * 3] = dx5 + Math.cos(a5) * rp5;
+                out[i * 3 + 1] = -0.22 + (Math.floor(i / 8) % 2 === 0 ? 0.03 : -0.03);
+                out[i * 3 + 2] = Math.sin(a5) * rp5;
+              } else {
+                var de5 = Math.floor(i / 4) % 4;
+                var u5 = (rng() - 0.5) * 0.28;
+                out[i * 3] = dx5 + (de5 < 2 ? u5 : (de5 === 2 ? -0.14 : 0.14));
+                out[i * 3 + 1] = -0.22;
+                out[i * 3 + 2] = (de5 >= 2 ? u5 * 1.1 : (de5 === 0 ? 0.16 : -0.16));
+              }
+            } else {
+              var lk5 = i % 8;
+              out[i * 3] = -0.56 + lk5 * 0.16 + (rng() - 0.5) * 0.016;
+              out[i * 3 + 1] = 0.23 + (rng() - 0.5) * 0.016;
+              out[i * 3 + 2] = sd5 + 0.022;
+            }
+          }
+        } else {
+          // 1 · 2x2 Räkid (ilma põrandata, teravad külgseinte vahepuud, 6U riiulid & vilkuvad punased/rohelised LED-id)
+          var rackList = [
+            [-0.48, -0.32], [0.48, -0.32],
+            [-0.48,  0.28], [0.48,  0.28]
+          ];
+          var hwR = 0.25, hhR = 0.44, hdR = 0.21;
+          var nFrame = Math.floor(MAIN_COUNT * 0.62);
+          var nShelf = Math.floor(MAIN_COUNT * 0.88);
+          for (i = 0; i < MAIN_COUNT; i++) {
+            var rk = rackList[i % 4];
+            var cxR = rk[0], czR = rk[1];
+            if (i < nFrame) {
+              var eR = Math.floor(i / 4) % 16;
+              var tR = rng();
+              if (eR < 4) {
+                out[i * 3] = cxR + (eR % 2 === 0 ? -hwR : hwR);
+                out[i * 3 + 1] = -hhR + tR * 2.0 * hhR;
+                out[i * 3 + 2] = czR + (eR < 2 ? hdR : -hdR);
+              } else if (eR < 8) {
+                out[i * 3] = cxR - hwR + tR * 2.0 * hwR;
+                out[i * 3 + 1] = (eR < 6 ? hhR : -hhR);
+                out[i * 3 + 2] = czR + (eR % 2 === 0 ? hdR : -hdR);
+              } else if (eR < 12) {
+                out[i * 3] = cxR + (eR % 2 === 0 ? -hwR : hwR);
+                out[i * 3 + 1] = (eR < 10 ? hhR : -hhR);
+                out[i * 3 + 2] = czR - hdR + tR * 2.0 * hdR;
+              } else {
+                out[i * 3] = cxR + (eR % 2 === 0 ? -hwR : hwR);
+                out[i * 3 + 1] = (eR < 14 ? -0.14 : 0.14);
+                out[i * 3 + 2] = czR - hdR + tR * 2.0 * hdR;
+              }
+              out[i * 3] += (rng() - 0.5) * 0.0015;
+              out[i * 3 + 1] += (rng() - 0.5) * 0.0015;
+              out[i * 3 + 2] += (rng() - 0.5) * 0.0015;
+            } else if (i < nShelf) {
+              var sRow = Math.floor(i / 4) % 6;
+              var syR = -hhR + 0.11 + (sRow / 5.0) * (2.0 * hhR - 0.22);
+              var isVertSlot = (sRow === 5 && rng() < 0.25);
+              if (isVertSlot) {
+                var slotIdx = Math.floor(rng() * 6);
+                out[i * 3] = cxR - hwR + 0.05 + slotIdx * 0.072;
+                out[i * 3 + 1] = syR + (rng() - 0.5) * 0.05;
+              } else {
+                out[i * 3] = cxR + (rng() - 0.5) * (2.0 * hwR - 0.035);
+                out[i * 3 + 1] = syR + (rng() - 0.5) * 0.005;
+              }
+              out[i * 3 + 2] = czR + hdR;
+            } else {
+              var lRow = Math.floor(i / 4) % 6;
+              var ledPair = (Math.floor(i / 24) % 2 === 0) ? -0.055 : -0.112;
+              var lyR = -hhR + 0.11 + (lRow / 5.0) * (2.0 * hhR - 0.22) + 0.032;
+              out[i * 3] = cxR + hwR + ledPair + (rng() - 0.5) * 0.022;
+              out[i * 3 + 1] = lyR + (rng() - 0.5) * 0.012;
+              out[i * 3 + 2] = czR + hdR + 0.016;
+            }
           }
         }
         return out;
@@ -2209,9 +2357,87 @@
         return out;
       }
 
-      if (shape === "topology" || shape === "vlan-var-1" || shape === "vlan-var-2" || shape === "vlan-var-3" || shape === "vlan-var-4" || shape === "vlan-var-5" || shape === "vlan-var-6") {
-        // 6 täiesti uut, omanäolist 3D võrgu- & VLAN-kujutist
-        if (shape === "vlan-var-2") {
+      if (shape === "topology" || shape === "vlan-var-1" || shape === "vlan-var-2" || shape === "vlan-var-3" || shape === "vlan-var-4" || shape === "vlan-var-5" || shape === "vlan-var-6" || shape === "vlan-var-7") {
+        // 7 täiesti uut, omanäolist 3D võrgu- & VLAN-kujutist (sh Cisco Packet Tracer labor)
+        if (shape === "vlan-var-7") {
+          // 7 · Cisco Packet Tracer 3D lab: Router (silinder+X), Switch (kast+nooled), WAN Cloud, Server & 2 PC-d + Ethernet lingid
+          var ptNodes = [
+            { x: 0.0,   y: 0.34,  z: 0.0,  type: "router" },
+            { x: 0.0,   y: -0.08, z: 0.0,  type: "switch" },
+            { x: 0.58,  y: 0.36,  z: 0.0,  type: "cloud" },
+            { x: -0.60, y: 0.14,  z: 0.0,  type: "server" },
+            { x: -0.58, y: -0.36, z: 0.0,  type: "pc" },
+            { x: 0.58,  y: -0.36, z: 0.0,  type: "pc" }
+          ];
+          var ptLinks = [
+            [0, 1], [0, 2], [1, 3], [1, 4], [1, 5]
+          ];
+          var nPtNodes = Math.floor(MAIN_COUNT * 0.72);
+          for (i = 0; i < MAIN_COUNT; i++) {
+            var u7 = rng();
+            if (i < nPtNodes) {
+              var nd7 = ptNodes[i % ptNodes.length];
+              if (nd7.type === "router") {
+                var ar7 = u7 * Math.PI * 2.0;
+                if (i % 18 < 6) {
+                  var rr7 = 0.15;
+                  out[i * 3] = nd7.x + Math.cos(ar7) * rr7;
+                  out[i * 3 + 1] = nd7.y + ((i % 2 === 0) ? 0.065 : -0.065);
+                  out[i * 3 + 2] = nd7.z + Math.sin(ar7) * rr7;
+                } else if (i % 18 < 12) {
+                  out[i * 3] = nd7.x + Math.cos(ar7) * 0.15;
+                  out[i * 3 + 1] = nd7.y + (rng() - 0.5) * 0.13;
+                  out[i * 3 + 2] = nd7.z + Math.sin(ar7) * 0.15;
+                } else {
+                  // Cisco ruuteri X-ristnooled peal
+                  var d7 = (u7 - 0.5) * 0.20;
+                  var sgn7 = (i % 2 === 0 ? 1 : -1);
+                  out[i * 3] = nd7.x + d7;
+                  out[i * 3 + 1] = nd7.y + 0.070;
+                  out[i * 3 + 2] = nd7.z + d7 * sgn7;
+                }
+              } else if (nd7.type === "switch") {
+                var swx = 0.21, swy = 0.065, swz = 0.13;
+                var es7 = Math.floor(i / 6) % 12;
+                if (es7 < 4) { out[i * 3] = nd7.x + (u7 - 0.5) * 2 * swx; out[i * 3 + 1] = nd7.y + (es7 < 2 ? swy : -swy); out[i * 3 + 2] = nd7.z + (es7 % 2 === 0 ? swz : -swz); }
+                else if (es7 < 8) { out[i * 3] = nd7.x + (es7 % 2 === 0 ? -swx : swx); out[i * 3 + 1] = nd7.y + (u7 - 0.5) * 2 * swy; out[i * 3 + 2] = nd7.z + (es7 < 6 ? swz : -swz); }
+                else { out[i * 3] = nd7.x + (es7 % 2 === 0 ? -swx : swx); out[i * 3 + 1] = nd7.y + (es7 < 10 ? swy : -swy); out[i * 3 + 2] = nd7.z + (u7 - 0.5) * 2 * swz; }
+              } else if (nd7.type === "cloud") {
+                var cAng = u7 * Math.PI * 2.0;
+                var puff = Math.abs(Math.sin(cAng * 2.5)) * 0.045;
+                out[i * 3] = nd7.x + Math.cos(cAng) * (0.14 + puff);
+                out[i * 3 + 1] = nd7.y + Math.sin(cAng) * (0.09 + puff * 0.7);
+                out[i * 3 + 2] = nd7.z + (rng() - 0.5) * 0.06;
+              } else if (nd7.type === "server") {
+                var svx = 0.09, svy = 0.16, svz = 0.09;
+                var esv = Math.floor(i / 6) % 12;
+                out[i * 3] = nd7.x + (esv < 4 ? (u7 - 0.5) * 2 * svx : (esv % 2 === 0 ? -svx : svx));
+                out[i * 3 + 1] = nd7.y + (esv < 4 ? (esv < 2 ? svy : -svy) : (esv < 8 ? (u7 - 0.5) * 2 * svy : (esv < 10 ? svy : -svy)));
+                out[i * 3 + 2] = nd7.z + (esv < 8 ? (esv % 2 === 0 ? svz : -svz) : (u7 - 0.5) * 2 * svz);
+              } else {
+                // Desktop PC monitor + alus
+                var isBase = (Math.floor(i / 6) % 5 === 0);
+                if (isBase) {
+                  out[i * 3] = nd7.x + (u7 - 0.5) * 0.16;
+                  out[i * 3 + 1] = nd7.y - 0.09;
+                  out[i * 3 + 2] = nd7.z + (rng() - 0.5) * 0.08;
+                } else {
+                  var pcE = Math.floor(i / 6) % 4;
+                  out[i * 3] = nd7.x + (pcE < 2 ? (u7 - 0.5) * 0.22 : (pcE === 2 ? -0.11 : 0.11));
+                  out[i * 3 + 1] = nd7.y + (pcE >= 2 ? (u7 - 0.5) * 0.15 : (pcE === 0 ? 0.075 : -0.075));
+                  out[i * 3 + 2] = nd7.z + (rng() - 0.5) * 0.04;
+                }
+              }
+            } else {
+              // Ethernet lingid seadmete vahel
+              var lk7 = ptLinks[i % ptLinks.length];
+              var pA7 = ptNodes[lk7[0]], pB7 = ptNodes[lk7[1]];
+              out[i * 3] = pA7.x + (pB7.x - pA7.x) * u7 + (rng() - 0.5) * 0.005;
+              out[i * 3 + 1] = pA7.y + (pB7.y - pA7.y) * u7 + (rng() - 0.5) * 0.005;
+              out[i * 3 + 2] = pA7.z + (pB7.z - pA7.z) * u7 + (rng() - 0.5) * 0.005;
+            }
+          }
+        } else if (shape === "vlan-var-2") {
           // 2 · VLAN-kihid: 3 eraldatud horisontaalset 802.1Q tasandit + 4 läbivat trunk-sammast
           var nPlanes = Math.floor(MAIN_COUNT * 0.80);
           var planeYs = [0.34, 0.0, -0.34];
@@ -3081,7 +3307,7 @@
     }
 
     setTimeout(function () {
-      ["systems-backbone", "learning-growth", "homelab-stack", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "tree", "topology", "vlan-var-1", "vlan-var-2", "vlan-var-3", "vlan-var-4", "vlan-var-5", "vlan-var-6", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
+      ["systems-backbone", "learning-growth", "homelab-stack", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "server-room", "srv-var-1", "srv-var-2", "srv-var-3", "srv-var-4", "srv-var-5", "tree", "topology", "vlan-var-1", "vlan-var-2", "vlan-var-3", "vlan-var-4", "vlan-var-5", "vlan-var-6", "vlan-var-7", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);
