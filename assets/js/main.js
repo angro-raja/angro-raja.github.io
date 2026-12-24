@@ -386,6 +386,7 @@
     var scrollLabel = document.getElementById("scroll-label");
     var railHomeBtn = document.getElementById("rail-home-btn");
     var railHomeSublist = document.getElementById("rail-home-sublist");
+    var railHomeSubUnlocked = false;
     var railTrackFillHome = document.getElementById("rail-track-fill-home");
     var railWorkBtn = document.getElementById("rail-work-btn");
     var railSkillsBtn = document.getElementById("rail-skills-btn");
@@ -3377,7 +3378,8 @@
       stage.classList.toggle("is-contact-active", isContact);
       stage.classList.toggle("is-duo-voco", Boolean(slide.duoSplit));
       if (railHomeBtn) railHomeBtn.classList.toggle("is-active", currentIndex <= 8);
-      if (railHomeSublist) railHomeSublist.classList.toggle("is-open", currentIndex >= 1 && currentIndex <= 8);
+      if (currentIndex >= 1) railHomeSubUnlocked = true;
+      if (railHomeSublist) railHomeSublist.classList.toggle("is-open", railHomeSubUnlocked);
       if (railTrackFillHome) {
         if (currentIndex === 1 || currentIndex === 2) {
           railTrackFillHome.style.opacity = "1";
@@ -3619,7 +3621,10 @@
       else if (dy < 0 && currentIndex > 0) applySlide(currentIndex - 1, false);
     }, { passive: true });
 
-    if (railHomeBtn) railHomeBtn.addEventListener("click", function () { applySlide(0, false); });
+    if (railHomeBtn) railHomeBtn.addEventListener("click", function () {
+      railHomeSubUnlocked = false;
+      applySlide(0, false);
+    });
     if (railWorkBtn) railWorkBtn.addEventListener("click", function () { applySlide(workOffset, false); });
     railSubButtons.forEach(function (btn) {
       btn.addEventListener("click", function () {
