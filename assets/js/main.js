@@ -1225,9 +1225,9 @@
         "  float isHaRed = isHaTo * max(step(0.32, aTo.y) * (1.0 - step(0.24, abs(aTo.x))), step(abs(aTo.y), 0.06) * step(abs(aTo.x), 0.38));" +
         "  vRedTint = max(isBarbellTo * isHeartPt, isHaRed) * smoothstep(0.35, 0.92, e);" +
         "  float isM43To = step(8.5, uToMode) * (1.0 - step(9.5, uToMode)) * (1.0 - isBgF);" +
-        "  float isM43Piston = step(-0.38, aTo.y) * (1.0 - step(0.14, aTo.y)) * (1.0 - step(0.145, abs(aTo.z))) * (1.0 - step(0.76, abs(aTo.x)));" +
+        "  float isM43Piston = step(-0.36, aTo.y) * (1.0 - step(0.14, aTo.y)) * (1.0 - step(0.14, abs(aTo.z))) * (1.0 - step(0.72, abs(aTo.x)));" +
         "  float isSmartTo = step(13.5, uToMode) * (1.0 - step(14.5, uToMode)) * (1.0 - isBgF);" +
-        "  float isSmartSig = isSmartTo * max(step(0.46, aTo.y), step(length(aTo.xy - vec2(0.0, -0.10)), 0.14));" +
+        "  float isSmartSig = isSmartTo * max(step(0.46, aTo.y), max(step(length(aTo.xy - vec2(0.0, -0.08)), 0.14), step(0.68, abs(aTo.x))));" +
         "  vOrangeTint = max(isM43To * isM43Piston, isSmartSig) * smoothstep(0.35, 0.92, e);" +
         "  float isGraphicTo = step(14.5, uToMode) * (1.0 - isBgF);" +
         "  float isGraphicRing = isGraphicTo * step(aTo.z, -0.11);" +
@@ -1289,7 +1289,7 @@
         "  darkCol = mix(darkCol, vec3(0.96, 0.22, 0.24), vRedTint);" +
         "  darkCol = mix(darkCol, vec3(0.24, 0.58, 0.98), vBlueTint);" +
         "  darkCol = mix(darkCol, vec3(0.98, 0.56, 0.16), vOrangeTint);" +
-        "  darkCol = mix(darkCol, vec3(0.56, 0.88, 0.44), vGreenTint);" +
+        "  darkCol = mix(darkCol, vec3(0.808, 0.894, 0.624), vGreenTint);" +
         "  darkCol = mix(darkCol, vec3(0.42, 0.44, 0.48), vGrayTint);" +
         "  darkCol = mix(darkCol, vec3(0.95, 0.97, 1.0), vWhiteTint);" +
         "  darkCol *= (1.0 - vKeyDim);" +
@@ -1749,9 +1749,10 @@
       }
 
       if (shape === "hospital-ha") {
-        // Suuremad Proxmox HA serverid lähestikku, punane ebaühtlane südamelöök & punane meditsiinirist (ilma üla-/alajooneta ja põrandapuru-ta)
-        var nRacks = Math.floor(MAIN_COUNT * 0.58);
-        var nBridge = Math.floor(MAIN_COUNT * 0.80);
+        // Detailsem 2-sõlmeline Proxmox HA klaster: esipaneeli kettapesad/LED-id, sünkroonne EKG-joon, punane + märk & QDevice teemant all
+        var nRacks = Math.floor(MAIN_COUNT * 0.56);
+        var nBridge = Math.floor(MAIN_COUNT * 0.74);
+        var nCross = Math.floor(MAIN_COUNT * 0.88);
         var rackEdges = [
           [[-1, -1, -1], [ 1, -1, -1]], [[ 1, -1, -1], [ 1, -1,  1]],
           [[ 1, -1,  1], [-1, -1,  1]], [[-1, -1,  1], [-1, -1, -1]],
@@ -1765,18 +1766,26 @@
             var rSide = i % 2 === 0 ? -0.64 : 0.64;
             var ri2 = (i / 2) | 0;
             var hxR = 0.28, hyR = 0.48, hzR = 0.25;
-            if (ri2 % 5 < 3) {
+            var subR = ri2 % 6;
+            if (subR < 3) {
               var re2 = rackEdges[ri2 % 12];
               var tr2 = rng();
               x = rSide + (re2[0][0] + (re2[1][0] - re2[0][0]) * tr2) * hxR;
               y = (re2[0][1] + (re2[1][1] - re2[0][1]) * tr2) * hyR;
               z = (re2[0][2] + (re2[1][2] - re2[0][2]) * tr2) * hzR;
-            } else {
+            } else if (subR < 5) {
               var bladeIdx = ri2 % 7;
               var byR = ((bladeIdx / 6) - 0.5) * 1.62 * hyR;
               x = rSide + (rng() - 0.5) * 1.88 * hxR;
               y = byR + (rng() - 0.5) * 0.008;
               z = (ri2 % 2 === 0 ? 1 : -1) * hzR;
+            } else {
+              // Esipaneeli kettapesade ja staatuse LED-id
+              var bayIdx = ri2 % 5;
+              var bRow = Math.floor(ri2 / 5) % 4;
+              x = rSide + ((bayIdx / 4) - 0.5) * 1.48 * hxR;
+              y = ((bRow / 3) - 0.5) * 1.25 * hyR;
+              z = hzR + 0.008;
             }
             out[i * 3] = x + (rng() - 0.5) * 0.004;
             out[i * 3 + 1] = y + (rng() - 0.5) * 0.004;
@@ -1786,7 +1795,7 @@
             out[i * 3] = (u - 0.5) * 0.72;
             out[i * 3 + 1] = (rng() - 0.5) * 0.012;
             out[i * 3 + 2] = (rng() - 0.5) * 0.025;
-          } else {
+          } else if (i < nCross) {
             var horiz = i % 2 === 0;
             if (horiz) {
               out[i * 3] = (rng() - 0.5) * 0.36;
@@ -1796,6 +1805,22 @@
               out[i * 3 + 1] = 0.58 + (rng() - 0.5) * 0.36;
             }
             out[i * 3 + 2] = (rng() - 0.5) * 0.055;
+          } else {
+            // Kompaktne QDevice quorum-sõlm (teemant) & ühendusniidid klastri all
+            var qSub = i % 6;
+            var tQ = rng();
+            if (qSub < 4) {
+              var qx = (qSub % 2 === 0 ? -1 : 1) * 0.11;
+              var qy = (qSub < 2 ? 1 : -1) * 0.11;
+              out[i * 3] = qx * tQ;
+              out[i * 3 + 1] = -0.36 + qy * (1.0 - tQ);
+              out[i * 3 + 2] = (rng() - 0.5) * 0.03;
+            } else {
+              var sideQ = (qSub === 4 ? -1.0 : 1.0);
+              out[i * 3] = sideQ * (0.11 + tQ * 0.27);
+              out[i * 3 + 1] = -0.36 + (rng() - 0.5) * 0.01;
+              out[i * 3 + 2] = (rng() - 0.5) * 0.02;
+            }
           }
         }
         return out;
@@ -2406,25 +2431,11 @@
           out[i * 3 + 2] = -0.06 + (rng() - 0.5) * 0.015;
         }
 
-        // Ankurpunktid (4 teravat sõlme + tangensjooned + artboard nurgamärgid ja kuldlõike ring)
-        var anchors = [[-0.92, -0.30], [0.92, -0.30], [-0.42, 0.42], [0.42, 0.42]];
+        // Puhas sulepea + Bezier kaar (ILMA väikeste "o" mummudeta!) + roheline #cee49f ring taustal + crop-mark nurgaraamid
         for (i = curveEnd; i < MAIN_COUNT; i++) {
           var subG = i % 10;
-          if (subG < 3) {
-            var an = anchors[i % 4];
-            ang = rng() * Math.PI * 2;
-            var ar = 0.042 + (rng() - 0.5) * 0.008;
-            out[i * 3] = an[0] + Math.cos(ang) * ar;
-            out[i * 3 + 1] = an[1] + Math.sin(ang) * ar;
-            out[i * 3 + 2] = -0.04 + (rng() - 0.5) * 0.02;
-          } else if (subG < 5) {
-            var tH = rng();
-            var sideH = (i % 2 === 0) ? -1 : 1;
-            out[i * 3] = sideH * (0.42 + tH * 0.50);
-            out[i * 3 + 1] = 0.42 - tH * 0.72;
-            out[i * 3 + 2] = -0.06;
-          } else if (subG < 8) {
-            // Kuldlõike / disaini proportsioonirõngas tagaplaanil
+          if (subG < 7) {
+            // Tihedam kuldlõike / disaini ring tagaplaanil (roheline #cee49f)
             var gAng = rng() * Math.PI * 2.0;
             out[i * 3] = Math.cos(gAng) * 0.62;
             out[i * 3 + 1] = Math.sin(gAng) * 0.54;
@@ -2605,10 +2616,11 @@
       }
 
       if (shape === "smart-home") {
-        // Kahevärviline 3D nutikodu: tsüaan viilkatusega maja + korsten + aken + kuldne/oranž keskne HomeOS sõlm & 3 pulseerivat signaalikaart
-        var nHouse = Math.floor(MAIN_COUNT * 0.58);
-        var nHub = Math.floor(MAIN_COUNT * 0.72);
-        var nArcs = Math.floor(MAIN_COUNT * 0.94);
+        // Täiustatud kahevärviline 3D nutikodu: tsüaan viilkatusega maja (ruutaken, korsten, uks) + oranž/kuldne HomeOS kesksõlm, 4 nurgaandurit & 3 pulseerivat Wi-Fi kaare lainet
+        var nHouse = Math.floor(MAIN_COUNT * 0.52);
+        var nDetails = Math.floor(MAIN_COUNT * 0.64);
+        var nHub = Math.floor(MAIN_COUNT * 0.74);
+        var nArcs = Math.floor(MAIN_COUNT * 0.90);
         for (i = 0; i < MAIN_COUNT; i++) {
           if (i < nHouse) {
             var eH = i % 14;
@@ -2623,12 +2635,27 @@
             else if (eH === 11) { out[i * 3] = (rng() > 0.5 ? -hw : hw); out[i * 3 + 1] = yE; out[i * 3 + 2] = -hd + tH * 2 * hd; }
             else if (eH === 12) { out[i * 3] = 0.0; out[i * 3 + 1] = yTop; out[i * 3 + 2] = -hd - 0.04 + tH * (2 * hd + 0.08); }
             else { out[i * 3] = 0.30 + (rng() - 0.5) * 0.10; out[i * 3 + 1] = 0.24 + tH * 0.20; out[i * 3 + 2] = -0.10 + (rng() - 0.5) * 0.10; }
+          } else if (i < nDetails) {
+            // Minimalistlik uks ja jagatud 4-ruuduline nutiaken ees
+            var dSub = i % 6;
+            var tD = rng();
+            if (dSub < 3) {
+              if (dSub === 0) { out[i * 3] = -0.22; out[i * 3 + 1] = -0.44 + tD * 0.28; }
+              else if (dSub === 1) { out[i * 3] = -0.02; out[i * 3 + 1] = -0.44 + tD * 0.28; }
+              else { out[i * 3] = -0.22 + tD * 0.20; out[i * 3 + 1] = -0.16; }
+            } else {
+              var wx = 0.24, wy = -0.18, wr = 0.11;
+              if (dSub === 3) { out[i * 3] = wx - wr + tD * 2 * wr; out[i * 3 + 1] = wy + (rng() > 0.5 ? wr : -wr); }
+              else if (dSub === 4) { out[i * 3] = wx + (rng() > 0.5 ? wr : -wr); out[i * 3 + 1] = wy - wr + tD * 2 * wr; }
+              else { out[i * 3] = wx + (rng() > 0.5 ? (tD - 0.5) * 2 * wr : 0); out[i * 3 + 1] = wy + (rng() > 0.5 ? 0 : (tD - 0.5) * 2 * wr); }
+            }
+            out[i * 3 + 2] = 0.345;
           } else if (i < nHub) {
-            // Kuldne/oranž keskne Zigbee / HomeOS sõlm maja sees
+            // Kuldne/oranž keskne HomeOS rõngas-sõlm maja sees
             var pA = Math.acos(1 - 2 * rng()), pT = rng() * Math.PI * 2.0;
-            var rH = 0.10 * Math.cbrt(rng());
+            var rH = 0.11 * Math.cbrt(rng());
             out[i * 3] = Math.sin(pA) * Math.cos(pT) * rH;
-            out[i * 3 + 1] = -0.10 + Math.cos(pA) * rH;
+            out[i * 3 + 1] = -0.08 + Math.cos(pA) * rH;
             out[i * 3 + 2] = Math.sin(pA) * Math.sin(pT) * rH;
           } else if (i < nArcs) {
             // 3 kuldset/oranži signaalikaart katuse kohal
@@ -2636,16 +2663,18 @@
             var rW = 0.20 + arc * 0.14;
             var aW = Math.PI * 0.22 + rng() * Math.PI * 0.56;
             out[i * 3] = Math.cos(aW) * rW;
-            out[i * 3 + 1] = 0.44 + Math.sin(aW) * rW;
+            out[i * 3 + 1] = 0.46 + Math.sin(aW) * rW;
             out[i * 3 + 2] = (rng() - 0.5) * 0.05;
           } else {
-            // Minimalistlik uks/raam ees
-            var dP = i % 3;
-            var tD = rng();
-            if (dP === 0) { out[i * 3] = -0.14; out[i * 3 + 1] = -0.44 + tD * 0.28; }
-            else if (dP === 1) { out[i * 3] = 0.14; out[i * 3 + 1] = -0.44 + tD * 0.28; }
-            else { out[i * 3] = -0.14 + tD * 0.28; out[i * 3 + 1] = -0.16; }
-            out[i * 3 + 2] = 0.34;
+            // 4 välist kuldset/oranži Zigbee andurisõlme maja külgedel (abs(x) >= 0.68)
+            var sCorner = i % 4;
+            var sxN = (sCorner % 2 === 0 ? -0.84 : 0.84);
+            var syN = (sCorner < 2 ? 0.12 : -0.26);
+            var paN = Math.acos(1 - 2 * rng()), ptN = rng() * Math.PI * 2.0;
+            var rN = 0.055 * Math.cbrt(rng());
+            out[i * 3] = sxN + Math.sin(paN) * Math.cos(ptN) * rN;
+            out[i * 3 + 1] = syN + Math.cos(paN) * rN;
+            out[i * 3 + 2] = Math.sin(paN) * Math.sin(ptN) * rN;
           }
         }
         return out;
@@ -2698,18 +2727,27 @@
               else { out[i * 3] = (se === 2 ? -sw : sw); out[i * 3 + 1] = sh + tM * (mh1 - sh); out[i * 3 + 2] = (rng() > 0.5 ? sd : -sd); }
             }
           } else if (i < nPist) {
-            // 4 liikuvat oranži kolbi + kepsud (rangelt |z| <= 0.115!)
+            // 4 IDENTSET terviklikku oranži kolbi koos kepsudega (ei ole i%4 kokkupõrget!)
             var cIdx = i % 4;
+            var pPart = Math.floor(i / 4) % 5;
             var cxM = -0.54 + cIdx * 0.36;
             var pistonOff = (cIdx === 0 || cIdx === 3) ? 0.06 : -0.06;
-            if (i % 4 === 0) {
+            var angP = rng() * Math.PI * 2.0;
+            if (pPart === 0) {
+              // Keps
               out[i * 3] = cxM + (rng() - 0.5) * 0.032;
-              out[i * 3 + 1] = -0.34 + rng() * (0.18 + pistonOff);
+              out[i * 3 + 1] = -0.34 + rng() * (0.16 + pistonOff);
               out[i * 3 + 2] = (rng() - 0.5) * 0.032;
+            } else if (pPart === 1) {
+              // Kolvikrooni tasapind (üleval)
+              var rTop = Math.sqrt(rng()) * 0.112;
+              out[i * 3] = cxM + Math.cos(angP) * rTop;
+              out[i * 3 + 1] = 0.00 + pistonOff;
+              out[i * 3 + 2] = Math.sin(angP) * rTop;
             } else {
-              var angP = rng() * Math.PI * 2.0;
+              // Terviklik silindriline kolvikest + 2 surverõngast
               out[i * 3] = cxM + Math.cos(angP) * 0.112;
-              out[i * 3 + 1] = -0.10 + pistonOff + (rng() - 0.5) * 0.19;
+              out[i * 3 + 1] = -0.18 + pistonOff + rng() * 0.18;
               out[i * 3 + 2] = Math.sin(angP) * 0.112;
             }
           } else if (i < nCover) {
