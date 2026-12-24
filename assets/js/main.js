@@ -1128,7 +1128,7 @@
         "    p.xz = mat2(cy16, -sy16, sy16, cy16) * p.xz;" +
         "    float cx16 = cos(rX16), sx16 = sin(rX16);" +
         "    p.yz = mat2(cx16, -sx16, sx16, cx16) * p.yz;" +
-        "    float isLedG16 = max(step(0.512, raw.z), step(-0.108, raw.z) * (1.0 - step(-0.04, raw.z)));" +
+        "    float isLedG16 = max(step(0.500, raw.z), step(-0.102, raw.z) * (1.0 - step(-0.04, raw.z)));" +
         "    gOut = isLedG16 * 0.42;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
@@ -1224,7 +1224,7 @@
         "  float isSmartTo = step(13.5, uToMode) * (1.0 - step(14.5, uToMode)) * (1.0 - isBgF);" +
         "  float isSmartTreeW = isSmartTo * step(0.03, aTo.z);" +
         "  float isServerTo = step(15.5, uToMode) * (1.0 - isBgF);" +
-        "  float srvLedMask = isServerTo * max(step(0.512, aTo.z), step(-0.108, aTo.z) * (1.0 - step(-0.04, aTo.z)));" +
+        "  float srvLedMask = isServerTo * max(step(0.500, aTo.z), step(-0.102, aTo.z) * (1.0 - step(-0.04, aTo.z)));" +
         "  float srvLedSeed = fract(sin(floor(aTo.x * 16.0) * 12.9898 + floor(aTo.y * 18.0) * 78.233 + floor(aTo.z * 4.0) * 37.719) * 43758.5453);" +
         "  float srvLedBlink = step(0.35, sin(uTime * (1.8 + srvLedSeed * 4.0) + srvLedSeed * 19.0));" +
         "  float srvLedRed = step(0.58, srvLedSeed) * srvLedBlink;" +
