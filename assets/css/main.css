@@ -7510,19 +7510,20 @@ html, body, .stage-side-inner, .stage-side-body {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
-  margin-bottom: 10px;
+  max-width: 780px;
+  margin: 0 auto 10px;
 }
 
 .shape-choice-btn {
-  padding: 5px 11px;
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  padding: 4px 9px;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   border-radius: 99px;
   border: 1px solid rgba(110, 207, 178, 0.32);
-  background: rgba(10, 14, 14, 0.55);
+  background: rgba(10, 14, 14, 0.58);
   color: rgba(235, 238, 242, 0.78);
   cursor: pointer;
   transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;

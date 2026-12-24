@@ -1438,11 +1438,11 @@
       if (shape === "hospital-ha") return 10.0;
       if (shape === "homelab-core") return 11.0;
       if (shape === "daw-workspace") return 12.0;
-      if (shape === "topology" || shape === "vlan-var-1" || shape === "vlan-var-2" || shape === "vlan-var-3" || shape === "vlan-var-4" || shape === "vlan-var-5" || shape === "vlan-var-6" || shape === "vlan-var-7" || shape === "net-rack-1" || shape === "net-rack-2" || shape === "net-rack-3" || shape === "net-rack-4" || shape === "net-rack-5") return 13.0;
+      if (shape.indexOf("net10-") === 0 || shape === "topology" || shape === "vlan-var-1" || shape === "vlan-var-2" || shape === "vlan-var-3" || shape === "vlan-var-4" || shape === "vlan-var-5" || shape === "vlan-var-6" || shape === "vlan-var-7" || shape === "net-rack-1" || shape === "net-rack-2" || shape === "net-rack-3" || shape === "net-rack-4" || shape === "net-rack-5") return 13.0;
       if (shape === "smart-home") return 14.0;
       if (shape === "graphic-design") return 15.0;
       if (shape === "server-room" || shape === "raid" || shape === "srv-var-1") return 16.0;
-      if (shape === "srv-var-2" || shape === "srv-var-3" || shape === "srv-var-4" || shape === "srv-var-5" || shape === "srv-var-6" || shape === "srv-var-7" || shape === "srv-var-8" || shape === "srv-var-9" || shape === "srv-var-10" || shape === "dc-var-1" || shape === "dc-var-2" || shape === "dc-var-3" || shape === "dc-var-4" || shape === "dc-var-5" || shape === "hw-var-1" || shape === "hw-var-2" || shape === "hw-var-3" || shape === "hw-var-4" || shape === "hw-var-5") return 17.0;
+      if (shape.indexOf("hw10-") === 0 || shape === "srv-var-2" || shape === "srv-var-3" || shape === "srv-var-4" || shape === "srv-var-5" || shape === "srv-var-6" || shape === "srv-var-7" || shape === "srv-var-8" || shape === "srv-var-9" || shape === "srv-var-10" || shape === "dc-var-1" || shape === "dc-var-2" || shape === "dc-var-3" || shape === "dc-var-4" || shape === "dc-var-5" || shape === "hw-var-1" || shape === "hw-var-2" || shape === "hw-var-3" || shape === "hw-var-4" || shape === "hw-var-5") return 17.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
       if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "linux-var-1" || shape === "linux-var-2" || shape === "linux-var-3" || shape === "ha-var-1" || shape === "ha-var-2" || shape === "ha-var-3" || shape === "homelab-stack") return 1.0;
@@ -1538,6 +1538,445 @@
             out[i * 3] = (rng() - 0.5) * 0.022;
             out[i * 3 + 1] = rng() * 0.54 - 0.14;
             out[i * 3 + 2] = (rng() - 0.5) * 0.022;
+          }
+        }
+        return out;
+      }
+
+      function putBoxEdge(outArr, idx, cx, cy, cz, hw, hh, hd, eCode, tVal) {
+        var e = eCode % 12;
+        if (e < 4) { outArr[idx * 3] = cx - hw + tVal * 2 * hw; outArr[idx * 3 + 1] = cy + (e < 2 ? hh : -hh); outArr[idx * 3 + 2] = cz + (e % 2 === 0 ? hd : -hd); }
+        else if (e < 8) { outArr[idx * 3] = cx + (e % 2 === 0 ? -hw : hw); outArr[idx * 3 + 1] = cy - hh + tVal * 2 * hh; outArr[idx * 3 + 2] = cz + (e < 6 ? hd : -hd); }
+        else { outArr[idx * 3] = cx + (e % 2 === 0 ? -hw : hw); outArr[idx * 3 + 1] = cy + (e < 10 ? hh : -hh); outArr[idx * 3 + 2] = cz - hd + tVal * 2 * hd; }
+      }
+
+      if (shape.indexOf("hw10-") === 0) {
+        // 10 uut Majutuskeskkonna riistvara 3D kujundit (RAID, Zabbix, PDU, RAM, NVMe, Jahutus, UPS, iSCSI, HDD, Cockpit)
+        var hwId = parseInt(shape.slice(5), 10) || 1;
+        for (i = 0; i < MAIN_COUNT; i++) {
+          var th = rng();
+          if (hwId === 1) {
+            // 1 · RAID 1 Peegeldus: 2 sümmeetrilist 3.5" kõvaketast + ketta rõngad + lugemispead + keskne peegeldussild
+            if (i < MAIN_COUNT * 0.44) {
+              var sdx = (i % 2 === 0 ? -0.46 : 0.46);
+              putBoxEdge(out, i, sdx, 0.0, 0.0, 0.28, 0.38, 0.10, Math.floor(i / 2), th);
+            } else if (i < MAIN_COUNT * 0.78) {
+              var pdx = (i % 2 === 0 ? -0.46 : 0.46);
+              var pa = th * Math.PI * 2.0;
+              var pr = (Math.floor(i / 2) % 3 === 0 ? 0.06 : (Math.floor(i / 2) % 3 === 1 ? 0.14 : 0.21));
+              out[i * 3] = pdx + Math.cos(pa) * pr; out[i * 3 + 1] = 0.06 + Math.sin(pa) * pr; out[i * 3 + 2] = 0.205;
+            } else if (i < MAIN_COUNT * 0.90) {
+              var bRow = (i % 3 - 1) * 0.12;
+              out[i * 3] = -0.18 + th * 0.36; out[i * 3 + 1] = bRow; out[i * 3 + 2] = -0.19;
+            } else {
+              var lx = (i % 2 === 0 ? -0.46 : 0.46) + (Math.floor(i / 2) % 2 === 0 ? -0.14 : 0.14);
+              out[i * 3] = lx + (rng() - 0.5) * 0.016; out[i * 3 + 1] = -0.32 + (rng() - 0.5) * 0.012; out[i * 3 + 2] = 0.242;
+            }
+          } else if (hwId === 2) {
+            // 2 · Zabbix Monitooring: lai kõver NOC ekraan + 3 telemeetria graafikut + tulpdiagramm + häire LED-id
+            if (i < MAIN_COUNT * 0.30) {
+              putBoxEdge(out, i, 0.0, 0.02, 0.0, 0.80, 0.46, 0.06, i, th);
+            } else if (i < MAIN_COUNT * 0.68) {
+              var gr = i % 3;
+              var gx = -0.72 + th * 1.44;
+              var gy = (gr - 1) * 0.22 + Math.sin(th * 14.0 + gr * 2.1) * 0.055 + Math.cos(th * 27.0) * 0.02;
+              out[i * 3] = gx; out[i * 3 + 1] = gy + 0.04; out[i * 3 + 2] = (gr === 1 ? 0.205 : 0.08);
+            } else if (i < MAIN_COUNT * 0.89) {
+              var bc = i % 10;
+              var bh = 0.08 + ((bc * 37) % 10) * 0.022;
+              out[i * 3] = -0.64 + bc * 0.14 + (rng() - 0.5) * 0.03; out[i * 3 + 1] = -0.38 + th * bh; out[i * 3 + 2] = -0.19;
+            } else {
+              var al = i % 6;
+              out[i * 3] = -0.60 + al * 0.24 + (rng() - 0.5) * 0.016; out[i * 3 + 1] = 0.42 + (rng() - 0.5) * 0.012; out[i * 3 + 2] = 0.242;
+            }
+          } else if (hwId === 3) {
+            // 3 · Avatud 4-Post Rack + Dual PDU: 8 õhukest 1U serverit + 2 tagumist vaseoranži PDU-latti
+            if (i < MAIN_COUNT * 0.30) {
+              putBoxEdge(out, i, 0.0, 0.0, 0.0, 0.44, 0.56, 0.19, i, th);
+            } else if (i < MAIN_COUNT * 0.72) {
+              var u8 = i % 8;
+              var uy8 = -0.46 + (u8 / 7.0) * 0.92;
+              out[i * 3] = (th - 0.5) * 0.84; out[i * 3 + 1] = uy8 + (rng() - 0.5) * 0.008; out[i * 3 + 2] = (Math.floor(i / 8) % 2 === 0 ? 0.19 : 0.205);
+            } else if (i < MAIN_COUNT * 0.88) {
+              out[i * 3] = (i % 2 === 0 ? -0.36 : 0.36); out[i * 3 + 1] = -0.52 + th * 1.04; out[i * 3 + 2] = -0.19;
+            } else {
+              var l8 = i % 8;
+              out[i * 3] = 0.34 + (Math.floor(i / 8) % 2 === 0 ? 0.0 : -0.05) + (rng() - 0.5) * 0.014;
+              out[i * 3 + 1] = -0.46 + (l8 / 7.0) * 0.92 + 0.02; out[i * 3 + 2] = 0.242;
+            }
+          } else if (hwId === 4) {
+            // 4 · 8× DDR5 ECC RAM Pank: 8 püstist mälumoodulit radiaatorite ja kontaktklemmidega
+            if (i < MAIN_COUNT * 0.76) {
+              var rm = i % 8;
+              var rmx = -0.63 + rm * 0.18;
+              putBoxEdge(out, i, rmx, 0.04, 0.0, 0.042, 0.44, 0.14, Math.floor(i / 8), th);
+            } else if (i < MAIN_COUNT * 0.90) {
+              var rm2 = i % 8;
+              out[i * 3] = -0.63 + rm2 * 0.18 + (rng() - 0.5) * 0.03; out[i * 3 + 1] = -0.44 + th * 0.06; out[i * 3 + 2] = -0.19;
+            } else {
+              var rm3 = i % 8;
+              out[i * 3] = -0.63 + rm3 * 0.18 + (rng() - 0.5) * 0.014; out[i * 3 + 1] = 0.46 + (rng() - 0.5) * 0.014; out[i * 3 + 2] = 0.242;
+            }
+          } else if (hwId === 5) {
+            // 5 · 4× NVMe M.2 PCIe Massiiv: kandekaart + 4 paralleelset NVMe SSD-d + vaseoranžid termopadjad
+            if (i < MAIN_COUNT * 0.32) {
+              putBoxEdge(out, i, 0.0, 0.0, 0.0, 0.76, 0.36, 0.05, i, th);
+            } else if (i < MAIN_COUNT * 0.76) {
+              var nv = i % 4;
+              var nvy = -0.24 + nv * 0.16;
+              putBoxEdge(out, i, -0.04, nvy, 0.08, 0.56, 0.052, 0.03, Math.floor(i / 4), th);
+            } else if (i < MAIN_COUNT * 0.89) {
+              var nv2 = i % 4;
+              out[i * 3] = -0.48 + th * 0.88; out[i * 3 + 1] = -0.24 + nv2 * 0.16; out[i * 3 + 2] = -0.19;
+            } else {
+              var nv3 = i % 4;
+              out[i * 3] = 0.62 + (rng() - 0.5) * 0.016; out[i * 3 + 1] = -0.24 + nv3 * 0.16 + (rng() - 0.5) * 0.014; out[i * 3 + 2] = 0.242;
+            }
+          } else if (hwId === 6) {
+            // 6 · Dual-Tower CPU Jahuti: tihedad alumiiniumribid + vaseoranžid soojustorud + valge keskmine ventilaator
+            if (i < MAIN_COUNT * 0.52) {
+              var tw = (i % 2 === 0 ? -0.34 : 0.34);
+              var fn = Math.floor(rng() * 14);
+              out[i * 3] = tw + (th - 0.5) * 0.38; out[i * 3 + 1] = -0.38 + (fn / 13.0) * 0.78; out[i * 3 + 2] = (rng() - 0.5) * 0.28;
+            } else if (i < MAIN_COUNT * 0.74) {
+              var fa6 = th * Math.PI * 2.0;
+              var fr6 = (i % 3 === 0 ? 0.06 : 0.22);
+              out[i * 3] = Math.cos(fa6) * fr6; out[i * 3 + 1] = Math.sin(fa6) * fr6; out[i * 3 + 2] = 0.205;
+            } else if (i < MAIN_COUNT * 0.90) {
+              var hp = i % 4;
+              out[i * 3] = -0.44 + th * 0.88; out[i * 3 + 1] = -0.46 + Math.abs(th - 0.5) * 0.18 + hp * 0.025; out[i * 3 + 2] = -0.19;
+            } else {
+              out[i * 3] = (i % 2 === 0 ? -0.34 : 0.34) + (rng() - 0.5) * 0.03; out[i * 3 + 1] = 0.42; out[i * 3 + 2] = 0.242;
+            }
+          } else if (hwId === 7) {
+            // 7 · Rackmount UPS & Siinuslaine: 2U korpus + valge siinuslaine ekraan + 2 vaseoranži akupanka
+            if (i < MAIN_COUNT * 0.36) {
+              putBoxEdge(out, i, 0.0, 0.0, 0.0, 0.76, 0.26, 0.18, i, th);
+            } else if (i < MAIN_COUNT * 0.66) {
+              var sx7 = -0.48 + th * 0.96;
+              out[i * 3] = sx7; out[i * 3 + 1] = Math.sin(th * Math.PI * 4.0) * 0.14; out[i * 3 + 2] = 0.205;
+            } else if (i < MAIN_COUNT * 0.88) {
+              var bx7 = (i % 2 === 0 ? -0.44 : 0.44);
+              putBoxEdge(out, i, bx7, 0.0, -0.19, 0.24, 0.18, 0.01, Math.floor(i / 2), th);
+            } else {
+              var l7 = i % 6;
+              out[i * 3] = 0.54 + (l7 % 2) * 0.08 + (rng() - 0.5) * 0.014; out[i * 3 + 1] = -0.14 + Math.floor(l7 / 2) * 0.14; out[i * 3 + 2] = 0.242;
+            }
+          } else if (hwId === 8) {
+            // 8 · 4-Bay iSCSI SAN Torn: vertikaalne salvestustorn 4 hot-swap sahtliga + OLED riba
+            if (i < MAIN_COUNT * 0.34) {
+              putBoxEdge(out, i, 0.0, 0.0, 0.0, 0.48, 0.46, 0.19, i, th);
+            } else if (i < MAIN_COUNT * 0.76) {
+              var bay8 = i % 4;
+              var bx8 = -0.315 + bay8 * 0.21;
+              putBoxEdge(out, i, bx8, -0.05, 0.14, 0.08, 0.34, 0.04, Math.floor(i / 4), th);
+            } else if (i < MAIN_COUNT * 0.88) {
+              out[i * 3] = -0.38 + th * 0.76; out[i * 3 + 1] = 0.36 + (rng() - 0.5) * 0.04; out[i * 3 + 2] = 0.205;
+            } else {
+              var l8b = i % 4;
+              out[i * 3] = -0.315 + l8b * 0.21 + (rng() - 0.5) * 0.015; out[i * 3 + 1] = -0.36; out[i * 3 + 2] = 0.242;
+            }
+          } else if (hwId === 9) {
+            // 9 · Avatud Enterprise Kõvaketas: korpus + suur mitmerajaline valge ketas + vaseoranž lugemispea õlg
+            if (i < MAIN_COUNT * 0.34) {
+              putBoxEdge(out, i, 0.0, 0.0, 0.0, 0.44, 0.56, 0.09, i, th);
+            } else if (i < MAIN_COUNT * 0.74) {
+              var ha9 = th * Math.PI * 2.0;
+              var hr9 = [0.07, 0.16, 0.25, 0.34][i % 4];
+              out[i * 3] = Math.cos(ha9) * hr9; out[i * 3 + 1] = 0.12 + Math.sin(ha9) * hr9; out[i * 3 + 2] = 0.205;
+            } else if (i < MAIN_COUNT * 0.90) {
+              out[i * 3] = -0.26 + th * 0.28; out[i * 3 + 1] = -0.40 + th * 0.44; out[i * 3 + 2] = -0.19;
+            } else {
+              out[i * 3] = 0.28 + (i % 2) * 0.06 + (rng() - 0.5) * 0.014; out[i * 3 + 1] = -0.46; out[i * 3 + 2] = 0.242;
+            }
+          } else {
+            // 10 · Cockpit Kaughaldus: serveriblade all + kaldus veebiterminali aken & mõõdikud ülal
+            if (i < MAIN_COUNT * 0.36) {
+              putBoxEdge(out, i, 0.0, -0.32, 0.0, 0.68, 0.14, 0.18, i, th);
+            } else if (i < MAIN_COUNT * 0.74) {
+              putBoxEdge(out, i, 0.0, 0.22, 0.04, 0.62, 0.30, 0.02, i, th);
+            } else if (i < MAIN_COUNT * 0.89) {
+              var g10 = i % 3;
+              var a10 = th * Math.PI * 1.5 - 0.4;
+              out[i * 3] = -0.36 + g10 * 0.36 + Math.cos(a10) * 0.11; out[i * 3 + 1] = 0.22 + Math.sin(a10) * 0.11; out[i * 3 + 2] = 0.205;
+            } else {
+              var l10 = i % 6;
+              out[i * 3] = -0.50 + l10 * 0.20; out[i * 3 + 1] = -0.32; out[i * 3 + 2] = 0.242;
+            }
+          }
+        }
+        return out;
+      }
+
+      if (shape.indexOf("net10-") === 0) {
+        // 10 uut Arvutivõrgud & LAN 3D kujutist (RJ45, 3-Switch kolmnurk, OSI-7, DNS puu, VPN tunnel, Wi-Fi AP, IPv4 kuubid, Fiiber, MikroTik, BGP ring)
+        var netId = parseInt(shape.slice(6), 10) || 1;
+        for (i = 0; i < MAIN_COUNT; i++) {
+          var tn = rng();
+          if (netId === 1) {
+            // 1 · RJ45 Pistik (3D makro): astmeline korpus + lukustusklamber + 8 kontakti + Cat6 kaabel
+            if (i < MAIN_COUNT * 0.46) {
+              putBoxEdge(out, i, -0.10, 0.0, 0.0, 0.36, 0.20, 0.18, i, tn);
+            } else if (i < MAIN_COUNT * 0.64) {
+              // Lukustusklamber üleval
+              out[i * 3] = -0.36 + tn * 0.56; out[i * 3 + 1] = 0.20 + tn * 0.14; out[i * 3 + 2] = (rng() - 0.5) * 0.16;
+            } else if (i < MAIN_COUNT * 0.80) {
+              var pn1 = i % 8;
+              out[i * 3] = -0.46 + tn * 0.18; out[i * 3 + 1] = -0.14 + (pn1 / 7.0) * 0.28; out[i * 3 + 2] = 0.242;
+            } else {
+              var ca1 = tn * Math.PI * 2.0;
+              out[i * 3] = 0.26 + rng() * 0.56; out[i * 3 + 1] = Math.cos(ca1) * 0.095; out[i * 3 + 2] = Math.sin(ca1) * 0.095;
+            }
+          } else if (netId === 2) {
+            // 2 · 3-Switchi VLAN Kolmnurk (STP/Trunk topoloogia)
+            var triPts = [[0.0, 0.40, 0.0], [-0.56, -0.32, 0.0], [0.56, -0.32, 0.0]];
+            if (i < MAIN_COUNT * 0.60) {
+              var sp2 = triPts[i % 3];
+              putBoxEdge(out, i, sp2[0], sp2[1], sp2[2], 0.24, 0.08, 0.14, Math.floor(i / 3), tn);
+            } else if (i < MAIN_COUNT * 0.88) {
+              var lk2 = i % 3;
+              var pA2 = triPts[lk2], pB2 = triPts[(lk2 + 1) % 3];
+              var off2 = (Math.floor(i / 3) % 2 === 0 ? 0.025 : -0.025);
+              out[i * 3] = pA2[0] + (pB2[0] - pA2[0]) * tn; out[i * 3 + 1] = pA2[1] + (pB2[1] - pA2[1]) * tn + off2; out[i * 3 + 2] = 0.0;
+            } else {
+              var sp2l = triPts[i % 3];
+              out[i * 3] = sp2l[0] + (rng() - 0.5) * 0.34; out[i * 3 + 1] = sp2l[1]; out[i * 3 + 2] = 0.242;
+            }
+          } else if (netId === 3) {
+            // 3 · OSI 7-Kihi Torn: 7 hõljuvat isomeetrilist kihti + keskne andmekiir
+            if (i < MAIN_COUNT * 0.84) {
+              var ly3 = i % 7;
+              var py3 = -0.48 + (ly3 / 6.0) * 0.96;
+              var pw3 = 0.52 - ly3 * 0.02;
+              var pd3 = 0.30 - ly3 * 0.01;
+              var pe3 = Math.floor(i / 7) % 4;
+              var u3n = (tn - 0.5) * 2.0;
+              out[i * 3] = (pe3 < 2 ? u3n * pw3 : (pe3 === 2 ? -pw3 : pw3));
+              out[i * 3 + 1] = py3;
+              out[i * 3 + 2] = (pe3 >= 2 ? u3n * pd3 : (pe3 === 0 ? pd3 : -pd3));
+            } else {
+              out[i * 3] = (rng() - 0.5) * 0.03; out[i * 3 + 1] = -0.52 + tn * 1.04; out[i * 3 + 2] = (rng() - 0.5) * 0.03;
+            }
+          } else if (netId === 4) {
+            // 4 · DNS Hierarhiapuu: Root (.) -> 3 TLD -> 9 autoritatiivset serverit
+            var tlds = [[-0.48, 0.04, 0.0], [0.0, 0.04, 0.14], [0.48, 0.04, -0.14]];
+            var leafs = [];
+            for (var ti4 = 0; ti4 < 3; ti4++) {
+              for (var lj4 = -1; lj4 <= 1; lj4++) leafs.push([tlds[ti4][0] + lj4 * 0.19, -0.40, tlds[ti4][2] + lj4 * 0.08, ti4]);
+            }
+            var phi4 = Math.acos(1 - 2 * rng()), th4 = rng() * Math.PI * 2.0;
+            if (i < MAIN_COUNT * 0.16) {
+              var r4 = 0.11 * Math.cbrt(rng());
+              out[i * 3] = Math.sin(phi4) * Math.cos(th4) * r4; out[i * 3 + 1] = 0.44 + Math.cos(phi4) * r4; out[i * 3 + 2] = Math.sin(phi4) * Math.sin(th4) * r4;
+            } else if (i < MAIN_COUNT * 0.34) {
+              var tp4 = tlds[i % 3]; var rt4 = 0.075 * Math.cbrt(rng());
+              out[i * 3] = tp4[0] + Math.sin(phi4) * Math.cos(th4) * rt4; out[i * 3 + 1] = tp4[1] + Math.cos(phi4) * rt4; out[i * 3 + 2] = tp4[2] + Math.sin(phi4) * Math.sin(th4) * rt4;
+            } else if (i < MAIN_COUNT * 0.58) {
+              var lf4 = leafs[i % 9]; var rl4 = 0.048 * Math.cbrt(rng());
+              out[i * 3] = lf4[0] + Math.sin(phi4) * Math.cos(th4) * rl4; out[i * 3 + 1] = lf4[1] + Math.cos(phi4) * rl4; out[i * 3 + 2] = lf4[2] + Math.sin(phi4) * Math.sin(th4) * rl4;
+            } else if (i < MAIN_COUNT * 0.76) {
+              var tp4l = tlds[i % 3];
+              out[i * 3] = tp4l[0] * tn; out[i * 3 + 1] = 0.44 + (tp4l[1] - 0.44) * tn; out[i * 3 + 2] = tp4l[2] * tn;
+            } else {
+              var lf4l = leafs[i % 9]; var par4 = tlds[lf4l[3]];
+              out[i * 3] = par4[0] + (lf4l[0] - par4[0]) * tn; out[i * 3 + 1] = par4[1] + (lf4l[1] - par4[1]) * tn; out[i * 3 + 2] = par4[2] + (lf4l[2] - par4[2]) * tn;
+            }
+          } else if (netId === 5) {
+            // 5 · VPN Krüptotunnel: horisontaalne 3D silindertunnel + spiraalrõngad + sirge keskne andmekiir
+            if (i < MAIN_COUNT * 0.64) {
+              var rIdx5 = i % 9;
+              var ang5 = tn * Math.PI * 2.0;
+              out[i * 3] = -0.76 + (rIdx5 / 8.0) * 1.52; out[i * 3 + 1] = Math.cos(ang5) * 0.34; out[i * 3 + 2] = Math.sin(ang5) * 0.34;
+            } else if (i < MAIN_COUNT * 0.84) {
+              var ang5s = tn * Math.PI * 8.0;
+              out[i * 3] = -0.76 + tn * 1.52; out[i * 3 + 1] = Math.cos(ang5s) * 0.36; out[i * 3 + 2] = Math.sin(ang5s) * 0.36;
+            } else {
+              out[i * 3] = -0.82 + tn * 1.64; out[i * 3 + 1] = (rng() - 0.5) * 0.04; out[i * 3 + 2] = (rng() - 0.5) * 0.04;
+            }
+          } else if (netId === 6) {
+            // 6 · Wi-Fi Access Point (Ubiquiti/Enterprise ketas-AP + 3 kiirgavat RF-lainekuplit)
+            var a6 = tn * Math.PI * 2.0;
+            if (i < MAIN_COUNT * 0.46) {
+              var rad6 = (i % 3 === 0 ? 0.46 : (i % 3 === 1 ? 0.22 : 0.46 * Math.sqrt(rng())));
+              out[i * 3] = Math.cos(a6) * rad6; out[i * 3 + 1] = 0.22 + (rng() - 0.5) * 0.055; out[i * 3 + 2] = Math.sin(a6) * rad6;
+            } else {
+              var wv6 = i % 3;
+              var wr6 = 0.28 + wv6 * 0.22;
+              out[i * 3] = Math.cos(a6) * wr6; out[i * 3 + 1] = -0.02 - wv6 * 0.16; out[i * 3 + 2] = Math.sin(a6) * wr6;
+            }
+          } else if (netId === 7) {
+            // 7 · IPv4 Alamvõrgu Kuubid (2x2x2 segmenteeritud /24 kuubimaatriks)
+            var cIdx7 = i % 8;
+            var cx7 = ((cIdx7 & 1) ? 0.30 : -0.30);
+            var cy7 = ((cIdx7 & 2) ? 0.30 : -0.30);
+            var cz7 = ((cIdx7 & 4) ? 0.24 : -0.24);
+            putBoxEdge(out, i, cx7, cy7, cz7, 0.18, 0.18, 0.14, Math.floor(i / 8), tn);
+          } else if (netId === 8) {
+            // 8 · Fiiberoptika Kimbud: SFP+ moodul vasakul -> 6 kaarduvat kiudoptilist valguskaablit
+            if (i < MAIN_COUNT * 0.28) {
+              putBoxEdge(out, i, -0.58, 0.0, 0.0, 0.22, 0.12, 0.12, i, tn);
+            } else {
+              var st8 = i % 6;
+              var ang8 = (st8 - 2.5) * 0.24;
+              var x8 = -0.36 + tn * 1.18;
+              out[i * 3] = x8;
+              out[i * 3 + 1] = Math.sin(tn * Math.PI * 1.2 + st8) * 0.10 + tn * ang8 * 0.72;
+              out[i * 3 + 2] = Math.cos(tn * Math.PI + st8) * 0.16;
+            }
+          } else if (netId === 9) {
+            // 9 · MikroTik / Enterprise Ruuter 4 Antenniga + esipaneeli pordid & LED-id
+            if (i < MAIN_COUNT * 0.44) {
+              putBoxEdge(out, i, 0.0, -0.22, 0.0, 0.62, 0.12, 0.22, i, tn);
+            } else if (i < MAIN_COUNT * 0.78) {
+              var ant = i % 4;
+              var ax9 = -0.45 + ant * 0.30;
+              var tilt9 = (ant < 2 ? -0.14 : 0.14);
+              out[i * 3] = ax9 + tn * tilt9; out[i * 3 + 1] = -0.10 + tn * 0.56; out[i * 3 + 2] = -0.16;
+            } else {
+              var lp9 = i % 8;
+              out[i * 3] = -0.44 + lp9 * 0.125 + (rng() - 0.5) * 0.015; out[i * 3 + 1] = -0.22; out[i * 3 + 2] = 0.242;
+            }
+          } else {
+            // 10 · BGP / Metro Ethernet Ring (8-sõlmeline redundantne fiiberrõngas + sisemised ristlingid)
+            var rPts10 = [];
+            for (var k10 = 0; k10 < 8; k10++) {
+              var a10n = (k10 / 8.0) * Math.PI * 2.0;
+              rPts10.push([Math.cos(a10n) * 0.64, Math.sin(a10n) * 0.46, Math.sin(a10n * 2.0) * 0.12]);
+            }
+            if (i < MAIN_COUNT * 0.42) {
+              var np10 = rPts10[i % 8];
+              var p10 = Math.acos(1 - 2 * rng()), q10 = rng() * Math.PI * 2.0, rr10 = 0.068 * Math.cbrt(rng());
+              out[i * 3] = np10[0] + Math.sin(p10) * Math.cos(q10) * rr10;
+              out[i * 3 + 1] = np10[1] + Math.cos(p10) * rr10;
+              out[i * 3 + 2] = np10[2] + Math.sin(p10) * Math.sin(q10) * rr10;
+            } else if (i < MAIN_COUNT * 0.80) {
+              var a10e = rPts10[i % 8], b10e = rPts10[(i + 1) % 8];
+              out[i * 3] = a10e[0] + (b10e[0] - a10e[0]) * tn; out[i * 3 + 1] = a10e[1] + (b10e[1] - a10e[1]) * tn; out[i * 3 + 2] = a10e[2] + (b10e[2] - a10e[2]) * tn;
+            } else {
+              var c10 = i % 4;
+              var ca10 = rPts10[c10], cb10 = rPts10[c10 + 4];
+              out[i * 3] = ca10[0] + (cb10[0] - ca10[0]) * tn; out[i * 3 + 1] = ca10[1] + (cb10[1] - ca10[1]) * tn; out[i * 3 + 2] = ca10[2] + (cb10[2] - ca10[2]) * tn;
+            }
+          }
+        }
+        return out;
+      }
+
+      if (shape.indexOf("dw10-") === 0) {
+        // 10 uut Docker & WebGL Portfoolio 3D kujutist
+        var dwId = parseInt(shape.slice(5), 10) || 1;
+        for (i = 0; i < MAIN_COUNT; i++) {
+          var td = rng();
+          if (dwId === 1) {
+            // 1 · Docker Vaal & 6 Konteinerit
+            var boxes1 = [[-0.28, 0.14], [-0.08, 0.14], [0.12, 0.14], [-0.18, 0.30], [0.02, 0.30], [0.22, 0.30]];
+            if (i < MAIN_COUNT * 0.48) {
+              var bx1 = boxes1[i % 6];
+              putBoxEdge(out, i, bx1[0], bx1[1], 0.0, 0.085, 0.07, 0.10, Math.floor(i / 6), td);
+            } else if (i < MAIN_COUNT * 0.86) {
+              // Vaala kere + saba
+              var wx1 = -0.62 + td * 1.24;
+              var belly = -0.06 - Math.sin(td * Math.PI) * 0.34;
+              var topW = (td < 0.78) ? 0.02 : (0.02 + (td - 0.78) * 1.15);
+              out[i * 3] = wx1;
+              out[i * 3 + 1] = (i % 3 === 0 ? topW : (i % 3 === 1 ? belly : belly + rng() * (topW - belly)));
+              out[i * 3 + 2] = (rng() - 0.5) * 0.24 * Math.sin(td * Math.PI);
+            } else {
+              out[i * 3] = -0.80 + td * 1.60; out[i * 3 + 1] = -0.44 + Math.sin(td * Math.PI * 5.0) * 0.04; out[i * 3 + 2] = (rng() - 0.5) * 0.12;
+            }
+          } else if (dwId === 2) {
+            // 2 · Docker Compose Konteinerite Virn (5 blokeeruvat merekonteinerit)
+            var cStack = [[-0.38, -0.22, 0.0], [0.38, -0.22, 0.0], [0.0, 0.04, 0.06], [-0.28, 0.30, -0.04], [0.28, 0.30, 0.04]];
+            var cs2 = cStack[i % 5];
+            putBoxEdge(out, i, cs2[0], cs2[1], cs2[2], 0.30, 0.11, 0.15, Math.floor(i / 5), td);
+          } else if (dwId === 3) {
+            // 3 · WebGL Geodeetiline Ikosaeedri Sfäär + sisemine tuum
+            var phi3 = (1 + Math.sqrt(5)) / 2;
+            var iv3 = [[-1,phi3,0],[1,phi3,0],[-1,-phi3,0],[1,-phi3,0],[0,-1,phi3],[0,1,phi3],[0,-1,-phi3],[0,1,-phi3],[phi3,0,-1],[phi3,0,1],[-phi3,0,-1],[-phi3,0,1]];
+            var ie3 = [[0,1],[0,5],[0,7],[0,10],[0,11],[1,5],[1,7],[1,8],[1,9],[2,3],[2,4],[2,6],[2,10],[2,11],[3,4],[3,6],[3,8],[3,9],[4,5],[4,9],[4,11],[5,9],[5,11],[6,7],[6,8],[6,10],[7,8],[7,10],[8,9],[10,11]];
+            var ed3 = ie3[i % ie3.length];
+            var sc3 = (i % 4 === 0 ? 0.18 : 0.34);
+            out[i * 3] = (iv3[ed3[0]][0] + (iv3[ed3[1]][0] - iv3[ed3[0]][0]) * td) * sc3;
+            out[i * 3 + 1] = (iv3[ed3[0]][1] + (iv3[ed3[1]][1] - iv3[ed3[0]][1]) * td) * sc3;
+            out[i * 3 + 2] = (iv3[ed3[0]][2] + (iv3[ed3[1]][2] - iv3[ed3[0]][2]) * td) * sc3;
+          } else if (dwId === 4) {
+            // 4 · Brauseri Aken & 3D WebGL Kera esile kerkimas
+            if (i < MAIN_COUNT * 0.48) {
+              putBoxEdge(out, i, 0.0, 0.0, -0.06, 0.74, 0.48, 0.03, i, td);
+            } else if (i < MAIN_COUNT * 0.58) {
+              out[i * 3] = -0.74 + td * 1.48; out[i * 3 + 1] = 0.34; out[i * 3 + 2] = -0.03;
+            } else {
+              var p4 = Math.acos(1 - 2 * rng()), q4 = rng() * Math.PI * 2.0, r4d = 0.28;
+              out[i * 3] = Math.sin(p4) * Math.cos(q4) * r4d; out[i * 3 + 1] = -0.05 + Math.cos(p4) * r4d; out[i * 3 + 2] = 0.16 + Math.sin(p4) * Math.sin(q4) * r4d;
+            }
+          } else if (dwId === 5) {
+            // 5 · Torus-sõlm (Trefoil GLSL Shader Knot)
+            var t5d = td * Math.PI * 2.0;
+            var tubeA = rng() * Math.PI * 2.0;
+            var tubeR = 0.085;
+            var kx = Math.sin(t5d) + 2.0 * Math.sin(2.0 * t5d);
+            var ky = Math.cos(t5d) - 2.0 * Math.cos(2.0 * t5d);
+            var kz = -Math.sin(3.0 * t5d);
+            out[i * 3] = kx * 0.22 + Math.cos(tubeA) * tubeR;
+            out[i * 3 + 1] = ky * 0.22 + Math.sin(tubeA) * tubeR;
+            out[i * 3 + 2] = kz * 0.24 + Math.cos(tubeA + t5d) * tubeR * 0.7;
+          } else if (dwId === 6) {
+            // 6 · 4-Kihiline Veebi-Stack (HTML/CSS -> WebGL -> Docker -> GitHub Pages)
+            var ly6 = i % 4;
+            var py6 = -0.39 + ly6 * 0.26;
+            var pe6 = Math.floor(i / 4) % 8;
+            var u6d = (td - 0.5) * 2.0;
+            if (pe6 < 4) {
+              out[i * 3] = (pe6 < 2 ? u6d * 0.56 : (pe6 === 2 ? -0.56 : 0.56));
+              out[i * 3 + 2] = (pe6 >= 2 ? u6d * 0.36 : (pe6 === 0 ? 0.36 : -0.36));
+            } else {
+              out[i * 3] = (Math.floor(rng() * 5) - 2) * 0.22; out[i * 3 + 2] = u6d * 0.36;
+            }
+            out[i * 3 + 1] = py6;
+          } else if (dwId === 7) {
+            // 7 · Topelt-kristall + kaldus orbiidirõngas
+            var ov7 = [[0,0.68,0],[0,-0.68,0],[0.52,0,0],[-0.52,0,0],[0,0,0.52],[0,0,-0.52]];
+            var oe7 = [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
+            if (i < MAIN_COUNT * 0.72) {
+              var ed7 = oe7[i % oe7.length];
+              var s7 = (i % 3 === 0 ? 0.52 : 1.0);
+              out[i * 3] = (ov7[ed7[0]][0] + (ov7[ed7[1]][0] - ov7[ed7[0]][0]) * td) * s7;
+              out[i * 3 + 1] = (ov7[ed7[0]][1] + (ov7[ed7[1]][1] - ov7[ed7[0]][1]) * td) * s7;
+              out[i * 3 + 2] = (ov7[ed7[0]][2] + (ov7[ed7[1]][2] - ov7[ed7[0]][2]) * td) * s7;
+            } else {
+              var a7 = td * Math.PI * 2.0;
+              out[i * 3] = Math.cos(a7) * 0.76; out[i * 3 + 1] = Math.sin(a7) * 0.28; out[i * 3 + 2] = Math.sin(a7) * 0.70;
+            }
+          } else if (dwId === 8) {
+            // 8 · 3D Möbiuse Lint (GLSL matemaatiline skulptuur)
+            var u8d = td * Math.PI * 2.0;
+            var v8d = (rng() - 0.5) * 0.42;
+            var rm8 = 0.56 + v8d * Math.cos(u8d * 0.5);
+            out[i * 3] = rm8 * Math.cos(u8d);
+            out[i * 3 + 1] = v8d * Math.sin(u8d * 0.5) * 1.45;
+            out[i * 3 + 2] = rm8 * Math.sin(u8d);
+          } else if (dwId === 9) {
+            // 9 · Konteinerlaev (3D kere + 8 konteineriplokki + kaptenisild)
+            if (i < MAIN_COUNT * 0.36) {
+              var sx9 = -0.78 + td * 1.56;
+              var hullW = (1.0 - Math.pow(Math.abs(td - 0.5) * 1.7, 2.0)) * 0.24;
+              var hy9 = (i % 2 === 0 ? -0.14 : -0.34);
+              out[i * 3] = sx9; out[i * 3 + 1] = hy9; out[i * 3 + 2] = (Math.floor(i / 2) % 2 === 0 ? hullW : -hullW);
+            } else if (i < MAIN_COUNT * 0.82) {
+              var ci9 = i % 8;
+              var cx9 = -0.38 + (ci9 % 4) * 0.22;
+              var cy9 = (ci9 < 4 ? -0.04 : 0.12);
+              putBoxEdge(out, i, cx9, cy9, 0.0, 0.095, 0.07, 0.14, Math.floor(i / 8), td);
+            } else {
+              putBoxEdge(out, i, 0.56, 0.12, 0.0, 0.11, 0.24, 0.14, i, td);
+            }
+          } else {
+            // 10 · GLSL Laine-võrk (3D WebGL wireframe maastikulaine)
+            var gx10 = (Math.floor(i % 28) / 27.0 - 0.5) * 1.65;
+            var gz10 = (Math.floor(i / 28) % 22 / 21.0 - 0.5) * 1.10;
+            out[i * 3] = gx10;
+            out[i * 3 + 1] = Math.sin(gx10 * 3.8) * Math.cos(gz10 * 3.4) * 0.26 + Math.sin(gx10 * 1.9 + gz10 * 2.2) * 0.12;
+            out[i * 3 + 2] = gz10;
           }
         }
         return out;
@@ -4186,7 +4625,7 @@
     }
 
     setTimeout(function () {
-      ["systems-backbone", "learning-growth", "homelab-stack", "overview-halo", "hospital-ha", "webgl-prism", "homelab-core", "github-logo", "hw-var-1", "hw-var-2", "hw-var-3", "hw-var-4", "hw-var-5", "tree", "net-rack-1", "net-rack-2", "net-rack-3", "net-rack-4", "net-rack-5", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
+      ["systems-backbone", "learning-growth", "homelab-stack", "overview-halo", "hospital-ha", "dw10-1", "homelab-core", "github-logo", "hw10-1", "tree", "net10-1", "linux-penguin", "linux-terminal", "ai-agents", "smart-home", "hobbies-audio", "daw-workspace", "graphic-design", "design-mechanics", "fitness-barbell", "halo"].forEach(function (sh) {
         buildShape3D(sh);
       });
     }, 320);
