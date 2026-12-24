@@ -1294,6 +1294,7 @@
         "    p.xz = mat2(cy26, -sy26, sy26, cy26) * p.xz;" +
         "    float cx26 = cos(rX26), sx26 = sin(rX26);" +
         "    p.yz = mat2(cx26, -sx26, sx26, cx26) * p.yz;" +
+        "    p *= 1.14;" +
         "    gOut += step(0.235, raw.z) * 0.48;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
