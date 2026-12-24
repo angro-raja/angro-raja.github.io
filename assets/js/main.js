@@ -1268,7 +1268,7 @@
         "    p.xz = mat2(cy24, -sy24, sy24, cy24) * p.xz;" +
         "    float cx24 = cos(rX24), sx24 = sin(rX24);" +
         "    p.yz = mat2(cx24, -sx24, sx24, cx24) * p.yz;" +
-        "  } else {" +
+        "  } else if (m < 25.5) {" +
         "    gOut += step(0.195, raw.z) * 0.12;" +
         "    float rY25 = sin(uTime * 0.28) * 0.34 + uRotY * 0.72;" +
         "    float rX25 = 0.09 + cos(uTime * 0.22) * 0.08 + uRotX * 0.44;" +
@@ -1276,6 +1276,25 @@
         "    p.xz = mat2(cy25, -sy25, sy25, cy25) * p.xz;" +
         "    float cx25 = cos(rX25), sx25 = sin(rX25);" +
         "    p.yz = mat2(cx25, -sx25, sx25, cx25) * p.yz;" +
+        "  } else {" +
+        "    float isFan26 = step(0.165, raw.z) * (1.0 - step(0.195, raw.z));" +
+        "    if (isFan26 > 0.5) {" +
+        "      float fCx = floor(raw.x / 0.30 + 0.5) * 0.30;" +
+        "      vec2 fLocal = vec2(raw.x - fCx, raw.y - 0.01);" +
+        "      float fSp = -uTime * 2.55;" +
+        "      float cf = cos(fSp), sf = sin(fSp);" +
+        "      fLocal = mat2(cf, -sf, sf, cf) * fLocal;" +
+        "      p.x = fCx + fLocal.x;" +
+        "      p.y = 0.01 + fLocal.y;" +
+        "      gOut += 0.22;" +
+        "    }" +
+        "    float rY26 = sin(uTime * 0.24) * 0.28 + uRotY * 0.68;" +
+        "    float rX26 = 0.10 + cos(uTime * 0.20) * 0.07 + uRotX * 0.42;" +
+        "    float cy26 = cos(rY26), sy26 = sin(rY26);" +
+        "    p.xz = mat2(cy26, -sy26, sy26, cy26) * p.xz;" +
+        "    float cx26 = cos(rX26), sx26 = sin(rX26);" +
+        "    p.yz = mat2(cx26, -sx26, sx26, cx26) * p.yz;" +
+        "    gOut += step(0.235, raw.z) * 0.48;" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -1374,7 +1393,9 @@
         "  float isM43To = step(8.5, uToMode) * (1.0 - step(9.5, uToMode)) * (1.0 - isBgF);" +
         "  float isM43Piston = step(-0.36, aTo.y) * (1.0 - step(0.14, aTo.y)) * (1.0 - step(0.14, abs(aTo.z))) * (1.0 - step(0.72, abs(aTo.x)));" +
         "  float isSmartTo = step(13.5, uToMode) * (1.0 - step(14.5, uToMode)) * (1.0 - isBgF);" +
-        "  float isHaTree25 = step(24.5, uToMode) * (1.0 - isBgF);" +
+        "  float isHaTree25 = step(24.5, uToMode) * (1.0 - step(25.5, uToMode)) * (1.0 - isBgF);" +
+        "  float isRack26 = step(25.5, uToMode) * (1.0 - isBgF);" +
+        "  float fanOrange26 = isRack26 * step(0.165, aTo.z) * (1.0 - step(0.195, aTo.z));" +
         "  float isSmartTreeW = max(isSmartTo * step(0.03, aTo.z), isHaTree25 * step(0.195, aTo.z));" +
         "  float isServer16 = step(15.5, uToMode) * (1.0 - step(16.5, uToMode)) * (1.0 - isBgF);" +
         "  float isHwTo = step(16.5, uToMode) * (1.0 - step(18.5, uToMode)) * (1.0 - isBgF);" +
@@ -1387,7 +1408,7 @@
         "  float compOrange23 = isComp23 * step(0.08, abs(aTo.z));" +
         "  float isVlan13 = step(12.5, uToMode) * (1.0 - step(13.5, uToMode)) * (1.0 - isBgF);" +
         "  float srvLedMask16 = isServer16 * step(-0.42, aTo.y) * max(step(0.500, aTo.z), step(-0.102, aTo.z) * (1.0 - step(-0.04, aTo.z)));" +
-        "  float srvLedMask17 = max(max(isHwTo, isCyber24), max(isNet19, isVlan13)) * step(0.235, aTo.z);" +
+        "  float srvLedMask17 = max(max(max(isHwTo, isRack26), isCyber24), max(isNet19, isVlan13)) * step(0.235, aTo.z);" +
         "  float srvLedMask = max(srvLedMask16, srvLedMask17);" +
         "  float zWhiteBand = step(0.195, aTo.z) * (1.0 - step(0.235, aTo.z));" +
         "  float zLimeBand = step(0.155, aTo.z) * (1.0 - step(0.195, aTo.z));" +
@@ -1409,7 +1430,7 @@
         "  float srvLedRed = step(0.58, srvLedSeed) * srvLedBlink;" +
         "  float srvLedGreen = (1.0 - step(0.58, srvLedSeed)) * max(0.42, srvLedBlink);" +
         "  vRedTint = max(max(isBarbellTo * isHeartPt, isHaRed), max(srvLedMask * srvLedRed, max(netBlockRed, dwRed))) * smoothstep(0.35, 0.92, e);" +
-        "  vOrangeTint = max(compOrange23, max(isM43To * isM43Piston, max(hwCopperOrange, max(netOrange, dwOrange)))) * smoothstep(0.35, 0.92, e);" +
+        "  vOrangeTint = max(fanOrange26, max(compOrange23, max(isM43To * isM43Piston, max(hwCopperOrange, max(netOrange, dwOrange))))) * smoothstep(0.35, 0.92, e);" +
         "  float isGraphicTo = step(14.5, uToMode) * (1.0 - step(15.5, uToMode)) * (1.0 - isBgF);" +
         "  float isGraphicRing = isGraphicTo * step(aTo.z, -0.11);" +
         "  vGreenTint = max(isGraphicRing, dwLime) * smoothstep(0.35, 0.92, e);" +
@@ -1603,7 +1624,8 @@
       if (shape === "monogram" || shape.indexOf("mono10-") === 0) return 0.0;
       if (shape === "ha-house-only") return 25.0;
       if (shape === "dlab15-10") return 24.0;
-      if (shape === "dlab15-1" || shape === "dlab15-2" || shape === "dlab15-3" || shape === "dlab15-6" || shape === "dlab15-7" || shape === "dlab15-11" || shape === "dlab15-12" || shape === "dlab15-13") return 18.0;
+      if (shape === "dlab15-1") return 26.0;
+      if (shape === "dlab15-2" || shape === "dlab15-3" || shape === "dlab15-6" || shape === "dlab15-7" || shape === "dlab15-11" || shape === "dlab15-12" || shape === "dlab15-13") return 18.0;
       if (shape === "dlab15-5" || shape === "dlab15-9" || shape === "dlab15-14") return 19.0;
       if (shape === "dlab15-8") return 20.0;
       if (shape === "dlab15-15") return 22.0;
@@ -2053,28 +2075,57 @@
       if (shape.indexOf("dlab15-") === 0) {
         var dlId = parseInt(shape.slice(7), 10) || 1;
         if (dlId === 1) {
-          // 1 · 6U Proxmox Mini-Rack (Ultra): rack-raam + 16p switch ülal + 2U Proxmox node pöörleva valge ventilaatoriga keskel + 4-bay ZFS NAS all + vasak oranž PDU siin! (mode 18.0)
+          // 1 · 6U Proxmox Mini-Rack (Ultra, suurem & detailsem, ILMA oranži vasakjooneta + 3 pöörlevat ORANŽI ventilaatorit keskel, mode 26.0)
+          var rkW = 0.54, rkH = 0.48, rkD = 0.17;
           for (i = 0; i < MAIN_COUNT; i++) {
             var t = rng(), a = t * 6.2832;
             if (i < MAIN_COUNT * 0.24) {
-              if (i % 7 === 0) putPt(out, i, (i % 2 ? 0.50 : -0.50), -0.42 + t * 0.84, 0.14);
-              else putBoxEdge(out, i, 0, 0, 0, 0.46, 0.42, 0.16, i, t);
+              // Välimine 6U raam + 2 horisontaalset vahelage (Switch / Compute / NAS) + kinnituskõrvad
+              var rSub = i % 10;
+              if (rSub < 6) putBoxEdge(out, i, 0, 0, 0, rkW, rkH, rkD, Math.floor(i / 10), t);
+              else if (rSub < 8) putBoxEdge(out, i, 0, rSub === 6 ? 0.18 : -0.16, 0, rkW - 0.01, 0.008, rkD, i, t);
+              else putPt(out, i, (rSub === 8 ? -rkW - 0.035 : rkW + 0.035), -rkH + t * 2 * rkH, rkD);
             } else if (i < MAIN_COUNT * 0.44) {
-              // Ülemine 16p PoE/VLAN Switch (8 nähtavat pordikasti)
-              var pr = i % 8;
-              putBoxEdge(out, i, -0.32 + pr * 0.092, 0.27, 0.09, 0.032, 0.028, 0.05, Math.floor(i / 8), t);
-            } else if (i < MAIN_COUNT * 0.68) {
-              // Keskmine 2U Proxmox node pöörleva 9-labaga valge ventilaatoriga (z = 0.208)
-              if (i % 5 === 0) putPt(out, i, Math.cos(a) * (i % 10 === 0 ? 0.032 : 0.125), Math.sin(a) * (i % 10 === 0 ? 0.032 : 0.125), 0.208);
-              else { var bl = i % 9, rb = 0.032 + t * 0.09; putPt(out, i, Math.cos(bl * 0.698 + rb * 3.4) * rb, Math.sin(bl * 0.698 + rb * 3.4) * rb, 0.208); }
-            } else if (i < MAIN_COUNT * 0.86) {
-              // Alumine 4-bay ZFS RAID sahtlid
+              // Ülemine 1U 16-pordiline PoE/VLAN Switch: 8 RJ45 pordikasti + paremal 2 SFP+ puuri
+              var pIdx = i % 10;
+              var px = (pIdx < 8) ? (-0.42 + pIdx * 0.094) : (0.34 + (pIdx - 8) * 0.088);
+              putBoxEdge(out, i, px, 0.33, 0.10, pIdx < 8 ? 0.034 : 0.030, pIdx < 8 ? 0.036 : 0.044, 0.06, Math.floor(i / 10), t);
+            } else if (i < MAIN_COUNT * 0.72) {
+              // Keskmine 2U Proxmox node: 3 SUURT pöörlevat ORANŽI 9-labaga ventilaatorit (-0.30, 0.0, +0.30, z = 0.180 -> mode 26.0!)
+              var fIdx = i % 3;
+              var fCx = (fIdx - 1) * 0.30;
+              var fSub = Math.floor(i / 3) % 7;
+              if (fSub === 0) {
+                putPt(out, i, fCx + Math.cos(a) * 0.132, 0.01 + Math.sin(a) * 0.132, 0.180);
+              } else if (fSub === 1) {
+                putPt(out, i, fCx + Math.cos(a) * 0.036, 0.01 + Math.sin(a) * 0.036, 0.180);
+              } else {
+                var bl = Math.floor(i / 3) % 9;
+                var rb = 0.036 + t * 0.094;
+                var ab = bl * 0.6981 + rb * 3.3;
+                putPt(out, i, fCx + Math.cos(ab) * rb, 0.01 + Math.sin(ab) * rb, 0.180);
+              }
+            } else if (i < MAIN_COUNT * 0.93) {
+              // Alumine 4-bay ZFS RAID-10 NAS: 4 detailset vertikaalset hot-swap sahtlit + sangad + õhutusavad
               var bay = i % 4;
-              putBoxEdge(out, i, -0.27 + bay * 0.18, -0.26, 0.07, 0.072, 0.09, 0.07, Math.floor(i / 4), t);
-            } else if (i < MAIN_COUNT * 0.94) {
-              // Vasak oranž PDU toitesiin
-              putPt(out, i, -0.43, -0.38 + t * 0.76, -0.19);
-            } else { var l = i % 8; putPt(out, i, -0.32 + l * 0.092, 0.34, 0.242); }
+              var bx = -0.34 + bay * 0.226;
+              var bSub = Math.floor(i / 4) % 8;
+              if (bSub < 5) {
+                putBoxEdge(out, i, bx, -0.32, 0.08, 0.090, 0.112, 0.08, Math.floor(i / 4), t);
+              } else if (bSub === 5) {
+                // Sahtli lukustuskäepide all
+                putPt(out, i, bx + (t - 0.5) * 0.14, -0.40, 0.165);
+              } else {
+                // Peened õhutusribid sahtli esipaneelil
+                var ry = -0.36 + (Math.floor(rng() * 4) / 3) * 0.11;
+                putPt(out, i, bx + (t - 0.5) * 0.13, ry, 0.165);
+              }
+            } else {
+              // Switchi + NASi vilkuvad punased/rohelised status-LED-id (z = 0.242)
+              var lIdx = i % 12;
+              if (lIdx < 8) putPt(out, i, -0.42 + lIdx * 0.094, 0.40, 0.242);
+              else putPt(out, i, -0.34 + (lIdx - 8) * 0.226 + 0.055, -0.23, 0.242);
+            }
           }
           return out;
         }
