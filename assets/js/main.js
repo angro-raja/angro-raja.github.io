@@ -1750,10 +1750,9 @@
       }
 
       if (shape === "hospital-ha") {
-        // Detailsem 2-sõlmeline Proxmox HA klaster: esipaneeli kettapesad/LED-id, sünkroonne EKG-joon, punane + märk & QDevice teemant all
-        var nRacks = Math.floor(MAIN_COUNT * 0.56);
-        var nBridge = Math.floor(MAIN_COUNT * 0.74);
-        var nCross = Math.floor(MAIN_COUNT * 0.88);
+        // Suuremad Proxmox HA serverid lähestikku, punane rahulik südamelöök & punane meditsiinirist (ilma üla-/alajooneta ja põrandapuru-ta)
+        var nRacks = Math.floor(MAIN_COUNT * 0.58);
+        var nBridge = Math.floor(MAIN_COUNT * 0.80);
         var rackEdges = [
           [[-1, -1, -1], [ 1, -1, -1]], [[ 1, -1, -1], [ 1, -1,  1]],
           [[ 1, -1,  1], [-1, -1,  1]], [[-1, -1,  1], [-1, -1, -1]],
@@ -1767,26 +1766,18 @@
             var rSide = i % 2 === 0 ? -0.64 : 0.64;
             var ri2 = (i / 2) | 0;
             var hxR = 0.28, hyR = 0.48, hzR = 0.25;
-            var subR = ri2 % 6;
-            if (subR < 3) {
+            if (ri2 % 5 < 3) {
               var re2 = rackEdges[ri2 % 12];
               var tr2 = rng();
               x = rSide + (re2[0][0] + (re2[1][0] - re2[0][0]) * tr2) * hxR;
               y = (re2[0][1] + (re2[1][1] - re2[0][1]) * tr2) * hyR;
               z = (re2[0][2] + (re2[1][2] - re2[0][2]) * tr2) * hzR;
-            } else if (subR < 5) {
+            } else {
               var bladeIdx = ri2 % 7;
               var byR = ((bladeIdx / 6) - 0.5) * 1.62 * hyR;
               x = rSide + (rng() - 0.5) * 1.88 * hxR;
               y = byR + (rng() - 0.5) * 0.008;
               z = (ri2 % 2 === 0 ? 1 : -1) * hzR;
-            } else {
-              // Esipaneeli kettapesade ja staatuse LED-id
-              var bayIdx = ri2 % 5;
-              var bRow = Math.floor(ri2 / 5) % 4;
-              x = rSide + ((bayIdx / 4) - 0.5) * 1.48 * hxR;
-              y = ((bRow / 3) - 0.5) * 1.25 * hyR;
-              z = hzR + 0.008;
             }
             out[i * 3] = x + (rng() - 0.5) * 0.004;
             out[i * 3 + 1] = y + (rng() - 0.5) * 0.004;
@@ -1796,7 +1787,7 @@
             out[i * 3] = (u - 0.5) * 0.72;
             out[i * 3 + 1] = (rng() - 0.5) * 0.012;
             out[i * 3 + 2] = (rng() - 0.5) * 0.025;
-          } else if (i < nCross) {
+          } else {
             var horiz = i % 2 === 0;
             if (horiz) {
               out[i * 3] = (rng() - 0.5) * 0.36;
@@ -1806,22 +1797,6 @@
               out[i * 3 + 1] = 0.58 + (rng() - 0.5) * 0.36;
             }
             out[i * 3 + 2] = (rng() - 0.5) * 0.055;
-          } else {
-            // Kompaktne QDevice quorum-sõlm (teemant) & ühendusniidid klastri all
-            var qSub = i % 6;
-            var tQ = rng();
-            if (qSub < 4) {
-              var qx = (qSub % 2 === 0 ? -1 : 1) * 0.11;
-              var qy = (qSub < 2 ? 1 : -1) * 0.11;
-              out[i * 3] = qx * tQ;
-              out[i * 3 + 1] = -0.36 + qy * (1.0 - tQ);
-              out[i * 3 + 2] = (rng() - 0.5) * 0.03;
-            } else {
-              var sideQ = (qSub === 4 ? -1.0 : 1.0);
-              out[i * 3] = sideQ * (0.11 + tQ * 0.27);
-              out[i * 3 + 1] = -0.36 + (rng() - 0.5) * 0.01;
-              out[i * 3 + 2] = (rng() - 0.5) * 0.02;
-            }
           }
         }
         return out;
