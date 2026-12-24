@@ -1125,7 +1125,7 @@
         "    p.xz = mat2(cy14, -sy14, sy14, cy14) * p.xz;" +
         "    float cx14 = cos(rX14), sx14 = sin(rX14);" +
         "    p.yz = mat2(cx14, -sx14, sx14, cx14) * p.yz;" +
-        "  } else {" +
+        "  } else if (m < 15.5) {" +
         "    float rY15 = sin(uTime * 0.36) * 0.32 + uRotY * 0.78;" +
         "    float rX15 = cos(uTime * 0.28) * 0.12 + uRotX * 0.52;" +
         "    float cy15 = cos(rY15), sy15 = sin(rY15);" +
@@ -1133,6 +1133,14 @@
         "    float cx15 = cos(rX15), sx15 = sin(rX15);" +
         "    p.yz = mat2(cx15, -sx15, sx15, cx15) * p.yz;" +
         "    gOut = smoothstep(0.18, -0.18, abs(p.z)) * 0.22;" +
+        "  } else {" +
+        "    float rY16 = sin(uTime * 0.24) * 0.28 + uRotY * 0.68;" +
+        "    float rX16 = 0.08 + cos(uTime * 0.18) * 0.06 + uRotX * 0.42;" +
+        "    float cy16 = cos(rY16), sy16 = sin(rY16);" +
+        "    p.xz = mat2(cy16, -sy16, sy16, cy16) * p.xz;" +
+        "    float cx16 = cos(rX16), sx16 = sin(rX16);" +
+        "    p.yz = mat2(cx16, -sx16, sx16, cx16) * p.yz;" +
+        "    gOut = step(0.45, raw.y) * (0.12 + 0.18 * (0.5 + 0.5 * sin(uTime * 2.4 - raw.x * 5.0 - raw.z * 4.0)));" +
         "  }" +
         "  float baseScale = (uAspect < 1.0 ? 0.61 * clamp(uAspect * 1.36, 0.54, 1.0) : 0.68) * uVhScale;" +
         "  float fullScale = uAspect < 1.0 ? clamp(uAspect * 1.32, 0.62, 1.0) : 1.08;" +
@@ -1227,10 +1235,18 @@
         "  float isM43Piston = step(-0.36, aTo.y) * (1.0 - step(0.14, aTo.y)) * (1.0 - step(0.14, abs(aTo.z))) * (1.0 - step(0.72, abs(aTo.x)));" +
         "  float isSmartTo = step(13.5, uToMode) * (1.0 - step(14.5, uToMode)) * (1.0 - isBgF);" +
         "  float isSmartTreeW = isSmartTo * step(0.03, aTo.z);" +
-        "  vOrangeTint = isM43To * isM43Piston * smoothstep(0.35, 0.92, e);" +
-        "  float isGraphicTo = step(14.5, uToMode) * (1.0 - isBgF);" +
+        "  float isServerTo = step(15.5, uToMode) * (1.0 - isBgF);" +
+        "  float srvLedMask = isServerTo * max(step(0.552, aTo.z), step(-0.128, aTo.z) * (1.0 - step(-0.08, aTo.z)));" +
+        "  float srvLedSeed = fract(sin(floor(aTo.x * 16.0) * 12.9898 + floor(aTo.y * 18.0) * 78.233 + floor(aTo.z * 4.0) * 37.719) * 43758.5453);" +
+        "  float srvLedBlink = step(0.42, sin(uTime * (1.6 + srvLedSeed * 3.8) + srvLedSeed * 19.0));" +
+        "  float srvLedAmber = step(0.72, srvLedSeed) * srvLedBlink;" +
+        "  float srvLedGreen = (1.0 - step(0.72, srvLedSeed)) * max(0.35, srvLedBlink);" +
+        "  float srvCableMask = isServerTo * step(0.448, aTo.y);" +
+        "  float srvCableFlow = smoothstep(0.84, 0.99, sin(uTime * 2.4 - aTo.x * 6.5 - aTo.z * 5.2));" +
+        "  vOrangeTint = max(isM43To * isM43Piston, srvLedMask * srvLedAmber) * smoothstep(0.35, 0.92, e);" +
+        "  float isGraphicTo = step(14.5, uToMode) * (1.0 - step(15.5, uToMode)) * (1.0 - isBgF);" +
         "  float isGraphicRing = isGraphicTo * step(aTo.z, -0.11);" +
-        "  vGreenTint = isGraphicRing * smoothstep(0.35, 0.92, e);" +
+        "  vGreenTint = max(isGraphicRing, srvLedMask * srvLedGreen) * smoothstep(0.35, 0.92, e);" +
         "  vBlueTint = 0.0;" +
         "  float isNode1Pt = step(aTo.x, -0.34);" +
         "  vGrayTint = isHaTo * isNode1Pt * haNodeDownV * smoothstep(0.35, 0.92, e);" +
@@ -1238,7 +1254,7 @@
         "  float isAiRing = smoothstep(0.45, 0.56, length(aTo.xz));" +
         "  float isDawToWave = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF) * step(0.05, aTo.y) * step(abs(aTo.x), 0.46) * step(-0.06, aTo.z);" +
         "  float isTopoRingW = step(12.5, uToMode) * (1.0 - step(13.5, uToMode)) * (1.0 - isBgF) * step(0.62, length(aTo));" +
-        "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, max(isTopoRingW, isSmartTreeW))) * smoothstep(0.35, 0.92, e);" +
+        "  vWhiteTint = max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, max(isTopoRingW, max(isSmartTreeW, srvCableMask * srvCableFlow * 0.85)))) * smoothstep(0.35, 0.92, e);" +
         "  float isDawTo = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF);" +
         "  float isDawKey = step(aTo.y, -0.14) * step(abs(aTo.x), 0.72);" +
         "  float dawPress = smoothstep(0.62, 1.0, sin(uTime * 2.8 + floor((aTo.x + 0.72) * 7.5) * 1.45));" +
@@ -1423,6 +1439,7 @@
       if (shape === "topology") return 13.0;
       if (shape === "smart-home") return 14.0;
       if (shape === "graphic-design") return 15.0;
+      if (shape === "server-room" || shape === "raid") return 16.0;
       if (shape === "about-field" || shape === "overview-halo") return 4.0;
       if (shape === "github-logo") return 1.0;
       if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "linux-var-1" || shape === "linux-var-2" || shape === "linux-var-3" || shape === "ha-var-1" || shape === "ha-var-2" || shape === "ha-var-3" || shape === "homelab-stack") return 1.0;
@@ -1877,14 +1894,23 @@
       }
 
       if (shape === "server-room" || shape === "raid") {
-        // Terav, selgelt defineeritud 3D serverikappide paar (2x2 rida, lai vahekäik, puhtad 6U riiulid, tugevad nurgapostid & esipaneeli LED-id)
+        // Detailne 3D serveriruum (2x2 räkkide klaster, 6U riiulid, ühenduskaablid/fiiber sillad & vilkuvad rohelised/merevaigukarva staatuse LED-id)
         var rackList = [
           [-0.58, -0.34], [0.58, -0.34],
           [-0.58,  0.34], [0.58,  0.34]
         ];
         var hwR = 0.24, hhR = 0.44, hdR = 0.20;
-        var nFrame = Math.floor(MAIN_COUNT * 0.58);
-        var nShelf = Math.floor(MAIN_COUNT * 0.88);
+        var nFrame = Math.floor(MAIN_COUNT * 0.48);
+        var nShelf = Math.floor(MAIN_COUNT * 0.72);
+        var nCables = Math.floor(MAIN_COUNT * 0.88);
+        var cableBridges = [
+          [[-0.36, 0.34], [0.36, 0.34], 0.14],
+          [[-0.36, -0.34], [0.36, -0.34], 0.15],
+          [[-0.58, -0.14], [-0.58, 0.14], 0.11],
+          [[0.58, -0.14], [0.58, 0.14], 0.11],
+          [[-0.42, -0.20], [0.42, 0.20], 0.20],
+          [[-0.42, 0.20], [0.42, -0.20], 0.22]
+        ];
         for (i = 0; i < MAIN_COUNT; i++) {
           var rk = rackList[i % 4];
           var cxR = rk[0], czR = rk[1];
@@ -1908,19 +1934,35 @@
             out[i * 3 + 1] += (rng() - 0.5) * 0.004;
             out[i * 3 + 2] += (rng() - 0.5) * 0.004;
           } else if (i < nShelf) {
-            // 6 selget, ühtlast serveririiulit esiküljel
+            // 6 selget serveririiulit + kettasahtlite eraldusjooned esipaneelil
             var sRow = Math.floor(i / 4) % 6;
             var syR = -hhR + 0.11 + (sRow / 5.0) * (2.0 * hhR - 0.22);
-            out[i * 3] = cxR + (rng() - 0.5) * (2.0 * hwR - 0.04);
-            out[i * 3 + 1] = syR + (rng() - 0.5) * 0.006;
+            var isVertSlot = (sRow === 5 && rng() < 0.25);
+            if (isVertSlot) {
+              var slotIdx = Math.floor(rng() * 6);
+              out[i * 3] = cxR - hwR + 0.05 + slotIdx * 0.068;
+              out[i * 3 + 1] = syR + (rng() - 0.5) * 0.05;
+            } else {
+              out[i * 3] = cxR + (rng() - 0.5) * (2.0 * hwR - 0.035);
+              out[i * 3 + 1] = syR + (rng() - 0.5) * 0.005;
+            }
             out[i * 3 + 2] = czR + hdR;
+          } else if (i < nCables) {
+            // Ülalt kappide vahel kaarduvad fiiber/DAC ühenduskaablid (strictly y > 0.448)
+            var cb = cableBridges[i % cableBridges.length];
+            var uC = rng();
+            var bundleOff = ((Math.floor(i / cableBridges.length) % 2) - 0.5) * 0.022;
+            out[i * 3] = cb[0][0] + (cb[1][0] - cb[0][0]) * uC + bundleOff * (cb[0][0] === cb[1][0] ? 1.0 : 0.2);
+            out[i * 3 + 1] = hhR + 0.02 + Math.sin(uC * Math.PI) * cb[2] + (rng() - 0.5) * 0.006;
+            out[i * 3 + 2] = cb[0][1] + (cb[1][1] - cb[0][1]) * uC + bundleOff * (cb[0][1] === cb[1][1] ? 1.0 : 0.2);
           } else {
-            // Peened esipaneeli staatuse LED-id & kettapesa-sädemed
+            // Esipaneeli vilkuvad rohelised ja merevaigukarva staatuse LED-id (tõstetud ette: z = czR + hdR + 0.016)
             var lRow = Math.floor(i / 4) % 6;
-            var lyR = -hhR + 0.11 + (lRow / 5.0) * (2.0 * hhR - 0.22) + 0.03;
-            out[i * 3] = cxR + hwR - 0.07 + (rng() - 0.5) * 0.025;
-            out[i * 3 + 1] = lyR;
-            out[i * 3 + 2] = czR + hdR + 0.006;
+            var ledPair = (Math.floor(i / 24) % 2 === 0) ? -0.05 : -0.10;
+            var lyR = -hhR + 0.11 + (lRow / 5.0) * (2.0 * hhR - 0.22) + 0.032;
+            out[i * 3] = cxR + hwR + ledPair + (rng() - 0.5) * 0.014;
+            out[i * 3 + 1] = lyR + (rng() - 0.5) * 0.008;
+            out[i * 3 + 2] = czR + hdR + 0.016;
           }
         }
         return out;
@@ -3075,6 +3117,7 @@
         if (centerCards) {
           if (hasCards) {
             centerCards.hidden = false;
+            centerCards.classList.toggle("is-cols-6", slide.cards.length === 6);
             centerCards.classList.toggle("is-featured-5", slide.cards.length === 5);
             centerCards.classList.toggle("is-cols-4", slide.cards.length === 4);
             centerCards.classList.toggle("is-cols-2", slide.cards.length === 2);
@@ -3122,6 +3165,7 @@
             });
           } else {
             centerCards.hidden = true;
+            centerCards.classList.remove("is-cols-6");
             centerCards.classList.remove("is-cols-4");
             centerCards.classList.remove("is-cols-2");
             centerCards.innerHTML = "";

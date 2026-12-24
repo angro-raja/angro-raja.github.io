@@ -6719,6 +6719,75 @@ a:focus-visible,
   border-color: rgba(255, 255, 255, 0.09) !important;
 }
 
+/* Kiirvaate ülemine A/B/C/D infoplokk ühtses kaardistiilis alumiste kastidega */
+.stage-side-body .side-spec-row {
+  margin: 16px 0 18px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  gap: 10px !important;
+  align-items: stretch !important;
+}
+
+.stage-side-body .side-spec-item {
+  padding: 11px 13px !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.025) !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+  overflow-wrap: break-word !important;
+}
+
+.stage-side-body .side-spec-item span {
+  font-size: 9.5px !important;
+  letter-spacing: 0.1em !important;
+  opacity: 0.85;
+}
+
+.stage-side-body .side-spec-item strong {
+  font-size: 12px !important;
+  line-height: 1.38 !important;
+}
+
+/* 3x2 puhas kaardiruudustik (nt Dante helivõrgud) */
+.stage-cards.is-cols-6 {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+.stage-cards.is-cols-6 .hx-ledger-cell:nth-child(4)::after {
+  display: none !important;
+}
+
+.stage-cards.is-cols-6 .hx-ledger-cell:nth-child(n+4) {
+  border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+}
+
+@media (max-width: 960px) {
+  .stage-cards.is-cols-6 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .stage-cards.is-cols-6 .hx-ledger-cell:nth-child(4)::after {
+    display: block !important;
+  }
+  .stage-cards.is-cols-6 .hx-ledger-cell:nth-child(odd)::after {
+    display: none !important;
+  }
+  .stage-cards.is-cols-6 .hx-ledger-cell:nth-child(n+3) {
+    border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .stage-cards.is-cols-6 {
+    grid-template-columns: 1fr !important;
+  }
+  .stage-cards.is-cols-6 .hx-ledger-cell::after {
+    display: none !important;
+  }
+}
+
 /* Loomulik sidebar vaade VOCO grupi avamisel (eelnevad Avalehe read jäävad nähtavale) */
 #rail-voco-sublist {
   margin-left: 12px;
