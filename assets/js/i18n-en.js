@@ -282,9 +282,9 @@ window.VOCO_I18N_EN = {
       bottomLinkLabel: "Scroll down to explore my skills and interests",
       cards: [
         { title: "local-ai-powered-it-toolkit (ITKit v2.4)", desc: "Local privacy-first IT toolkit (127.0.0.1:8765) powered by local Ollama AI (built for qwen3.5:9b, supports any installed model). Diagnostics, network tools, and analysis 100% locally." },
-        { title: "cmd-localagent", desc: "Autonomous Windows CLI coding and execution agent (Ollama) with tool calling, sandboxing, and persistent memory." },
+        { title: "cli-localagent", desc: "Autonomous Windows CLI coding and execution agent (Ollama) with tool calling, sandboxing, and persistent memory." },
         { title: "local-pwd-manager", desc: "Lightweight zero-dependency encrypted CLI password manager (PBKDF2-HMAC-SHA256 600k + HMAC-SHA256) with TUI." },
-        { title: "cmd-bible", desc: "Clean Windows CLI tool (holy) for random and topic-based KJV Bible verses right inside PowerShell." },
+        { title: "cli-scripture", desc: "Clean Windows CLI tool (holy) for random and topic-based KJV Bible verses right inside PowerShell." },
         { title: "angro-raja.github.io", desc: "A.Raja static e-portfolio (angro-raja.me) — 3D WebGL showcase, lab documentation, and CV." }
       ]
     },
@@ -303,7 +303,7 @@ window.VOCO_I18N_EN = {
         role: "Homelab & Independent Development",
         module: "Skills & Interests · 01",
         outcome: "Antigravity workflow + local Ollama tool integrations",
-        learned: "I rely on Google Antigravity daily for rapid development, root-cause analysis, and documentation, while integrating local Ollama models inside my own utilities and testing tool-calling agents (cmd-localagent).",
+        learned: "I rely on Google Antigravity daily for rapid development, root-cause analysis, and documentation, while integrating local Ollama models inside my own utilities and testing tool-calling agents (cli-localagent).",
         reflection: "The best results come from balance: a strong cloud workhorse (Google Antigravity) for complex engineering and lightweight local models embedded inside private tools."
       }
     },

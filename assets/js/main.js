@@ -930,10 +930,10 @@
               '<div class="arch-noc-metric"><span class="mono">TÖÖHOBUNE</span><strong>Google Antigravity</strong></div>' +
               '<div class="arch-noc-metric"><span class="mono">LOKAALNE MOOTOR</span><strong>Ollama (qwen3.5:9b)</strong></div>' +
               '<div class="arch-noc-metric"><span class="mono">NÄIDISTÖÖRIIST</span><strong>ITKit v2.4 (:8765)</strong></div>' +
-              '<div class="arch-noc-metric"><span class="mono">AGENDIKATSE</span><strong>cmd-localagent</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">AGENDIKATSE</span><strong>cli-localagent</strong></div>' +
             '</div>' +
             '<div class="arch-noc-pipeline">' +
-              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">01 // PÄRING</span><strong>Kasutaja ülesanne</strong><span>CLI (cmd-localagent) või ITKit v2.4</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">01 // PÄRING</span><strong>Kasutaja ülesanne</strong><span>CLI (cli-localagent) või ITKit v2.4</span></div>' +
               '<div class="arch-noc-step is-core"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">02 // MUDEL</span><strong>Kohalik Ollama</strong><span>0 pilvepäringut · täielik privaatsus</span></div>' +
               '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">03 // TÖÖRIISTAD</span><strong>Sandbox Tool-Call</strong><span>Failid, diagnostika &amp; käskude täitmine</span></div>' +
               '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">04 // MÄLU</span><strong>Verifitseeritud vastus</strong><span>Püsiv kontekst &amp; korratav töövoog</span></div>' +
@@ -7144,7 +7144,7 @@
           return out;
         }
         if (gitId === 3) {
-          // 3 · CLI Terminali Konsool & 3 Hõljuvat Tool-Calling Agendikuupi (cmd-localagent / ITKit)
+          // 3 · CLI Terminali Konsool & 3 Hõljuvat Tool-Calling Agendikuupi (cli-localagent / ITKit)
           var nTerm = Math.floor(MAIN_COUNT * 0.56);
           var tm = sampleExtruded3D(function (ctx, w, h) {
             ctx.lineWidth = 12; ctx.strokeRect(w * 0.10, h * 0.14, w * 0.80, h * 0.72);
@@ -7266,7 +7266,7 @@
           return out;
         }
         if (gitId === 9) {
-          // 9 · Avatud Koodi-Koodeks / Raamat & Üleskerkiv Hologramm (cmd-bible & avatud lähtekood)
+          // 9 · Avatud Koodi-Koodeks / Raamat & Üleskerkiv Hologramm (cli-scripture & avatud lähtekood)
           for (i = 0; i < MAIN_COUNT; i++) {
             var tg9 = rng();
             if (i < MAIN_COUNT * 0.58) {
