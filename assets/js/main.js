@@ -7266,7 +7266,7 @@
           return out;
         }
         if (gitId === 9) {
-          // 9 · Avatud Koodi-Koodeks / Raamat & Üleskerkiv Hologramm (cli-holy-scripture-generator & avatud lähtekood)
+          // 9 · Avatud Koodi-Koodeks / Raamat & Üleskerkiv Hologramm (cli-holy-scriptures & avatud lähtekood)
           for (i = 0; i < MAIN_COUNT; i++) {
             var tg9 = rng();
             if (i < MAIN_COUNT * 0.58) {
