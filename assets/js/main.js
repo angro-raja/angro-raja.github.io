@@ -8639,21 +8639,48 @@
               else putPt(out, i, 0, Math.cos(aC10) * R8, Math.sin(aC10) * R8);
             }
           } else if (ctId === 9) {
-            // 9 · Sõnumi-Mull (3D jutumull + 3 vilkuvat/helendavat täppi sees)
-            if (i < MAIN_COUNT * 0.78) {
-              var bw9 = 0.42, bh9 = 0.24;
-              var px9 = Math.cos(aC10) * bw9;
-              var py9 = Math.sin(aC10) * bh9 + 0.04;
-              if (aC10 > 3.7 && aC10 < 4.2) {
-                var tailT = (aC10 - 3.7) / 0.5;
-                px9 = -0.18 - tailT * 0.09;
-                py9 = -0.18 - Math.sin(tailT * Math.PI) * 0.12;
+            // 9 · Sõnumi-Mull ULTRA (volüümline 3D ümardatud jutumull + 3 sfääri + peen vestluse järelkaar)
+            var bw9 = 0.44, bh9 = 0.25, bz9 = 0.075, nExp9 = 0.34;
+            if (i < MAIN_COUNT * 0.56) {
+              // Eesmine ja tagumine 3D kontuuriraam + ühendavad sügavusjooned
+              var layer9 = i % 5;
+              var ca9 = Math.cos(aC10), sa9 = Math.sin(aC10);
+              var px9 = (ca9 < 0 ? -1 : 1) * Math.pow(Math.abs(ca9), nExp9) * bw9;
+              var py9 = (sa9 < 0 ? -1 : 1) * Math.pow(Math.abs(sa9), nExp9) * bh9 + 0.05;
+              var pz9 = layer9 < 2 ? bz9 : (layer9 < 4 ? -bz9 : (rng() - 0.5) * 2.0 * bz9);
+              // Jäta all-vasakule puhas ava integreeritud saba jaoks
+              if (py9 < -0.175 && px9 > -0.26 && px9 < -0.07) {
+                var uTail9 = (px9 - (-0.26)) / 0.19;
+                if (uTail9 < 0.55) {
+                  var ft9 = uTail9 / 0.55;
+                  px9 = -0.26 - ft9 * 0.05;
+                  py9 = -0.195 - ft9 * 0.145;
+                } else {
+                  var ft9b = (uTail9 - 0.55) / 0.45;
+                  px9 = -0.31 + ft9b * 0.24;
+                  py9 = -0.34 + ft9b * 0.145;
+                }
               }
-              putPt(out, i, px9, py9, (rng() - 0.5) * 0.08);
+              putPt(out, i, px9, py9, pz9);
+            } else if (i < MAIN_COUNT * 0.70) {
+              // Peen sisemine raam eesmisel pinnal parema 3D sügavuse jaoks
+              var ca9i = Math.cos(aC10), sa9i = Math.sin(aC10);
+              var px9i = (ca9i < 0 ? -1 : 1) * Math.pow(Math.abs(ca9i), nExp9) * (bw9 * 0.87);
+              var py9i = (sa9i < 0 ? -1 : 1) * Math.pow(Math.abs(sa9i), nExp9) * (bh9 * 0.82) + 0.05;
+              putPt(out, i, px9i, py9i, bz9 + 0.008);
+            } else if (i < MAIN_COUNT * 0.88) {
+              // 3 täpset 3D tippimistäppi (sfäärid) jutumulli keskel
+              var dIdx9 = i % 3;
+              var dCx9 = (dIdx9 - 1) * 0.165;
+              var ph9 = Math.acos(2.0 * rng() - 1.0);
+              var rad9 = (i % 6 < 3 ? 0.048 : 0.028);
+              putPt(out, i, dCx9 + Math.sin(ph9) * Math.cos(aC10) * rad9, 0.05 + Math.cos(ph9) * rad9, Math.sin(ph9) * Math.sin(aC10) * rad9 + 0.02);
             } else {
-              var d9 = (i % 3 - 1) * 0.14;
-              var r9 = 0.036 * Math.sqrt(rng());
-              putPt(out, i, d9 + Math.cos(aC10) * r9, 0.04 + Math.sin(aC10) * r9, 0.04);
+              // 2 peent kajarõngast / vestluskaarekest ülal paremal (sümboliseerib vastust ja dialoogi)
+              var arc9 = i % 2;
+              var rA9 = 0.13 + arc9 * 0.085;
+              var ang9a = -0.15 + tC10 * 1.35;
+              putPt(out, i, 0.44 + Math.cos(ang9a) * rA9, 0.24 + Math.sin(ang9a) * rA9, (arc9 === 0 ? 0.04 : -0.04));
             }
           } else {
             // 10 · Portaal-Sild (minimalistlik 3D kaarvärav + läbivad andmepunktid)
