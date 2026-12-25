@@ -511,23 +511,23 @@
               '<span class="side-ha-qpill mono" data-ha-quorum>2/2 ONLINE · PROXMOX HA KONF.</span>' +
             '</div>' +
             '<div class="ha-sim-controls-row">' +
-              '<button type="button" class="ha-sim-btn is-active mono" data-ha-mode="normal">1. Tavarežiim (2/2)</button>' +
-              '<button type="button" class="ha-sim-btn is-danger mono" data-ha-mode="fail-n1">2. Kukuta Node 1 (pve01) → Failover</button>' +
-              '<button type="button" class="ha-sim-btn mono" data-ha-mode="fail-n2">3. Node 2 (pve02) rike</button>' +
-              '<button type="button" class="ha-sim-btn is-restore mono" data-ha-mode="failback">4. Taasta Node 1 &amp; 0s Live Failback</button>' +
+              '<button type="button" class="ha-sim-btn is-active mono" data-ha-mode="normal">1 · Tavarežiim</button>' +
+              '<button type="button" class="ha-sim-btn is-danger mono" data-ha-mode="fail-n1">2 · Node 1 rike</button>' +
+              '<button type="button" class="ha-sim-btn is-warn mono" data-ha-mode="fail-n2">3 · Node 2 rike</button>' +
+              '<button type="button" class="ha-sim-btn is-restore mono" data-ha-mode="failback">4 · Live Failback</button>' +
             '</div>' +
             '<div class="ha-sim-kpis">' +
               '<div class="ha-sim-kpi"><span class="mono">QUORUM &amp; MASTER</span><strong data-ha-kpi-quorum>2/2 OK · pve01</strong></div>' +
-              '<div class="ha-sim-kpi"><span class="mono">RTO (TAASTEKEL)</span><strong data-ha-kpi-rto>00s (ootel)</strong></div>' +
+              '<div class="ha-sim-kpi"><span class="mono">RTO (TAASTEAJA KELL)</span><strong data-ha-kpi-rto>00s (ootel)</strong></div>' +
               '<div class="ha-sim-kpi"><span class="mono">RPO (ZFS SYNC)</span><strong data-ha-kpi-rpo>5 min (&lt; 15m max)</strong></div>' +
               '<div class="ha-sim-kpi"><span class="mono">KLIINILINE KÄIDELDAVUS</span><strong data-ha-kpi-vdi>28/28 VDI · AD/HIS/PACS</strong></div>' +
             '</div>' +
             '<div class="ha-sim-stepper" aria-label="Failover etapid">' +
-              '<div class="ha-step" data-ha-step="1"><span class="mono">T+00s</span><strong>Toite / NIC kadu</strong></div>' +
-              '<div class="ha-step" data-ha-step="2"><span class="mono">T+10s</span><strong>Corosync timeout</strong></div>' +
-              '<div class="ha-step" data-ha-step="3"><span class="mono">T+22s</span><strong>Sõlme isolatsioon &amp; CRM</strong></div>' +
-              '<div class="ha-step" data-ha-step="4"><span class="mono">T+38s</span><strong>ZFS replika mount</strong></div>' +
-              '<div class="ha-step" data-ha-step="5"><span class="mono">T+58s</span><strong>28 VDI ONLINE</strong></div>' +
+              '<div class="ha-step" data-ha-step="1"><span class="ha-step-dot" aria-hidden="true"></span><span class="mono ha-step-time">T+00s</span><strong>Toite / NIC kadu</strong></div>' +
+              '<div class="ha-step" data-ha-step="2"><span class="ha-step-dot" aria-hidden="true"></span><span class="mono ha-step-time">T+10s</span><strong>Corosync timeout</strong></div>' +
+              '<div class="ha-step" data-ha-step="3"><span class="ha-step-dot" aria-hidden="true"></span><span class="mono ha-step-time">T+22s</span><strong>Sõlme isolatsioon &amp; CRM</strong></div>' +
+              '<div class="ha-step" data-ha-step="4"><span class="ha-step-dot" aria-hidden="true"></span><span class="mono ha-step-time">T+38s</span><strong>ZFS replika mount</strong></div>' +
+              '<div class="ha-step" data-ha-step="5"><span class="ha-step-dot" aria-hidden="true"></span><span class="mono ha-step-time">T+58s</span><strong>28 VDI ONLINE</strong></div>' +
             '</div>' +
             '<div class="ha-sim-topo">' +
               '<div class="ha-topo-node is-online" data-ha-node="1">' +

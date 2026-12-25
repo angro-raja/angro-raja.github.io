@@ -7752,116 +7752,189 @@ html, body, .stage-side-inner, .stage-side-body {
 }
 
 .ha-sim-controls-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  border-radius: 9px;
+  background: rgba(3, 5, 8, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .ha-sim-btn {
-  padding: 5px 10px;
+  padding: 7px 6px;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.035);
-  color: var(--fg-muted);
-  font-size: 9.5px;
-  letter-spacing: 0.05em;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(220, 224, 232, 0.72);
+  font-size: 9.6px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
-  transition: border-color 0.2s var(--ease-hx), background-color 0.2s var(--ease-hx), color 0.2s var(--ease-hx);
+  transition: border-color 0.2s var(--ease-hx), background-color 0.2s var(--ease-hx), color 0.2s var(--ease-hx), box-shadow 0.2s var(--ease-hx);
 }
 
 .ha-sim-btn:hover {
-  color: var(--fg);
-  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .ha-sim-btn.is-active {
-  color: var(--fg);
-  border-color: var(--slide-accent, #e88472);
-  background: color-mix(in srgb, var(--slide-accent, #e88472) 16%, transparent);
+  color: #e9f5d2;
+  border-color: rgba(206, 228, 159, 0.52);
+  background: rgba(206, 228, 159, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .ha-sim-btn.is-danger:hover,
 .ha-sim-btn.is-danger.is-active {
-  color: #ffb4b4;
+  color: #ffc2c2;
   border-color: rgba(235, 92, 92, 0.65);
-  background: rgba(235, 92, 92, 0.16);
+  background: rgba(235, 92, 92, 0.20);
+}
+
+.ha-sim-btn.is-warn:hover,
+.ha-sim-btn.is-warn.is-active {
+  color: #ffe09e;
+  border-color: rgba(240, 198, 108, 0.58);
+  background: rgba(240, 198, 108, 0.16);
 }
 
 .ha-sim-btn.is-restore:hover,
 .ha-sim-btn.is-restore.is-active {
   color: #b9f0ca;
-  border-color: rgba(110, 207, 150, 0.6);
-  background: rgba(110, 207, 150, 0.14);
+  border-color: rgba(110, 207, 150, 0.62);
+  background: rgba(110, 207, 150, 0.16);
 }
 
+/* Pic 2: kõrge kontrastiga telemeetriariba (ilma kast-kastis välimuseta!) */
 .ha-sim-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  gap: 0;
+  padding: 8px 4px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgba(4, 6, 10, 0.86) 0%, rgba(12, 10, 14, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .ha-sim-kpi {
-  padding: 6px 9px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.025);
+  padding: 2px 11px;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 0;
+  background: transparent;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 
+.ha-sim-kpi:first-child {
+  border-left: 0;
+}
+
 .ha-sim-kpi span {
-  font-size: 8px;
-  letter-spacing: 0.09em;
-  color: var(--fg-faint);
+  font-size: 7.8px;
+  letter-spacing: 0.11em;
+  color: rgba(232, 132, 114, 0.78);
 }
 
 .ha-sim-kpi strong {
-  font-size: 10.5px;
-  color: var(--fg);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: #f4f6f8;
   overflow-wrap: break-word;
 }
 
+/* Ühendatud horisontaalne ajajoone rada (asendab 5 eraldi kasti!) */
 .ha-sim-stepper {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
+  gap: 6px;
+  padding: 8px 6px 4px;
+  background: transparent;
+}
+
+.ha-sim-stepper::before {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 13px;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.14);
+  z-index: 0;
 }
 
 .ha-step {
-  padding: 5px 6px;
-  border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(255, 255, 255, 0.015);
+  position: relative;
+  z-index: 1;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  opacity: 0.56;
-  transition: opacity 0.25s var(--ease-hx), border-color 0.25s var(--ease-hx), background-color 0.25s var(--ease-hx);
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  opacity: 0.50;
+  transition: opacity 0.25s var(--ease-hx);
 }
 
-.ha-step span {
+.ha-step-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1b1e24;
+  border: 2px solid rgba(255, 255, 255, 0.30);
+  margin-bottom: 2px;
+  transition: background-color 0.25s var(--ease-hx), border-color 0.25s var(--ease-hx), box-shadow 0.25s var(--ease-hx);
+}
+
+.ha-step-time {
   font-size: 8px;
   color: var(--fg-faint);
 }
 
 .ha-step strong {
-  font-size: 9.5px;
+  font-size: 9.2px;
+  font-weight: 500;
   color: var(--fg);
   line-height: 1.2;
 }
 
 .ha-step.is-done {
   opacity: 0.92;
-  border-color: rgba(110, 207, 150, 0.36);
-  background: rgba(110, 207, 150, 0.06);
+}
+
+.ha-step.is-done .ha-step-dot {
+  background: #7dd898;
+  border-color: #7dd898;
+}
+
+.ha-step.is-done .ha-step-time {
+  color: #8ee0a8;
 }
 
 .ha-step.is-active {
   opacity: 1;
-  border-color: var(--slide-accent, #e88472);
-  background: color-mix(in srgb, var(--slide-accent, #e88472) 14%, transparent);
+}
+
+.ha-step.is-active .ha-step-dot {
+  background: #e88472;
+  border-color: #ffd0c6;
+  box-shadow: 0 0 0 4px rgba(232, 132, 114, 0.22);
+}
+
+.ha-step.is-active .ha-step-time {
+  color: #ffab9b;
 }
 
 .ha-sim-topo {
@@ -8329,11 +8402,20 @@ html, body, .stage-side-inner, .stage-side-body {
 }
 
 @media (max-width: 960px) {
+  .ha-sim-controls-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .ha-sim-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .ha-sim-kpi {
+    border-left: 0;
+  }
   .ha-sim-stepper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ha-sim-stepper::before {
+    display: none;
   }
   .ha-sim-topo {
     grid-template-columns: 1fr;
