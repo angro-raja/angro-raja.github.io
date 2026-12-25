@@ -440,7 +440,15 @@
       return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    var activeHaCleanup = null;
+
     function closeSidePanel() {
+      if (activeHaCleanup) {
+        activeHaCleanup();
+        activeHaCleanup = null;
+      }
+      var existingLb = document.getElementById("design-lightbox-overlay");
+      if (existingLb) existingLb.remove();
       if (!isSideOpen) return;
       isSideOpen = false;
       resetSideEdgeLatch();
@@ -451,6 +459,10 @@
     function openSidePanel(slide, customCase) {
       var c = customCase || (slide && slide.caseData);
       if (!sidePanel || !sideBody || !slide || !c) return;
+      if (activeHaCleanup) {
+        activeHaCleanup();
+        activeHaCleanup = null;
+      }
       resetSideEdgeLatch();
       lastSideScrollTime = Date.now();
       var kickerTxt = c.kicker || slide.kicker || c.module || "";
@@ -488,32 +500,293 @@
 
       if (c.widget === "ha-sim") {
         html +=
-          '<div class="side-widget-box side-ha-sim" id="side-ha-sim">' +
+          '<div class="side-widget-box side-ha-sim ha-sim-v2" id="side-ha-sim">' +
             '<div class="side-widget-head">' +
-              '<span class="mono">PROXMOX VE 9.1.1 // TARTUDIAG-CL LIVE HA SIMULAATOR</span>' +
-              '<span class="side-ha-qpill mono" data-ha-quorum>PROXMOX KONF. · ZFS 5m · TOOTMISES QDEVICE</span>' +
+              '<span class="mono">PROXMOX VE 9.1.1 // TARTUDIAG-CL · NODE 1 → NODE 2 FAILOVER SIMULAATOR</span>' +
+              '<span class="side-ha-qpill mono" data-ha-quorum>2/2 ONLINE · PROXMOX HA KONF.</span>' +
             '</div>' +
-            '<div class="side-ha-nodes">' +
-              '<div class="side-ha-node is-online" data-ha-node="1">' +
-                '<div class="side-ha-node-head"><strong>pve01 (Node1) · 10.94.1.11</strong><span class="mono" data-ha-state="1">ONLINE · PRIMAARNE</span></div>' +
-                '<div class="side-ha-bar"><span data-ha-bar="1" style="width:100%"></span></div>' +
-                '<div class="side-ha-vdi mono" data-ha-vdi="1">28 / 28 Win11 VDI · AD/DNS · HIS · PACS</div>' +
-                '<div class="side-ha-vms" data-ha-vms="1">Kõik töökoormused jooksevad vaikimisi Node1 peal · local-zfs 5-min replikatsioon → pve02 (Node2)</div>' +
+            '<div class="ha-sim-controls-row">' +
+              '<button type="button" class="ha-sim-btn is-active mono" data-ha-mode="normal">1. Tavarežiim (2/2)</button>' +
+              '<button type="button" class="ha-sim-btn is-danger mono" data-ha-mode="fail-n1">2. Kukuta Node 1 (pve01) → Failover</button>' +
+              '<button type="button" class="ha-sim-btn mono" data-ha-mode="fail-n2">3. Node 2 (pve02) rike</button>' +
+              '<button type="button" class="ha-sim-btn is-restore mono" data-ha-mode="failback">4. Taasta Node 1 &amp; 0s Live Failback</button>' +
+            '</div>' +
+            '<div class="ha-sim-kpis">' +
+              '<div class="ha-sim-kpi"><span class="mono">QUORUM &amp; MASTER</span><strong data-ha-kpi-quorum>2/2 OK · pve01</strong></div>' +
+              '<div class="ha-sim-kpi"><span class="mono">RTO (TAASTEKEL)</span><strong data-ha-kpi-rto>00s (ootel)</strong></div>' +
+              '<div class="ha-sim-kpi"><span class="mono">RPO (ZFS SYNC)</span><strong data-ha-kpi-rpo>5 min (&lt; 15m max)</strong></div>' +
+              '<div class="ha-sim-kpi"><span class="mono">KLIINILINE KÄIDELDAVUS</span><strong data-ha-kpi-vdi>28/28 VDI · AD/HIS/PACS</strong></div>' +
+            '</div>' +
+            '<div class="ha-sim-stepper" aria-label="Failover etapid">' +
+              '<div class="ha-step" data-ha-step="1"><span class="mono">T+00s</span><strong>Toite / NIC kadu</strong></div>' +
+              '<div class="ha-step" data-ha-step="2"><span class="mono">T+10s</span><strong>Corosync timeout</strong></div>' +
+              '<div class="ha-step" data-ha-step="3"><span class="mono">T+22s</span><strong>Watchdog &amp; CRM</strong></div>' +
+              '<div class="ha-step" data-ha-step="4"><span class="mono">T+38s</span><strong>ZFS replika mount</strong></div>' +
+              '<div class="ha-step" data-ha-step="5"><span class="mono">T+58s</span><strong>28 VDI ONLINE</strong></div>' +
+            '</div>' +
+            '<div class="ha-sim-topo">' +
+              '<div class="ha-topo-node is-online" data-ha-node="1">' +
+                '<div class="ha-topo-head"><div><strong>pve01 (Node 1)</strong><span class="mono ha-topo-ip">10.94.1.11 · Dell iDRAC9</span></div><span class="ha-topo-badge mono" data-ha-state="1">ONLINE · PRIMARY</span></div>' +
+                '<div class="ha-topo-bars">' +
+                  '<div class="ha-metric-line"><span class="mono">CPU</span><div class="ha-mbar"><span data-ha-cpu-bar="1" style="width:38%"></span></div><span class="mono" data-ha-cpu-txt="1">38%</span></div>' +
+                  '<div class="ha-metric-line"><span class="mono">RAM</span><div class="ha-mbar"><span data-ha-ram-bar="1" style="width:56%"></span></div><span class="mono" data-ha-ram-txt="1">56%</span></div>' +
+                '</div>' +
+                '<div class="ha-topo-storage mono" data-ha-stor="1">local-zfs (NVMe Mirror) · READ/WRITE</div>' +
+                '<div class="ha-workload-bay" data-ha-bay="1"></div>' +
               '</div>' +
-              '<div class="side-ha-node is-online" data-ha-node="2">' +
-                '<div class="side-ha-node-head"><strong>pve02 (Node2) · 10.94.1.12</strong><span class="mono" data-ha-state="2">ONLINE · VARUSÕLM</span></div>' +
-                '<div class="side-ha-bar"><span data-ha-bar="2" style="width:0%"></span></div>' +
-                '<div class="side-ha-vdi mono" data-ha-vdi="2">0 / 28 Win11 VDI · ZFS replika / standby</div>' +
-                '<div class="side-ha-vms" data-ha-vms="2">Kuum varusõlm — valmis võtma kõik 28 VM-i üle ~60 sekundiga pve01 (Node1) rikke korral</div>' +
+              '<div class="ha-topo-bridge" data-ha-bridge>' +
+                '<div class="ha-bridge-pill mono" data-ha-link-label>⇄ SYNC OK</div>' +
+                '<div class="ha-bridge-line"><span class="ha-bridge-pulse"></span></div>' +
+                '<div class="ha-bridge-meta mono"><span>Corosync Ring 0/1 · &lt;1ms</span><span>pvesr ZFS · iga 5 min</span><span>VLAN Trunk · RKAS</span><span>Tootmises: QDevice 3. hääl</span></div>' +
+              '</div>' +
+              '<div class="ha-topo-node is-online" data-ha-node="2">' +
+                '<div class="ha-topo-head"><div><strong>pve02 (Node 2)</strong><span class="mono ha-topo-ip">10.94.1.12 · Dell iDRAC9</span></div><span class="ha-topo-badge mono" data-ha-state="2">ONLINE · STANDBY</span></div>' +
+                '<div class="ha-topo-bars">' +
+                  '<div class="ha-metric-line"><span class="mono">CPU</span><div class="ha-mbar"><span data-ha-cpu-bar="2" style="width:12%"></span></div><span class="mono" data-ha-cpu-txt="2">12%</span></div>' +
+                  '<div class="ha-metric-line"><span class="mono">RAM</span><div class="ha-mbar"><span data-ha-ram-bar="2" style="width:18%"></span></div><span class="mono" data-ha-ram-txt="2">18%</span></div>' +
+                '</div>' +
+                '<div class="ha-topo-storage mono" data-ha-stor="2">local-zfs (Replica) · WARM TARGET</div>' +
+                '<div class="ha-workload-bay" data-ha-bay="2"></div>' +
               '</div>' +
             '</div>' +
-            '<div class="side-ha-prog" data-ha-prog-wrap hidden><span data-ha-prog-bar style="width:0%"></span></div>' +
-            '<div class="side-ha-actions">' +
-              '<button type="button" class="hx-stage-link mono is-primary" data-side-ha-fail="1">Simuleeri pve01 (Node1) riket</button>' +
-              '<button type="button" class="hx-stage-link mono" data-side-ha-fail="2">Simuleeri pve02 (Node2) riket</button>' +
-              '<button type="button" class="hx-stage-link mono" data-side-ha-restore hidden>Taasta &amp; Live Failback</button>' +
+            '<div class="ha-sim-console mono" data-ha-log role="log" aria-live="polite"></div>' +
+          '</div>';
+      }
+
+      if (c.widget === "homelab-arch") {
+        html +=
+          '<div class="side-widget-box arch-diagram-box" id="side-homelab-arch">' +
+            '<div class="side-widget-head">' +
+              '<span class="mono">PVE-HOME // RIISTVARA, VIRTUALISEERIMINE &amp; 2027 MINI-RACK ROADMAP</span>' +
+              '<span class="side-ha-qpill mono">24/7 LIVE · 65W TDP · ZERO OPEN PORTS</span>' +
             '</div>' +
-            '<div class="side-ha-log mono" data-ha-log>[VALMIS] tartudiag-cl töötab normaalselt · 28/28 Win11 VDI &amp; AD/DNS/HIS/PACS sõlmel pve01 (Node1) · Proxmoxi klastri konf. (tootmises QDevice)</div>' +
+            '<div class="ha-plan-flow" aria-label="Kodulabori kihiline arhitektuur">' +
+              '<div class="ha-plan-node"><span class="mono">01 // RIISTVARA</span><strong>i7-8700 · 32 GB DDR4</strong><span>2× 1TB NVMe (RAID-1) · 4TB SATA CMR · Intel I219-V 1GbE</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node is-core"><span class="mono">02 // HÜPERVIISOR</span><strong>Proxmox VE 8/9</strong><span>rpool ZFS Mirror · vmbr0 bridge · VZDump &amp; snapshots</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">03 // VM &amp; LXC</span><strong>HAOS · AI · Seire</strong><span>VM101 HAOS · VM102 Ollama/Docker · CT104 Uptime Kuma</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">04 // LIGIPÄÄS</span><strong>Tailscale Zero-Trust</strong><span>CT103 WireGuard Subnet Router · SSH Ed25519 · 0 pordiavamist</span></div>' +
+            '</div>' +
+            '<div class="ha-plan-charts">' +
+              '<div class="ha-plan-chart-card">' +
+                '<div class="ha-plan-chart-title mono">32 GB DDR4-2666 RAM &amp; PROXMOX JAOTUS</div>' +
+                '<div class="ha-bar-row"><span class="mono">VM102 AI &amp; Docker</span><div class="ha-bar-track"><div class="ha-bar-fill" style="width:50%"></div></div><span class="mono">16.0 GB</span></div>' +
+                '<div class="ha-bar-row"><span class="mono">ZFS ARC Cache</span><div class="ha-bar-track"><div class="ha-bar-fill is-accent" style="width:19%"></div></div><span class="mono">6.0 GB</span></div>' +
+                '<div class="ha-bar-row"><span class="mono">VM101 Home Assist.</span><div class="ha-bar-track"><div class="ha-bar-fill" style="width:12.5%"></div></div><span class="mono">4.0 GB</span></div>' +
+                '<div class="ha-bar-row"><span class="mono">CT103/104 + Host</span><div class="ha-bar-track"><div class="ha-bar-fill is-accent" style="width:9.5%"></div></div><span class="mono">3.0 GB</span></div>' +
+                '<div class="ha-bar-row"><span class="mono">Vaba / Lab Sandbox</span><div class="ha-bar-track"><div class="ha-bar-fill" style="width:9%"></div></div><span class="mono">3.0 GB</span></div>' +
+              '</div>' +
+              '<div class="ha-plan-chart-card">' +
+                '<div class="ha-plan-chart-title mono">SALVESTUSMASSIIVID &amp; TEENUSED</div>' +
+                '<div class="ha-plan-table">' +
+                  '<div class="ha-plan-tr"><span class="mono">RPOOL</span><strong>2× 1TB M.2 NVMe · ZFS Mirror</strong><span class="mono ha-status">VM / OS</span></div>' +
+                  '<div class="ha-plan-tr"><span class="mono">TANK</span><strong>4TB SATA III 3.5&quot; CMR HDD</strong><span class="mono ha-status">BACKUP</span></div>' +
+                  '<div class="ha-plan-tr"><span class="mono">VM102</span><strong>Ollama · qwen3.5:9b · Open WebUI</strong><span class="mono ha-status">AI CORE</span></div>' +
+                  '<div class="ha-plan-tr"><span class="mono">VM101</span><strong>HAOS · Zigbee 3.0 USB · MQTT</strong><span class="mono ha-status">IOT</span></div>' +
+                  '<div class="ha-plan-tr"><span class="mono">CT103</span><strong>Tailscale Subnet Router · MagicDNS</strong><span class="mono ha-status">VPN</span></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="arch-sub-label mono">4-ETAPILINE UUENDUSPLAAN // 6U–9U MINI-RACK, VLAN, NAS &amp; GPU</div>' +
+            '<div class="homelab-roadmap-grid">' +
+              '<div class="roadmap-card"><span class="mono roadmap-phase">ETAPP 01 · KAPP &amp; TOIDE</span><strong>6U–9U 19&quot; seinakapp &amp; UPS</strong><p>24p Keystone patch panel, 1U PDU, kaablikammid, vaiksed ventilaatorid ja Pure Sinewave UPS (1200–1500 VA + NUT auto-shutdown).</p></div>' +
+              '<div class="roadmap-card"><span class="mono roadmap-phase">ETAPP 02 · 2.5GbE &amp; VLAN</span><strong>Hallatav L2+ PoE+ Switch</strong><p>OPNsense / MikroTik ruuter, 2.5GbE + 10G SFP+ uplinkid. VLAN 10 Mgmt · VLAN 20 Server/AI · VLAN 30 LAN · VLAN 40 IoT (Zero-Trust reeglid).</p></div>' +
+              '<div class="roadmap-card"><span class="mono roadmap-phase">ETAPP 03 · 64GB &amp; PBS NAS</span><strong>Eraldi ZFS RAIDZ1 NAS</strong><p>64 GB RAM laiendus peasõlmele, 4-bay ZFS RAIDZ1 varundusmassiiv ja Proxmox Backup Server (PBS) deduplitseeritud 3-2-1 strateegiaks.</p></div>' +
+              '<div class="roadmap-card"><span class="mono roadmap-phase">ETAPP 04 · GPU KIIRENDUS</span><strong>VFIO GPU Passthrough</strong><p>12–16 GB VRAM videokaart (nt RTX 3060 12GB / 4060 Ti 16GB) VM102 külge kiiremaks 14B–32B lokaalsete LLM-ide ja agentide inferentsiks.</p></div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      if (c.widget === "design-showcase") {
+        html +=
+          '<div class="side-widget-box arch-diagram-box" id="side-design-showcase">' +
+            '<div class="side-widget-head">' +
+              '<span class="mono">SÄILINUD COVER ART GALERII (5) · KLÕPSA SUURENDAMISEKS</span>' +
+              '<span class="side-ha-qpill mono">ARHIIV · 2016–2024</span>' +
+            '</div>' +
+            '<div class="design-gallery-grid">' +
+              '<button type="button" class="design-art-card" data-art-idx="0" data-art-src="./assets/img/design/cover-01-elements.jpg" data-art-title="ELEMENTS — Album / Singli Kujundus" data-art-meta="Magenta tüpograafia · Duotone mäestik &amp; vektorikoonid">' +
+                '<img src="./assets/img/design/cover-01-elements.jpg" alt="ELEMENTS albumikaane kujundus" loading="lazy">' +
+                '<span class="design-art-cap"><strong>ELEMENTS</strong><span class="mono">Tüpograafia &amp; Duotone</span></span>' +
+              '</button>' +
+              '<button type="button" class="design-art-card" data-art-idx="1" data-art-src="./assets/img/design/cover-02-sigil-crowd.jpg" data-art-title="Esoteric Crowd — Singli / Ürituse Kaanepilt" data-art-meta="Acid-green halftone · Geomeetriline sümboliraam">' +
+                '<img src="./assets/img/design/cover-02-sigil-crowd.jpg" alt="Acid-green kontserdi ja sümboliraamiga kaanekujundus" loading="lazy">' +
+                '<span class="design-art-cap"><strong>Live Crowd &amp; Sigils</strong><span class="mono">Acid-Green &amp; Raam</span></span>' +
+              '</button>' +
+              '<button type="button" class="design-art-card" data-art-idx="2" data-art-src="./assets/img/design/cover-03-classical-bust.jpg" data-art-title="Classical Bust — Eksperimentaalne Kaanekujundus" data-art-meta="Kuldne skulptuur · Hajuv 3D tüpograafia &amp; sfäärid">' +
+                '<img src="./assets/img/design/cover-03-classical-bust.jpg" alt="Kuldse skulptuuriga kaanekujundus" loading="lazy">' +
+                '<span class="design-art-cap"><strong>Classical Bust</strong><span class="mono">3D Type &amp; Amber</span></span>' +
+              '</button>' +
+              '<button type="button" class="design-art-card" data-art-idx="3" data-art-src="./assets/img/design/cover-04-snakepit.jpg" data-art-title="SNAKEPIT — Industriaalne Halftone Kaanepilt" data-art-meta="Kõrge kontrast · Korduv tüpograafia &amp; tekstuur">' +
+                '<img src="./assets/img/design/cover-04-snakepit.jpg" alt="SNAKEPIT monokroomne kaanekujundus" loading="lazy">' +
+                '<span class="design-art-cap"><strong>SNAKEPIT</strong><span class="mono">Monochrome Halftone</span></span>' +
+              '</button>' +
+              '<button type="button" class="design-art-card" data-art-idx="4" data-art-src="./assets/img/design/cover-05-crimson-chrome.jpg" data-art-title="Crimson Chrome — Tume Fotomanipulatsioon" data-art-meta="Magenta varjundid · Terav tera &amp; metallne läige">' +
+                '<img src="./assets/img/design/cover-05-crimson-chrome.jpg" alt="Crimson Chrome tumeda esteetikaga kaanekujundus" loading="lazy">' +
+                '<span class="design-art-cap"><strong>Crimson Chrome</strong><span class="mono">Foto &amp; Värvitoon</span></span>' +
+              '</button>' +
+            '</div>' +
+            '<div class="arch-sub-label mono">LOOVTEEKOND // GRAFFIKAST 3D VEEBILAHENDUSTENI</div>' +
+            '<div class="ha-plan-flow is-cols-3">' +
+              '<div class="ha-plan-node"><span class="mono">01 // FREELANCE</span><strong>Graafiline disain</strong><span>Sõidukite reklaamkleebised, lugude/albumite cover art, YouTube thumbnailid &amp; striimigraafika</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">02 // VEEBIPROJEKTID</span><strong>Kodulehed &amp; blogid</strong><span>Endised disainiportfooliod, isiklikud blogid ja pereliikmete ettevõtete veebilehed</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node is-core"><span class="mono">03 // TÄNA</span><strong>Tehniline UI &amp; WebGL</strong><span>angro-raja.me — puhas CSS, 6500-osakeseline GLSL 3D &amp; süsteemiarhitektuuri skeemid</span></div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      if (c.widget === "arch-docker-webgl") {
+        html +=
+          '<div class="side-widget-box arch-diagram-box">' +
+            '<div class="side-widget-head">' +
+              '<span class="mono">ARHITEKTUUR // HÜBRIIDEKSPORT &amp; WEBGL 3D TORU</span>' +
+              '<span class="side-ha-qpill mono">ANGRO-RAJA.ME · HTTPS / TLS 1.3</span>' +
+            '</div>' +
+            '<div class="arch-sub-label mono">A // ARENDUS-, EKSPORDI- &amp; PILVETARNE AHEL</div>' +
+            '<div class="ha-plan-flow">' +
+              '<div class="ha-plan-node"><span class="mono">01 // LOKAAL</span><strong>Docker Compose</strong><span>WordPress + MariaDB + PHP teema (püsivad mahud)</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">02 // BUILD</span><strong>Staatiline eksport</strong><span>Lingikontroll, suhtelised teed &amp; ?v= cache-bust</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node is-core"><span class="mono">03 // HOSTING</span><strong>GitHub Pages CDN</strong><span>Ainult staatiline HTML/CSS/JS · 0 DB ründepinda</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">04 // DOMEEN</span><strong>Spaceship DNS &amp; TLS</strong><span>A/CNAME kirjed · HSTS · automaatne HTTPS</span></div>' +
+            '</div>' +
+            '<div class="arch-sub-label mono">B // KLIENDIPOOLNE WEBGL 1.0 MOOTOR (0 VÄLIST 3D-TEEKI)</div>' +
+            '<div class="ha-plan-flow is-cols-3">' +
+              '<div class="ha-plan-node"><span class="mono">ANDMEKIHT</span><strong>JSON Slaidimudel</strong><span>21 vaadet, kategooriad, kiirvaate skeemid &amp; hash-URL</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node is-core"><span class="mono">GPU SHADER</span><strong>6500 Osakest · 27 Režiimi</strong><span>Puhas GLSL vertex/fragment morphing · mobiilis 2800 pt</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">TURVE</span><strong>Range CSP Päis</strong><span>default-src &#39;self&#39; · img-src &#39;self&#39; · referrers piiratud</span></div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      if (c.widget === "arch-hw-storage") {
+        html +=
+          '<div class="side-widget-box arch-diagram-box">' +
+            '<div class="side-widget-head">' +
+              '<span class="mono">SÜSTEEMISKEEM // SERVERIRIISTVARA, SALVESTUS &amp; LIIASUS</span>' +
+              '<span class="side-ha-qpill mono">RAID 1 · iSCSI · NIC BONDING</span>' +
+            '</div>' +
+            '<div class="ha-plan-flow">' +
+              '<div class="ha-plan-node"><span class="mono">01 // FÜÜSILINE</span><strong>19&quot; Serverikapp</strong><span>Paigaldus, kaabeldus &amp; elektriline verifitseerimine</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node is-core"><span class="mono">02 // SALVESTUS</span><strong>RAID 1 &amp; iSCSI</strong><span>Tarkvaraline peegeldus + Target ↔ Initiator LUN</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">03 // VÕRK</span><strong>NIC Bonding</strong><span>Active-Backup / LACP liiasus ESXi &amp; Proxmoxis</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">04 // HALDUS</span><strong>Cockpit Web UI</strong><span>Kettaseire, võrguliidesed, logid &amp; telemeetria</span></div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      if (c.widget === "arch-win-ad") {
+        html +=
+          '<div class="side-widget-box arch-diagram-box">' +
+            '<div class="side-widget-head">' +
+              '<span class="mono">SÜSTEEMISKEEM // ACTIVE DIRECTORY, GPO, DHCP &amp; TÖÖJAAMAD</span>' +
+              '<span class="side-ha-qpill mono">WINDOWS SERVER · WIN11</span>' +
+            '</div>' +
+            '<div class="ha-plan-flow">' +
+              '<div class="ha-plan-node is-core"><span class="mono">01 // TUUM</span><strong>AD DS · DNS · DHCP</strong><span>Domeenikontroller, IP-vahemikud &amp; reserveeringud</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">02 // STRUKTUUR</span><strong>OU-puu &amp; Rollid</strong><span>Osakonnad, kasutajakontod &amp; turvagrupid</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">03 // REEGLID</span><strong>GPO Poliitikad</strong><span>Paroolinõuded, lukustus &amp; töökeskkonna piirangud</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">04 // KLIENDID</span><strong>Kohandatud ISO</strong><span>Standardiseeritud Win11 paigaldus &amp; domeeni liitmine</span></div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      if (c.widget === "arch-linux-stack") {
+        html +=
+          '<div class="side-widget-box arch-diagram-box">' +
+            '<div class="side-widget-head">' +
+              '<span class="mono">SÜSTEEMISKEEM // LINUX / BSD SERVERIKIHT &amp; KONTEINERID</span>' +
+              '<span class="side-ha-qpill mono">DEBIAN · SYSTEMD · DOCKER</span>' +
+            '</div>' +
+            '<div class="ha-plan-flow">' +
+              '<div class="ha-plan-node"><span class="mono">01 // ALUSKIHT</span><strong>Debian / BSD CLI</strong><span>Headless paigaldus, POSIX failiõigused (chmod/chown)</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">02 // TEENUSED</span><strong>systemd &amp; logid</strong><span>Deemonite elutsükkel, journalctl &amp; diagnostika</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node is-core"><span class="mono">03 // LIGIPÄÄS</span><strong>SSH Võtmepaarid</strong><span>Krüpteeritud kaughaldus ilma paroolilogimiseta</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">04 // ISOLEERIMINE</span><strong>Docker Engine</strong><span>Korduvkasutatavad konteinerteenused &amp; mahud</span></div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      if (c.widget === "arch-net-vlan") {
+        html +=
+          '<div class="side-widget-box arch-diagram-box">' +
+            '<div class="side-widget-head">' +
+              '<span class="mono">VÕRGUSKEEM // VLAN 66/77 SEGMENTEERIMINE &amp; E-POSTI TURVE</span>' +
+              '<span class="side-ha-qpill mono">0% KADU · &lt;1ms · 802.1Q</span>' +
+            '</div>' +
+            '<div class="arch-sub-label mono">A // 3 KOMMUTAATORIGA VLAN TOPOLOOGIA</div>' +
+            '<div class="ha-plan-flow is-cols-3">' +
+              '<div class="ha-plan-node"><span class="mono">L3 / ROUTER</span><strong>MikroTik &amp; VLSM</strong><span>Alamvõrkude jaotus, DHCP, NAT &amp; vaikelüüsid</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node is-core"><span class="mono">802.1Q TRUNK</span><strong>3× Switch · Native 77</strong><span>Sildühendused kommutaatorite vahel · 0% packet loss</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">SEGMENDID</span><strong>VLAN 66 &amp; VLAN 77</strong><span>Eraldatud Broadcast-domeenid &amp; pääsuõigused</span></div>' +
+            '</div>' +
+            '<div class="arch-sub-label mono">B // DOMEENI DNS &amp; E-POSTI AUTENTIMISAHEL</div>' +
+            '<div class="ha-plan-flow">' +
+              '<div class="ha-plan-node"><span class="mono">DOMEEN</span><strong>Autoriteetne DNS</strong><span>A, MX &amp; TXT kirjed</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">SPF (TXT)</span><strong>Saatja IP luba</strong><span>Võltsserverite blokk</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">DKIM (RSA)</span><strong>Krüptoallkiri</strong><span>Sisu terviklus</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node is-core"><span class="mono">DMARC</span><strong>Poliitika &amp; raportid</strong><span>Karantiin / tagasilükkamine</span></div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      if (c.widget === "arch-scripting") {
+        html +=
+          '<div class="side-widget-box arch-diagram-box">' +
+            '<div class="side-widget-head">' +
+              '<span class="mono">TÖÖVOOSKEEM // AUTOMATISEERIMINE &amp; VERSIOONIHALDUS</span>' +
+              '<span class="side-ha-qpill mono">BASH · POWERSHELL · GIT</span>' +
+            '</div>' +
+            '<div class="ha-plan-flow">' +
+              '<div class="ha-plan-node"><span class="mono">01 // SISEND</span><strong>Parameetrid &amp; SSH</strong><span>Kasutajasisend, argumendid &amp; võtmepõhine ligipääs</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node is-core"><span class="mono">02 // TÄITMINE</span><strong>Bash // PowerShell</strong><span>Linux CLI automaatika + Windows AD/failihaldus</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">03 // KONTROLL</span><strong>Loogika &amp; veatõrje</strong><span>Tingimuslaused, väljundkontroll &amp; selged veateated</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">04 // ARHIIV</span><strong>Git / GitHub</strong><span>angro-voco: linux-skriptimine &amp; win-skriptimine</span></div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      if (c.widget === "arch-ai-agents") {
+        html +=
+          '<div class="side-widget-box arch-diagram-box">' +
+            '<div class="side-widget-head">' +
+              '<span class="mono">ARHITEKTUUR // LOKAALNE AI-AGENT &amp; TOOL-CALLING RING</span>' +
+              '<span class="side-ha-qpill mono">100% LOKAALNE · OLLAMA</span>' +
+            '</div>' +
+            '<div class="ha-plan-flow">' +
+              '<div class="ha-plan-node"><span class="mono">01 // PÄRING</span><strong>Kasutaja ülesanne</strong><span>CLI (cmd-localagent) või ITKit v2.4 (127.0.0.1:8765)</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node is-core"><span class="mono">02 // MUDEL</span><strong>Kohalik Ollama</strong><span>qwen3.5:9b / llama3.1:8b — 0 pilvepäringut</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">03 // TÖÖRIISTAD</span><strong>Sandbox Tool-Call</strong><span>Faililugemine, diagnostika &amp; käskude täitmine</span></div>' +
+              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
+              '<div class="ha-plan-node"><span class="mono">04 // MÄLU</span><strong>Verifitseeritud vastus</strong><span>Püsiv kontekst, logi &amp; korduvkasutatav töövoog</span></div>' +
+            '</div>' +
           '</div>';
       }
 
@@ -647,124 +920,336 @@
       var haSim = rootEl.querySelector("#side-ha-sim");
       if (haSim) {
         var haTimers = [];
+        var haInterval = null;
         function clearHaTimers() {
           while (haTimers.length) clearTimeout(haTimers.pop());
+          if (haInterval) { clearInterval(haInterval); haInterval = null; }
         }
-        var failBtns = haSim.querySelectorAll("[data-side-ha-fail]");
-        var restoreBtn = haSim.querySelector("[data-side-ha-restore]");
+        activeHaCleanup = clearHaTimers;
+
+        var WORKLOADS = [
+          { id: "ad", label: "AD / DNS / DHCP", sub: "VM 100 · Tuuminfra", core: true },
+          { id: "his", label: "HIS & PACS Pildipank", sub: "VM 101–102 · Kliiniline", core: true },
+          { id: "doc", label: "Arstid · 8× VDI", sub: "VM 100–107 · tpl-std" },
+          { id: "sur", label: "Kirurgid · 6× VDI", sub: "VM 111–116 · tpl-pacs" },
+          { id: "diag", label: "Diagnostika · 4× VDI", sub: "VM 121–124 · tpl-pacs" },
+          { id: "nur", label: "Õed · 6× VDI", sub: "VM 131–136 · tpl-std" },
+          { id: "adm", label: "Admin · 4× VDI", sub: "VM 141–144 · tpl-adm" }
+        ];
+
+        var modeBtns = haSim.querySelectorAll("[data-ha-mode]");
         var n1 = haSim.querySelector('[data-ha-node="1"]');
         var n2 = haSim.querySelector('[data-ha-node="2"]');
         var s1 = haSim.querySelector('[data-ha-state="1"]');
         var s2 = haSim.querySelector('[data-ha-state="2"]');
-        var b1 = haSim.querySelector('[data-ha-bar="1"]');
-        var b2 = haSim.querySelector('[data-ha-bar="2"]');
-        var d1 = haSim.querySelector('[data-ha-vdi="1"]');
-        var d2 = haSim.querySelector('[data-ha-vdi="2"]');
-        var v1 = haSim.querySelector('[data-ha-vms="1"]');
-        var v2 = haSim.querySelector('[data-ha-vms="2"]');
-        var qEl = haSim.querySelector("[data-ha-quorum]");
-        var pWrap = haSim.querySelector("[data-ha-prog-wrap]");
-        var pBar = haSim.querySelector("[data-ha-prog-bar]");
-        var lg = haSim.querySelector("[data-ha-log]");
+        var cpuBar1 = haSim.querySelector('[data-ha-cpu-bar="1"]');
+        var cpuBar2 = haSim.querySelector('[data-ha-cpu-bar="2"]');
+        var ramBar1 = haSim.querySelector('[data-ha-ram-bar="1"]');
+        var ramBar2 = haSim.querySelector('[data-ha-ram-bar="2"]');
+        var cpuTxt1 = haSim.querySelector('[data-ha-cpu-txt="1"]');
+        var cpuTxt2 = haSim.querySelector('[data-ha-cpu-txt="2"]');
+        var ramTxt1 = haSim.querySelector('[data-ha-ram-txt="1"]');
+        var ramTxt2 = haSim.querySelector('[data-ha-ram-txt="2"]');
+        var stor1 = haSim.querySelector('[data-ha-stor="1"]');
+        var stor2 = haSim.querySelector('[data-ha-stor="2"]');
+        var bay1 = haSim.querySelector('[data-ha-bay="1"]');
+        var bay2 = haSim.querySelector('[data-ha-bay="2"]');
+        var bridge = haSim.querySelector('[data-ha-bridge]');
+        var linkLabel = haSim.querySelector('[data-ha-link-label]');
+        var qPill = haSim.querySelector("[data-ha-quorum]");
+        var kQ = haSim.querySelector("[data-ha-kpi-quorum]");
+        var kRto = haSim.querySelector("[data-ha-kpi-rto]");
+        var kRpo = haSim.querySelector("[data-ha-kpi-rpo]");
+        var kVdi = haSim.querySelector("[data-ha-kpi-vdi]");
+        var logEl = haSim.querySelector("[data-ha-log]");
+        var steps = haSim.querySelectorAll("[data-ha-step]");
 
-        function runLiveFailback(downName) {
-          if (n1) { n1.classList.remove("is-down"); n1.classList.add("is-online"); }
-          if (n2) { n2.classList.remove("is-down"); n2.classList.add("is-online"); }
-          if (s1) s1.textContent = "ONLINE · PRIMAARNE";
-          if (s2) s2.textContent = "ONLINE · VARUSÕLM";
-          if (b1) b1.style.width = "100%";
-          if (b2) b2.style.width = "0%";
-          if (d1) d1.textContent = "28 / 28 Win11 VDI · AD/DNS · HIS · PACS";
-          if (d2) d2.textContent = "0 / 28 Win11 VDI · ZFS replika / standby";
-          if (v1) v1.textContent = "Kõik töökoormused jooksevad vaikimisi Node1 peal · local-zfs 5-min replikatsioon → pve02 (Node2)";
-          if (v2) v2.textContent = "Kuum varusõlm — valmis võtma kõik 28 VM-i üle ~60 sekundiga pve01 (Node1) rikke korral";
-          if (qEl) qEl.textContent = "PROXMOX KONF. · ZFS 5m · TOOTMISES QDEVICE";
-          if (pWrap) pWrap.hidden = true;
-          if (pBar) pBar.style.width = "0%";
-          if (lg) lg.textContent = "[AUTO FAILBACK] " + (downName ? downName + " taastus -> " : "") + "0s katkestusega Live Failback valmis · kõik 28/28 VM-i tagasi pve01 (Node1) peal";
-          if (restoreBtn) restoreBtn.hidden = true;
+        function setActiveBtn(m) {
+          modeBtns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-ha-mode") === m); });
         }
-
-        function triggerNodeFail(downId) {
-          clearHaTimers();
-          if (downId === "2") {
-            if (n1) { n1.classList.remove("is-down"); n1.classList.add("is-online"); }
-            if (n2) { n2.classList.remove("is-online"); n2.classList.add("is-down"); }
-            if (s2) s2.textContent = "OFFLINE · VARUSÕLM";
-            if (s1) s1.textContent = "ONLINE · 28/28 VDI (KATKESTUSETA)";
-            if (b1) b1.style.width = "100%";
-            if (b2) b2.style.width = "0%";
-            if (d1) d1.textContent = "28 / 28 Win11 VDI · Töötavad katkematu koormusega pve01 (Node1) peal";
-            if (d2) d2.textContent = "0 / 28 Win11 VDI · Kättesaamatu (replikatsioon peatatud)";
-            if (v2) v2.textContent = "Varusõlme rike ei mõjuta tootmisklastrit — kõik VM-id elavad Node1 peal.";
-            if (qEl) qEl.textContent = "PVE01 ONLINE (PROXMOX KONF.) · OK";
-            if (lg) lg.textContent = "[OK] pve02 (Node2) offline -> kõik 28/28 VM-i jätkavad katkestuseta pve01 (Node1) peal (tootmises QDevice quorum 2/3).";
-            if (restoreBtn) restoreBtn.hidden = false;
-            haTimers.push(setTimeout(function () { runLiveFailback("pve02 (Node2)"); }, 3200));
-            return;
+        function setStep(activeIdx, doneUpTo) {
+          steps.forEach(function (st) {
+            var idx = parseInt(st.getAttribute("data-ha-step"), 10);
+            st.classList.toggle("is-active", idx === activeIdx);
+            st.classList.toggle("is-done", idx <= doneUpTo);
+          });
+        }
+        function setBars(id, cpu, ram) {
+          if (id === 1) {
+            if (cpuBar1) cpuBar1.style.width = cpu + "%";
+            if (ramBar1) ramBar1.style.width = ram + "%";
+            if (cpuTxt1) cpuTxt1.textContent = cpu + "%";
+            if (ramTxt1) ramTxt1.textContent = ram + "%";
+          } else {
+            if (cpuBar2) cpuBar2.style.width = cpu + "%";
+            if (ramBar2) ramBar2.style.width = ram + "%";
+            if (cpuTxt2) cpuTxt2.textContent = cpu + "%";
+            if (ramTxt2) ramTxt2.textContent = ram + "%";
           }
-          var upId = "2";
-          var downName = "pve01 (Node1)";
-          var upName = "pve02 (Node2)";
-          var nDown = n1, nUp = n2;
-          var sDown = s1, sUp = s2;
-          var bDown = b1, bUp = b2;
-          var dDown = d1, dUp = d2;
-          var vDown = v1, vUp = v2;
-
-          if (nDown) { nDown.classList.remove("is-online"); nDown.classList.add("is-down"); }
-          if (nUp) { nUp.classList.remove("is-down"); nUp.classList.add("is-online"); }
-          if (sDown) sDown.textContent = "OFFLINE · RIKE";
-          if (bDown) bDown.style.width = "0%";
-          if (dDown) dDown.textContent = "0 / 28 Win11 VDI · Kättesaamatu";
-          if (vDown) vDown.textContent = "Corosync heartbeat kadus — HA Manager isoleeris sõlme (" + downName + ")";
-          if (sUp) sUp.textContent = "FAILOVER KÄIVITUS…";
-          if (qEl) qEl.textContent = "HA ÜLEVÕTT (" + upName.split(" ")[0].toUpperCase() + " · PROXMOX KONF.)";
-          if (pWrap) pWrap.hidden = false;
-          if (pBar) pBar.style.width = "22%";
-          if (lg) lg.textContent = "[00:12] lrm: " + downName + " dead -> Proxmoxi HA-konfiguratsioon (tootmises QDevice quorum 2/3) -> ülevõtt…";
-          if (restoreBtn) restoreBtn.hidden = false;
-
-          haTimers.push(setTimeout(function () {
-            if (pBar) pBar.style.width = "64%";
-            if (bUp) bUp.style.width = "78%";
-            if (sUp) sUp.textContent = "ZFS SNAPSHOT MOUNT…";
-            if (lg) lg.textContent = "[00:36] " + upName + ": ZFS 5-min replika aktiveeritud -> AD/DNS, HIS, PACS + Win11 VDI-d käivituvad…";
-          }, 650));
-
-          haTimers.push(setTimeout(function () {
-            if (pBar) pBar.style.width = "100%";
-            if (bUp) bUp.style.width = "100%";
-            if (sUp) sUp.textContent = "ACTIVE HA MASTER · 28/28 VDI";
-            if (dUp) dUp.textContent = "28 / 28 Win11 VDI · KÕIK KLIINILISED TEENUSED ONLINE";
-            if (vUp) vUp.textContent = "Automaatne failover lõpetatud 58 sekundiga (0 andmekadu, RPO < 15 min)";
-            if (lg) lg.textContent = "[00:58] FAILOVER VALMIS: " + upName + " teenindab 28/28 VDI-d · Ootan " + downName + " taastumist automaatseks Live Failbackiks…";
-          }, 1350));
-
-          haTimers.push(setTimeout(function () {
-            if (sDown) sDown.textContent = "TAASTUB · SYNC";
-            if (bDown) bDown.style.width = "28%";
-            if (bUp) bUp.style.width = "72%";
-            if (lg) lg.textContent = "[AUTO FAILBACK] " + downName + " taas online -> automaatne 0s Live Migration tasakaalustab klastrit…";
-          }, 2650));
-
-          haTimers.push(setTimeout(function () {
-            runLiveFailback(downName);
-          }, 3850));
+        }
+        function renderChips(el, list, stateCls, extraHtml) {
+          if (!el) return;
+          var h = list.map(function (w) {
+            return '<div class="ha-wl-chip ' + (w.core ? 'is-core ' : '') + (stateCls || '') + '"><strong>' + w.label + '</strong><span class="mono">' + w.sub + '</span></div>';
+          }).join("");
+          el.innerHTML = h + (extraHtml || "");
+        }
+        function logLine(tag, cls, text) {
+          if (!logEl) return;
+          var line = document.createElement("div");
+          line.className = "ha-log-line";
+          line.innerHTML = '<span class="' + cls + '">[' + tag + ']</span> ' + escHtml(text);
+          logEl.appendChild(line);
+          logEl.scrollTop = logEl.scrollHeight;
+        }
+        function resetLog() {
+          if (logEl) logEl.innerHTML = "";
         }
 
-        failBtns.forEach(function (fb) {
-          fb.addEventListener("click", function () {
-            triggerNodeFail(fb.getAttribute("data-side-ha-fail") || "1");
+        function setNormalState() {
+          clearHaTimers();
+          setActiveBtn("normal");
+          setStep(0, 0);
+          if (n1) { n1.className = "ha-topo-node is-online"; }
+          if (n2) { n2.className = "ha-topo-node is-online"; }
+          if (s1) s1.textContent = "ONLINE · PRIMARY";
+          if (s2) s2.textContent = "ONLINE · HOT STANDBY";
+          setBars(1, 38, 56);
+          setBars(2, 12, 18);
+          if (stor1) stor1.textContent = "local-zfs (NVMe Mirror) · READ/WRITE";
+          if (stor2) stor2.textContent = "local-zfs (Replica) · WARM TARGET";
+          if (bridge) bridge.className = "ha-topo-bridge";
+          if (linkLabel) linkLabel.textContent = "⇄ SYNC OK · 5 min";
+          if (qPill) qPill.textContent = "2/2 ONLINE · PROXMOX HA KONF.";
+          if (kQ) kQ.textContent = "2/2 OK · pve01";
+          if (kRto) kRto.textContent = "00s (ootel)";
+          if (kRpo) kRpo.textContent = "5 min (< 15m max)";
+          if (kVdi) kVdi.textContent = "28/28 VDI · AD/HIS/PACS";
+          renderChips(bay1, WORKLOADS, "is-live");
+          renderChips(bay2, [], "", '<div class="ha-wl-chip is-standby"><strong>ZFS 5-min Warm Replicas</strong><span class="mono">Kõik VM kettad peegeldatud · Mallid 901–903</span></div>');
+          resetLog();
+          logLine("OK", "log-ok", "pve-ha-crm: klaster tartudiag-cl tervis korras (Proxmox VE 9.1.1, 2/2 sõlme).");
+          logLine("SYNC", "log-ok", "pvesr: local-zfs 5-min replikatsioon pve01 -> pve02 OK (RPO delta ~1m 42s).");
+          logLine("MON", "log-dim", "Dell iDRAC9 & Zabbix telemeetria nominaalne · 28/28 Win11 VDI & AD/HIS/PACS online pve01 peal.");
+        }
+
+        function runNode1Failover() {
+          clearHaTimers();
+          setActiveBtn("fail-n1");
+          resetLog();
+          setStep(1, 0);
+          if (n1) n1.className = "ha-topo-node is-down";
+          if (n2) n2.className = "ha-topo-node is-online";
+          if (s1) s1.textContent = "OFFLINE · RIKE";
+          if (s2) s2.textContent = "DETECTING PEER LOSS…";
+          setBars(1, 0, 0);
+          setBars(2, 16, 20);
+          if (stor1) stor1.textContent = "local-zfs · KÄTTESAAMATU";
+          if (bridge) bridge.className = "ha-topo-bridge is-alert";
+          if (linkLabel) linkLabel.textContent = "✕ HEARTBEAT KADUS";
+          if (qPill) qPill.textContent = "HOIATUS · PVE01 OFFLINE";
+          if (kQ) kQ.textContent = "DEGRADED · 1/2";
+          if (kVdi) kVdi.textContent = "0/28 VDI (tuvastamine…)";
+          renderChips(bay1, WORKLOADS, "is-down");
+          renderChips(bay2, [], "", '<div class="ha-wl-chip is-standby"><strong>ZFS 5-min Warm Replicas</strong><span class="mono">Ootab HA Manageri ülevõtukäsku…</span></div>');
+          logLine("T+00s", "log-err", "iDRAC9 ALERT: pve01 (10.94.1.11) ootamatu toite- / võrguühenduse kadu.");
+
+          var simSec = 0;
+          haInterval = setInterval(function () {
+            simSec = Math.min(58, simSec + 2);
+            if (kRto) kRto.textContent = "T+" + (simSec < 10 ? "0" : "") + simSec + "s" + (simSec >= 58 ? " (TAASTATUD)" : "");
+            if (simSec >= 58 && haInterval) { clearInterval(haInterval); haInterval = null; }
+          }, 195);
+
+          haTimers.push(setTimeout(function () {
+            setStep(2, 1);
+            if (s2) s2.textContent = "COROSYNC TIMEOUT";
+            logLine("T+10s", "log-warn", "corosync[TOTEM]: token lost on ring 0/1 to pve01 (10.94.1.11) -> fencing check.");
+            logLine("T+14s", "log-dim", "Märkus: prototüübis Proxmoxi 2-sõlmeline HA konf.; tootmises hoiab split-braini ära väline QDevice (3. hääl).");
+          }, 1150));
+
+          haTimers.push(setTimeout(function () {
+            setStep(3, 2);
+            if (s2) s2.textContent = "CRM / LRM LOCK…";
+            if (qPill) qPill.textContent = "HA ÜLEVÕTT · PVE02 MASTER";
+            if (kQ) kQ.textContent = "ACTIVE · pve02 MASTER";
+            if (bridge) bridge.className = "ha-topo-bridge is-migrating";
+            if (linkLabel) linkLabel.textContent = "⚡ FAILOVER → pve02";
+            setBars(2, 34, 38);
+            logLine("T+22s", "log-warn", "pve-ha-crm: node pve01 fenced (watchdog expired) -> promote pve02 as active HA master.");
+            logLine("T+26s", "log-ok", "pve-ha-lrm: acquiring service leases for AD/DNS, HIS, PACS and 28× Win11 VDI.");
+          }, 2350));
+
+          haTimers.push(setTimeout(function () {
+            setStep(4, 3);
+            if (s2) s2.textContent = "ZFS MOUNT & BOOT…";
+            if (stor2) stor2.textContent = "local-zfs (PROMOTED) · READ/WRITE";
+            setBars(2, 68, 66);
+            if (kVdi) kVdi.textContent = "2/28 + AD/HIS/PACS käivitub…";
+            renderChips(bay1, [], "", '<div class="ha-wl-chip is-down"><strong>pve01 FENCED / OFFLINE</strong><span class="mono">Teenused ümber suunatud sõlmele pve02</span></div>');
+            renderChips(bay2, WORKLOADS, "is-booting");
+            logLine("T+38s", "log-ok", "pvesr / zfs: last 5-min snapshot activated on pve02 (RPO < 15 min, null andmekadu alates sünkronist).");
+            logLine("T+42s", "log-ok", "qm start: AD/DNS & HIS/PACS käivitatud · kloonin/taaskäivitan 28× Win11 VDI töökohta…");
+          }, 3950));
+
+          haTimers.push(setTimeout(function () {
+            setStep(5, 5);
+            if (haInterval) { clearInterval(haInterval); haInterval = null; }
+            if (kRto) kRto.textContent = "T+58s (TAASTATUD)";
+            if (s2) s2.textContent = "ACTIVE HA MASTER · 28/28";
+            if (bridge) bridge.className = "ha-topo-bridge is-migrated";
+            if (linkLabel) linkLabel.textContent = "✓ ÜLE KOLITUD pve02";
+            if (qPill) qPill.textContent = "FAILOVER VALMIS · 28/28 ONLINE";
+            if (kVdi) kVdi.textContent = "28/28 ONLINE (pve02)";
+            setBars(2, 71, 78);
+            renderChips(bay2, WORKLOADS, "is-live");
+            logLine("T+58s", "log-ok", "VALMIS: kõik kliinilised teenused (AD/DNS, HIS, PACS & 28/28 Win11 VDI) töötavad sõlmel pve02!");
+            logLine("MON", "log-dim", "Zabbix saadab IT-tiimile pve01 riistvarahäire. Vajuta '4. Taasta Node 1 & 0s Live Failback' tagasikolimiseks.");
+          }, 5650));
+        }
+
+        function runNode2Fail() {
+          clearHaTimers();
+          setActiveBtn("fail-n2");
+          resetLog();
+          setStep(0, 0);
+          if (n1) n1.className = "ha-topo-node is-online";
+          if (n2) n2.className = "ha-topo-node is-down";
+          if (s1) s1.textContent = "ONLINE · 28/28 (0s KATKESTUS)";
+          if (s2) s2.textContent = "OFFLINE · STANDBY RIKE";
+          setBars(1, 39, 56);
+          setBars(2, 0, 0);
+          if (stor1) stor1.textContent = "local-zfs · READ/WRITE (REPLIK. OOTEL)";
+          if (stor2) stor2.textContent = "local-zfs · KÄTTESAAMATU";
+          if (bridge) bridge.className = "ha-topo-bridge is-alert";
+          if (linkLabel) linkLabel.textContent = "⚠ REPLIKATSIOON PEATATUD";
+          if (qPill) qPill.textContent = "PVE01 ONLINE · STANDBY PUUDUB";
+          if (kQ) kQ.textContent = "DEGRADED · pve01";
+          if (kRto) kRto.textContent = "0s katkestust";
+          if (kRpo) kRpo.textContent = "Ootel (pve02 offline)";
+          if (kVdi) kVdi.textContent = "28/28 ONLINE (pve01)";
+          renderChips(bay1, WORKLOADS, "is-live");
+          renderChips(bay2, [], "", '<div class="ha-wl-chip is-down"><strong>pve02 OFFLINE</strong><span class="mono">Tootmiskeskkond jätkab katkestuseta pve01 peal</span></div>');
+          logLine("WARN", "log-warn", "pve02 (10.94.1.12) kättesaamatu — varusõlm vajab hooldust.");
+          logLine("OK", "log-ok", "Kõik 28/28 Win11 VDI-d ja kriitilised teenused töötavad pve01 peal katkestuseta (0s downtime).");
+          logLine("WARN", "log-dim", "Zabbix: liiasus on ajutiselt peatatud kuni pve02 taastumiseni ja ZFS replikatsiooni jätkumiseni.");
+        }
+
+        function runLiveFailback() {
+          clearHaTimers();
+          setActiveBtn("failback");
+          resetLog();
+          if (n1) n1.className = "ha-topo-node is-online";
+          if (n2) n2.className = "ha-topo-node is-online";
+          if (s1) s1.textContent = "TAASTUB · ZFS RESYNC";
+          if (s2) s2.textContent = "ACTIVE · LIVE MIGRATION →";
+          if (bridge) bridge.className = "ha-topo-bridge is-migrating";
+          if (linkLabel) linkLabel.textContent = "← LIVE FAILBACK (0s)";
+          if (qPill) qPill.textContent = "RESYNC · 2/2 ONLINE";
+          if (kQ) kQ.textContent = "2/2 TAASTATUD";
+          if (kRto) kRto.textContent = "0s katkestus";
+          setBars(1, 24, 34);
+          setBars(2, 48, 52);
+          logLine("T+00s", "log-ok", "pve01 (10.94.1.11) tagasi online -> Corosync liitus klastriga tartudiag-cl (2/2).");
+          logLine("SYNC", "log-ok", "pvesr: ZFS inkrementaalne tagasireplikatsioon pve02 -> pve01 algas (delta sünkroon).");
+
+          haTimers.push(setTimeout(function () {
+            renderChips(bay1, WORKLOADS.slice(0, 3), "is-booting");
+            renderChips(bay2, WORKLOADS.slice(3), "is-live");
+            setBars(1, 32, 44);
+            setBars(2, 30, 36);
+            logLine("MIGR", "log-ok", "qm migrate --online: RAM-lehtede sünkroon -> AD/DNS, HIS, PACS & Arstid kolivad 0s katkestusega pve01 peale.");
+          }, 1250));
+
+          haTimers.push(setTimeout(function () {
+            if (s1) s1.textContent = "ONLINE · PRIMARY";
+            if (s2) s2.textContent = "ONLINE · HOT STANDBY";
+            if (stor1) stor1.textContent = "local-zfs (NVMe Mirror) · READ/WRITE";
+            if (stor2) stor2.textContent = "local-zfs (Replica) · WARM TARGET";
+            if (bridge) bridge.className = "ha-topo-bridge";
+            if (linkLabel) linkLabel.textContent = "⇄ SYNC OK · 5 min";
+            if (qPill) qPill.textContent = "2/2 ONLINE · PROXMOX HA KONF.";
+            if (kQ) kQ.textContent = "2/2 OK · pve01";
+            if (kRpo) kRpo.textContent = "5 min (< 15m max)";
+            if (kVdi) kVdi.textContent = "28/28 VDI · AD/HIS/PACS";
+            setBars(1, 38, 56);
+            setBars(2, 12, 18);
+            renderChips(bay1, WORKLOADS, "is-live");
+            renderChips(bay2, [], "", '<div class="ha-wl-chip is-standby"><strong>ZFS 5-min Warm Replicas</strong><span class="mono">Klaster tasakaalus · Mallid 901–903</span></div>');
+            logLine("DONE", "log-ok", "LIVE FAILBACK VALMIS (0s kasutajakadu): kõik 28/28 VDI ja AD/HIS/PACS teenused tagasi pve01 peal!");
+          }, 2700));
+        }
+
+        modeBtns.forEach(function (mb) {
+          mb.addEventListener("click", function () {
+            var m = mb.getAttribute("data-ha-mode");
+            if (m === "normal") setNormalState();
+            else if (m === "fail-n1") runNode1Failover();
+            else if (m === "fail-n2") runNode2Fail();
+            else if (m === "failback") runLiveFailback();
           });
         });
 
-        if (restoreBtn) {
-          restoreBtn.addEventListener("click", function () {
-            clearHaTimers();
-            runLiveFailback("");
-          });
+        setNormalState();
+      }
+
+      var designShowcase = rootEl.querySelector("#side-design-showcase");
+      if (designShowcase) {
+        var artCards = Array.prototype.slice.call(designShowcase.querySelectorAll("[data-art-src]"));
+        function openArtLightbox(startIdx) {
+          var existing = document.getElementById("design-lightbox-overlay");
+          if (existing) existing.remove();
+          var curIdx = Math.max(0, Math.min(artCards.length - 1, startIdx));
+          var ov = document.createElement("div");
+          ov.id = "design-lightbox-overlay";
+          ov.className = "design-lightbox";
+          ov.setAttribute("role", "dialog");
+          ov.setAttribute("aria-modal", "true");
+          ov.innerHTML =
+            '<div class="design-lb-card">' +
+              '<button type="button" class="design-lb-close mono" data-lb-close>SULGE [ESC] ✕</button>' +
+              '<div class="design-lb-media"><img data-lb-img alt=""></div>' +
+              '<div class="design-lb-foot">' +
+                '<div class="design-lb-info"><strong data-lb-title></strong><span class="mono" data-lb-meta></span></div>' +
+                '<div class="design-lb-nav">' +
+                  '<button type="button" class="ha-sim-btn mono" data-lb-prev>← Eelmine</button>' +
+                  '<button type="button" class="ha-sim-btn mono" data-lb-next>Järgmine →</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          document.body.appendChild(ov);
+          var imgEl = ov.querySelector("[data-lb-img]");
+          var tEl = ov.querySelector("[data-lb-title]");
+          var mEl = ov.querySelector("[data-lb-meta]");
+          function show(idx) {
+            curIdx = (idx + artCards.length) % artCards.length;
+            var card = artCards[curIdx];
+            if (imgEl) {
+              imgEl.src = card.getAttribute("data-art-src") || "";
+              imgEl.alt = card.getAttribute("data-art-title") || "";
+            }
+            if (tEl) tEl.textContent = card.getAttribute("data-art-title") || "";
+            if (mEl) mEl.textContent = (curIdx + 1) + "/" + artCards.length + " · " + (card.getAttribute("data-art-meta") || "");
+          }
+          function closeLb() {
+            ov.remove();
+            document.removeEventListener("keydown", onKey);
+          }
+          function onKey(ev) {
+            if (ev.key === "Escape") { ev.stopPropagation(); closeLb(); }
+            else if (ev.key === "ArrowRight") show(curIdx + 1);
+            else if (ev.key === "ArrowLeft") show(curIdx - 1);
+          }
+          ov.addEventListener("click", function (ev) { if (ev.target === ov) closeLb(); });
+          ov.querySelector("[data-lb-close]").addEventListener("click", closeLb);
+          ov.querySelector("[data-lb-prev]").addEventListener("click", function () { show(curIdx - 1); });
+          ov.querySelector("[data-lb-next]").addEventListener("click", function () { show(curIdx + 1); });
+          document.addEventListener("keydown", onKey);
+          show(curIdx);
         }
+        artCards.forEach(function (card, idx) {
+          card.addEventListener("click", function () { openArtLightbox(idx); });
+        });
       }
 
       rootEl.querySelectorAll("[data-dante-cell]").forEach(function (cell) {
@@ -954,15 +1439,29 @@
         "    float cx3 = cos(rX3), sx3 = sin(rX3);" +
         "    p.yz = mat2(cx3, -sx3, sx3, cx3) * p.yz;" +
         "  } else if (m < 4.5) {" +
-        "    float wf = sin(p.x * 1.85 + uTime * 0.72) * 0.08 + cos(p.y * 2.4 - uTime * 0.54 + p.z * 2.0) * 0.06;" +
-        "    p.z += wf * 1.4;" +
-        "    p.y += wf * 0.45;" +
-        "    float rY4 = sin(uTime * 0.22) * 0.14 + uRotY * 0.36;" +
-        "    float rX4 = cos(uTime * 0.18) * 0.08 + uRotX * 0.26;" +
-        "    float cy4 = cos(rY4), sy4 = sin(rY4);" +
-        "    p.xz = mat2(cy4, -sy4, sy4, cy4) * p.xz;" +
-        "    float cx4 = cos(rX4), sx4 = sin(rX4);" +
-        "    p.yz = mat2(cx4, -sx4, sx4, cx4) * p.yz;" +
+        "    if (raw.z > -0.6) {" +
+        "      float rwEdge = 1.0 - smoothstep(0.85, 1.42, abs(raw.x));" +
+        "      float rw4 = sin(raw.x * 3.4 - uTime * 1.35) * 0.018 * rwEdge;" +
+        "      p.y += rw4;" +
+        "      p.z += cos(raw.x * 3.4 - uTime * 1.35) * 0.024 * rwEdge;" +
+        "      float ry4r = sin(uTime * 0.22) * 0.07 + uRotY * 0.22;" +
+        "      float rx4r = cos(uTime * 0.18) * 0.04 + uRotX * 0.14;" +
+        "      float y0r = -0.535;" +
+        "      p.y -= y0r;" +
+        "      float crx4 = cos(rx4r), srx4 = sin(rx4r);" +
+        "      p.yz = mat2(crx4, -srx4, srx4, crx4) * p.yz;" +
+        "      float cry4 = cos(ry4r), sry4 = sin(ry4r);" +
+        "      p.xz = mat2(cry4, -sry4, sry4, cry4) * p.xz;" +
+        "      p.y += y0r;" +
+        "      if (uAspect < 1.0) { p.y += 0.10; p.x *= 0.92; }" +
+        "      gOut = smoothstep(0.72, 1.0, sin(raw.x * 4.2 - uTime * 1.8)) * 0.36 + step(0.18, raw.z) * 0.18;" +
+        "    } else {" +
+        "      float wf = sin(p.x * 1.85 + uTime * 0.72) * 0.06 + cos(p.y * 2.4 - uTime * 0.54 + p.z * 2.0) * 0.05;" +
+        "      p.z += wf * 0.9;" +
+        "      float rY4 = sin(uTime * 0.20) * 0.10 + uRotY * 0.24;" +
+        "      float cy4 = cos(rY4), sy4 = sin(rY4);" +
+        "      p.xz = mat2(cy4, -sy4, sy4, cy4) * p.xz;" +
+        "    }" +
         "  } else if (m < 5.5) {" +
         "    float isCore = 1.0 - step(0.145, max(abs(raw.x), max(abs(raw.y), abs(raw.z))));" +
         "    if (isCore > 0.5) {" +
@@ -1448,7 +1947,9 @@
         "  float isDawToWave = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF) * step(0.05, aTo.y) * step(abs(aTo.x), 0.46) * step(-0.06, aTo.z);" +
         "  float pktFlow = smoothstep(0.86, 0.995, sin(uTime * 3.2 - aTo.x * 6.0 - aTo.y * 3.5 + aTo.z * 3.0));" +
         "  float multiWhite = max(max(max(isHwTo, isCyber24), max(isNet19, isDwBody)) * zWhiteBand * 0.95, max(isDwWater * 0.80, max(isNet19 * (1.0 - step(0.235, aTo.z)) * pktFlow * 0.86, max(isNet20 * step(0.58, length(aTo)) * 0.92, isDw22 * max((1.0 - step(0.31, length(aTo))) * 0.96, smoothstep(0.84, 0.995, sin(uTime * 2.4 - aTo.x * 4.5 + aTo.y * 4.5)) * 0.72)))));" +
-        "  vWhiteTint = max(dnaHalfWhite, max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, max(isSmartTreeW, multiWhite)))) * smoothstep(0.35, 0.92, e);" +
+        "  float isOv4 = step(3.5, uToMode) * (1.0 - step(4.5, uToMode)) * (1.0 - isBgF);" +
+        "  float ov4White = isOv4 * step(0.18, aTo.z) * 0.88;" +
+        "  vWhiteTint = max(ov4White, max(dnaHalfWhite, max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, max(isSmartTreeW, multiWhite))))) * smoothstep(0.35, 0.92, e);" +
         "  float isDawTo = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF);" +
         "  float isDawKey = step(aTo.y, -0.14) * step(abs(aTo.x), 0.72);" +
         "  float dawPress = smoothstep(0.62, 1.0, sin(uTime * 2.8 + floor((aTo.x + 0.72) * 7.5) * 1.45));" +
@@ -1732,7 +2233,7 @@
       var sRng = makeRng(seed + 19);
       for (var si = MAIN_COUNT; si < PARTICLE_COUNT; si++) {
         out[si * 3] = (sRng() - 0.5) * 4.4;
-        out[si * 3 + 1] = (sRng() - 0.5) * 2.55;
+        out[si * 3 + 1] = shapeName === "overview-halo" ? (-0.18 + sRng() * 1.56) : ((sRng() - 0.5) * 2.55);
         out[si * 3 + 2] = -0.35 - sRng() * 1.35;
       }
       return out;
@@ -8019,11 +8520,48 @@
       }
 
       if (shape === "overview-halo") {
-        // Mida olen VOCO's õppinud?: rahulik kauge taust koondatud ülemisse 75% tsooni (ei tungi alumise E-portfoolio ala peale)
+        // Mida olen VOCO's õppinud?: pikk horisontaalne 3D andmeriba-lainetus otse "Tutvu lähemalt" nupu all ja rohelise divider-joone kohal
+        var nRibEnd = Math.floor(MAIN_COUNT * 0.72);
+        var nRingEnd = Math.floor(MAIN_COUNT * 0.86);
+        var yBaseOv = -0.535;
+        var spanXOv = 1.40;
+        var milX = [-0.96, -0.48, 0.0, 0.48, 0.96];
         for (i = 0; i < MAIN_COUNT; i++) {
-          out[i * 3] = (rng() - 0.5) * 4.8;
-          out[i * 3 + 1] = -0.18 + rng() * 1.72;
-          out[i * 3 + 2] = -2.4 - rng() * 1.6;
+          if (i < nRibEnd) {
+            var sIdxOv = i % 6;
+            var uRib = (Math.floor(i / 6) / Math.max(1, Math.floor(nRibEnd / 6))) + (rng() - 0.5) * 0.008;
+            var xOv = (uRib - 0.5) * 2.0 * spanXOv;
+            var envOv = Math.pow(Math.max(0.0, Math.cos(Math.min(1.0, Math.abs(xOv) / spanXOv) * Math.PI * 0.5)), 0.72);
+            var phOv = (sIdxOv / 6.0) * Math.PI * 2.0;
+            var yWaveOv = Math.sin(xOv * 3.1 + phOv) * 0.052 * envOv;
+            var zWaveOv = sIdxOv === 0 ? 0.205 : (Math.cos(xOv * 3.1 + phOv) * 0.088 * envOv);
+            out[i * 3] = xOv;
+            out[i * 3 + 1] = yBaseOv + yWaveOv + (rng() - 0.5) * 0.006;
+            out[i * 3 + 2] = zWaveOv;
+          } else if (i < nRingEnd) {
+            var localR = i - nRibEnd;
+            if (localR % 3 === 0) {
+              // 5 valget moodulirõngast piki horisontaalset riba (Majutus, Windows, Linux, Võrgud, Skriptimine)
+              var mIdx = Math.floor(localR / 3) % 5;
+              var angR = rng() * Math.PI * 2.0;
+              var radM = mIdx === 2 ? 0.056 : 0.044;
+              out[i * 3] = milX[mIdx] + Math.sin(angR) * radM * 0.42;
+              out[i * 3 + 1] = yBaseOv + Math.cos(angR) * radM;
+              out[i * 3 + 2] = 0.215;
+            } else {
+              // Peened vertikaalsed võrguribid kahe äärmise laine vahel
+              var xTick = (rng() - 0.5) * 2.0 * (spanXOv * 0.92);
+              var envT = Math.pow(Math.max(0.0, Math.cos((Math.abs(xTick) / spanXOv) * Math.PI * 0.5)), 0.72);
+              out[i * 3] = xTick;
+              out[i * 3 + 1] = yBaseOv + (rng() - 0.5) * 0.104 * envT;
+              out[i * 3 + 2] = (rng() - 0.5) * 0.08 * envT;
+            }
+          } else {
+            // Rahulik kauge taust rangelt ülemises 70% tsoonis (ei tungi alumise E-portfoolio ala peale)
+            out[i * 3] = (rng() - 0.5) * 4.8;
+            out[i * 3 + 1] = -0.02 + rng() * 1.50;
+            out[i * 3 + 2] = -1.6 - rng() * 1.2;
+          }
         }
         return out;
       }
@@ -10656,11 +11194,11 @@
       }
 
       var rgb = activeShape === "overview-halo"
-        ? (currentTheme() === "light" ? [140, 145, 138] : [132, 146, 134])
+        ? (currentTheme() === "light" ? [140, 145, 138] : [168, 196, 132])
         : (slide.color ? hexToRgb(slide.color) : (currentTheme() === "light" ? [28, 26, 23] : [234, 237, 242]));
       targetColorA = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
       var rgbB = activeShape === "overview-halo"
-        ? (currentTheme() === "light" ? [120, 132, 118] : [188, 214, 152])
+        ? (currentTheme() === "light" ? [120, 132, 118] : [214, 236, 168])
         : ((activeShape === "monogram" || activeShape.indexOf("mono10-") === 0 || activeShape === "systems-backbone" || activeShape === "learning-growth")
           ? (currentTheme() === "light" ? [56, 102, 46] : [206, 228, 159])
           : [Math.min(255, rgb[0] + 45), Math.min(255, rgb[1] + 45), Math.min(255, rgb[2] + 45)]);
