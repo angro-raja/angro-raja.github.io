@@ -284,7 +284,7 @@ window.VOCO_I18N_EN = {
         { title: "local-ai-powered-it-toolkit (ITKit v2.4)", desc: "Local privacy-first IT toolkit (127.0.0.1:8765) powered by local Ollama AI (built for qwen3.5:9b, supports any installed model). Diagnostics, network tools, and analysis 100% locally." },
         { title: "cli-localagent", desc: "Autonomous Windows CLI coding and execution agent (Ollama) with tool calling, sandboxing, and persistent memory." },
         { title: "local-pwd-manager", desc: "Lightweight zero-dependency encrypted CLI password manager (PBKDF2-HMAC-SHA256 600k + HMAC-SHA256) with TUI." },
-        { title: "cli-scripture", desc: "Clean Windows CLI tool (holy) for random and topic-based KJV Bible verses right inside PowerShell." },
+        { title: "cli-holy-scripture-generator", desc: "Clean Windows CLI tool (holy) for random and topic-based KJV Bible verses right inside PowerShell." },
         { title: "angro-raja.github.io", desc: "A.Raja static e-portfolio (angro-raja.me) — 3D WebGL showcase, lab documentation, and CV." }
       ]
     },
