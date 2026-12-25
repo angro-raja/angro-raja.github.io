@@ -7751,27 +7751,33 @@ html, body, .stage-side-inner, .stage-side-body {
   margin-top: 6px;
 }
 
-/* Slide 9: Proxmox VE 9.1.1 Node 1 -> Node 2 Failover Simulator v2 */
+/* Slide 9: Proxmox VE 9.1.1 Node 1 -> Node 2 Failover Simulator v2 (kompaktne vaade ilma liigse kerimiseta) */
 .ha-sim-v2 {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  padding: 11px 13px !important;
+  margin-top: 12px !important;
+}
+
+.ha-sim-v2 .side-widget-head {
+  margin-bottom: 2px;
 }
 
 .ha-sim-controls-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .ha-sim-btn {
-  padding: 7px 12px;
-  border-radius: 7px;
+  padding: 5px 10px;
+  border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.035);
   color: var(--fg-muted);
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
   cursor: pointer;
   transition: border-color 0.2s var(--ease-hx), background-color 0.2s var(--ease-hx), color 0.2s var(--ease-hx);
 }
@@ -7804,28 +7810,28 @@ html, body, .stage-side-inner, .stage-side-body {
 .ha-sim-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
 }
 
 .ha-sim-kpi {
-  padding: 9px 11px;
-  border-radius: 7px;
+  padding: 6px 9px;
+  border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.025);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 1px;
   min-width: 0;
 }
 
 .ha-sim-kpi span {
-  font-size: 8.5px;
-  letter-spacing: 0.1em;
+  font-size: 8px;
+  letter-spacing: 0.09em;
   color: var(--fg-faint);
 }
 
 .ha-sim-kpi strong {
-  font-size: 11.5px;
+  font-size: 10.5px;
   color: var(--fg);
   overflow-wrap: break-word;
 }
@@ -7833,30 +7839,30 @@ html, body, .stage-side-inner, .stage-side-body {
 .ha-sim-stepper {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
+  gap: 5px;
 }
 
 .ha-step {
-  padding: 7px 8px;
-  border-radius: 6px;
+  padding: 5px 6px;
+  border-radius: 5px;
   border: 1px solid rgba(255, 255, 255, 0.07);
   background: rgba(255, 255, 255, 0.015);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   opacity: 0.56;
   transition: opacity 0.25s var(--ease-hx), border-color 0.25s var(--ease-hx), background-color 0.25s var(--ease-hx);
 }
 
 .ha-step span {
-  font-size: 8.5px;
+  font-size: 8px;
   color: var(--fg-faint);
 }
 
 .ha-step strong {
-  font-size: 10.2px;
+  font-size: 9.5px;
   color: var(--fg);
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .ha-step.is-done {
@@ -7873,19 +7879,19 @@ html, body, .stage-side-inner, .stage-side-body {
 
 .ha-sim-topo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 156px minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 138px minmax(0, 1fr);
+  gap: 8px;
   align-items: stretch;
 }
 
 .ha-topo-node {
-  padding: 12px;
-  border-radius: 9px;
+  padding: 8px 10px;
+  border-radius: 8px;
   border: 1px solid rgba(125, 216, 152, 0.3);
   background: rgba(125, 216, 152, 0.04);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
   min-width: 0;
   transition: border-color 0.3s var(--ease-hx), background-color 0.3s var(--ease-hx);
 }
@@ -7971,32 +7977,44 @@ html, body, .stage-side-inner, .stage-side-body {
 }
 
 .ha-workload-bay {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
 }
 
 .ha-wl-chip {
-  padding: 5px 8px;
-  border-radius: 6px;
+  padding: 4px 6px;
+  border-radius: 5px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.035);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 10.5px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  font-size: 9.5px;
+  line-height: 1.2;
 }
 
 .ha-wl-chip strong {
   color: var(--fg);
   font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .ha-wl-chip span {
-  font-size: 8.5px;
+  font-size: 7.5px;
   color: var(--fg-faint);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.ha-wl-chip.is-standby {
+  grid-column: 1 / -1;
 }
 
 .ha-wl-chip.is-core {
@@ -8104,17 +8122,42 @@ html, body, .stage-side-inner, .stage-side-body {
 }
 
 .ha-sim-console {
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
   background: rgba(3, 5, 8, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 10px;
-  line-height: 1.5;
-  max-height: 122px;
+  font-size: 9.2px;
+  line-height: 1.4;
+  max-height: 76px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
+}
+
+/* Kompaktne ülemine spec-riba, kui kiirvaates on HA simulaator */
+.stage-side-body:has(#side-ha-sim) .side-spec-row {
+  margin: 10px 0 8px !important;
+  gap: 8px !important;
+}
+
+.stage-side-body:has(#side-ha-sim) .side-spec-item {
+  padding: 9px 11px !important;
+}
+
+.stage-side-body:has(#side-ha-sim) .side-doc-actions {
+  margin: 6px 0 8px !important;
+}
+
+/* Slide 3 valikuriba kompaktne asetus "Tutvu lähemalt" all */
+.ennisz-stage.is-duo-voco .stage-actions {
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ennisz-stage.is-duo-voco .shape-choice-bar {
+  margin-top: 2px;
+  order: 2;
 }
 
 .ha-log-line .log-ok { color: #8ee0a8; }

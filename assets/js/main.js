@@ -520,7 +520,7 @@
             '<div class="ha-sim-stepper" aria-label="Failover etapid">' +
               '<div class="ha-step" data-ha-step="1"><span class="mono">T+00s</span><strong>Toite / NIC kadu</strong></div>' +
               '<div class="ha-step" data-ha-step="2"><span class="mono">T+10s</span><strong>Corosync timeout</strong></div>' +
-              '<div class="ha-step" data-ha-step="3"><span class="mono">T+22s</span><strong>Watchdog &amp; CRM</strong></div>' +
+              '<div class="ha-step" data-ha-step="3"><span class="mono">T+22s</span><strong>Sõlme isolatsioon &amp; CRM</strong></div>' +
               '<div class="ha-step" data-ha-step="4"><span class="mono">T+38s</span><strong>ZFS replika mount</strong></div>' +
               '<div class="ha-step" data-ha-step="5"><span class="mono">T+58s</span><strong>28 VDI ONLINE</strong></div>' +
             '</div>' +
@@ -1076,7 +1076,7 @@
             if (bridge) bridge.className = "ha-topo-bridge is-migrating";
             if (linkLabel) linkLabel.textContent = "⚡ FAILOVER → pve02";
             setBars(2, 34, 38);
-            logLine("T+22s", "log-warn", "pve-ha-crm: node pve01 fenced (watchdog expired) -> promote pve02 as active HA master.");
+            logLine("T+22s", "log-warn", "pve-ha-crm: node pve01 isolated (Proxmoxi HA-lukustus / fencing) -> promote pve02 as active HA master.");
             logLine("T+26s", "log-ok", "pve-ha-lrm: acquiring service leases for AD/DNS, HIS, PACS and 28× Win11 VDI.");
           }, 2350));
 
@@ -1440,21 +1440,21 @@
         "    p.yz = mat2(cx3, -sx3, sx3, cx3) * p.yz;" +
         "  } else if (m < 4.5) {" +
         "    if (raw.z > -0.6) {" +
-        "      float rwEdge = 1.0 - smoothstep(0.85, 1.42, abs(raw.x));" +
-        "      float rw4 = sin(raw.x * 3.4 - uTime * 1.35) * 0.018 * rwEdge;" +
+        "      float rwEdge = 1.0 - smoothstep(0.50, 0.90, abs(raw.x));" +
+        "      float rw4 = sin(raw.x * 4.6 - uTime * 1.45) * 0.011 * rwEdge;" +
         "      p.y += rw4;" +
-        "      p.z += cos(raw.x * 3.4 - uTime * 1.35) * 0.024 * rwEdge;" +
-        "      float ry4r = sin(uTime * 0.22) * 0.07 + uRotY * 0.22;" +
+        "      p.z += cos(raw.x * 4.6 - uTime * 1.45) * 0.014 * rwEdge;" +
+        "      float ry4r = sin(uTime * 0.24) * 0.08 + uRotY * 0.24;" +
         "      float rx4r = cos(uTime * 0.18) * 0.04 + uRotX * 0.14;" +
-        "      float y0r = -0.535;" +
+        "      float y0r = -0.615;" +
         "      p.y -= y0r;" +
         "      float crx4 = cos(rx4r), srx4 = sin(rx4r);" +
         "      p.yz = mat2(crx4, -srx4, srx4, crx4) * p.yz;" +
         "      float cry4 = cos(ry4r), sry4 = sin(ry4r);" +
         "      p.xz = mat2(cry4, -sry4, sry4, cry4) * p.xz;" +
         "      p.y += y0r;" +
-        "      if (uAspect < 1.0) { p.y += 0.10; p.x *= 0.92; }" +
-        "      gOut = smoothstep(0.72, 1.0, sin(raw.x * 4.2 - uTime * 1.8)) * 0.36 + step(0.18, raw.z) * 0.18;" +
+        "      if (uAspect < 1.0) { p.y += 0.12; p.x *= 0.92; }" +
+        "      gOut = smoothstep(0.72, 1.0, sin(raw.x * 5.8 - uTime * 1.9)) * 0.36 + step(0.18, raw.z) * 0.18;" +
         "    } else {" +
         "      float wf = sin(p.x * 1.85 + uTime * 0.72) * 0.06 + cos(p.y * 2.4 - uTime * 0.54 + p.z * 2.0) * 0.05;" +
         "      p.z += wf * 0.9;" +
@@ -2218,7 +2218,7 @@
       if (shape === "graphic-design") return 15.0;
       if (shape === "server-room" || shape === "raid" || shape === "srv-var-1") return 16.0;
       if (shape === "srv-var-2" || shape === "srv-var-3" || shape === "srv-var-4" || shape === "srv-var-5" || shape === "srv-var-6" || shape === "srv-var-7" || shape === "srv-var-8" || shape === "srv-var-9" || shape === "srv-var-10" || shape === "dc-var-1" || shape === "dc-var-2" || shape === "dc-var-3" || shape === "dc-var-4" || shape === "dc-var-5" || shape === "hw-var-1" || shape === "hw-var-2" || shape === "hw-var-3" || shape === "hw-var-4" || shape === "hw-var-5") return 17.0;
-      if (shape === "about-field" || shape === "overview-halo") return 4.0;
+      if (shape === "about-field" || shape === "overview-halo" || shape.indexOf("voco5-") === 0) return 4.0;
       if (shape === "github-logo") return 1.0;
       if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "linux-var-1" || shape === "linux-var-2" || shape === "linux-var-3" || shape === "ha-var-1" || shape === "ha-var-2" || shape === "ha-var-3" || shape === "homelab-stack") return 1.0;
       if (shape === "hobbies-audio") return 3.0;
@@ -2233,7 +2233,7 @@
       var sRng = makeRng(seed + 19);
       for (var si = MAIN_COUNT; si < PARTICLE_COUNT; si++) {
         out[si * 3] = (sRng() - 0.5) * 4.4;
-        out[si * 3 + 1] = shapeName === "overview-halo" ? (-0.18 + sRng() * 1.56) : ((sRng() - 0.5) * 2.55);
+        out[si * 3 + 1] = (shapeName === "overview-halo" || shapeName.indexOf("voco5-") === 0) ? (-0.18 + sRng() * 1.56) : ((sRng() - 0.5) * 2.55);
         out[si * 3 + 2] = -0.35 - sRng() * 1.35;
       }
       return out;
@@ -8519,48 +8519,137 @@
         return out;
       }
 
-      if (shape === "overview-halo") {
-        // Mida olen VOCO's õppinud?: pikk horisontaalne 3D andmeriba-lainetus otse "Tutvu lähemalt" nupu all ja rohelise divider-joone kohal
+      if (shape === "overview-halo" || shape.indexOf("voco5-") === 0) {
+        // Mida olen VOCO's õppinud?: 5 kompaktset, väiksemat ja veidi madalamat 3D ribalahendust (yBase = -0.615)
+        var vId = shape.indexOf("voco5-") === 0 ? (parseInt(shape.slice(6), 10) || 1) : 1;
+        var yBaseOv = -0.615;
         var nRibEnd = Math.floor(MAIN_COUNT * 0.72);
-        var nRingEnd = Math.floor(MAIN_COUNT * 0.86);
-        var yBaseOv = -0.535;
-        var spanXOv = 1.40;
-        var milX = [-0.96, -0.48, 0.0, 0.48, 0.96];
+        var nAccEnd = Math.floor(MAIN_COUNT * 0.86);
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i < nRibEnd) {
-            var sIdxOv = i % 6;
-            var uRib = (Math.floor(i / 6) / Math.max(1, Math.floor(nRibEnd / 6))) + (rng() - 0.5) * 0.008;
-            var xOv = (uRib - 0.5) * 2.0 * spanXOv;
-            var envOv = Math.pow(Math.max(0.0, Math.cos(Math.min(1.0, Math.abs(xOv) / spanXOv) * Math.PI * 0.5)), 0.72);
-            var phOv = (sIdxOv / 6.0) * Math.PI * 2.0;
-            var yWaveOv = Math.sin(xOv * 3.1 + phOv) * 0.052 * envOv;
-            var zWaveOv = sIdxOv === 0 ? 0.205 : (Math.cos(xOv * 3.1 + phOv) * 0.088 * envOv);
-            out[i * 3] = xOv;
-            out[i * 3 + 1] = yBaseOv + yWaveOv + (rng() - 0.5) * 0.006;
-            out[i * 3 + 2] = zWaveOv;
-          } else if (i < nRingEnd) {
-            var localR = i - nRibEnd;
-            if (localR % 3 === 0) {
-              // 5 valget moodulirõngast piki horisontaalset riba (Majutus, Windows, Linux, Võrgud, Skriptimine)
-              var mIdx = Math.floor(localR / 3) % 5;
-              var angR = rng() * Math.PI * 2.0;
-              var radM = mIdx === 2 ? 0.056 : 0.044;
-              out[i * 3] = milX[mIdx] + Math.sin(angR) * radM * 0.42;
-              out[i * 3 + 1] = yBaseOv + Math.cos(angR) * radM;
-              out[i * 3 + 2] = 0.215;
-            } else {
-              // Peened vertikaalsed võrguribid kahe äärmise laine vahel
-              var xTick = (rng() - 0.5) * 2.0 * (spanXOv * 0.92);
-              var envT = Math.pow(Math.max(0.0, Math.cos((Math.abs(xTick) / spanXOv) * Math.PI * 0.5)), 0.72);
-              out[i * 3] = xTick;
-              out[i * 3 + 1] = yBaseOv + (rng() - 0.5) * 0.104 * envT;
-              out[i * 3 + 2] = (rng() - 0.5) * 0.08 * envT;
-            }
-          } else {
-            // Rahulik kauge taust rangelt ülemises 70% tsoonis (ei tungi alumise E-portfoolio ala peale)
+          if (i >= nAccEnd) {
+            // Rahulik kauge taust rangelt ülemises 70% tsoonis
             out[i * 3] = (rng() - 0.5) * 4.8;
             out[i * 3 + 1] = -0.02 + rng() * 1.50;
             out[i * 3 + 2] = -1.6 - rng() * 1.2;
+            continue;
+          }
+          var tV = rng();
+          if (vId === 1) {
+            // 1 · Kompaktne DNA-Riba (topeltheeliks + valged ristpulgad)
+            var sp1 = 0.78;
+            var x1 = (tV - 0.5) * 2.0 * sp1;
+            var env1 = Math.pow(Math.max(0, Math.cos((Math.abs(x1) / sp1) * Math.PI * 0.5)), 0.72);
+            if (i < nRibEnd) {
+              var s1 = i % 2;
+              var ang1 = x1 * 5.2 + s1 * Math.PI;
+              out[i * 3] = x1;
+              out[i * 3 + 1] = yBaseOv + Math.sin(ang1) * 0.028 * env1 + (rng() - 0.5) * 0.004;
+              out[i * 3 + 2] = s1 === 0 ? 0.205 : Math.cos(ang1) * 0.044 * env1;
+            } else {
+              var rSlot = Math.floor((i - nRibEnd) / 6) % 13;
+              var xr = -sp1 * 0.84 + (rSlot / 12) * (sp1 * 1.68);
+              var er = Math.pow(Math.max(0, Math.cos((Math.abs(xr) / sp1) * Math.PI * 0.5)), 0.72);
+              var ar = xr * 5.2;
+              var f = tV * 2.0 - 1.0;
+              out[i * 3] = xr;
+              out[i * 3 + 1] = yBaseOv + f * Math.sin(ar) * 0.028 * er;
+              out[i * 3 + 2] = f * Math.cos(ar) * 0.044 * er;
+            }
+          } else if (vId === 2) {
+            // 2 · 5 Moodulisõlme (sirge andmesiin + 5 valget/rohelist teemantrõngast)
+            var sp2 = 0.84;
+            var nodes2 = [-0.68, -0.34, 0.0, 0.34, 0.68];
+            if (i < nRibEnd && i % 4 !== 0) {
+              var x2 = (tV - 0.5) * 2.0 * sp2;
+              var yOff2 = (i % 3 === 0 ? 0.009 : (i % 3 === 1 ? -0.009 : 0.0));
+              out[i * 3] = x2;
+              out[i * 3 + 1] = yBaseOv + yOff2 + (rng() - 0.5) * 0.003;
+              out[i * 3 + 2] = yOff2 === 0.0 ? 0.205 : (rng() - 0.5) * 0.022;
+            } else {
+              var ni2 = i % 5;
+              var nx2 = nodes2[ni2];
+              var rad2 = ni2 === 2 ? 0.036 : 0.027;
+              var a2 = tV * Math.PI * 2.0;
+              var isCore2 = (i % 2 === 0);
+              var dX = Math.cos(a2) * rad2;
+              var dY = Math.sin(a2) * rad2;
+              if (isCore2) {
+                var q2 = Math.floor(tV * 4.0);
+                var fr2 = (tV * 4.0) - q2;
+                var pts2 = [[0, rad2], [rad2, 0], [0, -rad2], [-rad2, 0]];
+                var pA2 = pts2[q2], pB2 = pts2[(q2 + 1) % 4];
+                out[i * 3] = nx2 + (pA2[0] + (pB2[0] - pA2[0]) * fr2);
+                out[i * 3 + 1] = yBaseOv + (pA2[1] + (pB2[1] - pA2[1]) * fr2);
+                out[i * 3 + 2] = 0.215;
+              } else {
+                out[i * 3] = nx2 + dX * 0.55;
+                out[i * 3 + 1] = yBaseOv + dY * 0.55;
+                out[i * 3 + 2] = Math.sin(a2) * 0.026;
+              }
+            }
+          } else if (vId === 3) {
+            // 3 · Mikro-Laine (rahulik topelt-siinus & peen võrguskaala)
+            var sp3 = 0.80;
+            var x3 = (tV - 0.5) * 2.0 * sp3;
+            var env3 = Math.pow(Math.max(0, Math.cos((Math.abs(x3) / sp3) * Math.PI * 0.5)), 0.8);
+            if (i < nRibEnd) {
+              var st3 = i % 4;
+              var y3 = st3 < 2
+                ? Math.sin(x3 * 6.2 + (st3 === 1 ? 1.5 : 0.0)) * 0.026 * env3
+                : (st3 === 2 ? 0.0 : Math.cos(x3 * 4.0) * 0.014 * env3);
+              out[i * 3] = x3;
+              out[i * 3 + 1] = yBaseOv + y3;
+              out[i * 3 + 2] = st3 === 0 ? 0.205 : Math.sin(x3 * 3.1) * 0.025 * env3;
+            } else {
+              var tickI = Math.floor(tV * 24.0);
+              var xT3 = -sp3 * 0.88 + (tickI / 23.0) * (sp3 * 1.76);
+              var hT3 = (tickI % 4 === 0 ? 0.022 : 0.011);
+              out[i * 3] = xT3;
+              out[i * 3 + 1] = yBaseOv + (rng() - 0.5) * 2.0 * hT3;
+              out[i * 3 + 2] = 0.0;
+            }
+          } else if (vId === 4) {
+            // 4 · 3 Arhitektuurikihti (Riistvara / OS / Võrgud paralleelribad)
+            var sp4 = 0.74;
+            if (i < nRibEnd) {
+              var tier4 = i % 3;
+              var yT4 = (tier4 - 1) * 0.022;
+              var x4 = (tV - 0.5) * 2.0 * (sp4 - Math.abs(tier4 - 1) * 0.08);
+              out[i * 3] = x4;
+              out[i * 3 + 1] = yBaseOv + yT4 + (rng() - 0.5) * 0.002;
+              out[i * 3 + 2] = tier4 === 1 ? 0.205 : ((i % 2 === 0 ? 1 : -1) * 0.036);
+            } else {
+              var col4 = Math.floor((i - nRibEnd) / 6) % 7;
+              var xc4 = -0.54 + (col4 / 6.0) * 1.08;
+              out[i * 3] = xc4;
+              out[i * 3 + 1] = yBaseOv + (tV - 0.5) * 0.044;
+              out[i * 3 + 2] = 0.21;
+            }
+          } else {
+            // 5 · Foton-Rada (koonduv keskjoon + 2 peent kaarjat kaitsejoont + 5 helendavat täppi)
+            var sp5 = 0.82;
+            if (i < nRibEnd) {
+              var m5 = i % 5;
+              var x5 = (tV - 0.5) * 2.0 * sp5;
+              var arcEnv5 = Math.cos((Math.abs(x5) / sp5) * Math.PI * 0.5);
+              if (m5 < 2) {
+                out[i * 3] = x5;
+                out[i * 3 + 1] = yBaseOv + (rng() - 0.5) * 0.004;
+                out[i * 3 + 2] = m5 === 0 ? 0.21 : 0.0;
+              } else {
+                var side5 = m5 === 2 ? 1.0 : -1.0;
+                out[i * 3] = x5;
+                out[i * 3 + 1] = yBaseOv + side5 * arcEnv5 * 0.028;
+                out[i * 3 + 2] = Math.sin(x5 * 2.6) * 0.035;
+              }
+            } else {
+              var bx5 = [-0.62, -0.31, 0.0, 0.31, 0.62][i % 5];
+              var a5 = tV * Math.PI * 2.0;
+              var r5 = 0.015 * Math.sqrt(rng());
+              out[i * 3] = bx5 + Math.cos(a5) * r5;
+              out[i * 3 + 1] = yBaseOv + Math.sin(a5) * r5;
+              out[i * 3 + 2] = 0.215;
+            }
           }
         }
         return out;
@@ -11193,11 +11282,12 @@
         lightModeSmooth = 0.0;
       }
 
-      var rgb = activeShape === "overview-halo"
+      var isOvTone = activeShape === "overview-halo" || activeShape.indexOf("voco5-") === 0;
+      var rgb = isOvTone
         ? (currentTheme() === "light" ? [140, 145, 138] : [168, 196, 132])
         : (slide.color ? hexToRgb(slide.color) : (currentTheme() === "light" ? [28, 26, 23] : [234, 237, 242]));
       targetColorA = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
-      var rgbB = activeShape === "overview-halo"
+      var rgbB = isOvTone
         ? (currentTheme() === "light" ? [120, 132, 118] : [214, 236, 168])
         : ((activeShape === "monogram" || activeShape.indexOf("mono10-") === 0 || activeShape === "systems-backbone" || activeShape === "learning-growth")
           ? (currentTheme() === "light" ? [56, 102, 46] : [206, 228, 159])
