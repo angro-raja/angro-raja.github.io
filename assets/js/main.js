@@ -560,31 +560,34 @@
 
       if (c.widget === "homelab-arch") {
         html +=
-          '<div class="side-widget-box arch-diagram-box" id="side-homelab-arch">' +
+          '<div class="side-widget-box arch-diagram-box arch-noc-box" id="side-homelab-arch">' +
             '<div class="side-widget-head">' +
               '<span class="mono">PVE-HOME // RIISTVARA, VIRTUALISEERIMINE &amp; MINI-RACK ROADMAP</span>' +
               '<span class="side-ha-qpill mono">24/7 LIVE · 65W TDP · ZERO OPEN PORTS</span>' +
             '</div>' +
-            '<div class="ha-plan-flow" aria-label="Kodulabori kihiline arhitektuur">' +
-              '<div class="ha-plan-node"><span class="mono">01 // RIISTVARA</span><strong>i7-8700 · 32 GB DDR4</strong><span>2× 1TB NVMe (RAID-1) · 4TB SATA CMR · Intel I219-V 1GbE</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node is-core"><span class="mono">02 // HÜPERVIISOR</span><strong>Proxmox VE 8/9</strong><span>rpool ZFS Mirror · vmbr0 bridge · VZDump &amp; snapshots</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">03 // VM &amp; LXC</span><strong>HAOS · AI · Seire</strong><span>VM101 HAOS · VM102 Ollama/Docker · CT104 Uptime Kuma</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">04 // LIGIPÄÄS</span><strong>Tailscale Zero-Trust</strong><span>CT103 WireGuard Subnet Router · SSH Ed25519 · 0 pordiavamist</span></div>' +
+            '<div class="arch-noc-rail">' +
+              '<div class="arch-noc-metric"><span class="mono">PROTSESSOR</span><strong>i7-8700 (6C/12T)</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">MÄLU (RAM)</span><strong>32 GB DDR4-2666</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">RPOOL (NVME)</span><strong>2× 1TB ZFS RAID-1</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">TANK (BACKUP)</span><strong>4TB SATA III CMR</strong></div>' +
+            '</div>' +
+            '<div class="arch-noc-pipeline" aria-label="Kodulabori kihiline arhitektuur">' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">01 // RIISTVARA</span><strong>pve-home Build</strong><span>i7-8700 · Intel I219-V 1GbE · Always-On BIOS</span></div>' +
+              '<div class="arch-noc-step is-core"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">02 // HÜPERVIISOR</span><strong>Proxmox VE 8/9</strong><span>ZFS Mirror · vmbr0 · VZDump snapshots</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">03 // VM &amp; LXC</span><strong>HAOS · AI · Seire</strong><span>VM101 HAOS · VM102 Ollama · CT104 Kuma</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">04 // LIGIPÄÄS</span><strong>Tailscale Zero-Trust</strong><span>CT103 WireGuard · Ed25519 · 0 avatud porti</span></div>' +
             '</div>' +
             '<div class="ha-plan-charts">' +
-              '<div class="ha-plan-chart-card">' +
-                '<div class="ha-plan-chart-title mono">32 GB DDR4-2666 RAM &amp; PROXMOX JAOTUS</div>' +
+              '<div class="arch-noc-panel">' +
+                '<div class="ha-plan-chart-title mono">32 GB DDR4-2666 RAM JAOTUS</div>' +
                 '<div class="ha-bar-row"><span class="mono">VM102 AI &amp; Docker</span><div class="ha-bar-track"><div class="ha-bar-fill" style="width:50%"></div></div><span class="mono">16.0 GB</span></div>' +
                 '<div class="ha-bar-row"><span class="mono">ZFS ARC Cache</span><div class="ha-bar-track"><div class="ha-bar-fill is-accent" style="width:19%"></div></div><span class="mono">6.0 GB</span></div>' +
                 '<div class="ha-bar-row"><span class="mono">VM101 Home Assist.</span><div class="ha-bar-track"><div class="ha-bar-fill" style="width:12.5%"></div></div><span class="mono">4.0 GB</span></div>' +
                 '<div class="ha-bar-row"><span class="mono">CT103/104 + Host</span><div class="ha-bar-track"><div class="ha-bar-fill is-accent" style="width:9.5%"></div></div><span class="mono">3.0 GB</span></div>' +
                 '<div class="ha-bar-row"><span class="mono">Vaba / Lab Sandbox</span><div class="ha-bar-track"><div class="ha-bar-fill" style="width:9%"></div></div><span class="mono">3.0 GB</span></div>' +
               '</div>' +
-              '<div class="ha-plan-chart-card">' +
-                '<div class="ha-plan-chart-title mono">SALVESTUSMASSIIVID &amp; TEENUSED</div>' +
+              '<div class="arch-noc-panel">' +
+                '<div class="ha-plan-chart-title mono">SALVESTUS &amp; AKTIIVSED TEENUSED</div>' +
                 '<div class="ha-plan-table">' +
                   '<div class="ha-plan-tr"><span class="mono">RPOOL</span><strong>2× 1TB M.2 NVMe · ZFS Mirror</strong><span class="mono ha-status">VM / OS</span></div>' +
                   '<div class="ha-plan-tr"><span class="mono">TANK</span><strong>4TB SATA III 3.5&quot; CMR HDD</strong><span class="mono ha-status">BACKUP</span></div>' +
@@ -595,11 +598,11 @@
               '</div>' +
             '</div>' +
             '<div class="arch-sub-label mono">4-ETAPILINE UUENDUSPLAAN // 6U–9U MINI-RACK, VLAN, NAS &amp; GPU</div>' +
-            '<div class="homelab-roadmap-grid">' +
-              '<div class="roadmap-card"><span class="mono roadmap-phase">ETAPP 01 · KAPP &amp; TOIDE</span><strong>6U–9U 19&quot; seinakapp &amp; UPS</strong><p>24p Keystone patch panel, 1U PDU, kaablikammid, vaiksed ventilaatorid ja Pure Sinewave UPS (1200–1500 VA + NUT auto-shutdown).</p></div>' +
-              '<div class="roadmap-card"><span class="mono roadmap-phase">ETAPP 02 · 2.5GbE &amp; VLAN</span><strong>Hallatav L2+ PoE+ Switch</strong><p>OPNsense / MikroTik ruuter, 2.5GbE + 10G SFP+ uplinkid. VLAN 10 Mgmt · VLAN 20 Server/AI · VLAN 30 LAN · VLAN 40 IoT (Zero-Trust reeglid).</p></div>' +
-              '<div class="roadmap-card"><span class="mono roadmap-phase">ETAPP 03 · 64GB &amp; PBS NAS</span><strong>Eraldi ZFS RAIDZ1 NAS</strong><p>64 GB RAM laiendus peasõlmele, 4-bay ZFS RAIDZ1 varundusmassiiv ja Proxmox Backup Server (PBS) deduplitseeritud 3-2-1 strateegiaks.</p></div>' +
-              '<div class="roadmap-card"><span class="mono roadmap-phase">ETAPP 04 · GPU KIIRENDUS</span><strong>VFIO GPU Passthrough</strong><p>12–16 GB VRAM videokaart (nt RTX 3060 12GB / 4060 Ti 16GB) VM102 külge kiiremaks 14B–32B lokaalsete LLM-ide ja agentide inferentsiks.</p></div>' +
+            '<div class="arch-noc-pipeline is-roadmap">' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">ETAPP 01</span><strong>Kapp &amp; UPS</strong><span>6U–9U 19&quot; kapp, 24p patch, 1U PDU &amp; Pure Sinewave UPS</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">ETAPP 02</span><strong>2.5GbE &amp; VLAN</strong><span>L2+ PoE+ switch + SFP+, VLAN 10/20/30/40 isolatsioon</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">ETAPP 03</span><strong>64GB &amp; PBS NAS</strong><span>64 GB RAM + 4-bay ZFS RAIDZ1 NAS (3-2-1 reegel)</span></div>' +
+              '<div class="arch-noc-step is-core"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">ETAPP 04</span><strong>GPU Kiirendus</strong><span>VFIO Passthrough · 12–16 GB VRAM kohalikule LLM-ile</span></div>' +
             '</div>' +
           '</div>';
       }
@@ -633,193 +636,211 @@
                 '<span class="design-art-cap"><strong>Crimson Chrome</strong><span class="mono">Foto &amp; Värvitoon</span></span>' +
               '</button>' +
             '</div>' +
-            '<div class="arch-sub-label mono">LOOVTEEKOND // GRAFFIKAST 3D VEEBILAHENDUSTENI</div>' +
-            '<div class="ha-plan-flow is-cols-3">' +
-              '<div class="ha-plan-node"><span class="mono">01 // FREELANCE</span><strong>Graafiline disain</strong><span>Sõidukite reklaamkleebised, lugude/albumite cover art, YouTube thumbnailid &amp; striimigraafika</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">02 // VEEBIPROJEKTID</span><strong>Kodulehed &amp; blogid</strong><span>Endised disainiportfooliod, isiklikud blogid ja pereliikmete ettevõtete veebilehed</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node is-core"><span class="mono">03 // TÄNA</span><strong>Tehniline UI &amp; WebGL</strong><span>angro-raja.me — puhas CSS, 6500-osakeseline GLSL 3D &amp; süsteemiarhitektuuri skeemid</span></div>' +
+            '<div class="arch-sub-label mono">LOOVTEEKOND // GRAAFIKAST 3D VEEBILAHENDUSTENI</div>' +
+            '<div class="arch-noc-pipeline is-cols-3">' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">01 // FREELANCE</span><strong>Graafiline disain</strong><span>Sõidukikleebised, albumikaaned, thumbnails &amp; striimigraafika</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">02 // VEEBIPROJEKTID</span><strong>Kodulehed &amp; blogid</strong><span>Endised portfooliod, blogid ja pereettevõtete veebilehed</span></div>' +
+              '<div class="arch-noc-step is-core"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">03 // TÄNA</span><strong>Tehniline UI &amp; WebGL</strong><span>angro-raja.me — puhas CSS, 6500-osakeseline GLSL 3D</span></div>' +
             '</div>' +
           '</div>';
       }
 
       if (c.widget === "arch-docker-webgl") {
         html +=
-          '<div class="side-widget-box arch-diagram-box">' +
+          '<div class="side-widget-box arch-diagram-box arch-noc-box">' +
             '<div class="side-widget-head">' +
               '<span class="mono">ARHITEKTUUR // HÜBRIIDEKSPORT &amp; WEBGL 3D TORU</span>' +
               '<span class="side-ha-qpill mono">ANGRO-RAJA.ME · HTTPS / TLS 1.3</span>' +
             '</div>' +
-            '<div class="arch-sub-label mono">A // ARENDUS-, EKSPORDI- &amp; PILVETARNE AHEL</div>' +
-            '<div class="ha-plan-flow">' +
-              '<div class="ha-plan-node"><span class="mono">01 // LOKAAL</span><strong>Docker Compose</strong><span>WordPress + MariaDB + PHP teema (püsivad mahud)</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">02 // BUILD</span><strong>Staatiline eksport</strong><span>Lingikontroll, suhtelised teed &amp; ?v= cache-bust</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node is-core"><span class="mono">03 // HOSTING</span><strong>GitHub Pages CDN</strong><span>Ainult staatiline HTML/CSS/JS · 0 DB ründepinda</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">04 // DOMEEN</span><strong>Spaceship DNS &amp; TLS</strong><span>A/CNAME kirjed · HSTS · automaatne HTTPS</span></div>' +
+            '<div class="arch-noc-rail">' +
+              '<div class="arch-noc-metric"><span class="mono">OSAKESED (3D)</span><strong>6500 desktop · 2800 mob</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">GLSL REŽIIMID</span><strong>27 shader-olekut</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">VÄLISED 3D-TEEGID</span><strong>0 (puhas WebGL 1.0)</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">AVALIK RÜNDEPIND</span><strong>Staatiline CDN · 0 DB</strong></div>' +
             '</div>' +
-            '<div class="arch-sub-label mono">B // KLIENDIPOOLNE WEBGL 1.0 MOOTOR (0 VÄLIST 3D-TEEKI)</div>' +
-            '<div class="ha-plan-flow is-cols-3">' +
-              '<div class="ha-plan-node"><span class="mono">ANDMEKIHT</span><strong>JSON Slaidimudel</strong><span>21 vaadet, kategooriad, kiirvaate skeemid &amp; hash-URL</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node is-core"><span class="mono">GPU SHADER</span><strong>6500 Osakest · 27 Režiimi</strong><span>Puhas GLSL vertex/fragment morphing · mobiilis 2800 pt</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">TURVE</span><strong>Range CSP Päis</strong><span>default-src &#39;self&#39; · img-src &#39;self&#39; · referrers piiratud</span></div>' +
+            '<div class="arch-sub-label mono">A // ARENDUS-, EKSPORDI- &amp; PILVETARNE AHEL</div>' +
+            '<div class="arch-noc-pipeline">' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">01 // LOKAAL</span><strong>Docker Compose</strong><span>WordPress + MariaDB + PHP teema</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">02 // BUILD</span><strong>Staatiline eksport</strong><span>Lingikontroll, suhtelised teed &amp; ?v=</span></div>' +
+              '<div class="arch-noc-step is-core"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">03 // HOSTING</span><strong>GitHub Pages CDN</strong><span>Ainult HTML/CSS/JS · 0 DB ohtu</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">04 // DOMEEN</span><strong>Spaceship DNS &amp; TLS</strong><span>A/CNAME · HSTS · HTTPS</span></div>' +
+            '</div>' +
+            '<div class="arch-sub-label mono">B // KLIENDIPOOLNE WEBGL 1.0 MOOTOR</div>' +
+            '<div class="arch-noc-pipeline is-cols-3">' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">ANDMEKIHT</span><strong>JSON Slaidimudel</strong><span>21 vaadet, skeemid &amp; hash-URL</span></div>' +
+              '<div class="arch-noc-step is-core"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">GPU SHADER</span><strong>Vertex/Fragment Morph</strong><span>Sujuvad 3D üleminekud &amp; parallaks</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">TURVE</span><strong>Range CSP Päis</strong><span>default-src &#39;self&#39; · strict-origin</span></div>' +
             '</div>' +
           '</div>';
       }
 
       if (c.widget === "arch-hw-storage") {
         html +=
-          '<div class="side-widget-box arch-diagram-box">' +
+          '<div class="side-widget-box arch-diagram-box arch-noc-box">' +
             '<div class="side-widget-head">' +
               '<span class="mono">SÜSTEEMISKEEM // SERVERIRIISTVARA, SALVESTUS &amp; LIIASUS</span>' +
               '<span class="side-ha-qpill mono">RAID 1 · iSCSI · NIC BONDING</span>' +
             '</div>' +
-            '<div class="ha-plan-flow">' +
-              '<div class="ha-plan-node"><span class="mono">01 // FÜÜSILINE</span><strong>19&quot; Serverikapp</strong><span>Paigaldus, kaabeldus &amp; elektriline verifitseerimine</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node is-core"><span class="mono">02 // SALVESTUS</span><strong>RAID 1 &amp; iSCSI</strong><span>Tarkvaraline peegeldus + Target ↔ Initiator LUN</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">03 // VÕRK</span><strong>NIC Bonding</strong><span>Active-Backup / LACP liiasus ESXi &amp; Proxmoxis</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">04 // HALDUS</span><strong>Cockpit Web UI</strong><span>Kettaseire, võrguliidesed, logid &amp; telemeetria</span></div>' +
+            '<div class="arch-noc-rail">' +
+              '<div class="arch-noc-metric"><span class="mono">SALVESTUSLIIASUS</span><strong>RAID 1 Mirror</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">PLOKKSALVESTUS</span><strong>iSCSI Target / Initiator</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">VÕRGULIIASUS</span><strong>LACP / Active-Backup</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">HALDUSLIIDES</span><strong>Cockpit Web UI</strong></div>' +
+            '</div>' +
+            '<div class="arch-noc-pipeline">' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">01 // FÜÜSILINE</span><strong>19&quot; Serverikapp</strong><span>Paigaldus, kaabeldus &amp; elektriline kontroll</span></div>' +
+              '<div class="arch-noc-step is-core"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">02 // SALVESTUS</span><strong>RAID 1 &amp; iSCSI</strong><span>Peegeldus + Target ↔ Initiator LUN</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">03 // VÕRK</span><strong>NIC Bonding</strong><span>ESXi &amp; Proxmox võrguliitmine</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">04 // SEIRE</span><strong>Cockpit Haldus</strong><span>Kettaseire, liidesed &amp; logid</span></div>' +
             '</div>' +
           '</div>';
       }
 
       if (c.widget === "arch-win-ad") {
         html +=
-          '<div class="side-widget-box arch-diagram-box">' +
+          '<div class="side-widget-box arch-diagram-box arch-noc-box">' +
             '<div class="side-widget-head">' +
               '<span class="mono">SÜSTEEMISKEEM // ACTIVE DIRECTORY, GPO, DHCP &amp; TÖÖJAAMAD</span>' +
               '<span class="side-ha-qpill mono">WINDOWS SERVER · WIN11</span>' +
             '</div>' +
-            '<div class="ha-plan-flow">' +
-              '<div class="ha-plan-node is-core"><span class="mono">01 // TUUM</span><strong>AD DS · DNS · DHCP</strong><span>Domeenikontroller, IP-vahemikud &amp; reserveeringud</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">02 // STRUKTUUR</span><strong>OU-puu &amp; Rollid</strong><span>Osakonnad, kasutajakontod &amp; turvagrupid</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">03 // REEGLID</span><strong>GPO Poliitikad</strong><span>Paroolinõuded, lukustus &amp; töökeskkonna piirangud</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">04 // KLIENDID</span><strong>Kohandatud ISO</strong><span>Standardiseeritud Win11 paigaldus &amp; domeeni liitmine</span></div>' +
+            '<div class="arch-noc-rail">' +
+              '<div class="arch-noc-metric"><span class="mono">IDENTITEET</span><strong>AD DS &amp; Kerberos</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">TURVAPOLIITIKA</span><strong>GPO &amp; Paroolinõuded</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">AADRESSIJAOTUS</span><strong>DHCP Scope / Reserve</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">JUURUTUS</span><strong>Kohandatud Win11 ISO</strong></div>' +
+            '</div>' +
+            '<div class="arch-noc-pipeline">' +
+              '<div class="arch-noc-step is-core"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">01 // TUUM</span><strong>AD DS · DNS · DHCP</strong><span>Domeenikontroller &amp; IP-vahemikud</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">02 // STRUKTUUR</span><strong>OU-puu &amp; Rollid</strong><span>Osakonnad, kontod &amp; turvagrupid</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">03 // REEGLID</span><strong>GPO Poliitikad</strong><span>Paroolid, lukustus &amp; piirangud</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">04 // KLIENDID</span><strong>Kohandatud ISO</strong><span>Standardiseeritud domeenitööjaamad</span></div>' +
             '</div>' +
           '</div>';
       }
 
       if (c.widget === "arch-linux-stack") {
         html +=
-          '<div class="side-widget-box arch-diagram-box">' +
+          '<div class="side-widget-box arch-diagram-box arch-noc-box">' +
             '<div class="side-widget-head">' +
               '<span class="mono">SÜSTEEMISKEEM // LINUX / BSD SERVERIKIHT &amp; KONTEINERID</span>' +
               '<span class="side-ha-qpill mono">DEBIAN · SYSTEMD · DOCKER</span>' +
             '</div>' +
-            '<div class="ha-plan-flow">' +
-              '<div class="ha-plan-node"><span class="mono">01 // ALUSKIHT</span><strong>Debian / BSD CLI</strong><span>Headless paigaldus, POSIX failiõigused (chmod/chown)</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">02 // TEENUSED</span><strong>systemd &amp; logid</strong><span>Deemonite elutsükkel, journalctl &amp; diagnostika</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node is-core"><span class="mono">03 // LIGIPÄÄS</span><strong>SSH Võtmepaarid</strong><span>Krüpteeritud kaughaldus ilma paroolilogimiseta</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">04 // ISOLEERIMINE</span><strong>Docker Engine</strong><span>Korduvkasutatavad konteinerteenused &amp; mahud</span></div>' +
+            '<div class="arch-noc-rail">' +
+              '<div class="arch-noc-metric"><span class="mono">BAASOS</span><strong>Debian / BSD CLI</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">ÕIGUSED</span><strong>chmod / chown POSIX</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">KAUGHALDUS</span><strong>SSH Ed25519 Võtmed</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">ISOLEERIMINE</span><strong>Docker Konteinerid</strong></div>' +
+            '</div>' +
+            '<div class="arch-noc-pipeline">' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">01 // ALUSKIHT</span><strong>Debian / BSD CLI</strong><span>Headless paigaldus &amp; POSIX õigused</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">02 // TEENUSED</span><strong>systemd &amp; logid</strong><span>Deemonid, journalctl &amp; diagnostika</span></div>' +
+              '<div class="arch-noc-step is-core"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">03 // LIGIPÄÄS</span><strong>SSH Võtmepaarid</strong><span>Krüpteeritud kaughaldus ilma paroolita</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">04 // PAKENDUS</span><strong>Docker Engine</strong><span>Korduvkasutatavad konteinerteenused</span></div>' +
             '</div>' +
           '</div>';
       }
 
       if (c.widget === "arch-net-vlan") {
         html +=
-          '<div class="side-widget-box arch-diagram-box">' +
+          '<div class="side-widget-box arch-diagram-box arch-noc-box">' +
             '<div class="side-widget-head">' +
               '<span class="mono">VÕRGUSKEEM // VLAN 66/77 SEGMENTEERIMINE &amp; E-POSTI TURVE</span>' +
               '<span class="side-ha-qpill mono">0% KADU · &lt;1ms · 802.1Q</span>' +
             '</div>' +
+            '<div class="arch-noc-rail">' +
+              '<div class="arch-noc-metric"><span class="mono">PAKETIKADU</span><strong>0% (VLAN 66 / 77)</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">LATENTSUS</span><strong>&lt; 1 ms (3× Switch)</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">TRUNK</span><strong>802.1Q · Native 77</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">E-POSTI TURVE</span><strong>SPF · DKIM · DMARC</strong></div>' +
+            '</div>' +
             '<div class="arch-sub-label mono">A // 3 KOMMUTAATORIGA VLAN TOPOLOOGIA</div>' +
-            '<div class="ha-plan-flow is-cols-3">' +
-              '<div class="ha-plan-node"><span class="mono">L3 / ROUTER</span><strong>MikroTik &amp; VLSM</strong><span>Alamvõrkude jaotus, DHCP, NAT &amp; vaikelüüsid</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node is-core"><span class="mono">802.1Q TRUNK</span><strong>3× Switch · Native 77</strong><span>Sildühendused kommutaatorite vahel · 0% packet loss</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">SEGMENDID</span><strong>VLAN 66 &amp; VLAN 77</strong><span>Eraldatud Broadcast-domeenid &amp; pääsuõigused</span></div>' +
+            '<div class="arch-noc-pipeline is-cols-3">' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">L3 / ROUTER</span><strong>MikroTik &amp; VLSM</strong><span>Alamvõrgud, DHCP, NAT &amp; lüüsid</span></div>' +
+              '<div class="arch-noc-step is-core"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">802.1Q TRUNK</span><strong>3× Switch · Native 77</strong><span>0% packet loss kommutaatorite vahel</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">SEGMENDID</span><strong>VLAN 66 &amp; VLAN 77</strong><span>Eraldatud broadcast-domeenid</span></div>' +
             '</div>' +
             '<div class="arch-sub-label mono">B // DOMEENI DNS &amp; E-POSTI AUTENTIMISAHEL</div>' +
-            '<div class="ha-plan-flow">' +
-              '<div class="ha-plan-node"><span class="mono">DOMEEN</span><strong>Autoriteetne DNS</strong><span>A, MX &amp; TXT kirjed</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">SPF (TXT)</span><strong>Saatja IP luba</strong><span>Võltsserverite blokk</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">DKIM (RSA)</span><strong>Krüptoallkiri</strong><span>Sisu terviklus</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node is-core"><span class="mono">DMARC</span><strong>Poliitika &amp; raportid</strong><span>Karantiin / tagasilükkamine</span></div>' +
+            '<div class="arch-noc-pipeline">' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">DOMEEN</span><strong>Autoriteetne DNS</strong><span>A, MX &amp; TXT kirjed</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">SPF (TXT)</span><strong>Saatja IP luba</strong><span>Võltsserverite blokk</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">DKIM (RSA)</span><strong>Krüptoallkiri</strong><span>Sisu terviklus</span></div>' +
+              '<div class="arch-noc-step is-core"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">DMARC</span><strong>Poliitika &amp; raport</strong><span>Karantiin / tagasilükkamine</span></div>' +
             '</div>' +
           '</div>';
       }
 
       if (c.widget === "arch-scripting") {
         html +=
-          '<div class="side-widget-box arch-diagram-box">' +
+          '<div class="side-widget-box arch-diagram-box arch-noc-box">' +
             '<div class="side-widget-head">' +
               '<span class="mono">TÖÖVOOSKEEM // AUTOMATISEERIMINE &amp; VERSIOONIHALDUS</span>' +
               '<span class="side-ha-qpill mono">BASH · POWERSHELL · GIT</span>' +
             '</div>' +
-            '<div class="ha-plan-flow">' +
-              '<div class="ha-plan-node"><span class="mono">01 // SISEND</span><strong>Parameetrid &amp; SSH</strong><span>Kasutajasisend, argumendid &amp; võtmepõhine ligipääs</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node is-core"><span class="mono">02 // TÄITMINE</span><strong>Bash // PowerShell</strong><span>Linux CLI automaatika + Windows AD/failihaldus</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">03 // KONTROLL</span><strong>Loogika &amp; veatõrje</strong><span>Tingimuslaused, väljundkontroll &amp; selged veateated</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">04 // ARHIIV</span><strong>Git / GitHub</strong><span>angro-voco: linux-skriptimine &amp; win-skriptimine</span></div>' +
+            '<div class="arch-noc-rail">' +
+              '<div class="arch-noc-metric"><span class="mono">LINUX REPO</span><strong>linux-skriptimine</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">WINDOWS REPO</span><strong>win-skriptimine</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">AUTENTIMINE</span><strong>SSH Võtmepaarid</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">VERSIOONIHALDUS</span><strong>Git / GitHub</strong></div>' +
+            '</div>' +
+            '<div class="arch-noc-pipeline">' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">01 // SISEND</span><strong>Parameetrid &amp; SSH</strong><span>Kasutajasisend &amp; võtmepõhine ligipääs</span></div>' +
+              '<div class="arch-noc-step is-core"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">02 // TÄITMINE</span><strong>Bash // PowerShell</strong><span>Linux CLI + Windows AD/failihaldus</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">03 // KONTROLL</span><strong>Loogika &amp; veatõrje</strong><span>Tingimuslaused &amp; selged veateated</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">04 // ARHIIV</span><strong>Git / GitHub</strong><span>angro-voco avalikud koolirepod</span></div>' +
             '</div>' +
           '</div>';
       }
 
       if (c.widget === "arch-ai-agents") {
         html +=
-          '<div class="side-widget-box arch-diagram-box">' +
+          '<div class="side-widget-box arch-diagram-box arch-noc-box">' +
             '<div class="side-widget-head">' +
-              '<span class="mono">ARHITEKTUUR // LOKAALNE AI-AGENT &amp; TOOL-CALLING RING</span>' +
-              '<span class="side-ha-qpill mono">100% LOKAALNE · OLLAMA</span>' +
+              '<span class="mono">ARHITEKTUUR // TÖÖRIISTASISENE LOKAALNE AI &amp; AGENTIDE RING</span>' +
+              '<span class="side-ha-qpill mono">ANTIGRAVITY + OLLAMA</span>' +
             '</div>' +
-            '<div class="ha-plan-flow">' +
-              '<div class="ha-plan-node"><span class="mono">01 // PÄRING</span><strong>Kasutaja ülesanne</strong><span>CLI (cmd-localagent) või ITKit v2.4 (127.0.0.1:8765)</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node is-core"><span class="mono">02 // MUDEL</span><strong>Kohalik Ollama</strong><span>qwen3.5:9b / llama3.1:8b — 0 pilvepäringut</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">03 // TÖÖRIISTAD</span><strong>Sandbox Tool-Call</strong><span>Faililugemine, diagnostika &amp; käskude täitmine</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">04 // MÄLU</span><strong>Verifitseeritud vastus</strong><span>Püsiv kontekst, logi &amp; korduvkasutatav töövoog</span></div>' +
+            '<div class="arch-noc-rail">' +
+              '<div class="arch-noc-metric"><span class="mono">TÖÖHOBUNE</span><strong>Google Antigravity</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">LOKAALNE MOOTOR</span><strong>Ollama (qwen3.5:9b)</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">NÄIDISTÖÖRIIST</span><strong>ITKit v2.4 (:8765)</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">AGENDIKATSE</span><strong>cmd-localagent</strong></div>' +
+            '</div>' +
+            '<div class="arch-noc-pipeline">' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">01 // PÄRING</span><strong>Kasutaja ülesanne</strong><span>CLI (cmd-localagent) või ITKit v2.4</span></div>' +
+              '<div class="arch-noc-step is-core"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">02 // MUDEL</span><strong>Kohalik Ollama</strong><span>0 pilvepäringut · täielik privaatsus</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">03 // TÖÖRIISTAD</span><strong>Sandbox Tool-Call</strong><span>Failid, diagnostika &amp; käskude täitmine</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">04 // MÄLU</span><strong>Verifitseeritud vastus</strong><span>Püsiv kontekst &amp; korratav töövoog</span></div>' +
             '</div>' +
           '</div>';
       }
 
       if (c.widget === "home-auto-plan") {
         html +=
-          '<div class="side-widget-box side-ha-plan" id="side-home-auto-plan">' +
+          '<div class="side-widget-box side-ha-plan arch-noc-box" id="side-home-auto-plan">' +
             '<div class="side-widget-head">' +
               '<span class="mono">KODUAUTOMAATIKA // ARHITEKTUUR, GRAAFIKUD &amp; PLANEERIMINE</span>' +
               '<span class="side-ha-qpill mono">LOCAL-FIRST · ZIGBEE · MQTT</span>' +
             '</div>' +
-            '<div class="ha-plan-flow" aria-label="Home Assistant andmevoo skeem">' +
-              '<div class="ha-plan-node"><span class="mono">01 // SISEND</span><strong>Zigbee &amp; ESPHome</strong><span>Liikumine, uksed, temp/niiskus, energia</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">02 // BROKER</span><strong>Zigbee2MQTT + Mosquitto</strong><span>Lokaalne sõnumiedastus LAN-is</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node is-core"><span class="mono">03 // TUUM</span><strong>Home Assistant OS VM</strong><span>pve-home · 2 vCPU · 4 GB · RAID 1</span></div>' +
-              '<span class="ha-plan-arrow mono" aria-hidden="true">→</span>' +
-              '<div class="ha-plan-node"><span class="mono">04 // VÄLJUND</span><strong>Juhtpaneelid &amp; Seire</strong><span>YAML automaatikad, Tailscale, Uptime Kuma</span></div>' +
+            '<div class="arch-noc-rail">' +
+              '<div class="arch-noc-metric"><span class="mono">HOST / VM</span><strong>pve-home · 2 vCPU · 4GB</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">PROTOKOLL</span><strong>Zigbee 3.0 &amp; MQTT</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">KAUGLIGIPÄÄS</span><strong>Tailscale WireGuard</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">TÖÖKINDLUS</span><strong>100% pilvevaba LAN</strong></div>' +
+            '</div>' +
+            '<div class="arch-noc-pipeline" aria-label="Home Assistant andmevoo skeem">' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">01 // SISEND</span><strong>Zigbee &amp; ESPHome</strong><span>Liikumine, uksed, temp &amp; energia</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">02 // BROKER</span><strong>Zigbee2MQTT + Mosquitto</strong><span>Lokaalne sõnumiedastus LAN-is</span></div>' +
+              '<div class="arch-noc-step is-core"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">03 // TUUM</span><strong>Home Assistant OS VM</strong><span>RAID-1 · automaatsed snapshotid</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">04 // VÄLJUND</span><strong>Juhtpaneelid &amp; Seire</strong><span>YAML automaatikad &amp; Uptime Kuma</span></div>' +
             '</div>' +
             '<div class="ha-plan-charts">' +
-              '<div class="ha-plan-chart-card">' +
+              '<div class="arch-noc-panel">' +
                 '<div class="ha-plan-chart-title mono">PVE-HOME RESSURSIKASUTUS (PLANEERITUD / HETK)</div>' +
                 '<div class="ha-bar-row"><span class="mono">CPU (HA + Teenused)</span><div class="ha-bar-track"><div class="ha-bar-fill" style="width:28%"></div></div><span class="mono">28%</span></div>' +
                 '<div class="ha-bar-row"><span class="mono">RAM (32 GB DDR4)</span><div class="ha-bar-track"><div class="ha-bar-fill" style="width:54%"></div></div><span class="mono">17.3 GB</span></div>' +
                 '<div class="ha-bar-row"><span class="mono">NVMe RAID 1 (1 TB)</span><div class="ha-bar-track"><div class="ha-bar-fill" style="width:41%"></div></div><span class="mono">410 GB</span></div>' +
                 '<div class="ha-bar-row"><span class="mono">IoT VLAN valmidus</span><div class="ha-bar-track"><div class="ha-bar-fill is-accent" style="width:65%"></div></div><span class="mono">Etapp 2</span></div>' +
               '</div>' +
-              '<div class="ha-plan-chart-card">' +
+              '<div class="arch-noc-panel">' +
                 '<div class="ha-plan-chart-title mono">ARENGUPLAAN // MINI-RACK &amp; TÖÖKINDLUS</div>' +
                 '<div class="ha-plan-table">' +
                   '<div class="ha-plan-tr"><span class="mono">FAAS 01</span><strong>6U–9U mini-rack &amp; kaabeldus</strong><span class="mono ha-status">PLANEERITUD</span></div>' +
