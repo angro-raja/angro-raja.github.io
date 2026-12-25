@@ -8535,7 +8535,7 @@ html, body, .stage-side-inner, .stage-side-body {
   right: 12%;
   top: 13px;
   height: 1.5px;
-  background: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0%, color-mix(in srgb, var(--slide-accent, #cee49f) 42%, transparent) 50%, rgba(255, 255, 255, 0.14) 100%);
   z-index: 0;
 }
 
@@ -8552,22 +8552,33 @@ html, body, .stage-side-inner, .stage-side-body {
   align-items: center;
   text-align: center;
   gap: 3px;
-  padding: 0 4px;
+  padding: 0 6px;
+}
+
+.arch-noc-step:not(:last-child)::after {
+  content: "▸";
+  position: absolute;
+  right: -9px;
+  top: 5px;
+  font-size: 11px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--slide-accent, #cee49f) 78%, rgba(255, 255, 255, 0.4));
+  z-index: 2;
 }
 
 .arch-noc-dot {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: #171a20;
-  border: 2px solid color-mix(in srgb, var(--slide-accent, #cee49f) 55%, rgba(255, 255, 255, 0.35));
-  margin-bottom: 3px;
+  background: #0d1015;
+  border: 2px solid color-mix(in srgb, var(--slide-accent, #cee49f) 68%, rgba(255, 255, 255, 0.35));
+  margin-bottom: 4px;
 }
 
 .arch-noc-step.is-core .arch-noc-dot {
-  background: var(--slide-accent, #cee49f);
-  border-color: #ffffff;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--slide-accent, #cee49f) 24%, transparent);
+  background: #0d1015;
+  border: 2px solid color-mix(in srgb, var(--slide-accent, #cee49f) 68%, rgba(255, 255, 255, 0.35));
+  box-shadow: none;
 }
 
 .arch-noc-lbl {
@@ -8611,7 +8622,8 @@ html, body, .stage-side-inner, .stage-side-body {
     gap: 12px 8px;
   }
   .arch-noc-pipeline::before,
-  .arch-noc-pipeline.is-cols-3::before {
+  .arch-noc-pipeline.is-cols-3::before,
+  .arch-noc-step:not(:last-child)::after {
     display: none;
   }
 }

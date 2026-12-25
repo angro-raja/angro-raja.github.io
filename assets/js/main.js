@@ -11354,6 +11354,9 @@
     }, 320);
 
     function setWebGLTargets(newShape, newLift, instant, isCategorySwitch, goingDown, isReturnHome) {
+      if ((newShape === "monogram" || newShape === "loader-space") && currentIndex !== 0 && slidesData[currentIndex] && slidesData[currentIndex].shape) {
+        newShape = slidesData[currentIndex].shape;
+      }
       var nextArr = buildShape3D(newShape);
       var nextMode = modeForShape(newShape);
       if (instant || prefersReduced) {
@@ -12293,6 +12296,11 @@
       }
 
       if (gl && glProgram) {
+        if (currentIndex !== 0 && toMode === 0.0 && slidesData[currentIndex] && slidesData[currentIndex].shape && slidesData[currentIndex].shape !== "monogram") {
+          var fixS = slidesData[currentIndex];
+          var fixL = (fixS.layout === "split" ? 0.08 : (fixS.layout === "top" ? -0.68 : (fixS.introBottom ? 0.72 : 0.70))) + (Number(fixS.objLiftOffset) || 0);
+          setWebGLTargets(fixS.shape, fixL, true, false, true);
+        }
         var useLightBlend = lightModeSmooth > 0.45;
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
