@@ -8363,3 +8363,23 @@ html, body, .stage-side-inner, .stage-side-body {
     grid-template-columns: 98px 1fr 48px;
   }
 }
+
+/* Range olekuinvariandid: takistab avalehe (is-landing), sisuslaidide ja duo-riba kattumist kiirel kerimisel */
+.ennisz-stage.is-landing .stage-center,
+.ennisz-stage.is-landing .voco-duo-foot {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.ennisz-stage:not(.is-landing) .stage-hero-sub {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.ennisz-stage:not(.is-duo-voco) .voco-duo-foot {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

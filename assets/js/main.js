@@ -345,6 +345,7 @@
     var currentColorB = [206 / 255, 228 / 255, 159 / 255];
     var targetColorB = [206 / 255, 228 / 255, 159 / 255];
     var textSwapTimer = null;
+    var slideGen = 0;
     var catCurtainTimer = null;
     var vocoDuoHideTimer = null;
     var slideEnteredAt = performance.now();
@@ -11276,6 +11277,11 @@
 
     function applySlide(index, instant) {
       closeSidePanel();
+      var myGen = ++slideGen;
+      if (textSwapTimer) {
+        clearTimeout(textSwapTimer);
+        textSwapTimer = null;
+      }
       var prevIndex = currentIndex;
       currentIndex = Math.max(0, Math.min(slidesData.length - 1, index));
       if (window.history && window.history.replaceState) {
@@ -11359,6 +11365,7 @@
       targetColorB = [rgbB[0] / 255, rgbB[1] / 255, rgbB[2] / 255];
 
       function updateCenterDom() {
+        if (myGen !== slideGen) return;
         var hasCards = Array.isArray(slide.cards) && slide.cards.length > 0;
         var hasOverview = isOverviewLayout && Array.isArray(slide.overviewGroups) && slide.overviewGroups.length > 0;
         var hasActions = Array.isArray(slide.actions) && slide.actions.length > 0;
@@ -11687,13 +11694,16 @@
         vocoDuoImmediate.hidden = true;
       }
 
-      if (textSwapTimer) clearTimeout(textSwapTimer);
-      if (instant || prefersReduced || !centerWrap) {
+      if (textSwapTimer) { clearTimeout(textSwapTimer); textSwapTimer = null; }
+      if (instant || prefersReduced || !centerWrap || currentIndex === 0) {
         updateCenterDom();
       } else {
         centerWrap.classList.remove("is-particle-emerge");
         centerWrap.classList.add("is-transitioning");
-        textSwapTimer = setTimeout(updateCenterDom, categoryChanged ? 280 : 210);
+        textSwapTimer = setTimeout(function () {
+          textSwapTimer = null;
+          updateCenterDom();
+        }, categoryChanged ? 260 : 190);
       }
 
       var isFirstSlide = currentIndex === 0;
