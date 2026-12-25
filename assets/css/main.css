@@ -7479,7 +7479,7 @@ a:focus-visible,
 }
 
 .ennisz-stage.is-contact-active .stage-center {
-  top: 42% !important;
+  top: 66% !important;
 }
 
 .stage-actions.is-between-sub-strip {
@@ -8387,7 +8387,7 @@ html, body, .stage-side-inner, .stage-side-body {
 /* Võta ühendust: tekst veidi allapoole, et 3D sõnumimull mahuks puhtalt pealkirja kohale */
 @media (min-width: 769px) {
   .ennisz-stage.is-contact-active .stage-center.is-layout-bottom {
-    top: 63% !important;
+    top: 66% !important;
   }
 }
 

@@ -562,7 +562,7 @@
         html +=
           '<div class="side-widget-box arch-diagram-box" id="side-homelab-arch">' +
             '<div class="side-widget-head">' +
-              '<span class="mono">PVE-HOME // RIISTVARA, VIRTUALISEERIMINE &amp; 2027 MINI-RACK ROADMAP</span>' +
+              '<span class="mono">PVE-HOME // RIISTVARA, VIRTUALISEERIMINE &amp; MINI-RACK ROADMAP</span>' +
               '<span class="side-ha-qpill mono">24/7 LIVE · 65W TDP · ZERO OPEN PORTS</span>' +
             '</div>' +
             '<div class="ha-plan-flow" aria-label="Kodulabori kihiline arhitektuur">' +
@@ -820,7 +820,7 @@
                 '<div class="ha-bar-row"><span class="mono">IoT VLAN valmidus</span><div class="ha-bar-track"><div class="ha-bar-fill is-accent" style="width:65%"></div></div><span class="mono">Etapp 2</span></div>' +
               '</div>' +
               '<div class="ha-plan-chart-card">' +
-                '<div class="ha-plan-chart-title mono">2027 ARENGUPLAAN // MINI-RACK &amp; TÖÖKINDLUS</div>' +
+                '<div class="ha-plan-chart-title mono">ARENGUPLAAN // MINI-RACK &amp; TÖÖKINDLUS</div>' +
                 '<div class="ha-plan-table">' +
                   '<div class="ha-plan-tr"><span class="mono">FAAS 01</span><strong>6U–9U mini-rack &amp; kaabeldus</strong><span class="mono ha-status">PLANEERITUD</span></div>' +
                   '<div class="ha-plan-tr"><span class="mono">FAAS 02</span><strong>PoE/VLAN switch (IoT isolatsioon)</strong><span class="mono ha-status">PLANEERITUD</span></div>' +
