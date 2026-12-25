@@ -545,6 +545,7 @@ textarea:focus-visible {
 
 /* Minimalistlik arhitektuurne avalehe alariba ANGRO RAJA all */
 .stage-hero-sub {
+  transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.22s, transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.22s;
   position: fixed;
   left: 50%;
   top: calc(50% + clamp(52px, 7.5vh, 82px));
@@ -581,21 +582,7 @@ textarea:focus-visible {
 
 .hx-hero-rule::before,
 .hx-hero-rule::after {
-  content: "";
-  position: absolute;
-  top: -2px;
-  width: 1px;
-  height: 5px;
-  background: #cee49f;
-  opacity: 0.65;
-}
-
-.hx-hero-rule::before {
-  left: 0;
-}
-
-.hx-hero-rule::after {
-  right: 0;
+  display: none;
 }
 
 .hx-hero-datum {

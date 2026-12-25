@@ -2206,6 +2206,10 @@
       if (shape === "graphic-design") return 15.0;
       if (shape === "server-room" || shape === "raid" || shape === "srv-var-1") return 16.0;
       if (shape === "srv-var-2" || shape === "srv-var-3" || shape === "srv-var-4" || shape === "srv-var-5" || shape === "srv-var-6" || shape === "srv-var-7" || shape === "srv-var-8" || shape === "srv-var-9" || shape === "srv-var-10" || shape === "dc-var-1" || shape === "dc-var-2" || shape === "dc-var-3" || shape === "dc-var-4" || shape === "dc-var-5" || shape === "hw-var-1" || shape === "hw-var-2" || shape === "hw-var-3" || shape === "hw-var-4" || shape === "hw-var-5") return 17.0;
+      if (shape === "cnt10-2" || shape === "cnt10-4") return 20.0;
+      if (shape === "cnt10-3" || shape === "cnt10-5" || shape === "cnt10-7" || shape === "cnt10-10") return 19.0;
+      if (shape === "cnt10-6" || shape === "cnt10-8") return 22.0;
+      if (shape === "cnt10-1" || shape === "cnt10-9") return 2.0;
       if (shape === "about-field" || shape === "overview-halo" || shape.indexOf("voco5-") === 0) return 4.0;
       if (shape === "github-logo") return 1.0;
       if (shape === "tree" || shape === "linux-terminal" || shape === "linux-penguin" || shape === "linux-var-1" || shape === "linux-var-2" || shape === "linux-var-3" || shape === "ha-var-1" || shape === "ha-var-2" || shape === "ha-var-3" || shape === "homelab-stack") return 1.0;
@@ -8507,6 +8511,171 @@
         return out;
       }
 
+      if (shape.indexOf("cnt10-") === 0) {
+        var ctId = parseInt(shape.slice(6), 10) || 1;
+        for (i = 0; i < MAIN_COUNT; i++) {
+          var tC10 = rng(), aC10 = tC10 * 6.2832;
+          if (ctId === 1) {
+            // 1 · Majakas-Rõngad (3 kallutatud signaalirõngast + kesk-tuum)
+            if (i < MAIN_COUNT * 0.22) {
+              var ph1 = Math.acos(2 * rng() - 1), th1 = aC10;
+              var rr1 = 0.085;
+              putPt(out, i, rr1 * Math.sin(ph1) * Math.cos(th1), rr1 * Math.cos(ph1), rr1 * Math.sin(ph1) * Math.sin(th1));
+            } else {
+              var rg1 = i % 3;
+              var rd1 = 0.22 + rg1 * 0.135;
+              var px1 = Math.cos(aC10) * rd1, py1 = Math.sin(aC10) * rd1 * 0.36, pz1 = Math.sin(aC10) * rd1 * 0.92;
+              var q1 = rotY3(px1, py1, pz1, rg1 * 0.62);
+              putPt(out, i, q1[0], q1[1], q1[2]);
+            }
+          } else if (ctId === 2) {
+            // 2 · Signaal-Taldrik (paraboolantenn + 3 levivat signaalikaart)
+            if (i < MAIN_COUNT * 0.56) {
+              var u2 = Math.sqrt(rng()) * 0.36;
+              var z2 = u2 * u2 * 1.45 - 0.14;
+              var p2 = rotY3(Math.cos(aC10) * u2, Math.sin(aC10) * u2, z2, -0.45);
+              putPt(out, i, p2[0] - 0.06, p2[1] - 0.02, p2[2]);
+            } else if (i < MAIN_COUNT * 0.68) {
+              var st2 = tC10 * 0.32;
+              putPt(out, i, -0.04 + st2 * 0.62, -0.02 + st2 * 0.42, st2 * 0.28);
+            } else {
+              var arc2 = i % 3;
+              var rad2 = 0.24 + arc2 * 0.13;
+              var aa2 = (rng() - 0.5) * 1.25 + 0.52;
+              putPt(out, i, 0.14 + Math.cos(aa2) * rad2, 0.10 + Math.sin(aa2) * rad2, (rng() - 0.5) * 0.06);
+            }
+          } else if (ctId === 3) {
+            // 3 · Ümbrik-Prism (3D e-posti ümbrik + klapp + helendav südametäpp)
+            var hw3 = 0.46, hh3 = 0.29, hd3 = 0.06;
+            if (i < MAIN_COUNT * 0.52) {
+              putBoxEdge(out, i, 0, -0.02, 0, hw3, hh3, hd3, i, tC10);
+            } else if (i < MAIN_COUNT * 0.84) {
+              var side3 = i % 2 === 0 ? -1 : 1;
+              var tx3 = tC10;
+              var fz3 = (i % 4 < 2 ? hd3 : -hd3);
+              putPt(out, i, side3 * hw3 * (1 - tx3), 0.27 - tx3 * 0.28, fz3);
+            } else {
+              var r3 = 0.062 * Math.sqrt(rng());
+              putPt(out, i, Math.cos(aC10) * r3, -0.02 + Math.sin(aC10) * r3, 0.208);
+            }
+          } else if (ctId === 4) {
+            // 4 · Planeet & Lingid (traadist maakera + 3 ühenduskaart ümber)
+            if (i < MAIN_COUNT * 0.58) {
+              var r4 = 0.31;
+              var ring4 = i % 6;
+              if (ring4 < 3) {
+                var lat = (ring4 - 1) * 0.65;
+                var rr4 = Math.cos(lat) * r4;
+                putPt(out, i, Math.cos(aC10) * rr4, Math.sin(lat) * r4, Math.sin(aC10) * rr4);
+              } else {
+                var lon = (ring4 - 3) * (Math.PI / 3);
+                var q4 = rotY3(Math.cos(aC10) * r4, Math.sin(aC10) * r4, 0, lon);
+                putPt(out, i, q4[0], q4[1], q4[2]);
+              }
+            } else {
+              var ar4 = i % 3;
+              var rad4 = 0.42 + ar4 * 0.065;
+              var q4a = rotY3(Math.cos(aC10) * rad4, Math.sin(aC10) * rad4 * 0.34, Math.sin(aC10) * rad4, ar4 * 1.05);
+              putPt(out, i, q4a[0], q4a[1], q4a[2]);
+            }
+          } else if (ctId === 5) {
+            // 5 · Raadiomast (3D mast + 3 laienevat signaalirõngast tipus)
+            if (i < MAIN_COUNT * 0.54) {
+              var h5 = tC10;
+              var y5 = -0.36 + h5 * 0.60;
+              var w5 = (1 - h5 * 0.72) * 0.22;
+              var leg5 = i % 4;
+              var sx5 = (leg5 < 2 ? -1 : 1) * w5;
+              var sz5 = (leg5 % 2 === 0 ? -1 : 1) * w5 * 0.6;
+              putPt(out, i, sx5, y5, sz5);
+            } else if (i < MAIN_COUNT * 0.68) {
+              var tier5 = (i % 5) / 4;
+              var yt5 = -0.30 + tier5 * 0.48;
+              var wt5 = (1 - (tier5 * 0.8 + 0.1) * 0.72) * 0.22;
+              putPt(out, i, (tC10 - 0.5) * 2 * wt5, yt5, (i % 2 === 0 ? 1 : -1) * wt5 * 0.4);
+            } else {
+              var rw5 = i % 3;
+              var rad5 = 0.12 + rw5 * 0.11;
+              putPt(out, i, Math.cos(aC10) * rad5, 0.28 + Math.sin(aC10) * rad5 * 0.42, Math.sin(aC10) * rad5 * 0.65);
+            }
+          } else if (ctId === 6) {
+            // 6 · Partnerlus-Rõngad (2 omavahel põimunud 3D torust)
+            var left6 = i % 2 === 0;
+            var R6 = 0.27, r6 = 0.055;
+            var v6 = rng() * 6.2832;
+            var x6 = (R6 + r6 * Math.cos(v6)) * Math.cos(aC10);
+            var y6 = (R6 + r6 * Math.cos(v6)) * Math.sin(aC10);
+            var z6 = r6 * Math.sin(v6);
+            if (left6) {
+              putPt(out, i, x6 - 0.14, y6, z6);
+            } else {
+              putPt(out, i, x6 + 0.14, z6, y6);
+            }
+          } else if (ctId === 7) {
+            // 7 · Optika-Kiud (ekraani külgedelt keskpunkti koonduvad valgusjäljed)
+            var br7 = i % 8;
+            var side7 = br7 < 4 ? -1 : 1;
+            var k7 = br7 % 4;
+            var u7 = tC10;
+            var bx7 = side7 * (0.58 * (1 - u7));
+            var by7 = (k7 - 1.5) * 0.22 * (1 - u7) + Math.sin(u7 * Math.PI) * (k7 - 1.5) * 0.07;
+            var bz7 = Math.cos(u7 * Math.PI) * (k7 % 2 === 0 ? 0.12 : -0.12);
+            if (i < MAIN_COUNT * 0.88) {
+              putPt(out, i, bx7, by7, bz7);
+            } else {
+              var rr7 = 0.068 * Math.sqrt(rng());
+              putPt(out, i, Math.cos(aC10) * rr7, Math.sin(aC10) * rr7, 0.208);
+            }
+          } else if (ctId === 8) {
+            // 8 · Armillaarne Majakas (3 teljerõngast + kesk-sfäär + 2 satelliiti)
+            if (i < MAIN_COUNT * 0.18) {
+              var p8 = Math.acos(2 * rng() - 1);
+              putPt(out, i, 0.11 * Math.sin(p8) * Math.cos(aC10), 0.11 * Math.cos(p8), 0.11 * Math.sin(p8) * Math.sin(aC10));
+            } else {
+              var g8 = i % 3;
+              var R8 = 0.34 + g8 * 0.06;
+              if (g8 === 0) putPt(out, i, Math.cos(aC10) * R8, Math.sin(aC10) * R8, 0);
+              else if (g8 === 1) putPt(out, i, Math.cos(aC10) * R8, 0, Math.sin(aC10) * R8);
+              else putPt(out, i, 0, Math.cos(aC10) * R8, Math.sin(aC10) * R8);
+            }
+          } else if (ctId === 9) {
+            // 9 · Sõnumi-Mull (3D jutumull + 3 vilkuvat/helendavat täppi sees)
+            if (i < MAIN_COUNT * 0.78) {
+              var bw9 = 0.42, bh9 = 0.24;
+              var px9 = Math.cos(aC10) * bw9;
+              var py9 = Math.sin(aC10) * bh9 + 0.04;
+              if (aC10 > 3.7 && aC10 < 4.2) {
+                var tailT = (aC10 - 3.7) / 0.5;
+                px9 = -0.18 - tailT * 0.09;
+                py9 = -0.18 - Math.sin(tailT * Math.PI) * 0.12;
+              }
+              putPt(out, i, px9, py9, (rng() - 0.5) * 0.08);
+            } else {
+              var d9 = (i % 3 - 1) * 0.14;
+              var r9 = 0.036 * Math.sqrt(rng());
+              putPt(out, i, d9 + Math.cos(aC10) * r9, 0.04 + Math.sin(aC10) * r9, 0.04);
+            }
+          } else {
+            // 10 · Portaal-Sild (minimalistlik 3D kaarvärav + läbivad andmepunktid)
+            if (i < MAIN_COUNT * 0.70) {
+              var depth10 = (i % 2 === 0 ? 0.08 : -0.08);
+              if (tC10 < 0.65) {
+                var ang10 = (tC10 / 0.65) * Math.PI;
+                putPt(out, i, Math.cos(ang10) * 0.34, Math.sin(ang10) * 0.34 - 0.04, depth10);
+              } else {
+                var s10 = i % 4 < 2 ? -1 : 1;
+                var y10 = -0.04 - ((tC10 - 0.65) / 0.35) * 0.32;
+                putPt(out, i, s10 * 0.34, y10, depth10);
+              }
+            } else {
+              var ln10 = i % 3;
+              putPt(out, i, (ln10 - 1) * 0.12, -0.34 + tC10 * 0.56, (rng() - 0.5) * 0.16);
+            }
+          }
+        }
+        return out;
+      }
+
       if (shape === "overview-halo" || shape.indexOf("voco5-") === 0) {
         // Mida olen VOCO's õppinud?: puhas, rahulik taust rangelt ülemises 75% tsoonis (ilma ribakujutisteta)
         for (i = 0; i < MAIN_COUNT; i++) {
@@ -11006,7 +11175,7 @@
       });
     }, 320);
 
-    function setWebGLTargets(newShape, newLift, instant, isCategorySwitch, goingDown) {
+    function setWebGLTargets(newShape, newLift, instant, isCategorySwitch, goingDown, isReturnHome) {
       var nextArr = buildShape3D(newShape);
       var nextMode = modeForShape(newShape);
       if (instant || prefersReduced) {
@@ -11030,9 +11199,9 @@
         toMode = nextMode;
         toObjLift = newLift;
         morphProgress = 0.0;
-        morphDuration = isCategorySwitch ? 1.38 : 1.12;
+        morphDuration = isReturnHome ? 1.85 : (isCategorySwitch ? 1.38 : 1.12);
         morphDir = goingDown ? 1.0 : -1.0;
-        morphCategoryWarp = isCategorySwitch ? 1.0 : 0.0;
+        morphCategoryWarp = isReturnHome ? 1.35 : (isCategorySwitch ? 1.0 : 0.0);
       }
       currentMode = nextMode;
       if (gl && glProgram) {
@@ -11131,7 +11300,13 @@
       targetObjLift = (isSplitLayout ? 0.08 : (isTopLayout ? -0.68 : (isIntroBottom ? 0.72 : 0.70))) + (Number(slide.objLiftOffset) || 0);
       var shapeLiftForSlide = (activeShape === "monogram" || activeShape.indexOf("mono10-") === 0) ? 0.0 : targetObjLift;
       var heroCleanSwirl = currentIndex === 0 && !instant;
-      setWebGLTargets(activeShape, shapeLiftForSlide, instant, heroCleanSwirl ? false : categoryChanged, heroCleanSwirl ? true : goingDown);
+      var isReturnHome = heroCleanSwirl && prevIndex >= 1;
+      setWebGLTargets(activeShape, shapeLiftForSlide, instant, heroCleanSwirl ? false : categoryChanged, heroCleanSwirl ? true : goingDown, isReturnHome);
+      if (isReturnHome && shockwaveEl) {
+        shockwaveEl.classList.remove("is-firing");
+        void shockwaveEl.offsetWidth;
+        shockwaveEl.classList.add("is-firing");
+      }
       targetHasUI = (slide.title || slide.subtitle || isOverviewLayout) ? 1.0 : 0.0;
       targetFullBackdrop = slide.fullBackdrop ? 1.0 : 0.0;
       targetSlideLight = 0.0;
