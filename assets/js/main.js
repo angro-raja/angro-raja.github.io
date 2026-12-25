@@ -447,6 +447,7 @@
       langSwitchEl.querySelectorAll("[data-lang]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var nextL = btn.getAttribute("data-lang");
+          btn.blur();
           if (nextL === currentLang) return;
           applyLanguageUi(nextL);
           applySlide(currentIndex, true);

@@ -8719,9 +8719,7 @@ html, body, .stage-side-inner, .stage-side-body {
 }
 
 .hx-lang-switch:hover .hx-lang-sep,
-.hx-lang-switch:hover .hx-lang-btn:not(.is-active),
-.hx-lang-switch:focus-within .hx-lang-sep,
-.hx-lang-switch:focus-within .hx-lang-btn:not(.is-active) {
+.hx-lang-switch:hover .hx-lang-btn:not(.is-active) {
   opacity: 0.72;
   max-width: 36px;
   pointer-events: auto;
