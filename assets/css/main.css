@@ -8616,6 +8616,118 @@ html, body, .stage-side-inner, .stage-side-body {
   }
 }
 
+/* Logo 21 Bold Mono inline SVG */
+.hx-brand-mark.is-svg-mark {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  width: 24px !important;
+  height: 24px !important;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hx-brand-mark.is-svg-mark svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+/* HA simulaatori õrn vihje nuppude kasutamiseks (kaob sujuvalt esimesel klõpsul) */
+.ha-head-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ha-sim-hint {
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: rgba(232, 236, 240, 0.46);
+  max-width: 340px;
+  opacity: 1;
+  transform: translateX(0);
+  overflow: hidden;
+  white-space: nowrap;
+  transition: opacity 0.45s ease, transform 0.45s ease, max-width 0.45s ease;
+}
+
+.ha-sim-hint.is-dismissed {
+  opacity: 0;
+  transform: translateX(-8px);
+  max-width: 0;
+  pointer-events: none;
+}
+
+/* Minimaalne alumine vasak EE / hover ENG keelevalik */
+.hx-lang-switch {
+  position: fixed;
+  left: 28px;
+  bottom: 24px;
+  z-index: 36;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: rgba(232, 234, 240, 0.52);
+  padding: 3px 0;
+}
+
+.hx-lang-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 2px 1px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease, opacity 0.3s ease;
+}
+
+.hx-lang-btn.is-active {
+  color: #cee49f;
+}
+
+.hx-lang-btn:hover {
+  color: #ffffff;
+}
+
+.hx-lang-sep,
+.hx-lang-btn:not(.is-active) {
+  opacity: 0;
+  max-width: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateX(-4px);
+  transition: opacity 0.28s ease, max-width 0.28s ease, transform 0.28s ease;
+}
+
+.hx-lang-switch:hover .hx-lang-sep,
+.hx-lang-switch:hover .hx-lang-btn:not(.is-active),
+.hx-lang-switch:focus-within .hx-lang-sep,
+.hx-lang-switch:focus-within .hx-lang-btn:not(.is-active) {
+  opacity: 0.72;
+  max-width: 36px;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.hx-lang-switch:hover .hx-lang-btn:not(.is-active):hover {
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .hx-lang-switch {
+    left: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    font-size: 9.5px;
+  }
+}
+
 /* Võta ühendust: tekst veidi allapoole, et 3D sõnumimull mahuks puhtalt pealkirja kohale */
 @media (min-width: 769px) {
   .ennisz-stage.is-contact-active .stage-center.is-layout-bottom {

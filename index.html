@@ -25,7 +25,7 @@
             } catch (e) {}
         })();
     </script>
-    <link rel="stylesheet" href="./assets/css/fonts.css?v=20261225p" media="all">
+    <link rel="stylesheet" href="./assets/css/fonts.css?v=20261225q" media="all">
     <link rel="prefetch" href="./opingud/index.html">
     <link rel="prefetch" href="./oskused/index.html">
     <link rel="prefetch" href="./minust/index.html">
@@ -45,7 +45,7 @@
 :where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}
 :root :where(.wp-block-pullquote){font-size: 1.5em;line-height: 1.6;}
 </style>
-<link rel='stylesheet' id='byintention-voco-main-css' href='./assets/css/main.css?v=20261225p' media='all' />
+<link rel='stylesheet' id='byintention-voco-main-css' href='./assets/css/main.css?v=20261225q' media='all' />
 <link rel="canonical" href="https://angro-raja.me/">
 <link rel="icon" href="./assets/favicon.svg" sizes="32x32" />
 <link rel="icon" href="./assets/favicon.svg" sizes="192x192" />
@@ -77,7 +77,7 @@
 <header class="hx-topbar" role="banner">
     <div class="hx-topbar-left">
         <a class="hx-brand" href="./index.html" rel="home">
-            <span class="hx-brand-mark" aria-hidden="true">A</span>
+            <span class="hx-brand-mark is-svg-mark" aria-hidden="true"><svg viewBox="0 0 100 100" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 79 L50 20 L79 79 L45 60" stroke="#cee49f" stroke-width="11.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <span class="hx-brand-name">ANGRO RAJA</span>
         </a>
     </div>
@@ -186,6 +186,13 @@
             <span class="hx-hero-datum-role">Tulevane IT-süsteemide nooremspetsialist</span>
             <span class="hx-hero-datum-loc mono">VOCO · IS26 — Tartu, EE</span>
         </div>
+    </div>
+
+    <!-- Alumine vasak nurk: minimaalne EE / hover ENG keelevalik -->
+    <div class="hx-lang-switch mono" id="hx-lang-switch" role="group" aria-label="Keelevalik / Language">
+        <button type="button" class="hx-lang-btn is-active" data-lang="et" aria-pressed="true">EE</button>
+        <span class="hx-lang-sep" aria-hidden="true">·</span>
+        <button type="button" class="hx-lang-btn" data-lang="en" aria-pressed="false">ENG</button>
     </div>
 
     <!-- Alumine perimeetri parem nurk: otsekopeeritav e-post ja telefon -->
@@ -1161,6 +1168,7 @@
     </div>
 </div>
 
-<script src="./assets/js/main.js?v=20261225p" id="byintention-voco-main-js"></script>
+<script src="./assets/js/i18n-en.js?v=20261225q"></script>
+<script src="./assets/js/main.js?v=20261225q" id="byintention-voco-main-js"></script>
 </body>
 </html>

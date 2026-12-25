@@ -327,6 +327,133 @@
     }
     if (!slidesData.length) return;
 
+    var slidesDataEt = JSON.parse(JSON.stringify(slidesData));
+    var currentLang = "et";
+    try { currentLang = localStorage.getItem("voco_lang") === "en" ? "en" : "et"; } catch (eLang) {}
+
+    function tUi(key, fallback) {
+      if (currentLang === "en" && window.VOCO_I18N_EN && window.VOCO_I18N_EN.ui && window.VOCO_I18N_EN.ui[key]) {
+        return window.VOCO_I18N_EN.ui[key];
+      }
+      return fallback;
+    }
+
+    function mergeEnSlides() {
+      var pack = window.VOCO_I18N_EN;
+      if (!pack || !pack.slides) return;
+      for (var si = 0; si < slidesDataEt.length; si++) {
+        var base = JSON.parse(JSON.stringify(slidesDataEt[si]));
+        var en = currentLang === "en" ? pack.slides[si] : null;
+        if (en) {
+          if (en.title !== undefined) base.title = en.title;
+          if (en.subtitle !== undefined) base.subtitle = en.subtitle;
+          if (en.hudMeta !== undefined) base.hudMeta = en.hudMeta;
+          if (en.bottomLinkLabel !== undefined) base.bottomLinkLabel = en.bottomLinkLabel;
+          if (en.duoFoot && base.duoFoot) {
+            if (en.duoFoot.text) base.duoFoot.text = en.duoFoot.text;
+            if (en.duoFoot.cta) base.duoFoot.cta = en.duoFoot.cta;
+          }
+          if (Array.isArray(en.cards) && Array.isArray(base.cards)) {
+            en.cards.forEach(function (ec, ci) {
+              if (!base.cards[ci]) return;
+              if (ec.title) base.cards[ci].title = ec.title;
+              if (ec.desc) base.cards[ci].desc = ec.desc;
+            });
+          }
+          if (Array.isArray(en.extraStrip) && Array.isArray(base.extraStrip)) {
+            en.extraStrip.forEach(function (ex, xi) {
+              if (!base.extraStrip[xi]) return;
+              if (ex.label) base.extraStrip[xi].label = ex.label;
+              if (ex.value) base.extraStrip[xi].value = ex.value;
+            });
+          }
+          if (Array.isArray(en.actions) && Array.isArray(base.actions)) {
+            en.actions.forEach(function (ea, ai) {
+              if (!base.actions[ai]) return;
+              if (ea.label) base.actions[ai].label = ea.label;
+            });
+          }
+          if (en.caseData && base.caseData) {
+            ["title", "excerpt", "role", "module", "outcome", "learned", "reflection"].forEach(function (k) {
+              if (en.caseData[k] !== undefined) base.caseData[k] = en.caseData[k];
+            });
+          }
+        }
+        slidesData[si] = base;
+      }
+    }
+
+    function applyLanguageUi(lang) {
+      currentLang = lang === "en" ? "en" : "et";
+      try { localStorage.setItem("voco_lang", currentLang); } catch (eLs) {}
+      document.documentElement.lang = currentLang;
+      var pack = window.VOCO_I18N_EN;
+      var sw = document.getElementById("hx-lang-switch");
+      if (sw) {
+        sw.setAttribute("data-active-lang", currentLang);
+        sw.querySelectorAll("[data-lang]").forEach(function (b) {
+          var isA = b.getAttribute("data-lang") === currentLang;
+          b.classList.toggle("is-active", isA);
+          b.setAttribute("aria-pressed", isA ? "true" : "false");
+        });
+      }
+      // Top nav pills
+      document.querySelectorAll(".hx-pill-label, .mobile-nav-list a span").forEach(function (el) {
+        if (!el.dataset.etTxt) el.dataset.etTxt = el.textContent.trim();
+        var orig = el.dataset.etTxt;
+        el.textContent = (currentLang === "en" && pack && pack.nav && pack.nav[orig]) ? pack.nav[orig] : orig;
+      });
+      // Hero role line
+      var hRole = document.querySelector(".hx-hero-datum-role");
+      if (hRole) {
+        if (!hRole.dataset.etTxt) hRole.dataset.etTxt = hRole.textContent.trim();
+        hRole.textContent = (currentLang === "en" && pack && pack.heroRole) ? pack.heroRole : hRole.dataset.etTxt;
+      }
+      // Left rail main buttons
+      if (pack && pack.railMain) {
+        Object.keys(pack.railMain).forEach(function (id) {
+          var btn = document.getElementById(id);
+          if (!btn) return;
+          var sp = btn.querySelector("span:last-child");
+          if (!sp) return;
+          if (!sp.dataset.etTxt) sp.dataset.etTxt = sp.textContent.trim();
+          sp.textContent = currentLang === "en" ? pack.railMain[id] : sp.dataset.etTxt;
+        });
+      }
+      // Rail group labels
+      document.querySelectorAll(".rail-group-label").forEach(function (gl) {
+        if (!gl.dataset.etTxt) gl.dataset.etTxt = gl.textContent.trim();
+        gl.textContent = (currentLang === "en" && pack && pack.railGroupLabels && pack.railGroupLabels[gl.dataset.etTxt])
+          ? pack.railGroupLabels[gl.dataset.etTxt]
+          : gl.dataset.etTxt;
+      });
+      // Rail sub buttons
+      document.querySelectorAll(".rail-sub-btn[data-slide-jump]").forEach(function (sb) {
+        var idx = parseInt(sb.getAttribute("data-slide-jump"), 10);
+        if (!sb.dataset.etTxt) sb.dataset.etTxt = sb.textContent.trim();
+        sb.textContent = (currentLang === "en" && pack && pack.railSubs && pack.railSubs[idx]) ? pack.railSubs[idx] : sb.dataset.etTxt;
+      });
+      // Side panel static chrome
+      var sbBack = document.getElementById("stage-side-back");
+      if (sbBack) sbBack.textContent = tUi("backToView", "← Tagasi vaatesse");
+      var sbHint = document.querySelector(".stage-side-hint");
+      if (sbHint) sbHint.textContent = tUi("closeEsc", "sulge [ESC]");
+
+      mergeEnSlides();
+    }
+
+    var langSwitchEl = document.getElementById("hx-lang-switch");
+    if (langSwitchEl) {
+      langSwitchEl.querySelectorAll("[data-lang]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var nextL = btn.getAttribute("data-lang");
+          if (nextL === currentLang) return;
+          applyLanguageUi(nextL);
+          applySlide(currentIndex, true);
+        });
+      });
+    }
+
     var workOffset = parseInt(stage.getAttribute("data-work-offset") || "2", 10);
     var workCount = parseInt(stage.getAttribute("data-work-count") || "5", 10);
     var width = window.innerWidth;
@@ -484,10 +611,10 @@
           (c.excerpt ? '<p class="side-detail-lead">' + escHtml(c.excerpt) + '</p>' : '') +
         '</div>' +
         '<div class="side-spec-row">' +
-          '<div class="side-spec-item"><span class="mono">A // KATEGOORIA</span><strong>' + escHtml(c.module || "VOCO IS26") + '</strong></div>' +
-          '<div class="side-spec-item"><span class="mono">B // ROLL &amp; PERIOOD</span><strong>' + escHtml((c.role || "VOCO IS26") + (c.year ? " · " + c.year : "")) + '</strong></div>' +
-          '<div class="side-spec-item"><span class="mono">C // TULEMUS</span><strong>' + escHtml(c.outcome || "Valmis") + '</strong></div>' +
-          '<div class="side-spec-item"><span class="mono">D // TEHNOLOOGIAD</span><strong>' + escHtml(c.techs || "—") + '</strong></div>' +
+          '<div class="side-spec-item"><span class="mono">' + tUi("catA", "A // KATEGOORIA") + '</span><strong>' + escHtml(c.module || "VOCO IS26") + '</strong></div>' +
+          '<div class="side-spec-item"><span class="mono">' + tUi("catB", "B // ROLL &amp; PERIOOD") + '</span><strong>' + escHtml((c.role || "VOCO IS26") + (c.year ? " · " + c.year : "")) + '</strong></div>' +
+          '<div class="side-spec-item"><span class="mono">' + tUi("catC", "C // TULEMUS") + '</span><strong>' + escHtml(c.outcome || "Valmis") + '</strong></div>' +
+          '<div class="side-spec-item"><span class="mono">' + tUi("catD", "D // TEHNOLOOGIAD") + '</span><strong>' + escHtml(c.techs || "—") + '</strong></div>' +
         '</div>' +
         (c.demoUrl
           ? (isThesisBottomDoc ? '' : docActionHtml)
@@ -508,7 +635,7 @@
           '<div class="side-widget-box side-ha-sim ha-sim-v2" id="side-ha-sim">' +
             '<div class="side-widget-head">' +
               '<span class="mono">PROXMOX VE 9.1.1 // TARTUDIAG-CL · NODE 1 → NODE 2 FAILOVER SIMULAATOR</span>' +
-              '<span class="side-ha-qpill mono" data-ha-quorum>2/2 ONLINE · PROXMOX HA KONF.</span>' +
+              '<div class="ha-head-status-row"><span class="side-ha-qpill mono" data-ha-quorum>2/2 ONLINE · PROXMOX HA KONF.</span><span class="ha-sim-hint mono" data-ha-hint>' + tUi("haHint", "· Klõpsa nuppudel simulatsiooni katsetamiseks") + '</span></div>' +
             '</div>' +
             '<div class="ha-sim-controls-row">' +
               '<button type="button" class="ha-sim-btn is-active mono" data-ha-mode="normal">1 · Tavarežiim</button>' +
@@ -892,10 +1019,10 @@
       if (c.learned || c.reflection) {
         html += '<div class="side-notes-grid">';
         if (c.learned) {
-          html += '<div class="side-note-box"><span class="mono">MIDA ÕPPISIN &amp; TEGIN</span><p>' + escHtml(c.learned) + '</p></div>';
+          html += '<div class="side-note-box"><span class="mono">' + tUi("learned", "MIDA ÕPPISIN &amp; TEGIN") + '</span><p>' + escHtml(c.learned) + '</p></div>';
         }
         if (c.reflection) {
-          html += '<div class="side-note-box"><span class="mono">REFLEKSIOON &amp; JÄRELDUS</span><p>' + escHtml(c.reflection) + '</p></div>';
+          html += '<div class="side-note-box"><span class="mono">' + tUi("reflection", "REFLEKSIOON &amp; JÄRELDUS") + '</span><p>' + escHtml(c.reflection) + '</p></div>';
         }
         html += '</div>';
       }
@@ -1212,6 +1339,8 @@
 
         modeBtns.forEach(function (mb) {
           mb.addEventListener("click", function () {
+            var hintEl = haSim.querySelector("[data-ha-hint]");
+            if (hintEl) hintEl.classList.add("is-dismissed");
             var m = mb.getAttribute("data-ha-mode");
             if (m === "normal") setNormalState();
             else if (m === "fail-n1") runNode1Failover();
@@ -11747,7 +11876,9 @@
         }
       }
       if (scrollLabel) {
-        scrollLabel.textContent = isLastSlide ? "Tagasi üles ↑" : (hasBottomCta ? (slide.bottomLinkLabel + " ↓") : "Keri alla jätkamiseks ↓");
+        scrollLabel.textContent = isLastSlide
+          ? tUi("backTop", "Tagasi üles ↑")
+          : (hasBottomCta ? (slide.bottomLinkLabel + " ↓") : tUi("scrollDown", "Keri alla jätkamiseks ↓"));
       }
       if (stageCounter) {
         var curStr = (currentIndex + 1 < 10 ? "0" : "") + (currentIndex + 1);
@@ -12230,8 +12361,10 @@
     } catch (eNav) {}
     if (isPageReload) {
       try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch (eClr) {}
+      applyLanguageUi(currentLang);
       applySlide(0, true);
     } else {
+      applyLanguageUi(currentLang);
       var initHashIdx = slideIndexFromHash(window.location.hash);
       if (initHashIdx >= 0) applySlide(initHashIdx, true);
       else applySlide(0, true);
