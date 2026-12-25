@@ -466,6 +466,16 @@
       resetSideEdgeLatch();
       lastSideScrollTime = Date.now();
       var kickerTxt = c.kicker || slide.kicker || c.module || "";
+      var isThesisBottomDoc = Boolean(c.demoUrl && (c.slug === "proxmox-ha-katastroofitaaste" || c.widget === "ha-sim"));
+      var docActionHtml = c.demoUrl
+        ? '<div class="side-doc-actions' + (isThesisBottomDoc ? ' is-centered-bottom' : '') + '">' +
+            '<button type="button" class="hx-stage-link mono is-primary is-hero-cta" data-doc-preview="' + escHtml(c.demoUrl) + '" data-doc-title="' + escHtml(c.title || "Dokument") + '">' +
+            ((c.slug === "proxmox-ha-katastroofitaaste" || (c.module && c.module.toLowerCase().indexOf("lipulaev-lõputöö") !== -1))
+              ? 'Ava lõputöö dokumentatsioon'
+              : 'Ava dokumentatsioon') +
+            '</button>' +
+          '</div>'
+        : '';
       var html =
         '<div class="side-detail-head">' +
           '<span class="side-detail-kicker mono">' + escHtml(kickerTxt) + '</span>' +
@@ -479,13 +489,7 @@
           '<div class="side-spec-item"><span class="mono">D // TEHNOLOOGIAD</span><strong>' + escHtml(c.techs || "—") + '</strong></div>' +
         '</div>' +
         (c.demoUrl
-          ? '<div class="side-doc-actions">' +
-              '<button type="button" class="hx-stage-link mono is-primary is-hero-cta" data-doc-preview="' + escHtml(c.demoUrl) + '" data-doc-title="' + escHtml(c.title || "Dokument") + '">' +
-              ((c.slug === "proxmox-ha-katastroofitaaste" || (c.module && c.module.toLowerCase().indexOf("lipulaev-lõputöö") !== -1))
-                ? 'Ava lõputöö dokumentatsioon'
-                : 'Ava dokumentatsioon') +
-              '</button>' +
-            '</div>'
+          ? (isThesisBottomDoc ? '' : docActionHtml)
           : (Array.isArray(c.repoLinks) && c.repoLinks.length
               ? '<div class="side-doc-actions">' +
                   c.repoLinks.map(function (rl, rIdx) {
@@ -906,6 +910,10 @@
           }
           html += '</div>';
         });
+      }
+
+      if (isThesisBottomDoc) {
+        html += docActionHtml;
       }
 
       sideBody.innerHTML = html;
@@ -1439,29 +1447,11 @@
         "    float cx3 = cos(rX3), sx3 = sin(rX3);" +
         "    p.yz = mat2(cx3, -sx3, sx3, cx3) * p.yz;" +
         "  } else if (m < 4.5) {" +
-        "    if (raw.z > -0.6) {" +
-        "      float rwEdge = 1.0 - smoothstep(0.50, 0.90, abs(raw.x));" +
-        "      float rw4 = sin(raw.x * 4.6 - uTime * 1.45) * 0.011 * rwEdge;" +
-        "      p.y += rw4;" +
-        "      p.z += cos(raw.x * 4.6 - uTime * 1.45) * 0.014 * rwEdge;" +
-        "      float ry4r = sin(uTime * 0.24) * 0.08 + uRotY * 0.24;" +
-        "      float rx4r = cos(uTime * 0.18) * 0.04 + uRotX * 0.14;" +
-        "      float y0r = -0.615;" +
-        "      p.y -= y0r;" +
-        "      float crx4 = cos(rx4r), srx4 = sin(rx4r);" +
-        "      p.yz = mat2(crx4, -srx4, srx4, crx4) * p.yz;" +
-        "      float cry4 = cos(ry4r), sry4 = sin(ry4r);" +
-        "      p.xz = mat2(cry4, -sry4, sry4, cry4) * p.xz;" +
-        "      p.y += y0r;" +
-        "      if (uAspect < 1.0) { p.y += 0.12; p.x *= 0.92; }" +
-        "      gOut = smoothstep(0.72, 1.0, sin(raw.x * 5.8 - uTime * 1.9)) * 0.36 + step(0.18, raw.z) * 0.18;" +
-        "    } else {" +
-        "      float wf = sin(p.x * 1.85 + uTime * 0.72) * 0.06 + cos(p.y * 2.4 - uTime * 0.54 + p.z * 2.0) * 0.05;" +
-        "      p.z += wf * 0.9;" +
-        "      float rY4 = sin(uTime * 0.20) * 0.10 + uRotY * 0.24;" +
-        "      float cy4 = cos(rY4), sy4 = sin(rY4);" +
-        "      p.xz = mat2(cy4, -sy4, sy4, cy4) * p.xz;" +
-        "    }" +
+        "    float wf = sin(p.x * 1.85 + uTime * 0.72) * 0.06 + cos(p.y * 2.4 - uTime * 0.54 + p.z * 2.0) * 0.05;" +
+        "    p.z += wf * 0.9;" +
+        "    float rY4 = sin(uTime * 0.20) * 0.10 + uRotY * 0.24;" +
+        "    float cy4 = cos(rY4), sy4 = sin(rY4);" +
+        "    p.xz = mat2(cy4, -sy4, sy4, cy4) * p.xz;" +
         "  } else if (m < 5.5) {" +
         "    float isCore = 1.0 - step(0.145, max(abs(raw.x), max(abs(raw.y), abs(raw.z))));" +
         "    if (isCore > 0.5) {" +
@@ -1947,9 +1937,7 @@
         "  float isDawToWave = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF) * step(0.05, aTo.y) * step(abs(aTo.x), 0.46) * step(-0.06, aTo.z);" +
         "  float pktFlow = smoothstep(0.86, 0.995, sin(uTime * 3.2 - aTo.x * 6.0 - aTo.y * 3.5 + aTo.z * 3.0));" +
         "  float multiWhite = max(max(max(isHwTo, isCyber24), max(isNet19, isDwBody)) * zWhiteBand * 0.95, max(isDwWater * 0.80, max(isNet19 * (1.0 - step(0.235, aTo.z)) * pktFlow * 0.86, max(isNet20 * step(0.58, length(aTo)) * 0.92, isDw22 * max((1.0 - step(0.31, length(aTo))) * 0.96, smoothstep(0.84, 0.995, sin(uTime * 2.4 - aTo.x * 4.5 + aTo.y * 4.5)) * 0.72)))));" +
-        "  float isOv4 = step(3.5, uToMode) * (1.0 - step(4.5, uToMode)) * (1.0 - isBgF);" +
-        "  float ov4White = isOv4 * step(0.18, aTo.z) * 0.88;" +
-        "  vWhiteTint = max(ov4White, max(dnaHalfWhite, max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, max(isSmartTreeW, multiWhite))))) * smoothstep(0.35, 0.92, e);" +
+        "  vWhiteTint = max(dnaHalfWhite, max(max(isAiTo * isAiRing, isChipTo * chipPulseW), max(isDawToWave, max(isSmartTreeW, multiWhite)))) * smoothstep(0.35, 0.92, e);" +
         "  float isDawTo = step(11.5, uToMode) * (1.0 - step(12.5, uToMode)) * (1.0 - isBgF);" +
         "  float isDawKey = step(aTo.y, -0.14) * step(abs(aTo.x), 0.72);" +
         "  float dawPress = smoothstep(0.62, 1.0, sin(uTime * 2.8 + floor((aTo.x + 0.72) * 7.5) * 1.45));" +
@@ -8520,137 +8508,11 @@
       }
 
       if (shape === "overview-halo" || shape.indexOf("voco5-") === 0) {
-        // Mida olen VOCO's õppinud?: 5 kompaktset, väiksemat ja veidi madalamat 3D ribalahendust (yBase = -0.615)
-        var vId = shape.indexOf("voco5-") === 0 ? (parseInt(shape.slice(6), 10) || 1) : 1;
-        var yBaseOv = -0.615;
-        var nRibEnd = Math.floor(MAIN_COUNT * 0.72);
-        var nAccEnd = Math.floor(MAIN_COUNT * 0.86);
+        // Mida olen VOCO's õppinud?: puhas, rahulik taust rangelt ülemises 75% tsoonis (ilma ribakujutisteta)
         for (i = 0; i < MAIN_COUNT; i++) {
-          if (i >= nAccEnd) {
-            // Rahulik kauge taust rangelt ülemises 70% tsoonis
-            out[i * 3] = (rng() - 0.5) * 4.8;
-            out[i * 3 + 1] = -0.02 + rng() * 1.50;
-            out[i * 3 + 2] = -1.6 - rng() * 1.2;
-            continue;
-          }
-          var tV = rng();
-          if (vId === 1) {
-            // 1 · Kompaktne DNA-Riba (topeltheeliks + valged ristpulgad)
-            var sp1 = 0.78;
-            var x1 = (tV - 0.5) * 2.0 * sp1;
-            var env1 = Math.pow(Math.max(0, Math.cos((Math.abs(x1) / sp1) * Math.PI * 0.5)), 0.72);
-            if (i < nRibEnd) {
-              var s1 = i % 2;
-              var ang1 = x1 * 5.2 + s1 * Math.PI;
-              out[i * 3] = x1;
-              out[i * 3 + 1] = yBaseOv + Math.sin(ang1) * 0.028 * env1 + (rng() - 0.5) * 0.004;
-              out[i * 3 + 2] = s1 === 0 ? 0.205 : Math.cos(ang1) * 0.044 * env1;
-            } else {
-              var rSlot = Math.floor((i - nRibEnd) / 6) % 13;
-              var xr = -sp1 * 0.84 + (rSlot / 12) * (sp1 * 1.68);
-              var er = Math.pow(Math.max(0, Math.cos((Math.abs(xr) / sp1) * Math.PI * 0.5)), 0.72);
-              var ar = xr * 5.2;
-              var f = tV * 2.0 - 1.0;
-              out[i * 3] = xr;
-              out[i * 3 + 1] = yBaseOv + f * Math.sin(ar) * 0.028 * er;
-              out[i * 3 + 2] = f * Math.cos(ar) * 0.044 * er;
-            }
-          } else if (vId === 2) {
-            // 2 · 5 Moodulisõlme (sirge andmesiin + 5 valget/rohelist teemantrõngast)
-            var sp2 = 0.84;
-            var nodes2 = [-0.68, -0.34, 0.0, 0.34, 0.68];
-            if (i < nRibEnd && i % 4 !== 0) {
-              var x2 = (tV - 0.5) * 2.0 * sp2;
-              var yOff2 = (i % 3 === 0 ? 0.009 : (i % 3 === 1 ? -0.009 : 0.0));
-              out[i * 3] = x2;
-              out[i * 3 + 1] = yBaseOv + yOff2 + (rng() - 0.5) * 0.003;
-              out[i * 3 + 2] = yOff2 === 0.0 ? 0.205 : (rng() - 0.5) * 0.022;
-            } else {
-              var ni2 = i % 5;
-              var nx2 = nodes2[ni2];
-              var rad2 = ni2 === 2 ? 0.036 : 0.027;
-              var a2 = tV * Math.PI * 2.0;
-              var isCore2 = (i % 2 === 0);
-              var dX = Math.cos(a2) * rad2;
-              var dY = Math.sin(a2) * rad2;
-              if (isCore2) {
-                var q2 = Math.floor(tV * 4.0);
-                var fr2 = (tV * 4.0) - q2;
-                var pts2 = [[0, rad2], [rad2, 0], [0, -rad2], [-rad2, 0]];
-                var pA2 = pts2[q2], pB2 = pts2[(q2 + 1) % 4];
-                out[i * 3] = nx2 + (pA2[0] + (pB2[0] - pA2[0]) * fr2);
-                out[i * 3 + 1] = yBaseOv + (pA2[1] + (pB2[1] - pA2[1]) * fr2);
-                out[i * 3 + 2] = 0.215;
-              } else {
-                out[i * 3] = nx2 + dX * 0.55;
-                out[i * 3 + 1] = yBaseOv + dY * 0.55;
-                out[i * 3 + 2] = Math.sin(a2) * 0.026;
-              }
-            }
-          } else if (vId === 3) {
-            // 3 · Mikro-Laine (rahulik topelt-siinus & peen võrguskaala)
-            var sp3 = 0.80;
-            var x3 = (tV - 0.5) * 2.0 * sp3;
-            var env3 = Math.pow(Math.max(0, Math.cos((Math.abs(x3) / sp3) * Math.PI * 0.5)), 0.8);
-            if (i < nRibEnd) {
-              var st3 = i % 4;
-              var y3 = st3 < 2
-                ? Math.sin(x3 * 6.2 + (st3 === 1 ? 1.5 : 0.0)) * 0.026 * env3
-                : (st3 === 2 ? 0.0 : Math.cos(x3 * 4.0) * 0.014 * env3);
-              out[i * 3] = x3;
-              out[i * 3 + 1] = yBaseOv + y3;
-              out[i * 3 + 2] = st3 === 0 ? 0.205 : Math.sin(x3 * 3.1) * 0.025 * env3;
-            } else {
-              var tickI = Math.floor(tV * 24.0);
-              var xT3 = -sp3 * 0.88 + (tickI / 23.0) * (sp3 * 1.76);
-              var hT3 = (tickI % 4 === 0 ? 0.022 : 0.011);
-              out[i * 3] = xT3;
-              out[i * 3 + 1] = yBaseOv + (rng() - 0.5) * 2.0 * hT3;
-              out[i * 3 + 2] = 0.0;
-            }
-          } else if (vId === 4) {
-            // 4 · 3 Arhitektuurikihti (Riistvara / OS / Võrgud paralleelribad)
-            var sp4 = 0.74;
-            if (i < nRibEnd) {
-              var tier4 = i % 3;
-              var yT4 = (tier4 - 1) * 0.022;
-              var x4 = (tV - 0.5) * 2.0 * (sp4 - Math.abs(tier4 - 1) * 0.08);
-              out[i * 3] = x4;
-              out[i * 3 + 1] = yBaseOv + yT4 + (rng() - 0.5) * 0.002;
-              out[i * 3 + 2] = tier4 === 1 ? 0.205 : ((i % 2 === 0 ? 1 : -1) * 0.036);
-            } else {
-              var col4 = Math.floor((i - nRibEnd) / 6) % 7;
-              var xc4 = -0.54 + (col4 / 6.0) * 1.08;
-              out[i * 3] = xc4;
-              out[i * 3 + 1] = yBaseOv + (tV - 0.5) * 0.044;
-              out[i * 3 + 2] = 0.21;
-            }
-          } else {
-            // 5 · Foton-Rada (koonduv keskjoon + 2 peent kaarjat kaitsejoont + 5 helendavat täppi)
-            var sp5 = 0.82;
-            if (i < nRibEnd) {
-              var m5 = i % 5;
-              var x5 = (tV - 0.5) * 2.0 * sp5;
-              var arcEnv5 = Math.cos((Math.abs(x5) / sp5) * Math.PI * 0.5);
-              if (m5 < 2) {
-                out[i * 3] = x5;
-                out[i * 3 + 1] = yBaseOv + (rng() - 0.5) * 0.004;
-                out[i * 3 + 2] = m5 === 0 ? 0.21 : 0.0;
-              } else {
-                var side5 = m5 === 2 ? 1.0 : -1.0;
-                out[i * 3] = x5;
-                out[i * 3 + 1] = yBaseOv + side5 * arcEnv5 * 0.028;
-                out[i * 3 + 2] = Math.sin(x5 * 2.6) * 0.035;
-              }
-            } else {
-              var bx5 = [-0.62, -0.31, 0.0, 0.31, 0.62][i % 5];
-              var a5 = tV * Math.PI * 2.0;
-              var r5 = 0.015 * Math.sqrt(rng());
-              out[i * 3] = bx5 + Math.cos(a5) * r5;
-              out[i * 3 + 1] = yBaseOv + Math.sin(a5) * r5;
-              out[i * 3 + 2] = 0.215;
-            }
-          }
+          out[i * 3] = (rng() - 0.5) * 4.8;
+          out[i * 3 + 1] = -0.18 + rng() * 1.72;
+          out[i * 3 + 2] = -2.4 - rng() * 1.6;
         }
         return out;
       }

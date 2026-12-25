@@ -8145,8 +8145,14 @@ html, body, .stage-side-inner, .stage-side-body {
   padding: 9px 11px !important;
 }
 
+.stage-side-body .side-doc-actions.is-centered-bottom {
+  display: flex;
+  justify-content: center;
+  margin: 22px 0 6px !important;
+}
+
 .stage-side-body:has(#side-ha-sim) .side-doc-actions {
-  margin: 6px 0 8px !important;
+  margin: 22px 0 6px !important;
 }
 
 /* Slide 3 valikuriba kompaktne asetus "Tutvu lähemalt" all */
