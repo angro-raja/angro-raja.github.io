@@ -12140,6 +12140,10 @@
             delete shapeCache.monogram;
             setWebGLTargets("monogram", 0.0, false, false, true);
             morphDuration = loaderState.fast ? 1.55 : 2.10;
+          } else {
+            var curS = slidesData[currentIndex];
+            var curL = (curS.layout === "split" ? 0.08 : (curS.layout === "top" ? -0.68 : (curS.introBottom ? 0.72 : 0.70))) + (Number(curS.objLiftOffset) || 0);
+            setWebGLTargets(curS.shape || activeShape, curL, true, false, true);
           }
           setTimeout(function () { if (window.vocoRevealChrome) window.vocoRevealChrome(); }, loaderState.fast ? 460 : 780);
         }
@@ -12237,7 +12241,7 @@
       if (hIdx >= 0 && hIdx !== currentIndex) applySlide(hIdx, false);
     });
 
-    if (gl && glProgram && !prefersReduced && document.documentElement.classList.contains("is-loading")) {
+    if (currentIndex === 0 && gl && glProgram && !prefersReduced && document.documentElement.classList.contains("is-loading")) {
       window.vocoStageLoader = true;
       var spaceArr = buildShape3D("loader-space");
       arrFrom.set(spaceArr);
@@ -12250,6 +12254,7 @@
       gl.bufferData(gl.ARRAY_BUFFER, arrTo, gl.DYNAMIC_DRAW);
       loaderOn = 1.0;
     } else {
+      document.documentElement.classList.remove("is-loading");
       if (window.vocoRevealChrome) window.vocoRevealChrome();
       setTimeout(function () {
         if (currentIndex === 0 && gl && glProgram && !prefersReduced) {
