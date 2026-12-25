@@ -573,8 +573,8 @@ textarea:focus-visible {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(206, 228, 159, 0.45) 14%,
-    rgba(206, 228, 159, 0.45) 86%,
+    rgba(206, 228, 159, 0.58) 5%,
+    rgba(206, 228, 159, 0.62) 95%,
     transparent 100%
   );
   opacity: 0.85;
