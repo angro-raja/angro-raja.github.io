@@ -8383,3 +8383,14 @@ html, body, .stage-side-inner, .stage-side-body {
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+/* Võta ühendust: tekst veidi allapoole, et 3D sõnumimull mahuks puhtalt pealkirja kohale */
+@media (min-width: 769px) {
+  .ennisz-stage.is-contact-active .stage-center.is-layout-bottom {
+    top: 63% !important;
+  }
+}
+
+.ennisz-stage.is-contact-active .stage-subtitle {
+  max-width: 62ch;
+}

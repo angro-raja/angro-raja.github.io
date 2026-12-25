@@ -11726,7 +11726,7 @@
         }
       }
       if (scrollLabel) {
-        scrollLabel.textContent = isLastSlide ? "Tagasi üles" : (hasBottomCta ? (slide.bottomLinkLabel + " ↓") : "Keri alla jätkamiseks ↓");
+        scrollLabel.textContent = isLastSlide ? "Tagasi üles ↑" : (hasBottomCta ? (slide.bottomLinkLabel + " ↓") : "Keri alla jätkamiseks ↓");
       }
       if (stageCounter) {
         var curStr = (currentIndex + 1 < 10 ? "0" : "") + (currentIndex + 1);
