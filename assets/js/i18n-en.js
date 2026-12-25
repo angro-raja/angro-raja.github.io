@@ -54,8 +54,7 @@ window.VOCO_I18N_EN = {
     scrollDown: "Scroll down to continue ↓",
     backTop: "Back to top ↑",
     openThesisDoc: "Open thesis documentation",
-    openDoc: "Open documentation",
-    haHint: "· Click buttons to interact with the simulation"
+    openDoc: "Open documentation"
   },
   slides: {
     1: {

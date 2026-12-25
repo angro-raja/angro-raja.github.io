@@ -636,7 +636,7 @@
           '<div class="side-widget-box side-ha-sim ha-sim-v2" id="side-ha-sim">' +
             '<div class="side-widget-head">' +
               '<span class="mono">PROXMOX VE 9.1.1 // TARTUDIAG-CL · NODE 1 → NODE 2 FAILOVER SIMULAATOR</span>' +
-              '<div class="ha-head-status-row"><span class="side-ha-qpill mono" data-ha-quorum>2/2 ONLINE · PROXMOX HA KONF.</span><span class="ha-sim-hint mono" data-ha-hint>' + tUi("haHint", "· Klõpsa nuppudel simulatsiooni katsetamiseks") + '</span></div>' +
+              '<div class="ha-head-status-row"><span class="side-ha-qpill mono" data-ha-quorum>2/2 ONLINE · PROXMOX HA KONF.</span></div>' +
             '</div>' +
             '<div class="ha-sim-controls-row">' +
               '<button type="button" class="ha-sim-btn is-active mono" data-ha-mode="normal">1 · Tavarežiim</button>' +
@@ -1340,8 +1340,6 @@
 
         modeBtns.forEach(function (mb) {
           mb.addEventListener("click", function () {
-            var hintEl = haSim.querySelector("[data-ha-hint]");
-            if (hintEl) hintEl.classList.add("is-dismissed");
             var m = mb.getAttribute("data-ha-mode");
             if (m === "normal") setNormalState();
             else if (m === "fail-n1") runNode1Failover();
