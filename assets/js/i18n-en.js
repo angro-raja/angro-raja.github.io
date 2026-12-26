@@ -276,15 +276,16 @@ window.VOCO_I18N_EN = {
     },
     12: {
       title: 'GitHub <em class="hx-serif">Projects</em>',
-      subtitle: "Open-source tools, local AI agents, and CLI utilities — built to solve real problems privately, fast, and without unnecessary dependencies.",
-      hudMeta: "GITHUB · 5 REPOS",
+      subtitle: "Open-source tools, local AI agents, and CLI/desktop utilities — built to solve real problems privately, fast, and without unnecessary dependencies.",
+      hudMeta: "GITHUB · 6 REPOS",
       bottomLinkLabel: "Scroll down to explore my skills and interests",
       cards: [
-        { title: "local-ai-powered-it-toolkit (ITKit v2.4)", desc: "Local privacy-first IT toolkit (127.0.0.1:8765) powered by local Ollama AI (built for qwen3.5:9b, supports any installed model). Diagnostics, network tools, and analysis 100% locally." },
-        { title: "cli-localagent", desc: "Autonomous Windows CLI coding and execution agent (Ollama) with tool calling, sandboxing, and persistent memory." },
-        { title: "local-pwd-manager", desc: "Lightweight zero-dependency encrypted CLI password manager (PBKDF2-HMAC-SHA256 600k + HMAC-SHA256) with TUI." },
-        { title: "cli-holy-scriptures", desc: "Clean Windows CLI tool (holy) for random and topic-based KJV Bible verses right inside PowerShell." },
-        { title: "angro-raja.github.io", desc: "A.Raja static e-portfolio (angro-raja.me) — 3D WebGL showcase, lab documentation, and CV." }
+        { title: "local-ai-powered-it-toolkit (ITKit v3.2)", desc: "Standalone 1.5 MB Windows desktop app (.NET 8 WPF + WebView2) for networking, .pcap analysis, TLS/HTTP audits, 127+ refs, and local Ollama AI." },
+        { title: "antigravity-quota-tracker (AQT)", desc: "Minimalist Windows taskbar & system tray quota tracker for 7-day and 5-hour limits. Zero settings, Alt+Drag, single-file .NET 8 exe." },
+        { title: "cli-localagent", desc: "Autonomous Windows CLI coding & execution agent (Ollama & LiteLLM) with AST repo map, Git loop, and one-line PowerShell install." },
+        { title: "local-pwd-manager", desc: "Zero-dependency encrypted Windows CLI/TUI password manager (PWV2: PBKDF2-SHA256 600k + HMAC), lockout backoff, and auto-clear clipboard." },
+        { title: "cli-holy-scriptures", desc: "Fast Windows CLI tool (holy) for curated random and topic-based KJV Bible verses with optional 24h daily verse." },
+        { title: "angro-raja.github.io", desc: "Personal portfolio website of Angro Raja (angro-raja.me) — 3D WebGL showcase, VOCO modules, diagrams, and CV." }
       ]
     },
     13: {

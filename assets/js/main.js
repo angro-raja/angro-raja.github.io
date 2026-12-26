@@ -929,11 +929,11 @@
             '<div class="arch-noc-rail">' +
               '<div class="arch-noc-metric"><span class="mono">TÖÖHOBUNE</span><strong>Google Antigravity</strong></div>' +
               '<div class="arch-noc-metric"><span class="mono">LOKAALNE MOOTOR</span><strong>Ollama (qwen3.5:9b)</strong></div>' +
-              '<div class="arch-noc-metric"><span class="mono">NÄIDISTÖÖRIIST</span><strong>ITKit v2.4 (:8765)</strong></div>' +
+              '<div class="arch-noc-metric"><span class="mono">NÄIDISTÖÖRIIST</span><strong>ITKit v3.2 (.NET 8)</strong></div>' +
               '<div class="arch-noc-metric"><span class="mono">AGENDIKATSE</span><strong>cli-localagent</strong></div>' +
             '</div>' +
             '<div class="arch-noc-pipeline">' +
-              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">01 // PÄRING</span><strong>Kasutaja ülesanne</strong><span>CLI (cli-localagent) või ITKit v2.4</span></div>' +
+              '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">01 // PÄRING</span><strong>Kasutaja ülesanne</strong><span>CLI (cli-localagent) või ITKit v3.2</span></div>' +
               '<div class="arch-noc-step is-core"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">02 // MUDEL</span><strong>Kohalik Ollama</strong><span>0 pilvepäringut · täielik privaatsus</span></div>' +
               '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">03 // TÖÖRIISTAD</span><strong>Sandbox Tool-Call</strong><span>Failid, diagnostika &amp; käskude täitmine</span></div>' +
               '<div class="arch-noc-step"><span class="arch-noc-dot" aria-hidden="true"></span><span class="mono arch-noc-lbl">04 // MÄLU</span><strong>Verifitseeritud vastus</strong><span>Püsiv kontekst &amp; korratav töövoog</span></div>' +
